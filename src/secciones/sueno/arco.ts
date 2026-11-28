@@ -2,6 +2,7 @@
 // encima (las horas y el toque). La izquierda es cuando te dormiste, la derecha cuando te despertaste, y cada
 // etapa va en su carril, como un hipnograma doblado. Los minutos se cuentan desde las 18 del día anterior.
 
+import { margenDelDespertar } from '@/dominio/sinReloj';
 import type { Noche } from '@/dominio/sueno';
 
 /** El arco en su caja de 325 × 170, con el centro abajo al medio. */
@@ -56,6 +57,45 @@ export function tramoEn(x: number, y: number, e: Escala, n: Noche): number {
   const a = Math.atan2(dy, dx) + 2 * Math.PI;
   const m = e.desde + ((a - Math.PI) / Math.PI) * (e.hasta - e.desde);
   return n.tramos.findIndex((t) => m >= t.desde && m <= t.hasta);
+}
+
+export type Despertar = { desde: number; hasta: number };
+
+/**
+ * Cuándo dejaste el teléfono en un despertar: después se sumó el margen para dormirte o, en un toque corto, el suyo
+ * (margenDelDespertar), y se sabe cuál por lo que mide, porque un toque corto mide lo usado más el margen de un toque de
+ * nada. El margen es el de la noche (en lo estimado, de la última actividad a dormirte, como en sinLasRestas) y no el de
+ * ahora: una noche confirmada o corregida no se vuelve a armar al cambiar el tuyo.
+ */
+export function dejasteElTelefono(d: Despertar, margen: number, estimada?: { dormirse: string; quieto?: { desde: string } }): number {
+  const m = estimada?.quieto ? Math.max(0, Math.round((Date.parse(estimada.dormirse) - Date.parse(estimada.quieto.desde)) / 60_000)) : margen;
+  const corto = margenDelDespertar(0, m);
+  return Math.max(d.desde, d.hasta - margenDelDespertar(d.hasta - d.desde - corto, m));
+}
+
+/**
+ * Qué despertar hay en un punto del arco, o -1: el más cercano a la hora tocada, contando desde sus bordes (adentro de
+ * uno largo, ese, aunque el medio de uno corto quede más cerca). Un despertar de 20 minutos mide 12 puntos sobre la
+ * franja, así que se le acierta a 22 de su medio para cada lado (44 en la pantalla, con `s`, la escala de la caja).
+ */
+export function despertarEn(x: number, y: number, e: Escala, despertares: readonly Despertar[], s: number): number {
+  const dx = x - ARCO.cx;
+  const dy = y - ARCO.cy;
+  const lejos = Math.hypot(dx, dy);
+  if (dy > 0 || lejos < 96 || lejos > 156) return -1;
+  const m = e.desde + ((Math.atan2(dy, dx) + Math.PI) / Math.PI) * (e.hasta - e.desde);
+  const alcance = (22 / s / GRUESO.r / Math.PI) * (e.hasta - e.desde);
+  let cual = -1;
+  let cerca = Infinity;
+  despertares.forEach((d, i) => {
+    const medio = (d.hasta - d.desde) / 2;
+    const fuera = Math.max(0, Math.abs(m - (d.desde + d.hasta) / 2) - medio);
+    if (fuera <= Math.max(10, alcance - medio) && fuera < cerca) {
+      cual = i;
+      cerca = fuera;
+    }
+  });
+  return cual;
 }
 
 /** Unas pocas estrellas adentro, siempre las mismas. */

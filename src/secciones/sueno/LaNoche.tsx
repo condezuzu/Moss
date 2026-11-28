@@ -4,9 +4,9 @@
 // punteado. Sin ninguna noche todavía, la invitación: un ejemplo marcado como ejemplo y las dos formas de empezar.
 
 import * as Haptics from 'expo-haptics';
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import { useEffect, useState } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
+import Animated, { Easing, FadeIn, FadeInUp, FadeOut, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { actualizarSalud } from '@/almacen';
 import { lista, plural, t } from '@/textos';
@@ -18,9 +18,9 @@ import { colores, letras } from '@/tema';
 import { pedirMovimiento, permisoDeMovimiento } from '../../../modules/movimiento';
 import { Icono } from '../comida/comunes';
 import { duracion, numero, useEstado } from '../comida/datos';
-import { Aparece, e as tarjeta } from '../tarjetas';
-import { ARCO, escalaDelArco, horasDelArco, tramoEn, type Rango } from './arco';
-import { CartaDeSueno, ChipDeEjemplo, ConConfianza, Dato, DeOrigen, Nota, reloj, SN, Texto } from './comunes';
+import { ACOMODA, Aparece, e as tarjeta } from '../tarjetas';
+import { ARCO, dejasteElTelefono, despertarEn, escalaDelArco, horasDelArco, tramoEn, type Despertar, type Rango } from './arco';
+import { CartaDeSueno, ChipDeEjemplo, ConConfianza, Dato, degradado, DeOrigen, Nota, reloj, SN, Texto } from './comunes';
 import { Arco } from './Dibujos';
 import { EditorDeHora, ponerHora } from './Manana';
 
@@ -32,36 +32,50 @@ export function tituloDe(clave: ClaveDia, hoy: ClaveDia) {
   return t('sueno.nocheDel', { desde: dia(sumarDias(clave, -1)), hasta: dia(clave) });
 }
 
+/** «04:02 – 04:27 · 25 min». */
+const deA = (x: Despertar) => `${reloj(x.desde)} – ${reloj(x.hasta)} · ${duracion(Math.max(1, Math.round(x.hasta - x.desde)))}`;
+
 /**
  * El arco con lo de encima: las horas alrededor y, en el medio, cuánto dormiste (o la etapa que se está leyendo).
- * `lista`: las noches que dan la escala. `ancho` es el de adentro de la tarjeta.
+ * `lista`: las noches que dan la escala. `ancho` es el de adentro de la tarjeta. Sin reloj, con `despertares`: el que
+ * se lee lo dice `leyendo` y tocar el arco lo cambia con `alLeer`, como la lista de abajo.
  */
-export function ArcoDeLaNoche({ n, lista: noches, rango, centro, ancho, animar }: {
+export function ArcoDeLaNoche({ n, lista: noches, rango, centro, ancho, animar, despertares, leyendo = -1, alLeer, etiqueta }: {
   n: Noche | null; lista: readonly (Noche | null)[]; rango?: Rango | null; centro: [string, string?]; ancho: number; animar: boolean;
+  despertares?: readonly Despertar[]; leyendo?: number; alLeer?: (i: number) => void; etiqueta?: string;
 }) {
   const [leido, setLeido] = useState(-1);
   const s = ancho / ARCO.ancho;
   const escala = n ? escalaDelArco(n, noches, rango) : null;
   const t0 = n && leido >= 0 ? n.tramos[leido] : null;
-  const grande = t0 ? (t0.etapa === 'dormido' ? t('sueno.dormido') : t(`sueno.etapas.${t0.etapa}`)) : centro[0];
-  const chico = t0 ? `${reloj(t0.desde)} – ${reloj(t0.hasta)} · ${duracion(Math.max(1, Math.round(t0.hasta - t0.desde)))}` : centro[1];
+  const d0 = despertares?.[leyendo];
+  const grande = d0 ? t('sueno.etapas.despierto') : t0 ? (t0.etapa === 'dormido' ? t('sueno.dormido') : t(`sueno.etapas.${t0.etapa}`)) : centro[0];
+  const chico = d0 ? deA(d0) : t0 ? deA(t0) : centro[1];
+  const tocable = !!n?.conEtapas || !!despertares?.length;
   // Se busca por la hora, no por el trazo: una etapa de cinco minutos es muy chica para acertarle. Tocar lo mismo o afuera vuelve a la noche.
   const tocar = (ev: GestureResponderEvent) => {
     if (!n || !escala) return;
-    const i = tramoEn(ev.nativeEvent.locationX / s, ev.nativeEvent.locationY / s, escala, n);
+    const x = ev.nativeEvent.locationX / s;
+    const y = ev.nativeEvent.locationY / s;
+    if (despertares) {
+      const i = despertarEn(x, y, escala, despertares, s);
+      if (i !== -1 || leyendo !== -1) alLeer?.(i === leyendo ? -1 : i);
+      return;
+    }
+    const i = tramoEn(x, y, escala, n);
     const nuevo = i === leido ? -1 : i;
     if (nuevo !== leido) Haptics.selectionAsync().catch(() => {});
     setLeido(nuevo);
   };
   return (
     <Pressable
-      onPress={n?.conEtapas ? tocar : undefined}
-      disabled={!n?.conEtapas}
+      onPress={tocable ? tocar : undefined}
+      disabled={!tocable}
       style={{ width: ancho, height: ARCO.alto * s, marginTop: 2 }}
       accessibilityRole="image"
-      accessibilityLabel={n ? t('sueno.horas', { desde: reloj(n.dormirse), hasta: reloj(n.despertar) }) : centro[0]}
+      accessibilityLabel={etiqueta ?? (n ? t('sueno.horas', { desde: reloj(n.dormirse), hasta: reloj(n.despertar) }) : centro[0])}
     >
-      <Arco ancho={ancho} noche={n} escala={escala} rango={rango} leido={leido} animar={animar} />
+      <Arco ancho={ancho} noche={n} escala={escala} rango={rango} leido={despertares ? leyendo : leido} animar={animar} despertares={despertares} />
       {escala && horasDelArco(escala).filter((h) => h.texto).map((h) => (
         <View key={h.a} style={[st.enX, { left: h.x * s, top: h.y * s - 9 }]} pointerEvents="none">
           <Text style={st.hora} maxFontSizeMultiplier={1.2}>{h.texto}</Text>
@@ -145,9 +159,64 @@ export function LaNoche({ n, hoy, ancho, anteriores, lista: noches, animar }: { 
 }
 
 // ------------------------------------------------------------ la noche sin reloj
+const HILO = degradado('linear-gradient(180deg, #efb08c, rgba(239, 176, 140, 0.35))');
+/** Un despertar que ya no está (corregiste la hora o cambió tu margen) se apaga, como sale todo en Sueño. */
+const SALE = FadeOut.duration(180).reduceMotion(ReduceMotion.Never);
+/** La primera noche que el teléfono estimó con los despertares: la de la mañana del 29/11/2026 (salieron el 28 a la tarde). */
+const DESDE_LOS_DESPERTARES = '2026-11-29';
+
+/**
+ * Un despertar en dos líneas unidas por un hilo: cuándo agarraste el teléfono y cuándo volviste a dormirte, con la
+ * hora en que lo dejaste. Tocarlo lo lee en el arco.
+ */
+function FilaDeDespertar({ d, dejaste, leido, alTocar }: { d: Despertar; dejaste: number; leido: boolean; alTocar: () => void }) {
+  const brillo = useSharedValue(leido ? 1 : 0);
+  useEffect(() => {
+    brillo.set(withTiming(leido ? 1 : 0, { duration: 250 }));
+  }, [leido, brillo]);
+  const marco = useAnimatedStyle(() => ({ opacity: brillo.get() }));
+  const halo = useAnimatedStyle(() => ({ opacity: brillo.get() }));
+  const agarraste = t('sueno.anocheSinReloj.agarraste');
+  const volviste = t('sueno.anocheSinReloj.volviste');
+  const loDejaste = t('sueno.anocheSinReloj.dejaste', { hora: reloj(dejaste) });
+  return (
+    <Pressable
+      onPress={alTocar}
+      style={({ pressed }) => [st.despertar, pressed && st.despertarApretado]}
+      accessibilityRole="button"
+      accessibilityState={{ selected: leido }}
+      accessibilityLabel={`${reloj(d.desde)}, ${agarraste}. ${reloj(d.hasta)}, ${volviste}. ${loDejaste}`}
+    >
+      <Animated.View style={[st.despertarElegido, marco]} pointerEvents="none" />
+      <View style={st.linea}>
+        <Text style={st.lineaHora}>{reloj(d.desde)}</Text>
+        <View style={st.marca}>
+          <View style={[st.hilo, HILO]} />
+          <Animated.View style={[st.halo, halo]} />
+          <View style={st.punto} />
+        </View>
+        <View style={st.lineaTextos}>
+          <Text style={st.lineaTexto}>{agarraste}</Text>
+        </View>
+      </View>
+      <View style={st.linea}>
+        <Text style={st.lineaHora}>{reloj(d.hasta)}</Text>
+        <View style={st.marca}>
+          <View style={[st.punto, st.aro]} />
+        </View>
+        <View style={st.lineaTextos}>
+          <Text style={[st.lineaTexto, st.lineaVuelve]}>{volviste}</Text>
+          <Text style={st.lineaChico}>{loDejaste}</Text>
+        </View>
+      </View>
+    </Pressable>
+  );
+}
+
 /**
  * Cuánto y cuándo, de dónde sale la hora y, si es estimada, el rango con los bordes esfumados. Con `aparato`, el reloj
- * o el anillo cuya noche todavía no llegó (aparatoQueFalta): lo dice, en vez de cómo se mide sin reloj.
+ * o el anillo cuya noche todavía no llegó (aparatoQueFalta): lo dice, en vez de cómo se mide sin reloj. Cada despertar
+ * que vio el teléfono va en el arco y debajo; tocarlo, en un lado o en el otro, lo lee en el centro.
  */
 export function LaNocheDeMoss({ n, hoy, propia, ancho, lista: noches, animar, aparato }: {
   n: Noche; hoy: ClaveDia; propia: NochePropia | undefined; ancho: number; lista: (Noche | null)[]; animar: boolean; aparato: Fuente | null;
@@ -157,12 +226,66 @@ export function LaNocheDeMoss({ n, hoy, propia, ancho, lista: noches, animar, ap
   const margen = margenParaDormirte(useEstado().latencia);
   const m = n.moss!;
   const r = m.rango;
+  const despertares = m.despertares ?? [];
+  // El que se lee es de esta lista: si cambia (corregiste la hora, cambió tu margen, llegó otra estimación), se vuelve a
+  // la noche. Si no, quedaba resaltado otro despertar, o ninguno y la franja apagada.
+  const firma = despertares.map((x) => `${x.desde}-${x.hasta}`).join();
+  const [leyendo, setLeyendo] = useState({ firma, i: -1 });
+  const leido = leyendo.firma === firma ? leyendo.i : -1;
+  const despierto = despertares.reduce((s, x) => s + x.hasta - x.desde, 0);
   // Lo que descuenta tu reloj o tu anillo: lo despierto, sin los despertares que vio el teléfono.
-  const delReloj = Math.round(n.despierto - (m.despertares ?? []).reduce((s, x) => s + x.hasta - x.desde, 0));
+  const delReloj = Math.round(n.despierto - despierto);
+  // En la noche que estimó el teléfono, cada vez que lo tocaste es un despertar. Con la hora corregida o escrita, pudo
+  // ser fuera de lo estimado. Las de antes de los despertares (28/11/2026) no los guardan aunque lo hayas tocado.
+  const noTocaste = !despertares.length && !!propia?.hora?.estimada && (m.origen === 'estimada' || m.origen === 'confirmada') && n.clave >= DESDE_LOS_DESPERTARES;
+  const horas = { desde: reloj(n.dormirse), hasta: reloj(n.despertar) };
+  const elegir = (i: number) => {
+    Haptics.selectionAsync().catch(() => {});
+    setLeyendo({ firma, i });
+  };
+  // Lo de debajo del arco sube de a uno mientras el arco se dibuja. En la web, una entrada con valores propios queda
+  // fija donde terminó (Reanimated la pasa a `position: absolute`) y lo de abajo se le monta encima: ahí, sin subir.
+  const sube = (demora: number) => (!animar ? undefined : Platform.OS === 'web'
+    ? FadeIn.duration(450).delay(demora)
+    : FadeInUp.duration(450).delay(demora).easing(Easing.bezier(0.2, 0.8, 0.2, 1)).withInitialValues({ opacity: 0, transform: [{ translateY: 6 }] }));
   return (
     <CartaDeSueno tipo="heroe" titulo={tituloDe(n.clave, hoy)} derecha={<DeOrigen origen={m.origen} />}>
-      <ArcoDeLaNoche n={n} lista={noches} rango={r} centro={[duracion(Math.round(n.dormido)), t('sueno.dormidoAprox')]} ancho={ancho} animar={animar} />
-      <HorasDelArco n={n} />
+      <Text style={st.titular}>
+        {t('sueno.anocheSinReloj.dormiste').split(/(\{\w+\})/).map((p, k) => (p === '{desde}' || p === '{hasta}' ? <Text key={k} style={st.titularHora}>{horas[p === '{desde}' ? 'desde' : 'hasta']}</Text> : p))}
+      </Text>
+      <ArcoDeLaNoche
+        n={n}
+        lista={noches}
+        rango={r}
+        centro={[duracion(Math.round(n.dormido)), t('sueno.dormidoAprox')]}
+        ancho={ancho}
+        animar={animar}
+        despertares={m.despertares}
+        leyendo={leido}
+        alLeer={elegir}
+        etiqueta={despertares.length ? plural('sueno.anocheSinReloj.etiqueta', despertares.length, horas) : t('sueno.anocheSinReloj.dormiste', horas)}
+      />
+      {despertares.length > 0 && (
+        <Animated.View exiting={SALE} layout={ACOMODA} style={st.despertares}>
+          {despertares.map((d, i) => (
+            <Animated.View key={d.desde} entering={sube(350 + i * 90)} exiting={SALE} layout={ACOMODA}>
+              <FilaDeDespertar d={d} dejaste={dejasteElTelefono(d, margen, propia?.hora?.estimada)} leido={leido === i} alTocar={() => elegir(leido === i ? -1 : i)} />
+            </Animated.View>
+          ))}
+          <Animated.View entering={sube(440 + despertares.length * 90)} layout={ACOMODA} style={st.total}>
+            <View style={st.totalFila}>
+              <View style={st.totalNombre}>
+                <View style={st.claveDespierto} />
+                <Text style={st.totalTexto}>{t('sueno.anocheSinReloj.despiertoEnTotal')}</Text>
+              </View>
+              <Text style={st.totalValor}>{duracion(despierto)}</Text>
+            </View>
+            <Text style={st.totalNota}>{t('sueno.anocheSinReloj.noCuenta')}</Text>
+          </Animated.View>
+        </Animated.View>
+      )}
+      {noTocaste && <Animated.Text entering={sube(440)} exiting={SALE} style={st.noTocaste}>{t('sueno.anocheSinReloj.noTocaste')}</Animated.Text>}
+      {(despertares.length > 0 || noTocaste) && <View style={st.separador} />}
       {aparato && <Text style={tarjeta.recuadro}>{t('sueno.esperaAparato.estimada', { aparato: aparato.nombre })}</Text>}
       {r && <Texto>{`${t('sueno.rango', { a: reloj(r.dormirse[0]), b: reloj(r.dormirse[1]), c: reloj(r.despertar[0]), d: reloj(r.despertar[1]) })} ${t(`sueno.seguridad.${m.confianza}`)}.`}</Texto>}
       {m.origen === 'estimada' && !aparato && <Nota>{t('sueno.estimadaTexto', { margen })}</Nota>}
@@ -323,6 +446,32 @@ const st = StyleSheet.create({
   etapaPorcentaje: { fontFamily: letras.texto, fontSize: 11, color: SN.tenue },
   datos: { marginTop: 6 },
   claveDespierto: { width: 8, height: 8, marginRight: 6, borderRadius: 4, backgroundColor: SN.despierto },
+  titular: { marginTop: 2, fontFamily: letras.texto, fontSize: 18, lineHeight: 23, color: colores.pergamino },
+  titularHora: { fontFamily: letras.numero, fontSize: 20, color: colores.cifra, fontVariant: ['tabular-nums'] },
+  despertares: { marginTop: 6, gap: 2 },
+  despertar: { marginHorizontal: -8, paddingVertical: 10, paddingHorizontal: 8, borderRadius: 14, gap: 10 },
+  despertarApretado: { backgroundColor: 'rgba(239, 176, 140, 0.06)' },
+  despertarElegido: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(239, 176, 140, 0.2)', backgroundColor: 'rgba(239, 176, 140, 0.08)' },
+  linea: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  lineaHora: { width: 44, fontFamily: letras.numero, fontSize: 15, lineHeight: 22, color: colores.cifra, fontVariant: ['tabular-nums'] },
+  marca: { width: 12, alignSelf: 'stretch' },
+  punto: { position: 'absolute', left: 1.5, top: 6.5, width: 9, height: 9, borderRadius: 4.5, backgroundColor: SN.despierto },
+  aro: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: 'rgba(168, 200, 250, 0.9)' },
+  halo: { position: 'absolute', left: -2.5, top: 2.5, width: 17, height: 17, borderRadius: 8.5, backgroundColor: 'rgba(239, 176, 140, 0.22)' },
+  // Baja hasta el punto de la otra línea: el resto de esta, el espacio entre las dos y 6 puntos más.
+  hilo: { position: 'absolute', left: 5, top: 17, bottom: -16, width: 2, borderRadius: 1 },
+  lineaTextos: { flex: 1, minWidth: 0 },
+  lineaTexto: { fontFamily: letras.texto, fontSize: 15, lineHeight: 22, color: colores.pergamino },
+  lineaVuelve: { color: SN.texto },
+  lineaChico: { fontFamily: letras.texto, fontSize: 13, lineHeight: 18, color: SN.tenue },
+  total: { marginTop: 4, paddingTop: 12, paddingBottom: 2, gap: 3, borderTopWidth: 1, borderColor: SN.linea },
+  totalFila: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  totalNombre: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 2 },
+  totalTexto: { flexShrink: 1, fontFamily: letras.texto, fontSize: 15, lineHeight: 18, color: colores.pergamino },
+  totalValor: { fontFamily: letras.numero, fontSize: 17, color: colores.cifra, fontVariant: ['tabular-nums'] },
+  totalNota: { paddingLeft: 16, fontFamily: letras.texto, fontSize: 13, lineHeight: 18, color: SN.tenue },
+  noTocaste: { marginTop: 2, fontFamily: letras.texto, fontSize: 15, lineHeight: 21, color: SN.texto },
+  separador: { height: 1, marginTop: 2, backgroundColor: SN.linea },
   editorNoche: { marginTop: 10, paddingTop: 12, borderTopWidth: 1, borderColor: SN.linea },
   apretado: { opacity: 0.6 },
   invitaTitulo: { marginTop: 12, fontFamily: letras.numeroMedio, fontSize: 21, lineHeight: 25, color: colores.pergamino },

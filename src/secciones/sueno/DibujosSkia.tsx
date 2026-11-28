@@ -3,12 +3,12 @@
 // lienzo: en la web cada lienzo es un contexto de WebGL, y el navegador deja pocos. Lo escrito (las horas, el
 // centro) va encima, en la vista.
 
-import { Canvas, Circle, DashPathEffect, Group, Line, LinearGradient, Mask, Path, RoundedRect, Skia, vec, type SkPath } from '@shopify/react-native-skia';
+import { BlurMask, Canvas, Circle, DashPathEffect, Group, Line, LinearGradient, Mask, Paint, Path, RoundedRect, Skia, vec, type SkPath } from '@shopify/react-native-skia';
 import { useEffect, useMemo } from 'react';
 import { Easing, useDerivedValue, useSharedValue, withDelay, withTiming, type SharedValue } from 'react-native-reanimated';
 
 import type { Noche } from '@/dominio/sueno';
-import { angulo, ARCO, CARRILES, estrellasDelArco, GRUESO, horasDelArco, punto, type Escala, type Rango } from './arco';
+import { angulo, ARCO, CARRILES, estrellasDelArco, GRUESO, horasDelArco, punto, type Despertar, type Escala, type Rango } from './arco';
 import { curvaDelPeriodo, DIBUJO, xDelPeriodo } from './dibujoDelPeriodo';
 
 const COLOR_DE_ETAPA = { despierto: '#efb08c', rem: '#a8e2f0', nucleo: '#6aa2f0', profundo: '#6a5fd6' } as const;
@@ -40,20 +40,50 @@ function useRevela(animar: boolean, ms: number, demora = 0): SharedValue<number>
   return p;
 }
 
+/** Un valor que va hacia `valor` en un cuarto de segundo; con Reducir movimiento, de una. */
+function useHacia(valor: number): SharedValue<number> {
+  const v = useSharedValue(valor);
+  useEffect(() => {
+    v.set(withTiming(valor, { duration: 250 }));
+  }, [valor, v]);
+  return v;
+}
+
 export type PropsDelArco = {
   ancho: number;
   /** Sin noche, el arco punteado. */
   noche: Noche | null;
   escala: Escala | null;
   rango?: Rango | null;
-  /** El tramo que se está leyendo (los demás se apagan), o -1. */
+  /** El tramo que se está leyendo (los demás se apagan), o -1. Con `despertares`, el despertar. */
   leido: number;
   animar: boolean;
+  /** Sin reloj, los despertares que vio el teléfono: la franja sigue entera y se oscurece un poco en cada uno. */
+  despertares?: readonly Despertar[];
 };
 
-export function ArcoSkia({ ancho, noche, escala, rango, leido, animar }: PropsDelArco) {
+/** Un despertar sobre la franja: un trazo durazno chico, que brilla si se está leyendo y se apaga si se lee otro. */
+function Corte({ path, leido, tenue }: { path: SkPath; leido: boolean; tenue: boolean }) {
+  const base = useHacia(tenue ? 0.4 : 1);
+  const luz = useHacia(leido ? 1 : 0);
+  return (
+    <>
+      <Path path={path} style="stroke" strokeWidth={8} strokeCap="round" color={COLOR_DE_ETAPA.despierto} opacity={base} />
+      <Group opacity={luz}>
+        <Path path={path} style="stroke" strokeWidth={8} strokeCap="round" color="rgba(239, 176, 140, 0.9)">
+          <BlurMask blur={5} style="normal" />
+        </Path>
+        <Path path={path} style="stroke" strokeWidth={8} strokeCap="round" color="#ffd6bd" />
+      </Group>
+    </>
+  );
+}
+
+export function ArcoSkia({ ancho, noche, escala, rango, leido, animar, despertares }: PropsDelArco) {
   const s = ancho / ARCO.ancho;
   const revela = useRevela(animar && !!noche, 1200);
+  // Al leer un despertar, la franja se apaga y el corte leído brilla.
+  const franja = useHacia(despertares?.length && leido >= 0 ? 0.36 : 1);
   const fijo = useMemo(() => {
     const r0 = 104;
     const cielo = Skia.PathBuilder.Make();
@@ -71,7 +101,7 @@ export function ArcoSkia({ ancho, noche, escala, rango, leido, animar }: PropsDe
       const b = punto(h.larga ? 149.5 : 147.5, h.a);
       marcas.moveTo(a.x, a.y).lineTo(b.x, b.y);
     }
-    const deTramo = (t: Noche['tramos'][number], r: number, w: number) => {
+    const deTramo = (t: Despertar, r: number, w: number) => {
       // Con el borde redondo ocupando lo justo: lo corto queda como un punto.
       const borde = (w / 2 + 0.6) / r;
       const a0 = ang(t.desde) + borde;
@@ -105,9 +135,13 @@ export function ArcoSkia({ ancho, noche, escala, rango, leido, animar }: PropsDe
       marcas: marcas.detach(),
       pistas: [{ ...GRUESO, path: trazo(GRUESO.r, Math.PI, 2 * Math.PI) }],
       tramos: noche.tramos.filter((t) => t.etapa === 'despierto').map((t) => ({ i: noche.tramos.indexOf(t), w: CARRILES.despierto.w, color: COLOR_DE_ETAPA.despierto, path: deTramo(t, CARRILES.despierto.r, CARRILES.despierto.w) })),
-      grueso: { path: trazo(GRUESO.r, a, Math.max(a + 0.001, b)), redondo: !rango, esfumados },
+      grueso: {
+        path: trazo(GRUESO.r, a, Math.max(a + 0.001, b)), redondo: !rango, esfumados,
+        huecos: (despertares ?? []).map((d) => trazo(GRUESO.r, ang(d.desde), ang(d.hasta))),
+        cortes: (despertares ?? []).map((d) => deTramo(d, GRUESO.r, 8)),
+      },
     };
-  }, [noche, escala, rango]);
+  }, [noche, escala, rango, despertares]);
   return (
     <Canvas style={{ width: ancho, height: ARCO.alto * s }} pointerEvents="none">
       <Group transform={[{ scale: s }]}>
@@ -127,14 +161,19 @@ export function ArcoSkia({ ancho, noche, escala, rango, leido, animar }: PropsDe
             <Mask mode="alpha" mask={<Path path={fijo.medio} style="stroke" strokeWidth={64} color="white" end={revela} />}>
               {dibujo.grueso && (
                 <>
-                  {dibujo.grueso.esfumados.map((x, i) => (
-                    <Path key={i} path={x.path} style="stroke" strokeWidth={GRUESO.w}>
-                      <LinearGradient start={vec(x.p0.x, x.p0.y)} end={vec(x.p1.x, x.p1.y)} colors={x.colores} />
+                  {/* En una capa: con la opacidad de cada trazo, donde se pisan la franja y sus bordes se vería una raya. */}
+                  <Group layer={<Paint opacity={franja} />}>
+                    {dibujo.grueso.esfumados.map((x, i) => (
+                      <Path key={i} path={x.path} style="stroke" strokeWidth={GRUESO.w}>
+                        <LinearGradient start={vec(x.p0.x, x.p0.y)} end={vec(x.p1.x, x.p1.y)} colors={x.colores} />
+                      </Path>
+                    ))}
+                    <Path path={dibujo.grueso.path} style="stroke" strokeWidth={GRUESO.w} strokeCap={dibujo.grueso.redondo ? 'round' : 'butt'}>
+                      <LinearGradient start={vec(ARCO.cx - GRUESO.r, 0)} end={vec(ARCO.cx + GRUESO.r, 0)} colors={[colorEn(ARCO.cx - GRUESO.r), colorEn(ARCO.cx), colorEn(ARCO.cx + GRUESO.r)]} />
                     </Path>
-                  ))}
-                  <Path path={dibujo.grueso.path} style="stroke" strokeWidth={GRUESO.w} strokeCap={dibujo.grueso.redondo ? 'round' : 'butt'}>
-                    <LinearGradient start={vec(ARCO.cx - GRUESO.r, 0)} end={vec(ARCO.cx + GRUESO.r, 0)} colors={[colorEn(ARCO.cx - GRUESO.r), colorEn(ARCO.cx), colorEn(ARCO.cx + GRUESO.r)]} />
-                  </Path>
+                    {dibujo.grueso.huecos.map((h, i) => <Path key={i} path={h} style="stroke" strokeWidth={GRUESO.w + 1} color="rgba(5, 9, 26, 0.62)" />)}
+                  </Group>
+                  {dibujo.grueso.cortes.map((c, i) => <Corte key={i} path={c} leido={leido === i} tenue={leido >= 0 && leido !== i} />)}
                 </>
               )}
               {dibujo.tramos.map((t) => (

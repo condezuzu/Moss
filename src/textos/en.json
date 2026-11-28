@@ -2088,6 +2088,19 @@
       "baja": "Not very sure"
     },
     "sinRelojEtapas": "Without a watch there are no stages: with a watch or a ring, Moss measures them.",
+    "anocheSinReloj": {
+      "dormiste": "You slept from {desde} to {hasta}",
+      "agarraste": "You woke up and picked up your phone",
+      "volviste": "You fell back asleep, more or less",
+      "dejaste": "You put your phone down at {hora}",
+      "despiertoEnTotal": "Total time awake",
+      "noCuenta": "That doesn’t count as sleep.",
+      "noTocaste": "You didn’t touch your phone all night.",
+      "etiqueta": {
+        "uno": "You slept from {desde} to {hasta}, waking up once",
+        "otros": "You slept from {desde} to {hasta}, waking up {n} times"
+      }
+    },
     "cambiarHora": "Change the time",
     "sinRelojParte": "no watch",
     "movimiento": {

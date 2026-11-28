@@ -2088,6 +2088,19 @@
       "baja": "Poco segura"
     },
     "sinRelojEtapas": "Sin reloj no hay etapas: con un reloj o un anillo, Moss las mide.",
+    "anocheSinReloj": {
+      "dormiste": "Dormiste de {desde} a {hasta}",
+      "agarraste": "Te despertaste: agarraste el teléfono",
+      "volviste": "Volviste a dormirte, más o menos",
+      "dejaste": "Dejaste el teléfono a las {hora}",
+      "despiertoEnTotal": "Despierto en total",
+      "noCuenta": "Eso no cuenta como sueño.",
+      "noTocaste": "No tocaste el teléfono en toda la noche.",
+      "etiqueta": {
+        "uno": "Dormiste de {desde} a {hasta}, con un despertar",
+        "otros": "Dormiste de {desde} a {hasta}, con {n} despertares"
+      }
+    },
     "cambiarHora": "Cambiar la hora",
     "sinRelojParte": "sin reloj",
     "movimiento": {
