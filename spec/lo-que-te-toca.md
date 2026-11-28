@@ -43,9 +43,10 @@ Por aire en `production` y `preview`, con la migración 0023 aplicada con tu sí
   acostarte), «Evita entrenar fuerte de noche» y «Tareas para mañana».
 
 **Te toca:**
-- Aprobar en la galería 66 «Anoche, con tus despertares». Hasta que la apruebes, la app resta los despertares pero no
-  los muestra. Dos preguntas: ¿queda la línea chica «Dejaste el teléfono a las 04:12»?, y en vez de «agarraste el
-  teléfono», ¿«tomaste»?
+- «Anoche, con tus despertares»: la aprobaste el 28/11 y está por aire (commit 2e1a27d), tal cual la galería, con
+  «Dejaste el teléfono a las…» y «agarraste». Sin «Te levantaste y caminaste un poco»: el despertar guardado no dice si
+  diste pasos. «No tocaste el teléfono en toda la noche» sale solo desde la noche del 29/11. Mirala en el iPhone: el
+  brillo del corte y el hilo durazno solo se vieron en la web.
 - Para decidir (lo encontró el revisor): cambiar el margen de ida y vuelta (de 15 a 60 y de nuevo a 15) puede perder
   un despertar cerca de la mañana; el hábito «Dormir» y lo que va a Ascent siguen sin contar las noches poco seguras.
 
