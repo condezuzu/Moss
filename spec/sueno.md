@@ -536,7 +536,16 @@ Rise, en [`estudio/rise.md`](estudio/rise.md); y la evidencia, en
   - **Sin ventana** (ningún hueco de 5 horas): de la última actividad antes de las
     2 a la primera que llega pasadas las 4 **tras la que no volviste a dormirte**
     (antes de la mañana, sin tope de largo), con confianza baja. Cada uso de
-    adentro se resta igual: mientras lo usabas no dormías.
+    adentro se resta igual: mientras lo usabas no dormías. **Si te duermes antes de las
+    0, las 2 y las 4 se corren lo mismo hacia atrás** (30/11/2026, `SIN_VENTANA`).
+    Fijas, a quien se duerme a las 21:30 le faltaba el 38 % de las noches de 4 a 5
+    horas de la simulación, y con un desvelo largo el 38 % quedaba mal o sin noche:
+    ahora, 0 % en las dos. **Después de las 0 no se corren:** hacia adelante, quien se
+    duerme a las 2:30, se acuesta 3 horas antes y duerme 4 o 5 pasaba de 0 a 72 % sin
+    noche, y mirar la hora ya dormido pasaba a ser lo último del día (lo encontró la
+    revisión). El costo: si quien se duerme a las 21:30 se acuesta 3 horas más tarde,
+    duerme 4 o 5 y casi no usó el teléfono, las que quedan mal pasan de 68 a 81 %. Sin
+    ventana la confianza es baja, así que Moss pregunta.
   - Los minutos de estas reglas (la hora, los 20, la media hora después del margen,
     los 90) son una convención, a calibrar con la prueba de abajo.
 - **Dice por qué:** `pistas` lleva la señal de cada borde con su hora (ya no hay
@@ -681,7 +690,38 @@ mañana cuando la confianza no es alta, la meta es la de un diario: 79 a 86 %
 - **Lo de siempre:** la hora de dormirte y de despertarte de las últimas 14
   noches, aparte entre semana y fin de semana [64][73]. Desde el 17/11/2026 ya no
   mueve las horas de la noche: sirve para elegir entre dos huecos, para saber desde
-  cuándo un toque es una interrupción y para la confianza.
+  cuándo un toque es una interrupción, para la confianza y, desde el 30/11/2026, para
+  saber dónde buscar la noche sin ventana.
+- **Las primeras noches, lo que dijiste en el cuestionario** (30/11/2026,
+  `habitualDicho`, en `src/dominio/cuestionario.ts`): hasta tener tres noches de
+  historia, lo de siempre son tus horarios del cuestionario. Antes eran las mismas
+  horas para todos, y a quien se duerme a las 21:30, mirar la hora antes de la 1:30
+  le cortaba la noche.
+  - De acostarte a dormirte, media hora; con «más tarde», una hora más el sábado y el
+    domingo. Si las horas vinieron de Salud, ya son las de dormirte y van tal cual. Si
+    quedó la respuesta de fábrica (23:00 y 7:00), no se usa.
+  - **Lo dicho puede adelantar las horas, pero no atrasarlas** (`tope`, en
+    `estimarNoche`; lo encontró la revisión). Con la hora de dormirte más tarde que las
+    0:30, si esa noche te acostabas antes, mirar la hora pasaba a ser lo último del día y
+    se perdían unas 2 horas 20. Con la mañana más tarde, levantarte y dejar el teléfono
+    un rato contaba como haber vuelto a dormirte, y la historia aprendía ese error. Por
+    eso a quien se duerme tarde las primeras noches le quedan como antes: a las 2:30, usar
+    el teléfono en la cama después de 2 horas sin tocarlo sigue mal (100 y 25 %).
+  - **No mueve la confianza ni el rango:** eso pide noches. Puede quedar baja si la
+    noche queda sin ventana, o si ahora incluye más usos de noche.
+  - En la simulación, con la hora justa y contra lo de antes (mal o sin noche): a las
+    21:30, mirar la hora y el baño pasan de 85 a 0 %, despertarse y usar el teléfono 20
+    a 50 minutos, de 79 a 0 %, y dormir 4 a 5 horas y el insomnio, de 38 a 0 %; a las
+    22:45, mirar la hora y el baño, de 30 a 0 %, y despertarse 20 a 50 minutos, de 24 a
+    0 %.
+  - **Empeoran** (en esas noches Moss pregunta): madrugar y usar el teléfono 25 a 50
+    minutos, de 48 a 100 % a las 21:30 y de 41 a 100 % a las 22:45; y acostarse 3 horas
+    más tarde usando poco el teléfono, de 0 a 81 % a las 21:30, de 10 a 75 % a las
+    22:45 y de 68 a 76 % a las 0:00.
+  - Con una hora de error en lo dicho también cambian otros casos: con una hora de
+    menos, lo último (acostarse más tarde) llega a entre 94 y 96 %, y usar el teléfono
+    en la cama sube hasta 4 % a las 0:00; con una hora de más, a las 22:45, la mañana
+    usando poco el teléfono sube de 42 a 46 %. Son convenciones.
 - **El margen para dormirte** lo eliges tú (Sueño › Afinar, o «Tardo en dormirme»
   en Perfil › Avisos: es el mismo ajuste), y la ventana tranquila de cada noche se
   guarda con lo estimado y sube a la cuenta, así que la noche se puede volver a

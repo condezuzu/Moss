@@ -9,6 +9,7 @@
 import { useSyncExternalStore } from 'react';
 
 import type { Almacen, Estado } from '@/almacen/almacen';
+import { habitualDicho } from '@/dominio/cuestionario';
 import { diaLogico, sumarDias, type ClaveDia } from '@/dominio/fechas';
 import {
   aceptadaSinCambios, actividadDeLosPasos, actividadDelMovimiento, conNochesDeMoss, deLasSenales, estimarNoche, habitualDe, instanteDe, margenParaDormirte, NOCHES_QUE_SE_REARMAN, sinLasRestas,
@@ -76,7 +77,7 @@ async function estimar(e: Estado, clave: ClaveDia, ahora: Date, pasos: Pasos): P
     ...atajos.actividad,
   ];
   const noches = conNochesDeMoss(e.salud?.noches ?? [], [...e.noches.values()], zonaEn);
-  const estimacion = estimarNoche({ clave, zona, actividad, anclas: atajos.anclas, habitual: habitualDe(noches, clave), margen: margenParaDormirte(e.latencia) });
+  const estimacion = estimarNoche({ clave, zona, actividad, anclas: atajos.anclas, habitual: habitualDe(noches, clave) ?? habitualDicho(e.respuestas?.sueno ?? null, clave), margen: margenParaDormirte(e.latencia) });
   if (!estimacion) return null;
   const iso = (minutos: number) => new Date(instanteDe(clave, zona, Math.round(minutos))).toISOString();
   const horas = { dormirse: iso(estimacion.dormirse), despertar: iso(estimacion.despertar) };

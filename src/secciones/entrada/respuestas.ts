@@ -7,7 +7,7 @@ import type { CuestionarioNuevo, Estado } from '@/almacen/almacen';
 import { CON_HORA, HORA_TIPICA } from '@/dominio/comidas';
 import {
   actividadEquivalente, DEPORTES, eleccionDe, entrenaFuerza, entrenoParaGuardar, gastoEstimado, grasaDeFigura, loQueSigue, metaDelCuestionario, movimientoPorPasos,
-  NOCHES_PARA_NO_PREGUNTAR, pctDelPlan, pesoMetaSugerido, preguntasDelEntreno, proteinaDelNivel, rangoDelPesoMeta, ritmoSugerido,
+  NOCHES_PARA_NO_PREGUNTAR, pctDelPlan, pesoMetaSugerido, preguntasDelEntreno, proteinaDelNivel, rangoDelPesoMeta, ritmoSugerido, SUENO_DE_FABRICA,
   type Deporte, type Despues, type EntrenoDicho, type Experiencia, type GrasaDicha, type Horarios, type MetaDelCuestionario, type Movimiento,
   type NivelDeProteina, type ObjetivoDicho, type ParaLoQueSigue, type Respuestas, type RespuestasGuardadas,
 } from '@/dominio/cuestionario';
@@ -72,7 +72,7 @@ export const DE_FABRICA: Contestado = {
   objetivo: 'mantener', pesoMeta: null, ritmo: 'recomendado', fecha: null, experiencia: 'principiante', despues: 'mantener',
   estilo: 'equilibrada', proteina: 'recomendada', dieta: 'todo',
   horarios: { ...HORA_TIPICA }, noSuele: {},
-  sueno: { despertar: 7 * 60, acostarse: 23 * 60, finDeSemana: 'igual' },
+  sueno: SUENO_DE_FABRICA,
 };
 
 // ------------------------------------------------------------------ lo que sale de lo contestado

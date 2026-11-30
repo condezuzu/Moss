@@ -30,7 +30,10 @@ const MIN = 60_000;
 export type Actividad = { desde: number; hasta: number; tipo: 'pasos' | 'movimiento' | 'moss' | 'atajo'; fin?: true; cargador?: 'conectado' | 'desconectado'; enMarcha?: true };
 /** Lo que avisa un Atajo o el despertador de Moss: que te ibas a dormir o que te despertaste (deLasSenales). `de`, qué señal fue. */
 export type Ancla = { en: number; que: 'dormir' | 'despertar'; de?: QueSenal };
-/** Lo de siempre, en minutos desde las 18: la mediana de las últimas noches del mismo tipo (entre semana o fin de semana). */
+/**
+ * Lo de siempre, en minutos desde las 18: la mediana de las últimas noches del mismo tipo (entre semana o fin de semana)
+ * o, hasta tener tres, lo que dijiste en el cuestionario (habitualDicho, en cuestionario.ts), con `noches` en 0.
+ */
 export type Habitual = { dormirse: number; despertar: number; noches: number };
 /** Por qué la estimación no es segura. */
 export type Motivo = 'sinHistoria' | 'pocosDatos' | 'dejasteAntes' | 'agarrasteTarde' | 'usoDeNoche' | 'distintaDeLoDeSiempre' | 'sinVentana' | 'seguisteUsando';
@@ -164,9 +167,12 @@ const DIJISTE_QUE_TE_DESPERTASTE = 90;
 const PUNTOS_POR_SENAL = 120;
 /**
  * Sin ventana: de la última actividad antes de las 2 a la primera que llega pasadas las 4 tras la que no volviste a
- * dormirte (DESPERTAR; antes de la mañana, sin tope de largo).
+ * dormirte (DESPERTAR; antes de la mañana, sin tope de largo). Si te duermes antes de las 0 (`dormirse`), se corren lo
+ * mismo hacia atrás: fijas, quien se duerme a las 21:30 y se levanta antes de las 2 se quedaba sin noche, y quien se
+ * despertaba un rato largo antes de las 2 perdía todo lo de antes. Después de las 0 no se corren: más tarde, quien se
+ * acuesta antes que de costumbre se quedaba sin noche, y mirar la hora ya dormido pasaba a ser lo último del día.
  */
-const SIN_VENTANA = { antesDe: 480, despuesDe: 600 };
+const SIN_VENTANA = { antesDe: 480, despuesDe: 600, dormirse: 360 };
 /**
  * Que la noche sea más larga o distinta de lo de siempre baja la confianza hasta media, nunca a baja: se
  * pregunta, pero la noche cuenta (antes, las largas eran las que más quedaban fuera de la deuda).
@@ -251,7 +257,7 @@ export function estimarNoche(d: {
   zona: number;
   actividad: Actividad[];
   anclas?: Ancla[];
-  /** Lo de siempre: para elegir entre dos huecos, para saber desde cuándo un toque es una interrupción y para la confianza. No mueve las horas. */
+  /** Lo de siempre: para elegir entre dos huecos, para saber desde cuándo un toque es una interrupción, dónde buscar la noche sin ventana (SIN_VENTANA) y, con noches, para la confianza. */
   habitual: Habitual | null;
   /** El margen para dormirte, en minutos (margenParaDormirte); sin nada, el de fábrica. */
   margen?: number;
@@ -268,8 +274,12 @@ export function estimarNoche(d: {
   // Volviste a dormirte si después de tu margen quedó sueño (DESPERTAR); los toques más cerca son el mismo despertar.
   const volver = margenDeDormirte + DESPERTAR.sueno;
   const g = juntar(b, volver);
-  const deSiempre = h ? h.dormirse : DESPERTAR.dormirseSinHistoria;
-  const manana = h ? h.despertar - DESPERTAR.antesDeLaManana : DESPERTAR.mananaSinHistoria;
+  // Lo dicho en el cuestionario (sin noches) puede adelantar estas horas, no atrasarlas. Con la de dormirte más tarde, si
+  // esa noche te acostabas antes, mirar la hora pasaba a ser lo último del día. Con la mañana más tarde, levantarte y
+  // dejar el teléfono un rato contaba como haber vuelto a dormirte, y la historia aprendía ese error.
+  const tope = (deLaHistoria: number, sinHistoria: number) => (h?.noches ? deLaHistoria : Math.min(deLaHistoria, sinHistoria));
+  const deSiempre = tope(h?.dormirse ?? Infinity, DESPERTAR.dormirseSinHistoria);
+  const manana = tope((h?.despertar ?? Infinity) - DESPERTAR.antesDeLaManana, DESPERTAR.mananaSinHistoria);
   // Si después del rato `x` con el teléfono volviste a dormirte: hasta `largo` minutos (cerca de la mañana, un toque
   // corto) y quieto después, hasta `siguiente`.
   const volviste = (x: Bloque, siguiente: Bloque | undefined, largo: number) => !!siguiente
@@ -295,8 +305,9 @@ export function estimarNoche(d: {
   let v: Ventana | undefined = [...validas].sort((x, y) => puntaje(y) - puntaje(x) || y.hasta - y.desde - (x.hasta - x.desde))[0];
   let sinVentana = false;
   if (!v) {
-    const antes = b.filter((x) => x.hasta <= SIN_VENTANA.antesDe && x.hasta >= -60);
-    const despues = g.filter((x) => x.hasta > SIN_VENTANA.despuesDe);
+    const corre = h ? Math.min(0, h.dormirse - SIN_VENTANA.dormirse) : 0;
+    const antes = b.filter((x) => x.hasta <= SIN_VENTANA.antesDe + corre && x.hasta >= -60);
+    const despues = g.filter((x) => x.hasta > SIN_VENTANA.despuesDe + corre);
     // La noche termina con la actividad que sigue: una tras la que volviste a dormirte no es el final, aunque sea larga.
     const final = despues.find((x, i) => !volviste(x, despues[i + 1], Infinity));
     if (!antes.length || !final) return null;
@@ -313,7 +324,9 @@ export function estimarNoche(d: {
     if (x.desde > fin + margenDeDormirte + SIGUE_DESPIERTO) break;
     fin = x.hasta;
   }
-  const adelanto = h ? h.dormirse - fin : null;
+  // Lo dicho en el cuestionario no mueve la confianza ni el rango: para eso hacen falta noches.
+  const medido = h?.noches ? h : null;
+  const adelanto = medido ? medido.dormirse - fin : null;
   // «Me voy a dormir» o el Focus prendido justo al empezar el hueco.
   const alDormir = anclas.filter((a) => a.que === 'dormir' && a.en <= fin && a.en >= fin - JUNTAS - 1).at(-1);
   // El cargador: si seguiste usando el teléfono después de conectarlo, no dice nada.
@@ -370,12 +383,12 @@ export function estimarNoche(d: {
     p -= 0.15 * Math.min(2, (adelanto - margenDeDormirte - TEMPRANO.mas) / 60 + 0.5);
     motivos.push('dejasteAntes');
   }
-  const tarde = h ? principio - h.despertar : 0;
+  const tarde = medido ? principio - medido.despertar : 0;
   if (tarde > 60 && !alDespertar) {
     p -= 0.1 * Math.min(3, (tarde - 60) / 60);
     motivos.push('agarrasteTarde');
   }
-  if (h && Math.abs(despertar - dormirse - (h.despertar - h.dormirse)) > 120) {
+  if (medido && Math.abs(despertar - dormirse - (medido.despertar - medido.dormirse)) > 120) {
     p -= 0.1;
     motivos.push('distintaDeLoDeSiempre');
   }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import {
-  actividadEquivalente, ajusteDeRecomposicion, avisoDeRecomposicion, deportesDe, deportesDePerfil, diasConDosSesiones, eleccionDe, entrenaFuerza, entrenoConCambios, entrenoParaGuardar, FACTORES_DE_VIDA, FIGURAS, gastoEnReposo, gastoEstimado, grasaDeFigura,
+  actividadEquivalente, ajusteDeRecomposicion, avisoDeRecomposicion, habitualDicho, SUENO_DE_FABRICA, deportesDe, deportesDePerfil, diasConDosSesiones, eleccionDe, entrenaFuerza, entrenoConCambios, entrenoParaGuardar, FACTORES_DE_VIDA, FIGURAS, gastoEnReposo, gastoEstimado, grasaDeFigura,
   horarioDeLosAvisos, katchMcArdle, kcalDelDia, kcalDelEntreno, masaMagra, MET_DEL_DEPORTE, metaDelCuestionario, movimientoPorPasos, NIVELES_DE_PROTEINA, promedioDePasos,
   objetivoGuardado, objetivoUsado, partesRedondas, pctDelPlan, pesoMetaSugerido, preguntasDelEntreno, PROTEINA_POR_NIVEL, proteinaDelNivel, rangoDelPesoMeta,
   claveDeEtapa, etapaDelPlan, llegadaDe, llegadaDeHoy, loQueSigue, loQueToca, opcionesDeLoQueSigue, PIDEN_PESAS, respuestasDe, ritmoSugerido, sesionesDeUnDia, tipoDeSesion, usaGrasa, VIAJES,
@@ -20,6 +20,34 @@ const entreno = (...sesiones: SesionDicha[]): EntrenoDicho => ({ tipos: [...new 
 const PESAS = entreno(sesion('fuerza', [1, 3, 5]));
 const BASE: Respuestas = { edad: 29, sexo: 'm', alturaCm: 172, pesoKg: 74.5, movimiento: 'sentado', entreno: PESAS, objetivo: 'mantener', ritmo: 'recomendado' };
 const grasa = (pct: number, como: GrasaDicha['como'] = 'dicha'): GrasaDicha => ({ como, pct });
+
+describe('lo de siempre que dijiste, para las primeras noches', () => {
+  const dicho = (acostarse: number, despertar: number, finDeSemana: 'igual' | 'tarde' | null = 'igual') => ({ acostarse: acostarse * 60, despertar: despertar * 60, finDeSemana });
+  const MIERCOLES = '2026-10-21', SABADO = '2026-10-24', DOMINGO = '2026-10-25';
+
+  it('en minutos desde las 18, con media hora de acostarte a dormirte y sin noches atrás', () => {
+    expect(habitualDicho(dicho(21, 5.5), MIERCOLES)).toEqual({ dormirse: 3 * 60 + 30, despertar: 11.5 * 60, noches: 0 });
+    // Pasada la medianoche.
+    expect(habitualDicho(dicho(2, 10), SABADO)).toEqual({ dormirse: 8.5 * 60, despertar: 16 * 60, noches: 0 });
+    // Lo que vino de Salud (sin el fin de semana) ya es la hora de dormirse, también de 23 a 7.
+    expect(habitualDicho(dicho(2, 10, null), SABADO)).toEqual({ dormirse: 8 * 60, despertar: 16 * 60, noches: 0 });
+    expect(habitualDicho(dicho(23, 7, null), MIERCOLES)).toEqual({ dormirse: 5 * 60, despertar: 13 * 60, noches: 0 });
+  });
+
+  it('con «más tarde», el sábado y el domingo una hora después', () => {
+    expect([MIERCOLES, SABADO, DOMINGO].map((c) => habitualDicho(dicho(22, 6, 'tarde'), c)?.dormirse)).toEqual([270, 330, 330]);
+    expect(habitualDicho(dicho(22, 6, 'tarde'), SABADO)?.despertar).toBe(13 * 60);
+  });
+
+  it('la respuesta de fábrica, la falta de respuesta o unas horas que no pueden ser no dicen nada', () => {
+    expect(habitualDicho(null, MIERCOLES)).toBeNull();
+    expect(habitualDicho(SUENO_DE_FABRICA, MIERCOLES)).toBeNull();
+    expect(habitualDicho({ ...SUENO_DE_FABRICA, finDeSemana: 'tarde' }, SABADO)).toBeNull();
+    expect(habitualDicho(dicho(3, 4), MIERCOLES)).toBeNull();
+    // Cambiar una de las dos ya es una respuesta.
+    expect(habitualDicho({ ...SUENO_DE_FABRICA, despertar: 6 * 60 }, MIERCOLES)).toEqual({ dormirse: 330, despertar: 720, noches: 0 });
+  });
+});
 
 describe('el gasto en reposo', () => {
   it('sin la grasa, Mifflin-St Jeor; con la grasa, Katch-McArdle por la masa magra', () => {

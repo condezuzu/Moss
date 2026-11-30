@@ -57,6 +57,12 @@ const enLaCama = (usa: Entre): Arma => (r, T) => {
   const fin = T + r(430, 500), u = r(...usa), cama = T - r(10, 25) - u;
   return { actividad: [...usos(r, -300, cama - r(120, 180)), act(cama, cama + u), ...dia(r, fin + r(0, 8))], verdad: fin - T };
 };
+/** Casi sin tocar el teléfono de tarde: cada 50 a 130 minutos, y un rato antes de dormirse. */
+const usaPoco = (largo: Entre, masTarde = 0): Arma => (r, T0) => {
+  const T = T0 + masTarde, fin = T + r(...largo), l: Actividad[] = [];
+  for (let t = -300; t < T - 60; t += r(50, 130)) l.push(act(t, t + r(2, 8)));
+  return { actividad: [...l, act(T - 24, T - 10), ...dia(r, fin + r(0, 8))], verdad: fin - T };
+};
 const CASOS: Record<string, Arma> = {
   'noche normal': seguida([430, 500]),
   'noche de 4 a 5 h': seguida([240, 295]),
@@ -76,6 +82,20 @@ const CASOS: Record<string, Arma> = {
     return { actividad: [...tarde(r, T), act(alarma, alarma + 1), ...dia(r, fin + r(0, 8))], verdad: fin - T - r(3, 10) };
   },
   'tarda 45 a 120 min en agarrarlo': seguida([430, 500], [45, 120]),
+  'usa poco el teléfono': usaPoco([430, 500]),
+  'usa poco el teléfono y duerme 4 a 5 h': usaPoco([240, 295]),
+  'igual, pero se acuesta 3 h más tarde': usaPoco([240, 295], 180),
+  'se acuesta 3 h antes y duerme 4 a 5 h': (r, T) => seguida([240, 295])(r, T - 180),
+  'mira la hora a los 70 a 110 min y duerme 4 a 5 h': (r, T) => {
+    const fin = T + r(240, 295), en = T + r(70, 110), u = r(1, 3), v = r(3, 10);
+    return { actividad: [...tarde(r, T), act(en, en + u), ...dia(r, fin + r(0, 8))], verdad: fin - T - u - v };
+  },
+  // A la mañana toca el teléfono cada 30 a 80 minutos: los ratos quietos no son volver a dormirse.
+  'duerme 5 a 6 h y de mañana usa poco el teléfono': (r, T) => {
+    const fin = T + r(300, 380), l: Actividad[] = [];
+    for (let t = fin + r(0, 8); t < 1190; t += r(30, 80)) l.push(act(t, t + r(4, 8), 'pasos'));
+    return { actividad: [...tarde(r, T), ...l], verdad: fin - T };
+  },
 };
 /** A qué hora se duerme: 21:30, 0:00 y 2:30. */
 const HORARIOS = [210, 360, 510];
@@ -117,12 +137,12 @@ const tabla = (habitual: (T0: number) => Habitual | null) =>
 it('con historia', () => {
   expect(tabla((T0) => ({ dormirse: T0, despertar: T0 + 465, noches: 10 }))).toEqual({
     'noche normal': ['0 0 100 0', '0 0 100 0', '0 0 100 0'],
-    'noche de 4 a 5 h': ['0 0 25 38', '0 0 32 0', '0 0 24 0'],
+    'noche de 4 a 5 h': ['0 0 25 0', '0 0 32 0', '0 0 24 0'],
     'mira la hora, 1 a 3 min': ['0 0 100 0', '0 0 100 0', '0 0 100 0'],
     'baño con pasos, 4 a 8 min': ['0 0 82 0', '0 0 81 0', '0 0 82 0'],
     'baño con pasos a las 4 a 6 h': ['0 0 1 0', '2 2 2 0', '1 1 1 0'],
     'despierta y usa 20 a 50 min': ['0 0 82 0', '0 0 81 0', '0 0 82 0'],
-    'insomnio, usa 70 a 110 min': ['36 0 0 2', '0 0 0 0', '0 0 0 0'],
+    'insomnio, usa 70 a 110 min': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
     'lo deja 2 h y usa 5 a 15 min en la cama': ['0 0 100 0', '0 0 100 0', '0 0 100 0'],
     'lo deja 2 h y usa 25 a 55 min en la cama': ['0 0 100 0', '0 0 100 0', '0 0 100 0'],
     'madruga, usa 5 a 15 min': ['100 8 8 0', '100 9 9 0', '100 10 10 0'],
@@ -131,6 +151,92 @@ it('con historia', () => {
     'madruga a las 3 a 4 h, usa 25 a 50 min': ['100 95 95 0', '100 92 92 0', '100 95 95 0'],
     'alarma y 1 h más': ['0 0 100 0', '0 0 100 0', '0 0 100 0'],
     'tarda 45 a 120 min en agarrarlo': ['83 68 86 0', '82 68 86 0', '84 71 87 0'],
+    'usa poco el teléfono': ['0 0 100 0', '0 0 100 0', '0 0 100 0'],
+    'usa poco el teléfono y duerme 4 a 5 h': ['0 0 15 0', '0 0 18 0', '38 0 13 0'],
+    'igual, pero se acuesta 3 h más tarde': ['81 38 42 0', '76 29 35 0', '100 33 33 0'],
+    'se acuesta 3 h antes y duerme 4 a 5 h': ['0 0 0 79', '0 0 0 63', '0 0 0 0'],
+    'mira la hora a los 70 a 110 min y duerme 4 a 5 h': ['23 0 0 47', '21 0 0 45', '0 0 0 0'],
+    'duerme 5 a 6 h y de mañana usa poco el teléfono': ['26 0 38 0', '30 0 39 0', '28 0 37 0'],
+  });
+});
+
+// Las primeras noches, con lo dicho en el cuestionario (habitualDicho, en cuestionario.ts): justo y con una hora de error.
+const dicho = (corrida: number) => (T0: number) => ({ dormirse: T0 + corrida, despertar: T0 + corrida + 465, noches: 0 });
+it('las primeras noches, con los horarios del cuestionario', () => {
+  expect(tabla(dicho(0))).toEqual({
+    'noche normal': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
+    'noche de 4 a 5 h': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
+    'mira la hora, 1 a 3 min': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
+    'baño con pasos, 4 a 8 min': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
+    'baño con pasos a las 4 a 6 h': ['0 0 0 0', '3 0 0 0', '2 0 0 0'],
+    'despierta y usa 20 a 50 min': ['0 0 0 0', '0 0 0 0', '34 0 0 0'],
+    'insomnio, usa 70 a 110 min': ['0 0 0 0', '0 0 0 0', '34 0 0 0'],
+    'lo deja 2 h y usa 5 a 15 min en la cama': ['0 0 0 0', '0 0 0 0', '100 0 0 0'],
+    'lo deja 2 h y usa 25 a 55 min en la cama': ['0 0 0 0', '0 0 0 0', '25 0 0 0'],
+    'madruga, usa 5 a 15 min': ['100 0 0 0', '100 0 0 0', '100 0 0 0'],
+    'madruga, usa 25 a 50 min': ['100 0 0 0', '100 0 0 0', '0 0 0 0'],
+    'madruga con pasos': ['100 0 0 0', '100 0 0 0', '100 0 0 0'],
+    'madruga a las 3 a 4 h, usa 25 a 50 min': ['100 0 0 0', '100 0 0 0', '53 0 0 0'],
+    'alarma y 1 h más': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
+    'tarda 45 a 120 min en agarrarlo': ['83 0 0 0', '82 0 0 0', '84 0 0 0'],
+    'usa poco el teléfono': ['0 0 0 0', '0 0 0 0', '37 0 0 0'],
+    'usa poco el teléfono y duerme 4 a 5 h': ['0 0 0 0', '0 0 0 0', '49 0 0 0'],
+    'igual, pero se acuesta 3 h más tarde': ['81 0 0 0', '76 0 0 0', '100 0 0 0'],
+    'se acuesta 3 h antes y duerme 4 a 5 h': ['0 0 0 79', '0 0 0 63', '0 0 0 0'],
+    'mira la hora a los 70 a 110 min y duerme 4 a 5 h': ['23 0 0 47', '21 0 0 45', '0 0 0 0'],
+    'duerme 5 a 6 h y de mañana usa poco el teléfono': ['26 0 0 0', '21 0 0 0', '0 0 0 0'],
+  });
+});
+
+it('y con una hora de menos', () => {
+  expect(tabla(dicho(-60))).toEqual({
+    'noche normal': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
+    'noche de 4 a 5 h': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
+    'mira la hora, 1 a 3 min': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
+    'baño con pasos, 4 a 8 min': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
+    'baño con pasos a las 4 a 6 h': ['3 0 0 0', '4 0 0 0', '2 0 0 0'],
+    'despierta y usa 20 a 50 min': ['0 0 0 0', '0 0 0 0', '34 0 0 0'],
+    'insomnio, usa 70 a 110 min': ['0 0 0 0', '0 0 0 0', '34 0 0 0'],
+    'lo deja 2 h y usa 5 a 15 min en la cama': ['2 0 0 0', '4 0 0 0', '100 0 0 0'],
+    'lo deja 2 h y usa 25 a 55 min en la cama': ['0 0 0 0', '0 0 0 0', '25 0 0 0'],
+    'madruga, usa 5 a 15 min': ['100 0 0 0', '100 0 0 0', '100 0 0 0'],
+    'madruga, usa 25 a 50 min': ['82 0 0 0', '81 0 0 0', '0 0 0 0'],
+    'madruga con pasos': ['100 0 0 0', '100 0 0 0', '100 0 0 0'],
+    'madruga a las 3 a 4 h, usa 25 a 50 min': ['100 0 0 0', '100 0 0 0', '53 0 0 0'],
+    'alarma y 1 h más': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
+    'tarda 45 a 120 min en agarrarlo': ['83 0 0 0', '82 0 0 0', '84 0 0 0'],
+    'usa poco el teléfono': ['2 0 0 0', '1 0 0 0', '37 0 0 0'],
+    'usa poco el teléfono y duerme 4 a 5 h': ['2 0 0 0', '1 0 0 0', '49 0 0 0'],
+    'igual, pero se acuesta 3 h más tarde': ['96 0 0 0', '95 0 0 0', '100 0 0 0'],
+    'se acuesta 3 h antes y duerme 4 a 5 h': ['0 0 0 6', '0 0 0 4', '0 0 0 0'],
+    'mira la hora a los 70 a 110 min y duerme 4 a 5 h': ['1 0 0 1', '3 0 0 0', '0 0 0 0'],
+    'duerme 5 a 6 h y de mañana usa poco el teléfono': ['4 0 0 0', '5 0 0 0', '0 0 0 0'],
+  });
+});
+
+it('y con una hora de más', () => {
+  expect(tabla(dicho(60))).toEqual({
+    'noche normal': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
+    'noche de 4 a 5 h': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
+    'mira la hora, 1 a 3 min': ['1 0 0 0', '0 0 0 0', '0 0 0 0'],
+    'baño con pasos, 4 a 8 min': ['1 0 0 0', '0 0 0 0', '0 0 0 0'],
+    'baño con pasos a las 4 a 6 h': ['0 0 0 0', '3 0 0 0', '2 0 0 0'],
+    'despierta y usa 20 a 50 min': ['10 0 0 0', '0 0 0 0', '34 0 0 0'],
+    'insomnio, usa 70 a 110 min': ['0 0 0 0', '0 0 0 0', '34 0 0 0'],
+    'lo deja 2 h y usa 5 a 15 min en la cama': ['0 0 0 0', '0 0 0 0', '100 0 0 0'],
+    'lo deja 2 h y usa 25 a 55 min en la cama': ['0 0 0 0', '0 0 0 0', '25 0 0 0'],
+    'madruga, usa 5 a 15 min': ['100 0 0 0', '100 0 0 0', '100 0 0 0'],
+    'madruga, usa 25 a 50 min': ['71 0 0 0', '100 0 0 0', '0 0 0 0'],
+    'madruga con pasos': ['100 0 0 0', '100 0 0 0', '100 0 0 0'],
+    'madruga a las 3 a 4 h, usa 25 a 50 min': ['100 0 0 0', '100 0 0 0', '53 0 0 0'],
+    'alarma y 1 h más': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
+    'tarda 45 a 120 min en agarrarlo': ['83 0 0 0', '82 0 0 0', '84 0 0 0'],
+    'usa poco el teléfono': ['0 0 0 0', '0 0 0 0', '37 0 0 0'],
+    'usa poco el teléfono y duerme 4 a 5 h': ['0 0 0 0', '0 0 0 0', '49 0 0 0'],
+    'igual, pero se acuesta 3 h más tarde': ['46 0 0 0', '68 0 0 0', '100 0 0 0'],
+    'se acuesta 3 h antes y duerme 4 a 5 h': ['0 0 0 82', '0 0 0 63', '0 0 0 0'],
+    'mira la hora a los 70 a 110 min y duerme 4 a 5 h': ['44 0 0 55', '33 0 0 45', '0 0 0 0'],
+    'duerme 5 a 6 h y de mañana usa poco el teléfono': ['39 0 0 0', '21 0 0 0', '0 0 0 0'],
   });
 });
 
@@ -151,5 +257,11 @@ it('las primeras noches, sin historia', () => {
     'madruga a las 3 a 4 h, usa 25 a 50 min': ['16 0 0 84', '100 0 0 0', '53 0 0 0'],
     'alarma y 1 h más': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
     'tarda 45 a 120 min en agarrarlo': ['83 0 0 0', '82 0 0 0', '84 0 0 0'],
+    'usa poco el teléfono': ['0 0 0 0', '0 0 0 0', '37 0 0 0'],
+    'usa poco el teléfono y duerme 4 a 5 h': ['0 0 0 39', '0 0 0 0', '49 0 0 0'],
+    'igual, pero se acuesta 3 h más tarde': ['0 0 0 0', '68 0 0 0', '100 0 0 0'],
+    'se acuesta 3 h antes y duerme 4 a 5 h': ['0 0 0 82', '0 0 0 63', '0 0 0 0'],
+    'mira la hora a los 70 a 110 min y duerme 4 a 5 h': ['38 0 0 62', '33 0 0 45', '0 0 0 0'],
+    'duerme 5 a 6 h y de mañana usa poco el teléfono': ['40 0 0 0', '21 0 0 0', '0 0 0 0'],
   });
 });

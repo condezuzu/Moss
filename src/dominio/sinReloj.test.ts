@@ -113,6 +113,43 @@ describe('la noche sin reloj', () => {
     expect(e.despertares).toEqual([{ desde: min('2026-10-22 03:30'), hasta: min('2026-10-22 05:00') }]);
   });
 
+  it('sin un hueco de 5 horas, las 2 y las 4 se corren con tu hora: quien se duerme a las 21:30 y se levanta a la 1:40 tiene su noche', () => {
+    const TEMPRANO: Habitual = { dormirse: 210, despertar: 675, noches: 10 };
+    // De las 21:15 a la 1:40, y sigue con el teléfono hasta las 5: con las horas fijas no quedaba ninguna noche.
+    const seguido = Array.from({ length: 10 }, (_, k): Actividad => ({ desde: hora('2026-10-22 01:40') + k * 20 * 60_000, hasta: hora('2026-10-22 01:45') + k * 20 * 60_000, tipo: 'pasos' }));
+    const corta = [uso('2026-10-21 19:00', '2026-10-21 19:10'), uso('2026-10-21 20:30', '2026-10-21 21:15'), ...seguido];
+    expect(estimar(corta, TEMPRANO)!).toMatchObject({ dormirse: min('2026-10-21 21:30'), despertar: min('2026-10-22 01:40'), confianza: 'baja' });
+    expect(estimar(corta, SIEMPRE)).toBeNull();
+    // Despierto con el teléfono de 23:45 a la 1:00: la noche empieza a las 21:30, y ese rato se resta.
+    const desvelo = [uso('2026-10-21 19:00', '2026-10-21 19:10'), uso('2026-10-21 20:30', '2026-10-21 21:15'), uso('2026-10-21 23:45', '2026-10-22 01:00'), uso('2026-10-22 05:10', '2026-10-22 05:40')];
+    expect(estimar(desvelo, TEMPRANO)!).toMatchObject({ dormirse: min('2026-10-21 21:30'), despertar: min('2026-10-22 05:10'), despertares: [{ desde: min('2026-10-21 23:45'), hasta: min('2026-10-22 01:15') }] });
+  });
+
+  it('después de las 0 no se corren: quien se duerme a las 2:30 no pierde la noche por acostarse antes ni por mirar la hora', () => {
+    const TARDE: Habitual = { dormirse: 510, despertar: 975, noches: 10 };
+    const manana = (desde: string) => Array.from({ length: 18 }, (_, k): Actividad => ({ desde: hora(`2026-10-22 ${desde}`) + k * 20 * 60_000, hasta: hora(`2026-10-22 ${desde}`) + (k * 20 + 5) * 60_000, tipo: 'pasos' }));
+    // Un vuelo: se durmió a las 23:50 y se levantó a las 4:05.
+    expect(estimar([uso('2026-10-21 20:00', '2026-10-21 20:30'), uso('2026-10-21 23:00', '2026-10-21 23:35'), ...manana('04:05')], TARDE)!)
+      .toMatchObject({ dormirse: min('2026-10-21 23:50'), despertar: min('2026-10-22 04:05') });
+    // Miró la hora a las 3:40, ya dormido.
+    expect(estimar([uso('2026-10-21 23:00', '2026-10-21 23:30'), uso('2026-10-22 01:20', '2026-10-22 01:55'), uso('2026-10-22 03:40', '2026-10-22 03:42', 'movimiento'), ...manana('06:40')], TARDE)!)
+      .toMatchObject({ dormirse: min('2026-10-22 02:10'), despertar: min('2026-10-22 06:40'), interrupciones: 1 });
+  });
+
+  it('lo dicho en el cuestionario (sin noches) no atrasa la mañana ni la hora de dormirte, y no mueve la confianza ni el rango', () => {
+    const DICHO: Habitual = { dormirse: 480, despertar: 960, noches: 0 };
+    // Dice que se despierta a las 10, se levanta a las 7 y deja el teléfono: la noche termina a las 7.
+    const levantado = [uso('2026-10-21 23:00', '2026-10-21 23:40'), uso('2026-10-22 01:10', '2026-10-22 01:45'), uso('2026-10-22 07:00', '2026-10-22 07:06'), uso('2026-10-22 08:00', '2026-10-22 08:05'), uso('2026-10-22 09:10', '2026-10-22 09:30')];
+    expect(estimar(levantado, DICHO)!).toMatchObject({ dormirse: min('2026-10-22 02:00'), despertar: min('2026-10-22 07:00'), despertares: [] });
+    // Dice que se duerme a la 1:30, esa noche se durmió a las 0:00 y miró la hora a las 2:10: es un despertar.
+    expect(estimar([uso('2026-10-21 23:00', '2026-10-21 23:45'), uso('2026-10-22 02:10', '2026-10-22 02:12', 'movimiento'), uso('2026-10-22 07:45', '2026-10-22 08:30')], { dormirse: 450, despertar: 900, noches: 0 })!)
+      .toMatchObject({ dormirse: min('2026-10-22 00:00'), despertar: min('2026-10-22 07:45'), interrupciones: 1 });
+    // Una noche normal, dicha más tarde de lo que fue: las mismas horas, la misma confianza y el mismo rango que sin decir nada.
+    const sin = estimar(dia('23:30', '07:45'), null)!;
+    const con = estimar(dia('23:30', '07:45'), { dormirse: 480, despertar: 900, noches: 0 })!;
+    expect(con).toEqual(sin);
+  });
+
   it('un Atajo: la alarma dice cuándo te despertaste, y la confianza sube', () => {
     const sin = estimar(dia('23:30', '07:30'))!;
     const e = estimar(dia('23:30', '07:30'), SIEMPRE, { anclas: [{ en: hora('2026-10-22 07:20'), que: 'despertar' }] })!;

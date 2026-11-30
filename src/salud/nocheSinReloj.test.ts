@@ -6,6 +6,7 @@ import type { Constelacion } from '../datos/catalogo';
 import datos from '../datos/constelaciones.json';
 import type { Movimiento, Senal } from '../dominio/sinReloj';
 import { armarNoches, type Fuente, type NochePropia } from '../dominio/sueno';
+import { DE_FABRICA, paraGuardar } from '../secciones/entrada/respuestas';
 import { estimarAnoche, nocheDeAhora, nocheDeLaManana, rehacerLasNoches } from './nocheSinReloj';
 
 // Sin el módulo de los Atajos: la noche sale de cuándo se usó Moss, del movimiento de mentira y de los Atajos de mentira.
@@ -44,6 +45,31 @@ describe('la noche de anoche, sin reloj', () => {
     // Todo el rato quieto menos el margen de 15 minutos: de 23:25 a 4:50.
     expect([hora?.dormirse, hora?.despertar]).toEqual([iso(21, 23, 25), iso(22, 4, 50)]);
     expect(a.estado().noches.has('2026-10-21')).toBe(false);
+  });
+
+  it('las primeras noches usan los horarios del cuestionario: mirar la hora a las 23:50 no le corta la noche a quien se acuesta a las 21', async () => {
+    const noche = async (conRespuestas: boolean) => {
+      mockMovimiento = [];
+      let instante = el(21, 20);
+      const a = almacenCon(() => instante);
+      await a.iniciar();
+      if (conRespuestas) {
+        const r = { ...DE_FABRICA, sexo: 'm' as const, sueno: { acostarse: 21 * 60, despertar: 5 * 60 + 30, finDeSemana: 'igual' as const } };
+        const { c, nuevo } = paraGuardar(r, a.estado().hoy, []);
+        a.responderCuestionario(c, 'manual', nuevo);
+      }
+      for (const [d, h, m] of [[21, 20, 50], [21, 23, 50], [22, 5, 30]]) {
+        a.anotarUso('abrir', el(d, h, m).getTime());
+        a.anotarUso('cerrar', el(d, h, m + 2).getTime());
+      }
+      instante = el(22, 7);
+      a.revisarDia();
+      await estimarAnoche(a, instante);
+      return a.estado().noches.get('2026-10-22')?.hora;
+    };
+    // Sin saber nada, antes de la 1:30 mirar el teléfono es lo último del día.
+    expect((await noche(false))?.dormirse).toBe(iso(22, 0, 7));
+    expect(await noche(true)).toMatchObject({ dormirse: iso(21, 21, 7), despertar: iso(22, 5, 30), estimada: { despertares: [{ desde: iso(21, 23, 50), hasta: iso(21, 23, 57) }] } });
   });
 
   it('la pregunta de la mañana es de la noche más nueva: con el corte a las 6, a las 5:10 la de hoy, como el widget', () => {

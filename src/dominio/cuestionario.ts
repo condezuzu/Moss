@@ -7,9 +7,10 @@
 import type { Entreno } from './alrededorDelEntreno';
 import type { Comida } from './comidas';
 import { MET_DE_LA_SESION, MET_EN_REPOSO } from './entrenamiento';
-import { SEMANA, sumarDias, type ClaveDia, type DiaSemana } from './fechas';
+import { diaDeLaSemana, SEMANA, sumarDias, type ClaveDia, type DiaSemana } from './fechas';
 import { ajusteDiario, estiloPermitido, gastoBasal, KCAL_POR_KG, macrosConProteina, MAYORIA_DE_EDAD, NIVELES, pesoMinimoSano, pisoDe, RANGOS_DEL_CUESTIONARIO, RITMOS, ritmoPermitido, type Actividad, type Eleccion, type Estilo, type Macros, type Objetivo, type Ritmo, type Sexo } from './metas';
 import { bordeDe, LLEGASTE_KG, SEMANAS_DE_MANTENIMIENTO } from './progreso';
+import type { Habitual } from './sinReloj';
 
 const aDiez = (n: number) => Math.round(n / 10) * 10;
 const limitar = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -445,6 +446,33 @@ export function proteinaDelNivel(r: PersonaDelCuestionario & { objetivo: Objetiv
 export type Horarios = Record<Exclude<Comida, 'snack'>, number | null>;
 /** A qué hora se despierta y se acuesta (minutos del reloj) y si el fin de semana es igual o más tarde. */
 export type SuenoDicho = { despertar: number; acostarse: number; finDeSemana: 'igual' | 'tarde' };
+/** Lo que trae la pregunta sin tocarla: no dice nada de la persona. */
+export const SUENO_DE_FABRICA: SuenoDicho = { despertar: 7 * 60, acostarse: 23 * 60, finDeSemana: 'igual' };
+/**
+ * De lo dicho a lo de siempre, en minutos: de acostarse a dormirse, media hora; con «más tarde», una hora más el sábado y
+ * el domingo; y entre dormirse y despertarse, de 4 a 14 horas. La estimación aguanta alrededor de una hora de error en la
+ * hora de dormirse (la simulación del 30/11/2026), y acostarse suele ser antes de dormirse: son convenciones.
+ */
+const DICHO = { hastaDormirte: 30, finDeSemana: 60, minimo: 240, maximo: 840 };
+/**
+ * Lo de siempre que dijiste en el cuestionario, para estimar las primeras noches (habitualDe, en sinReloj.ts, pide tres):
+ * sin eso, la regla usaba las mismas horas para todos, y a quien se duerme a las 21:30 mirar la hora a medianoche le
+ * cortaba la noche. Con `noches` en 0, estimarNoche sabe que son horas dichas: solo pueden adelantar las suyas (y
+ * correr dónde busca la noche sin ventana), y no mueven la confianza ni el rango. Si
+ * las horas vinieron de Salud (sin el fin de semana), ya son las de dormirse. null si quedó la respuesta de fábrica o las
+ * horas no pueden ser.
+ */
+export function habitualDicho(s: RespuestasGuardadas['sueno'], clave: ClaveDia): Habitual | null {
+  if (!s) return null;
+  const deSalud = s.finDeSemana === null;
+  if (!deSalud && s.despertar === SUENO_DE_FABRICA.despertar && s.acostarse === SUENO_DE_FABRICA.acostarse) return null;
+  const desdeLas18 = (minutos: number) => (minutos + 6 * 60) % (24 * 60);
+  const corre = s.finDeSemana === 'tarde' && [6, 0].includes(diaDeLaSemana(clave)) ? DICHO.finDeSemana : 0;
+  const dormirse = desdeLas18(s.acostarse) + (deSalud ? 0 : DICHO.hastaDormirte) + corre;
+  const despertar = desdeLas18(s.despertar) + corre;
+  const dura = despertar - dormirse;
+  return dura >= DICHO.minimo && dura <= DICHO.maximo ? { dormirse, despertar, noches: 0 } : null;
+}
 /** Con estas noches en Salud, el sueño ya se sabe y no se pregunta. */
 export const NOCHES_PARA_NO_PREGUNTAR = 3;
 
