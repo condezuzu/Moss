@@ -255,3 +255,111 @@ los números con coma; las migraciones de SQLite y las piezas de cada tabla que 
 paginación; la conversión desde las 18 en todo Sueño, Inicio, Perfil, el widget y los avisos; el último día del
 regalo y su aviso; el reembolso y la compra pendiente; las claves de las listas; y que no quede texto en español
 armado en el código fuera de `src/textos`.
+
+# El recorrido de usuario nuevo (30/11/2026)
+
+Lo pediste el 30/11: «Fíjate que los nuevos usuarios no se les encuentre nada bugueado… que les aparezca todo el texto,
+todas las animaciones… y fíjate con cualquier tamaño de teléfono». Tres agentes, sin tocar el repo: la entrada hasta el
+pago, el primer día en cada sección (los dos en la app web, con el pago prendido como en producción, de 320×568 a
+440×956, en español e inglés) y el código que la web no muestra. Nada se probó en un iPhone.
+
+**Cómo leerlo.** «Verificado» es que además lo comprobé yo en el código; «reproducido», que lo reprodujo un agente en la
+web (en el iPhone es seguro por el código, salvo que diga otra cosa); «leído», que sale solo del código. **Estado: nada
+arreglado, espera tu sí.**
+
+## La primera apertura no usa las actualizaciones por aire (verificado)
+
+`app.json` no define `fallbackToCacheTimeout`, así que vale 0: Moss arranca con lo que trae la build y baja la OTA
+aparte (`AppLoaderTask.swift`). `src/lib/actualizaciones.ts` la aplica si llega antes de 6 segundos, cuando Moss va al
+fondo o en el próximo arranque. La build de la tienda (la 8) es del 21/11: **quien instala hoy puede hacer toda la
+entrada y el pago sin los arreglos posteriores.** Por ejemplo, en esa build «Empezar» queda apagado si falta el precio
+del plan elegido y hay conexión (`Premium.tsx:358` de `0ac2fd7`). **Se arregla solo con una build nueva.** La 10
+(1.1.1), sin mandar, es del 26/11 y tampoco los tiene todos. La lista de abajo va por aire, pero para esa primera
+sesión también necesita la build.
+
+## U1: lo más serio
+
+1. **Con Reducir movimiento, el cielo queda negro** (verificado; lo encontraron dos agentes): en la primera frase, hasta
+   tocar la estrella, y en Hábitos al elegir los primeros hábitos o crear uno. El cuadro se duerme antes de marcar que
+   el fondo está listo, y `avivar()` no hace nada con Reducir movimiento (`Cielo.tsx:412`, `escena.ts:380`). Arreglo: no
+   dormirse hasta que el fondo esté listo; uno de los agentes lo probó en el navegador.
+2. **Con diálisis, la meta que se ve no es la que se guarda** (verificado): se ven 2.400 kcal y se guardan 2.520,
+   después de decir «Moss no calcula tus metas». El resultado usa `metaDeAhora` y al guardar va `meta: null`
+   (`respuestas.ts:227` y `:351`, `almacen.ts:1308`). Por el código, también embarazada antes de los 18 (no probado).
+   Qué mostrar en vez de los números es decisión tuya (abajo).
+3. **Con un cuidado marcado, Progreso contradice a Cuidados** (el keto, verificado; lo demás, reproducido): deja elegir
+   keto aunque diga «Sin keto» (`Progreso.tsx:540`); el control sale «En curso» con embarazo, donde está en pausa, y con
+   diálisis (`persona.ts:178`); invita a medir la grasa con embarazo y con un trastorno de la alimentación
+   (`Progreso.tsx:310` y `:440`); y, con un trastorno de la alimentación, la pantalla Metas muestra los números ocultos
+   (`:518`).
+4. **En la introducción, el texto se encima con el dibujo** (verificado en las capturas a 320): a 320 de ancho, con la
+   letra normal, «Comida de verdad» y «Comida y sueño, juntos» (y apenas «Tu sueño, también» en 320×568). Con un paso
+   más de letra, «juntos» también a 375 y, en inglés, a 393. El dibujo va a una parte fija del alto, sin mirar cuánto
+   ocupa el encabezado (`INTRO` en `guion.ts:288`). Arreglo: medir el encabezado y usar ese valor también en el camino
+   de la estrella. En 320×568 «juntos» además necesita el encabezado más chico y una línea menos.
+5. **Con la letra muy grande de accesibilidad hay pantallas sin salida** (posiciones medidas; salir de «Tienes 7 días
+   gratis» cerrando Moss, leído): ahí, recién pagado, «Seguir» queda fuera y no se desliza (`Premium.tsx:465`); tampoco
+   se llega a los botones de cuidados (`Preguntas.tsx:520`), a Restaurar y los enlaces del pago (`Premium.tsx:410`), ni
+   al «+» de la duración en «¿Cuándo entrenas?» (`Preguntas.tsx:729`).
+6. **«Conectar Salud», en Sueño, no hace nada si ya se pidió en la entrada** (verificado en el código; que iOS no
+   repita su hoja, sin ver en un iPhone; `LaNoche.tsx:353`). Arreglo: si ya se pidió, decirlo y abrir Salud, como Perfil.
+7. **La actualización que llega rápido recarga con una pantalla blanca y una ruedita azul** (leído en expo-updates), y
+   otra ya bajada puede recargar Moss si sales mientras pagas (`actualizaciones.ts:34` y `:46`). Arreglo: fondo del color
+   de Moss, sin la ruedita, y no recargar durante la entrada ni el pago.
+
+## U2: se nota en algunos casos
+
+8. Al elegir una fecha para la meta, «Viable» y el ritmo se salen de la pantalla: a 320, y a 375 con la letra más grande
+   (reproducido; `Preguntas.tsx:899`).
+9. Femenino › Embarazo › volver y elegir Masculino deja el embarazo marcado sin que se vea. La cuenta lo ignora, pero
+   saltea la pregunta de la grasa (reproducido; que se guarde al terminar, leído; `Preguntas.tsx:318`,
+   `respuestas.ts:157`).
+10. Dos toques rápidos en «Seguir» saltean una pregunta (reproducido en la web; en el iPhone es probable con Reducir
+    movimiento; `Entrada.tsx:311`).
+11. El deslizador del peso meta recibe NaN si hay un solo valor posible, y en libras el rango puede quedar al revés
+    (reproducido; qué hace el NaN en iOS, sin saber; el rango al revés, con un script; `piezas.tsx:38`,
+    `Preguntas.tsx:166`).
+12. «Usar el iPhone», en Sueño, dice «Listo» aunque se niegue el permiso (verificado en el código; `LaNoche.tsx:375`).
+13. Con la cuenta sin contestar, el final de la entrada parece colgado hasta 8 segundos (leído; `Entrada.tsx:366`).
+14. **En inglés, lo básico sale muy abajo al buscar comida:** con «rice», el arroz blanco cocido es el 15.º; parecido
+    con «milk», «bread», «cheese» y «chicken» (reproducido con la base real). Los ejemplos revisados solo tienen alias
+    en español: hay que sumarlos en inglés (cambia el formato de `genericos.txt` y la base).
+15. Dos avisos de Hábitos se cortan en todos los iPhone (medido; `comunes.tsx:132`).
+16. «Afternoon snack» sale cortado en las sugerencias a 375, y «Almuerzo» queda en «A…» a 320 (reproducido;
+    `Comida.tsx:803`).
+17. El globito «Toca una estrella…» tapa parte de Tu universo (reproducido; `Interfaz.tsx:236`).
+
+## U3: pantallas de 320 de ancho y letra grande
+
+18. A 320: «A qué hora», en Perfil › Entrenamiento, con una letra por renglón (`Perfil.tsx:813`); el domingo, cortado en
+    las filas de días (`tarjetas.tsx:244`), y la fila de «¿Cuándo entrenas?» pasa el margen (`piezas.tsx:364`); las
+    opciones «0 …», «15 …» del margen para dormirte (`tarjetas.tsx:137`); palabras partidas en Perfil y, con Ascent
+    instalada, en Progreso; los nombres del ritmo que se pisan (`Regla.tsx:126`); «Con Ascent» fuera de la pantalla; las
+    horas largas sobre el arco, los vitales cortados y las horas pegadas del horario, en Sueño; «Carbo…» en Todo lo de
+    hoy; «CARBOHIDRATOS» casi ilegible en «juntos» y el pago, probablemente cortado en Inicio y Comida; el chip del
+    trastorno de la alimentación (probable en el iPhone); y la estrella que toca una letra en «Tus datos son tuyos».
+19. Con la letra grande (XXL o XXXL): «Tu suscripció/n» en Perfil y el peso cortado, «Progres/o» con Ascent instalada, y
+    «0 L» pegado al borde en el «+» (visto en capturas).
+20. En el error de la cuenta, el botón de Apple sube de golpe (reproducido con la web modificada; `Entrada.tsx:778`). Con
+    precios muy largos, a 320, el texto pisa la línea de los días. Los nombres de los hábitos de comida pisan el borde de
+    su aro (probable en el iPhone; `plano.ts`). Una receta de un ingrediente dice «sus 1 ingredientes» (leído).
+
+## Para decidir
+
+- **La build nueva**, con todo esto adentro, para la primera apertura. Pide tu sesión de Apple.
+- **Diálisis, y embarazada antes de los 18:** qué mostrar al final. Propuesta: sin números, con «pon a mano las metas de
+  tu equipo»; va a la galería primero.
+- **Embarazada:** el resultado dice «Mantener tus 74,5 kg».
+- **Trastorno de la alimentación:** el resultado muestra las calorías en grande (se ocultan después, D9), e Inicio
+  sigue ofreciendo «Anotar mi peso» aunque Cuidados diga que Moss deja de pedirlo. Falta definir también «A mano», en
+  Metas.
+- **La hora en inglés:** Moss usa siempre 24 horas, también en EE. UU.
+
+## Lo que está bien
+
+Los textos (3.654 claves: sin claves ni parámetros que falten en lo que se pudo comprobar, sin voseo ni idiomas
+mezclados), los 24 cortes a mitad de la entrada que retoman bien, los toques rápidos en el pago (una sola pantalla) y en
+las secciones, la primera comida, los primeros hábitos, 20.000 respuestas al azar sin NaN en las cuentas (el de la 11
+está en el deslizador) y, desde 375 de ancho con la letra normal, las seis secciones, sin nada tapado ni fuera de la
+pantalla. No se pudo probar lo que pide un iPhone: Apple, Salud, la compra, VoiceOver, el teclado, los permisos, los
+widgets ni el rendimiento.

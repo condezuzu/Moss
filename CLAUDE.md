@@ -199,7 +199,7 @@ Desde el 27/11, cada propuesta nueva va en su archivo, `galeria/src/propuestas/N
 `Galeria.propuesta`, al final de `galeria.js`: título, una frase, sus vistas y «Más estados» plegado), y su escenario
 en `herramientas/escenarios/nombre.mjs`, que se corre por su nombre como los de arriba: `donde-vive-ascent`,
 `ascent-portada`, `ascent-cuerpo`, `ascent-en-progreso`, `por-que-no-mejoro`, `base-con-dibujos`, `por-que-en-ascent`,
-`avisos-y-plan`, `despertares`, `codigo-en-el-pago`, `al-abrir`, `decir-mejor` y `pago-sin-precios`. Para armar y capturar en
+`avisos-y-plan`, `despertares`, `madrugar`, `codigo-en-el-pago`, `al-abrir`, `decir-mejor` y `pago-sin-precios`. Para armar y capturar en
 paralelo sin pisarse, `GALERIA_SALIDA=<carpeta>` en `construir.mjs` y `servir.mjs`, `PORT=<puerto>` en `servir.mjs` y
 `GALERIA_URL` en `capturar-galeria.mjs`.
 
@@ -238,7 +238,7 @@ mirar una animación cuadro a cuadro está la cámara lenta
 | [spec/catalogo.md](spec/catalogo.md) | el catálogo por cantidad de estrellas, fuentes y licencias |
 | [spec/fluidez.md](spec/fluidez.md) | que ande fluido en un iPhone viejo: la revisión del dibujo de la app del 5/11/2026, lo que se arregló y lo que falta, del más al menos importante |
 | [spec/detalles.md](spec/detalles.md) | los detalles de app profesional (6/11/2026): la búsqueda de bugs por áreas, el teclado (deslizar para bajarlo, «Listo» en los de números), lo que se arregló, lo que está en la galería para aprobar, lo que decidís vos y lo que va en la próxima build |
-| [spec/bugs.md](spec/bugs.md) | la búsqueda de bugs del 23/11/2026: 34 hallazgos por gravedad, en tres tandas (lo que más se nota, la sincronización y lo chico), lo que se verificó y lo que es para decidir |
+| [spec/bugs.md](spec/bugs.md) | la búsqueda de bugs del 23/11/2026: 34 hallazgos por gravedad, en tres tandas (lo que más se nota, la sincronización y lo chico), lo que se verificó y lo que es para decidir; y, al final, el recorrido de usuario nuevo del 30/11/2026, sin arreglar |
 | [spec/lo-que-te-toca.md](spec/lo-que-te-toca.md) | lo que hace el dueño y no Claude: aprobar en la galería, las decisiones abiertas, los pasos cuando Apple aprueba, la próxima build, App Store Connect, Ascent y lo del iPhone (al 5/11/2026; se actualiza al cerrar cada tanda) |
 
 ## Dónde está cada cosa

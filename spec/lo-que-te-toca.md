@@ -3,7 +3,7 @@
 Todo lo que no puedo hacer yo: aprobar, decidir, entrar con tus cuentas, tocar el iPhone y lo de Ascent.
 Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar hecho: no lo puedo ver desde acá.
 
-Galería (versión 66): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
+Galería (versión 67): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
 
 ## La tanda del 27 y 28/11/2026
 
@@ -20,7 +20,7 @@ aplicadas con tu sí:
 
 **Te toca:**
 - Cerrar y abrir Moss dos veces para que tome la OTA.
-- Aprobar en la galería 66 las propuestas nuevas: dónde vive Ascent (¿selector o un solo scroll?, ¿Perfil como botón
+- Aprobar en la galería las propuestas nuevas del 27 y 28/11 (siguen en la 67): dónde vive Ascent (¿selector o un solo scroll?, ¿Perfil como botón
   arriba de Inicio?, ¿«Fuerza», «Ascent» o «Gimnasio»?), Ascent A, B y C, «¿Por qué no estás mejorando?», «En qué se
   basa Moss» con dibujos, «¿Por qué?» dentro de Ascent, los avisos a la vista y tu plan de sueño, «¿Tienes un código?»,
   la animación al abrir (elegí una de tres), decir lo que comí y el pago mientras cargan los precios.
@@ -47,15 +47,30 @@ Por aire en `production` y `preview`, con la migración 0023 aplicada con tu sí
   «Dejaste el teléfono a las…» y «agarraste». Sin «Te levantaste y caminaste un poco»: el despertar guardado no dice si
   diste pasos. «No tocaste el teléfono en toda la noche» sale solo desde la noche del 29/11. Mirala en el iPhone: el
   brillo del corte y el hilo durazno solo se vieron en la web.
-- **La noche de 2 h 04 sigue sin resolver (30/11).** Dice «Estimada», así que no es del anillo. Pero ninguna de las 32
-  noches de tu cuenta (del 28/10 al 30/11, también las borradas) dura menos de 4 horas, y con la cuenta de la app el
-  miércoles 18 da 5 h 46 y el 25, 9 h 38. Esa noche cumple los controles de la base, así que no la habría rechazado. No se
-  pudo reproducir y no se sabe la causa. **Te toca:** decir el número de día de esa fila y, al abrir esa noche en Sueño,
-  de qué hora a qué hora dice «Dormiste».
-- **El sábado 28:** Moss ahora lo estima de 00:49 a 08:27, sin despertares (antes, de 01:07 a 05:37). Si dormiste
-  4 h 30, quedó mal: corregilo con «Cambiar la hora» y avisá.
 - Para decidir (lo encontró el revisor): cambiar el margen de ida y vuelta (de 15 a 60 y de nuevo a 15) puede perder
   un despertar cerca de la mañana; el hábito «Dormir» y lo que va a Ascent siguen sin contar las noches poco seguras.
+
+### El 30/11/2026: el sueño y el recorrido de usuario nuevo
+
+Pediste dejar el pasado y que a quien entra ahora le funcione bien. Aprobaste el plan del sueño:
+- **Paso 1, por aire en `production` y `preview`** (commit cba05de): si un uso del teléfono a la madrugada puede haber
+  sido levantarte, la noche no queda con confianza alta y Moss pregunta. Corrige lo que empeoré el 28/11. Quien va al
+  baño con el teléfono pasadas las 4 horas dormidas va a ver la pregunta más seguido.
+- **Paso 2, en la galería 67, sin programar en la app:** «¿Te volviste a dormir?». **Te toca:** aprobarla. Hasta que
+  contestas, la noche sigue entera.
+- **Pasos 3 y 4, programados y revisados, sin publicar:** salen con el paso 2. Las primeras noches usan los horarios
+  del cuestionario, que solo pueden adelantar las horas (a quien se acuesta tarde no le cambian), y quien se duerme
+  antes de las 0:00 ya no pierde sus noches cortas. Dos casos empeoran, y en los dos pregunta (spec/sueno.md).
+- **Paso 5, hecho:** la simulación queda como test fijo (`sinReloj.simulacion.test.ts`).
+- **El recorrido de usuario nuevo** (spec/bugs.md, al final): 20 puntos en tres tandas, sin arreglar.
+
+**Te toca:**
+- **Decidir la build nueva.** Quien instala abre por primera vez el código de la build de la tienda (21/11), sin las
+  actualizaciones por aire. La 10 (26/11) tampoco tiene todo: haría falta una nueva, con tu sesión de Apple.
+- Dar el sí a los arreglos del recorrido. **No salir con otra OTA antes de aprobar el paso 2 sin avisar:** en la rama ya
+  están los pasos 3 y 4.
+- Decidir: qué mostrar con diálisis (propuesta: sin números), el texto del resultado en el embarazo, los números y el
+  peso con un trastorno de la alimentación, y la hora de 12 horas en inglés.
 
 ## 0. El lanzamiento y la 1.1 (desde el 14/11/2026): dónde quedé
 
