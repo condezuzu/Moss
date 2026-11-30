@@ -1,9 +1,9 @@
-# Lo que te toca a vos (al 28/11/2026)
+# Lo que te toca a vos (al 30/11/2026)
 
 Todo lo que no puedo hacer yo: aprobar, decidir, entrar con tus cuentas, tocar el iPhone y lo de Ascent.
 Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar hecho: no lo puedo ver desde acá.
 
-Galería (versión 65): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
+Galería (versión 66): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
 
 ## La tanda del 27 y 28/11/2026
 
@@ -20,7 +20,7 @@ aplicadas con tu sí:
 
 **Te toca:**
 - Cerrar y abrir Moss dos veces para que tome la OTA.
-- Aprobar en la galería 65 las propuestas nuevas: dónde vive Ascent (¿selector o un solo scroll?, ¿Perfil como botón
+- Aprobar en la galería 66 las propuestas nuevas: dónde vive Ascent (¿selector o un solo scroll?, ¿Perfil como botón
   arriba de Inicio?, ¿«Fuerza», «Ascent» o «Gimnasio»?), Ascent A, B y C, «¿Por qué no estás mejorando?», «En qué se
   basa Moss» con dibujos, «¿Por qué?» dentro de Ascent, los avisos a la vista y tu plan de sueño, «¿Tienes un código?»,
   la animación al abrir (elegí una de tres), decir lo que comí y el pago mientras cargan los precios.
@@ -47,6 +47,13 @@ Por aire en `production` y `preview`, con la migración 0023 aplicada con tu sí
   «Dejaste el teléfono a las…» y «agarraste». Sin «Te levantaste y caminaste un poco»: el despertar guardado no dice si
   diste pasos. «No tocaste el teléfono en toda la noche» sale solo desde la noche del 29/11. Mirala en el iPhone: el
   brillo del corte y el hilo durazno solo se vieron en la web.
+- **La noche de 2 h 04 sigue sin resolver (30/11).** No salió de la estimación del teléfono: ninguna noche estimada de
+  tu cuenta, del 17 al 30, mide eso (la del miércoles 25 va de 00:43 a 10:21). Las de un aparato no suben a la cuenta y
+  les ganan a las de Moss, así que lo más probable es una noche incompleta de tu anillo. **Te toca:** en Sueño › Deuda ›
+  «Más», ver si el miércoles dice «Medida» o «Estimada». Si dice «Medida», decidir si Moss deja de usar una noche de un
+  aparato que parece cortada (`pareceIncompleta`) cuando la del teléfono es mucho más larga.
+- **El sábado 28:** Moss ahora lo estima de 00:49 a 08:27, sin despertares (antes, de 01:07 a 05:37). Si dormiste
+  4 h 30, quedó mal: corregilo con «Cambiar la hora» y avisá.
 - Para decidir (lo encontró el revisor): cambiar el margen de ida y vuelta (de 15 a 60 y de nuevo a 15) puede perder
   un despertar cerca de la mañana; el hábito «Dormir» y lo que va a Ascent siguen sin contar las noches poco seguras.
 

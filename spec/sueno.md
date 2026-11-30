@@ -499,7 +499,9 @@ Rise, en [`estudio/rise.md`](estudio/rise.md); y la evidencia, en
     Los toques con menos de tu margen más media hora quietos entre ellos son el
     mismo despertar. Hasta el 28/11 solo se toleraba un toque de 20 minutos con 45
     quietos antes y después, y no se restaba nada; el resto cortaba la noche y, sin
-    un hueco de 5 horas, quedaba otro pedazo (una noche dio 2 h 04).
+    un hueco de 5 horas, quedaba otro pedazo. (La noche de 2 h 04 que lo disparó no
+    salió de acá: el 30/11 se vio que ninguna estimada de esa cuenta mide eso. Lo
+    más probable es una noche incompleta de un aparato, sin confirmar.)
   - **Cuándo es un despertar y no lo último del día:** desde una hora después de tu
     hora de siempre de dormirte (sin historia, desde la 1:30) y a hora y media o
     más de haber dejado el teléfono. Antes de eso, mirarlo es lo último del día: si

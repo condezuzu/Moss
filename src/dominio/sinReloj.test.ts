@@ -396,7 +396,8 @@ describe('la noche sin reloj', () => {
       expect(dormido(e)).toBe(7 * 60 + 45 - 10 - 35);
     });
 
-    it('el caso del 28/11 (dio 2 h 04): se durmió cerca de la 1, agarró el teléfono a las 3 un rato, lo dejó y se despertó a las 9 y algo', () => {
+    // Armado a mano para dar 2 h 04 con la regla de antes: la noche real de ese día no salió de la estimación (30/11).
+    it('un caso que con la regla de antes daba 2 h 04: se durmió cerca de la 1, agarró el teléfono a las 3 un rato, lo dejó y se despertó a las 9 y algo', () => {
       const suyo: Habitual = { dormirse: min('2026-10-22 01:00'), despertar: min('2026-10-22 09:00'), noches: 10 };
       const antes = [uso('2026-10-21 12:30', '2026-10-21 13:10'), uso('2026-10-21 18:40', '2026-10-21 19:20'), uso('2026-10-21 21:00', '2026-10-21 21:20', 'moss'), mov('2026-10-22 00:40', '2026-10-22 00:58')];
       const despues = [uso('2026-10-22 09:12', '2026-10-22 09:20'), uso('2026-10-22 09:40', '2026-10-22 10:30')];
