@@ -578,6 +578,27 @@ Rise, en [`estudio/rise.md`](estudio/rise.md); y la evidencia, en
     −0,3; dura dos horas más o menos, −0,1) **baja la confianza hasta media, nunca
     a baja**: Moss pregunta, pero la noche cuenta. Antes, las largas eran las que
     más quedaban fuera de la deuda.
+  - **Un despertar que puede ser haber madrugado** (30/11/2026, `MADRUGAR`): a 4
+    horas o más de dormirte, un uso de más de 6 minutos, en el que te levantaste o en
+    el que dijiste «Me desperté», que empieza una hora o más antes de que termine la
+    noche. El teléfono quieto
+    después se ve igual si volviste a dormirte o no, y la noche puede quedar unas 2
+    horas de más. **Las horas no cambian, pero la confianza no es alta** (0,6 como
+    mucho), así Moss pregunta a la mañana. Si el final lo dice un ancla (la alarma,
+    «Me desperté»), no: ahí solo se podría preguntar la hora de dormirte. El costo:
+    ir al baño con el teléfono pasadas esas 4 horas también pregunta, y a quien va
+    todas las noches a esa hora le pregunta casi todas las mañanas.
+  - **La simulación** (`src/dominio/sinReloj.simulacion.test.ts`) pasa noches
+    inventadas, con un sueño verdadero conocido, por la regla, y deja fijo cuántas
+    quedan mal y cuántas quedan mal y con confianza alta. Así un cambio no empeora un
+    caso sin que se note: el del 28/11 llevó «madruga y usa el teléfono 25 a 50
+    minutos», con historia, de 42–47 % de noches con más de 1 hora de error a 100 %, y
+    de ninguna mal con confianza alta a 94–98 %. Con `MADRUGAR`, las de confianza alta
+    vuelven a 0 % (con usos de 5 a 15 minutos, a 8–10 %: los de menos de 6 no se
+    distinguen de un toque); las horas siguen mal. Dice dónde falla la regla, no
+    cuántas veces pasa en la vida real. Lo que queda sin aviso: madrugar a menos de 4
+    horas de dormirte, madrugar y apagar la alarma más tarde, y tardar 45 a 120
+    minutos en agarrar el teléfono al despertarte.
   - Las cuentas están en `src/dominio/sinReloj.ts`, con sus tests, que incluyen los
     casos de la auditoría.
 - **Las siestas** no se estiman.

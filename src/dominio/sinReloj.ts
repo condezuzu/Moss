@@ -112,6 +112,17 @@ const TOQUE = { largo: 5, margen: 5 };
  * pasados a minutos desde las 18 a veces dan 5,0000000000001.
  */
 export const margenDelDespertar = (usado: number, margen: number) => (usado <= TOQUE.largo + 1e-3 ? Math.min(TOQUE.margen, margen) : margen);
+/**
+ * Despertarse del todo muy temprano, usar el teléfono y dejarlo un par de horas se ve igual que un despertar: el teléfono
+ * no distingue si volviste a dormirte, y la noche puede quedar unas 2 horas de más. Las horas no cambian, pero no se
+ * dan por seguras, así se pregunta a la mañana (en la simulación del 30/11/2026, con la regla del 28/11 esas noches
+ * quedaban mal y con confianza alta: sinReloj.simulacion.test.ts). Es dudoso un uso a `desde` minutos o más de haberte
+ * dormido y a `enJuego` o más de que termine la noche (lo que mide la probabilidad), que dure más de `uso` minutos, en
+ * el que te levantaste o en el que dijiste «Me desperté». Un toque son 5 minutos, y con otra señal pegada (la alarma, el
+ * cargador) pasa apenas de 5: por eso `uso` es 6. Si el final lo dice un ancla, no es dudoso: lo que se podría preguntar
+ * es solo la hora de dormirte. Los minutos y el tope son una convención.
+ */
+const MADRUGAR = { desde: 240, enJuego: 60, uso: 6, tope: 0.6 };
 /** Lo que se mira: de las 12 del día anterior a las 14 (en minutos desde las 18). */
 const MIRA = { desde: -360, hasta: 1200 };
 /** Dos actividades separadas por menos de 5 minutos son una sola. */
@@ -369,6 +380,10 @@ export function estimarNoche(d: {
     motivos.push('distintaDeLoDeSiempre');
   }
   if (sinLoLargo >= PISO_POR_LARGA) p = Math.max(p, PISO_POR_LARGA);
+  if (!alDespertar && adentro.some((x) => x.desde - dormirse >= MADRUGAR.desde && despertar - x.desde >= MADRUGAR.enJuego
+    && (x.levantado || x.hasta - x.desde > MADRUGAR.uso || anclas.some((a) => a.de === 'meDesperte' && a.en >= x.desde && a.en <= x.hasta)))) {
+    p = Math.min(p, MADRUGAR.tope);
+  }
   if (sinVentana) {
     p = Math.min(p, 0.4);
     motivos.push('sinVentana');

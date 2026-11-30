@@ -150,6 +150,26 @@ describe('la noche sin reloj', () => {
     expect(estimar(dia('23:30', '07:30', [uso('2026-10-22 05:00', '2026-10-22 05:03')]))!).toMatchObject({ despertar: min('2026-10-22 07:30'), interrupciones: 1 });
   });
 
+  it('despertarte a la madrugada, usar el teléfono y dejarlo no da una noche segura: no cambia las horas, pero se pregunta', () => {
+    const con = (desde: string, hasta: string, tipo: Actividad['tipo'] = 'movimiento', extra: Parameters<typeof estimar>[2] = {}) =>
+      estimar(dia('23:30', '07:30', [uso(`2026-10-22 ${desde}`, `2026-10-22 ${hasta}`, tipo)]), SIEMPRE, extra)!;
+    // Te despiertas a las 4:30, usas el teléfono media hora y queda quieto hasta las 7:30: puede que ya no hayas dormido.
+    expect(con('04:30', '05:00')).toMatchObject({ despertar: min('2026-10-22 07:30'), confianza: 'media', probabilidad: 0.6, despertares: [{ desde: min('2026-10-22 04:30'), hasta: min('2026-10-22 05:15') }] });
+    // Más de un toque, o levantarte, ya alcanza para la duda.
+    for (const e of [con('04:30', '04:37'), con('04:30', '04:33', 'pasos'), con('04:30', '04:32', 'moss')]) expect(e.confianza).toBe('media');
+    // Mirar la hora, no (dos señales pegadas pasan apenas de los 5 minutos); tampoco a menos de 4 horas de dormirte, ni a
+    // menos de una hora del final.
+    for (const e of [con('04:30', '04:33'), con('04:30', '04:35'), con('04:30', '04:36'), con('03:30', '04:00'), con('06:35', '06:45')]) expect(e).toMatchObject({ interrupciones: 1, confianza: 'alta' });
+    // Con la alarma, el final se sabe. Apagarla, mover el teléfono enseguida y dormir una hora más tampoco da dudas.
+    expect(con('04:30', '05:00', 'movimiento', { anclas: [{ en: hora('2026-10-22 07:20'), que: 'despertar', de: 'alarmaParada' }] }).confianza).toBe('alta');
+    const alarma = hora('2026-10-22 06:20');
+    expect(estimar([...dia('23:30', '07:30'), { desde: alarma + 20_000, hasta: alarma + 320_000, tipo: 'movimiento' }], SIEMPRE, { anclas: [{ en: alarma, que: 'despertar', de: 'alarmaParada' }] })!)
+      .toMatchObject({ despertar: min('2026-10-22 07:30'), interrupciones: 1, confianza: 'alta' });
+    // «Me desperté» a la madrugada ya no es el final si el teléfono queda quieto más de hora y media, pero lo dijiste tú.
+    expect(estimar(dia('23:30', '07:30'), SIEMPRE, { anclas: [{ en: hora('2026-10-22 04:30'), que: 'despertar', de: 'meDesperte' }] })!)
+      .toMatchObject({ despertar: min('2026-10-22 07:30'), confianza: 'media' });
+  });
+
   it('«Me voy a dormir» tarde es lo último del día, no una interrupción', () => {
     // Sin ancla, lo suelto de las 00:40 no llega a una hora después de tu hora de siempre: es lo último del día.
     const suelto = estimar(dia('22:00', '07:30', [uso('2026-10-22 00:40', '2026-10-22 00:41', 'atajo')]))!;
