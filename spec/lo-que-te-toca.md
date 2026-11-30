@@ -47,11 +47,11 @@ Por aire en `production` y `preview`, con la migración 0023 aplicada con tu sí
   «Dejaste el teléfono a las…» y «agarraste». Sin «Te levantaste y caminaste un poco»: el despertar guardado no dice si
   diste pasos. «No tocaste el teléfono en toda la noche» sale solo desde la noche del 29/11. Mirala en el iPhone: el
   brillo del corte y el hilo durazno solo se vieron en la web.
-- **La noche de 2 h 04 sigue sin resolver (30/11).** No salió de la estimación del teléfono: ninguna noche estimada de
-  tu cuenta, del 17 al 30, mide eso (la del miércoles 25 va de 00:43 a 10:21). Las de un aparato no suben a la cuenta y
-  les ganan a las de Moss, así que lo más probable es una noche incompleta de tu anillo. **Te toca:** en Sueño › Deuda ›
-  «Más», ver si el miércoles dice «Medida» o «Estimada». Si dice «Medida», decidir si Moss deja de usar una noche de un
-  aparato que parece cortada (`pareceIncompleta`) cuando la del teléfono es mucho más larga.
+- **La noche de 2 h 04 sigue sin resolver (30/11).** Dice «Estimada», así que no es del anillo. Pero ninguna de las 32
+  noches de tu cuenta (del 28/10 al 30/11, también las borradas) dura menos de 4 horas, y con la cuenta de la app el
+  miércoles 18 da 5 h 46 y el 25, 9 h 38. Esa noche cumple los controles de la base, así que no la habría rechazado. No se
+  pudo reproducir y no se sabe la causa. **Te toca:** decir el número de día de esa fila y, al abrir esa noche en Sueño,
+  de qué hora a qué hora dice «Dormiste».
 - **El sábado 28:** Moss ahora lo estima de 00:49 a 08:27, sin despertares (antes, de 01:07 a 05:37). Si dormiste
   4 h 30, quedó mal: corregilo con «Cambiar la hora» y avisá.
 - Para decidir (lo encontró el revisor): cambiar el margen de ida y vuelta (de 15 a 60 y de nuevo a 15) puede perder
