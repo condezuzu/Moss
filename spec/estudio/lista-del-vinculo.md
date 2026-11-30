@@ -1,0 +1,161 @@
+# La lista del vínculo: qué se puede decir y qué no (30/11/2026)
+
+Lo pediste el 30/11, después de ver la vinculación en la app: es demasiada información, subir y subir es tosco y lo
+veníamos haciendo «muy aleatorio». **El orden:** primero esta lista, vos decís qué va, después se hace por partes (cada
+una primero en la galería) y los bugs van al final. **Nada de esto está programado.**
+
+**El criterio:** fácil de leer y de entender, para ver todos los días, y que cambie una decisión. Ningún lugar vacío:
+si falta el dato, va un consejo general que no parezca tuyo. **Moss: la comida y el sueño. Ascent: el entreno.** Sin
+repetir lo mismo en las dos. «¿Cómo te sientes para entrenar?», afuera.
+
+**Cómo se hizo.** Cinco agentes, sin tocar el código: las series; el sueño, la comida y el reloj; la deuda y los
+consejos; qué guarda y muestra cada app; y los avisos de comida. De la mayoría de los estudios leyeron solo el resumen;
+algunos, en parte o enteros. Casi no hay avisos de retractación, pero no se pudieron revisar todos. Casi todo es de
+gente joven, muchas veces hombres. **Antes de programar cada parte se releen los estudios que la sostienen.** «Cuenta
+propia» es una cuenta o una simulación de los agentes, no un resultado publicado.
+
+- **Firme:** metaanálisis o varios estudios buenos. **Con margen:** hay respaldo, pero se dice con un rango o con
+  «puede». Los umbrales marcados como convención no los validó ningún estudio.
+- Las frases van en español neutro (tú), como en la app. Los números de las frases son ejemplos.
+
+## Moss: la comida y el sueño
+
+| N.º | Lo que se lee | Para qué | Nivel, datos y lo que NO se dice |
+|---|---|---|---|
+| **1** | «A la cama a las 0:30: mañana tendrías unas 5 h 30 de deuda.» Al lado, otras horas para comparar | decidir cuándo acostarte hoy | **Con margen.** Es la cuenta de la app, no lo que se recupera el cuerpo. Primero, el error A. No con insomnio ni turnos |
+| **2** | «Faltaron unos 45 minutos por noche: tus reflejos pueden estar más lentos.» Al tocar «¿Cuánto importa?» | darle importancia a dormir | **Con margen.** Desde 5 h de deuda y 10 noches, la mayoría medidas o confirmadas (convención). Con 2 h no se puede afirmar ningún efecto. Atención: g −0,41 ([Lowe 2017](https://doi.org/10.1016/j.neubiorev.2017.07.010)); acostumbrarse no quiere decir rendir ([Van Dongen 2003](https://doi.org/10.1093/sleep/26.2.117)). Nunca un porcentaje personal |
+| **3** | «Adelanta 15 minutos por noche; si no tienes sueño, espera.» Con una hora fija para levantarte y luz al despertar | dormirte más temprano de a poco | **Con margen.** De 5 min por noche ([Dewald-Kaufmann 2013](https://doi.org/10.1016/j.sleep.2013.01.012)) a 15–20 (AASM, solo el extracto). Con deuda, primero adelantar la cama y dejar fijo el despertar. No con insomnio, turnos ni menores |
+| **4** | «Dormiste muy poco: si tienes sueño, no conduzcas hoy.» | no manejar | **Firme.** 5 h o menos en 24 h, medidas o confirmadas; con 2 h o menos, directamente no manejar ([Czeisler 2016](https://doi.org/10.1016/j.sleh.2016.04.003)). Nunca decir que más de 5 h es seguro |
+| **5** | «Energía baja: dormiste 5 h 20.» La comida sin anotar no cuenta, y se dice con qué se calculó | cuidar el día | **Con margen.** Lo que falta no suma, no resta ni vale «normal». Juntar varias señales no está validado. Primero, los errores C y D; no decide el entreno (eso es la 15) |
+| **6** | «Último café a las 14:00, para cuidar tu sueño.» Solo a quien anota café | cortar el café antes | **Firme** que tarde quita sueño (unos 45 min; Gardiner 2023); la hora, **con margen**. Nunca sugerirlo para compensar |
+| **7** | «Promedio: 128 g de proteína; tu meta es 130.» | sumar proteína donde falta | **Firme** para el total diario, en promedio: se aplana en 1,62 g/kg, entre 1,03 y 2,20 ([Morton 2018](https://doi.org/10.1136/bjsports-2017-097608)). 4 días completos de los últimos 7 a 14. Con días a medias, «anotaste al menos 110 g»; puede confirmar que llegaste, nunca que faltó |
+| **8** | «Varias señales dicen que comes poco para lo que entrenas.» | comer algo más | **Con margen.** De 5 a 7 días completos y el peso, que coincidan dos semanas (convención). 10 días a 25 contra 50 kcal/kg magro bajaron sprints y fuerza rápida ([Oxfeldt 2024](https://doi.org/10.1249/mss.0000000000003370)). Sin masa magra medida, no se muestra el número. Nunca «tienes REDs» |
+| **9** | «Bajando de peso, dormir más puede cuidar tu músculo.» | dormir antes que recortar más | **Con margen.** 14 días, 10 personas: con menos tiempo en la cama perdieron menos grasa y más masa magra ([Nedeltcheva 2010](https://doi.org/10.7326/0003-4819-153-7-201010050-00006)); otro ensayo no vio más pérdida magra ([Wang 2018](https://doi.org/10.1093/sleep/zsy027)). 5 de 7 noches con menos de 6 h y 3 o 4 semanas de peso |
+| **10** | «Bajaste 2 kg y tu fuerza se mantiene: buen camino.» | seguir o revisar el ritmo | **Con margen.** 6 a 8 semanas y 8 sesiones. **No prueba** que se conservó músculo: su cambio explica de 0 a 24 % del de la fuerza ([Vigotsky 2018](https://doi.org/10.7717/peerj.5071)) |
+| **11** | «Mismo peso y 3 cm menos de cintura: probablemente menos grasa.» | no recortar porque la balanza no se mueve | **Con margen.** 3 cinturas en 8 semanas y 2 cm o más (convención). Nunca kilos de músculo y de grasa |
+| **12** | «Si duermes peor, prueba terminar lo fuerte 4 h antes.» | mover la sesión, si hace falta | **Con margen.** Terminando 4 h antes o más no hubo asociación; es observacional, con autores de WHOOP ([Leota 2025](https://doi.org/10.1038/s41467-025-58271-x)). En experimentos, 2 h no molestaron. Solo con la hora de las dos cosas |
+| **13** | «Sesión larga: comer algo antes puede ayudarte a aguantar.» | comer algo, si te cae bien | **Con margen, débil.** A favor, [King 2022](https://doi.org/10.1007/s40279-022-01716-w); en contra, King 2025 y Stratton 2024. Nunca baja el veredicto |
+| **14** | «Empezaste creatina: parte del peso nuevo puede ser agua.» / «Perdiste 1,2 kg entrenando: toma unos 1,5 L.» | no recortar por un salto; reponer agua | **Con margen.** Solo si la persona dijo que empezó ([Desai 2025](https://doi.org/10.3390/nu17061081)) o se pesó antes y después de entrenar. Nunca por vasos anotados |
+
+## Ascent: el entreno
+
+| N.º | Lo que se lee | Para qué | Nivel, datos y lo que NO se dice |
+|---|---|---|---|
+| **15** | «Hoy, más suave: dormiste poco y entrenas piernas cargadas.» Tres salidas: **como siempre, más suave o decide con la primera serie** | decidir cómo ir hoy | Señales y reglas, **con margen**; el orden es convención y la regla entera no está validada. Usa un músculo reciente (±1 día), una noche de 6 h o menos (puede costar más), y cardio antes de piernas. Alcanza con una señal; lo que falta no cuenta. Nunca «más fuerte» ni «todo listo» |
+| **16** | «Hoy salen 3 reps menos: baja un poco el peso.» | ajustar el peso | **Con margen.** Mismo peso, y 3 o más repeticiones menos (con RIR, repeticiones más RIR). Con 1 o 2, nada. Error de 0,7 a 1,1 repeticiones al repetir, en banca ([Mitter 2022](https://doi.org/10.1371/journal.pone.0268074)); el corte de 3 es cuenta propia |
+| **17** | «Banca: 60 kg × 8 la última vez; busca 9.» | elegir las repeticiones o el peso | **Con margen.** Subir peso o repeticiones da casi lo mismo ([Plotkin 2022](https://doi.org/10.7717/peerj.14142)). La regla es convención. Ya existe |
+| **18** | «Corriste 45 min antes: hoy las piernas pueden rendir menos.» | cambiar el orden o el día | **Con margen.** El mismo día, piernas; 15 estudios en hombres ([Markov 2022](https://doi.org/10.1007/s40279-021-01615-6)). De Salud (reloj o anillo) o anotado. Es lo más útil del reloj. No hay un corte de horas firme; no vale para brazos |
+| **19** | «Tres ejercicios como siempre; sentadilla, 7 % arriba.» Sin nota | ver cómo fue, sin cambiar el plan | **Con margen, solo para mirar.** 3 sesiones anteriores (provisorio), mejor 6 a 8. El 1RM varía 4,2 % en la mediana ([Grgic 2020](https://doi.org/10.1186/s40798-020-00260-z)). No llamar floja a una sesión sola, ni comparar los kilos a otra hora |
+| **20** | «5 de 12 series al fallo; no hace falta.» | cortar antes la serie | **Firme** que el fallo no hace falta para la fuerza ([Wu 2026](https://doi.org/10.1186/s13102-026-01861-z)); para el músculo, sin diferencia clara, y otro análisis ve más cuanto más cerca del fallo ([Robinson 2024](https://doi.org/10.1007/s40279-024-02069-2)). El RIR de cada serie, **con margen**: la gente cree que le queda 0,95 menos ([Halperin 2022](https://doi.org/10.1007/s40279-021-01559-x)). Un RIR vacío no es 0 |
+| **21** | «Rindes menos hace 3 sesiones: prueba una semana más liviana.» | aflojar una semana | **Con margen.** La baja sostenida es la única señal establecida ([Grandou 2020](https://doi.org/10.1007/s40279-019-01242-2)), pero no dice la causa. Las 3 sesiones y el corte (el mayor entre 5 % y 1,5 veces el ruido propio) son cuenta propia: unas 9 sesiones por ejercicio, y hay que probarlo con rutinas divididas. Nunca «sobreentrenado» |
+| **22** | «Espalda: 8 series en 7 días; sumar puede ayudarte.» | repartir las series | **Firme** que más series dan más músculo, cada vez menos ([Pelland 2026](https://doi.org/10.1007/s40279-025-02344-w)); 10 a 20 es una referencia, no un límite personal ([ACSM 2026](https://doi.org/10.1249/mss.0000000000003897)). Nunca «de más» ni «insuficiente». Ya existe |
+| **23** | «Banca va primero; sentadilla podría sumar series pesadas.» Cumple o se puede mejorar, sin nota | mejorar la rutina | **Distinto por punto.** Para músculo: las series; a igual volumen, los días no cambian ([Schoenfeld 2019](https://doi.org/10.1080/02640414.2018.1555906)). Para fuerza: series pesadas, más días por ejercicio (con margen) y el orden ([Nunes 2021](https://doi.org/10.1080/17461391.2020.1733672)). No hay una proporción de empuje y tirón |
+| **24** | «Hiciste 10 de 16 sesiones; prueba con tres por semana.» | ajustar el plan a tu vida | **Firme** la cuenta, **con margen** el consejo. 4 semanas con rutina. Sin culpa |
+| **25** | «Sentadilla: sube entre 0,5 y 2 % por mes», o «todavía no se sabe» | seguir o cambiar algo | **Con margen.** 6 sesiones en 6 semanas como mínimo, mejor 12. «Igual» solo si todo el rango entra en una zona chica |
+| **26** | «Banca sin subida clara; haces menos series que antes.» | cambiar **una** cosa | **Con margen** el patrón; la causa, **no**. 8 a 12 semanas; para «bajó», 12 sesiones. Las coincidencias pueden incluir el sueño y la proteína |
+| **27** | «A este ritmo, 100 kg en 5 a 12 semanas.» | ajustar la meta | **Con margen** hasta unas 12 semanas (convención) y con todo el rango subiendo. La subida se frena: en powerlifters, 7,5 a 12,5 % el primer año y hasta ~20 % a los 10 ([Latella 2024](https://doi.org/10.1007/s40279-023-01962-6)). Primero, el error F |
+| **28** | «Vuelves tras 3 semanas: empieza más liviano y ajusta.» | elegir el peso al volver | **Firme** que se pierde más con más tiempo ([Bosquet 2013](https://doi.org/10.1111/sms.12047)); cuánto, **con margen**. El corte de 14 días es convención |
+| **29** | «Sentadilla: 1,6 veces tu peso; en agosto, 1,4.» / «Máximo estimado: unos 100 kg.» | **solo para mirar** | **Con margen.** El máximo, con 5 repeticiones o menos mejor, nunca más de 10. Primero, el error E |
+| **30** | «Sesión de 62 min. Pulso medio: 118.» | **solo para mirar** | La duración, **firme**; el pulso medio, firme en Apple Watch (Series 8: 1,8 lpm de error, [Yun 2026](https://doi.org/10.3390/bioengineering13101099)), con margen en otros relojes y **no** en anillos. Nunca el pico por serie |
+| **31** | «Superas a la mitad de quienes anotan en Strength Level.» | **solo para mirar** | **Con margen** y solo contra ese grupo. Nunca contra «la gente» |
+| **32** | «Con noches cortas sueles hacer menos repeticiones, según 64 sesiones.» | cuidar la noche antes de la sesión que más te importa | **Con margen**, casi siempre «todavía no se sabe». 60 sesiones con 15 noches cortas o más, medidas con reloj (cuenta propia); **no** solo con el teléfono. Son coincidencias, no causas |
+
+## En las dos
+
+| N.º | Lo que se lee | Cómo |
+|---|---|---|
+| **33** | «Tus últimas semanas», en tres líneas | Es la forma de mostrar lo elegido, para entrar cada tanto: en Moss, sueño, comida y peso; en Ascent, lo que hiciste, cómo viene y qué cambiar. No suma datos |
+| **34** | Un consejo donde falta un dato | Uno por vez, marcado «Consejo general», sin números que parezcan tuyos. Abajo |
+
+### Los consejos (34)
+
+- **Comida:** «Anota ahora lo último que comiste» ([Osadchiy 2020](https://doi.org/10.2196/13266)); «Empieza por tu comida
+  más repetida y guárdala» ([Hagerman 2026](https://doi.org/10.1037/hea0001591), solo el comunicado); «Vuelve con tu
+  próxima comida; no hace falta completar los días perdidos». Con un día a medias: «Este total es solo de lo anotado;
+  ¿falta alguna comida?». Con margen, salvo que se anota de menos, que es firme
+  ([Burrows 2019](https://doi.org/10.3389/fendo.2019.00850)). **«Anota solo dos comidas», no** hasta arreglar el error D.
+- **Sueño:** «Acuéstate con sueño; si no te duermes, levántate y vuelve después» (firme dentro de la TCC-I, con margen
+  solo: [Furukawa 2024](https://doi.org/10.1001/jamapsychiatry.2023.5060); no con riesgo de caídas); «Si te desvelas, no
+  mires la hora»; levantarse a la misma hora; y, con turnos, sumar de 7 a 9 h en 24
+  ([Shriane 2023](https://doi.org/10.1093/sleep/zsad182), consenso). La higiene del sueño sola no es un tratamiento del
+  insomnio. **Cuándo consultar:** noches malas 3 o más veces por semana durante varias semanas, ronquidos fuertes o
+  pausas al respirar, o dormirse al manejar (ahí, además, no manejar).
+- **Peso:** «Pésate al despertar, después del baño; mira la tendencia». No empujar a pesarse a diario a mujeres de 18 a 22
+  ([Pacanowski 2023](https://doi.org/10.1111/aphw.12463)).
+- **Entreno:** «Anota kilos y repeticiones al terminar cada serie»; «Anota cuántas repeticiones te quedaban»; «No
+  necesitas llegar al fallo»; y con poco tiempo, una sesión semanal con tu peso habitual ayuda a mantener
+  ([Spiering 2021](https://doi.org/10.1519/jsc.0000000000003964); los mayores pueden necesitar más).
+- **No mostrar:** con un trastorno de la alimentación, nada que invite a registrar comida o peso; en embarazo, lactancia o
+  menores, nada de bajar de peso; con dolor, lesión, embarazo, posparto o una restricción médica, nada del entreno (es
+  prudencia de los agentes y pide revisión clínica).
+- **Cuántos mensajes:** hasta 3 personalizados por día durante un año no cambiaron el peso, n = 502
+  ([SMARTER](https://doi.org/10.2196/38243)). Una sola línea por día es una decisión de diseño, no un efecto probado.
+
+## Lo que no se puede sostener, aunque otras apps lo muestren
+
+- Una nota de la sesión, de la rutina, de recuperación o de sobreentrenamiento; «listo al 82 %» o una batería.
+- **La fatiga muscular calculada con un reloj o un anillo** (strain, TRIMP, zonas o recuperación del pulso, en pesas).
+- **Las calorías del reloj en pesas:** 296 marcó el Apple Watch y fueron 140 medidas ([Yun 2026](https://doi.org/10.3390/bioengineering13101099)).
+- Decidir la fuerza de hoy con la variabilidad del pulso, o con lo que comiste ayer.
+- Cuántas repeticiones o kilos pierdes por la deuda; kilos de músculo y grasa con la cinta.
+- Tu volumen ideal, los músculos que «responden más», las «repeticiones efectivas» o tu riesgo de lesión.
+
+## Lo que está mal hoy y hay que corregir con cada parte
+
+Los que dicen «comprobado» los vi yo en el código o los corrí; los demás son de los agentes.
+
+- **A. La hora de acostarse se adelanta sola** (comprobado con `periodoDeMelatonina`). Sale del punto medio de tus
+  noches y no mira la necesidad ni el despertar. Siguiéndola siempre, durmiendo 8 h y sin despertador: 0:20, 22:45 a las
+  dos semanas y **19:15** a las seis (cuenta ideal: siempre te duermes 15 min después). Con un despertar fijo se frena
+  con unas 8 h 55 de sueño, aunque necesites 7. Propuesta: meta = despertar − necesidad − rato despierto − margen; hoy,
+  la más tarde entre la meta y tu hora reciente − 30 min; nunca más temprano si ya te alcanza; y el periodo, solo
+  informativo. Ascent usa la misma hora y le suma 30 o 60 min a la necesidad.
+- **B. «En 77 estudios, −3 % y −10 %»** (los textos, comprobados; el estudio, leído por un agente). El −9,85 % sale de 5
+  estudios, 62 hombres y 9 medidas, seis de ellas sin dormir nada; el intervalo va de −19,6 a −0,13 y el resultado es
+  inestable ([Craven 2022](https://doi.org/10.1007/s40279-022-01706-y)). Con 9 noches de 5 h en la cama, el volumen bajó
+  menos de 1 % y el esfuerzo subió 11 % ([Knowles 2022](https://doi.org/10.1249/mss.0000000000003000)). Solo «puede costar
+  más», sin porcentaje. Está en `es.json` (3914 y 4162 con el número; 3018 sin él), falta ver el inglés, y en la spec.
+  También revisar «unas 200 a 385 kcal más» de la introducción: no vale para una falta de sueño leve.
+- **C. Energía:** no anotar la baja. Con 7 días completos, y sin nada anotado hoy a las 16:00, pasa de alta a suficiente;
+  con sesión a las 18:40, a **baja** (lo corrió un agente). Además, usa las kcal del reloj en pesas, no le llega que te
+  despertaste antes, y con una sola señal nunca es alta.
+- **D. Días a medias como enteros:** en la energía (todas las comidas menos una), en el control semanal y en la proteína
+  (cualquier día con más de 0 kcal), y en «Ayer quedaste bajo en…», que sale con solo el desayuno anotado.
+- **E. La fuerza estimada no usa el RIR.** De dejar 3 en reserva a llegar al fallo con el mismo peso (6 y 9 repeticiones),
+  la estimación sube 8,3 % sin ganar fuerza.
+- **F. Las metas suponen siempre el mismo ritmo** y aceptan plazos de 52 semanas como realistas.
+- **G. Un mismo ejercicio puede dar distinto en Moss y en Ascent:** con mancuernas (Ascent usa el número de una y la meta
+  está en total), el umbral de «estancado» y otros (los encontró un agente).
+- **H. Con un trastorno de la alimentación marcado, siguen los avisos para anotar comidas** (lo corrió un agente).
+
+**Lo que falta de fábrica:** en Ascent las **repeticiones y el RIR vienen apagados**, y no se distingue la entrada en
+calor ni se guarda el descanso entre series. Sin repeticiones no salen la 16, la 17 como está escrita, la 19 comparada
+por fuerza, la 21, ni de la 25 a la 27. El pulso **durante** el entreno se podría leer sin pedir otro permiso, pero el
+texto del permiso dice «de la noche para la sección Sueño»: cambiarlo pide una build, y mandarlo a Ascent choca con la
+privacidad.
+
+## Los avisos de comida
+
+**No se sabe por qué no le llegan al dueño:** depende de sus ajustes y su iPhone. Lo que se reprodujo con las funciones
+reales (los días en que «anota tarde» no valen: falló el simulador):
+- **Desayuno:** suena a la hora de siempre + 45 min y no se corre con el despertar. Despertándose a las 9:30, con las
+  horas de fábrica, sonaron 0 de 7 en una semana (`avisos.ts:530` y `:659`).
+- **Los demás avisos les sacan el lugar** (`avisos.ts:360-366`, `382` y `564`): con los de noche prendidos y un máximo de
+  10 por día, abrir Moss a la mañana borra el almuerzo ya programado. El máximo elegido a mano no vuelve al automático.
+- **Sin permiso** no se programa ninguno y Perfil los muestra prendidos. La hora aprendida puede atrasarse sola si se
+  anota cuando llega el aviso.
+
+**Lo que pidió y hoy no existe:** el desayuno a los 30 min de despertarse («¿Ya registraste el desayuno?»); el almuerzo y
+la cena, corridos con el despertar (propuesta: hasta 90 min); y los snacks sin aviso, salvo que a la tarde falten
+tantas calorías que no entren en una cena razonable (umbrales sin validar). Que no esté anotado no quiere decir que no
+comió. Nunca con un trastorno de la alimentación. Por aire se puede casi todo; que Salud despierte a Moss pide una
+build. Si Moss no sabe que te despertaste, hay que elegir: esperar, o arriesgar a despertarte (el 16/11 elegiste no
+despertar a nadie).
+
+## Dónde vive Ascent
+
+En la galería 67, «Dónde vive Ascent» tiene cuatro vistas (arriba de Progreso, dentro de Progreso, en un solo scroll y en
+su propia pestaña), y aparte están las A, B y C. **Ninguna es tu idea:** el logo en Progreso, tocarlo, ir a su propio
+lugar, recorrerlo y volver con un botón que siempre se vea. La C es la más parecida, pero se entra por una tarjeta y su
+botón de volver se va al bajar. La maqueta se hace después de elegir, para armarla con lo que va. Hoy la sección tiene los
+**mismos ocho bloques en el mismo orden en las dos apps**.

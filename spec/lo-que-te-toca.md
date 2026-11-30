@@ -50,6 +50,20 @@ Por aire en `production` y `preview`, con la migración 0023 aplicada con tu sí
 - Para decidir (lo encontró el revisor): cambiar el margen de ida y vuelta (de 15 a 60 y de nuevo a 15) puede perder
   un despertar cerca de la mañana; el hábito «Dormir» y lo que va a Ascent siguen sin contar las noches poco seguras.
 
+### Primero, la lista del vínculo (30/11/2026, a la noche)
+
+Pediste parar y hacerlo en orden: **elegís de la lista, se hace por partes y los bugs van al final.** La lista, con sus
+fuentes, los errores encontrados y el diagnóstico de los avisos, está en [spec/estudio/lista-del-vinculo.md](estudio/lista-del-vinculo.md).
+Nada está programado.
+
+**Te toca:**
+- Decir qué números van y cuáles no (1 a 34).
+- Decir si tres errores se corrigen antes: la hora de acostarse que se adelanta sola (A), el «−10 %» que no se sostiene
+  (B) y los avisos de comida con un trastorno de la alimentación (H). No son visuales.
+- Para los avisos: mandar las capturas de Perfil › Avisos (con «Más avisos» abierto) y de Ajustes › Notificaciones ›
+  Moss, sin cambiar nada, y decir si llegan «Tu deuda de sueño» y «Tu periodo de melatonina».
+- Después de elegir: la maqueta del logo en Progreso, y las partes, de a una.
+
 ### El 30/11/2026: el sueño y el recorrido de usuario nuevo
 
 Pediste dejar el pasado y que a quien entra ahora le funcione bien. Aprobaste el plan del sueño:
@@ -67,7 +81,7 @@ Pediste dejar el pasado y que a quien entra ahora le funcione bien. Aprobaste el
 **Te toca:**
 - **Decidir la build nueva.** Quien instala abre por primera vez el código de la build de la tienda (21/11), sin las
   actualizaciones por aire. La 10 (26/11) tampoco tiene todo: haría falta una nueva, con tu sesión de Apple.
-- Dar el sí a los arreglos del recorrido. **No salir con otra OTA antes de aprobar el paso 2 sin avisar:** en la rama ya
+- Los arreglos del recorrido quedan para el final (lo pediste el 30/11). **No salir con otra OTA antes de aprobar el paso 2 sin avisar:** en la rama ya
   están los pasos 3 y 4.
 - Decidir: qué mostrar con diálisis (propuesta: sin números), el texto del resultado en el embarazo, los números y el
   peso con un trastorno de la alimentación, y la hora de 12 horas en inglés.
