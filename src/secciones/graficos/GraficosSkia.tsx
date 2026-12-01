@@ -5,12 +5,13 @@
 
 import { BlurMask, Canvas, Circle, DashPathEffect, Group, Line, LinearGradient, Path, RadialGradient, Rect, RoundedRect, Skia, vec } from '@shopify/react-native-skia';
 import { useEffect, useMemo } from 'react';
-import { Easing, interpolate, useDerivedValue, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Easing, interpolate, useDerivedValue, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import type { Constelacion } from '@/datos/catalogo';
 import { diasEntre, type ClaveDia } from '@/dominio/fechas';
 import type { Tramo } from '@/dominio/sueno';
 import { encajar, proyectar } from '@/cielo/mundo';
+import { VIAJE_MS } from '../movimiento';
 
 export type PuntoDeLinea = { x: number; punto: number | null; linea: number | null };
 
@@ -216,7 +217,8 @@ export function CarrilSkia({ serie, ancho, alto, color, minimo, visible = true }
   const u = useSharedValue(0);
   useEffect(() => {
     if (visible) u.set(reducido ? 1 : withTiming(1, TRAZO_DEL_CARRIL));
-    else u.set(0);
+    // Recién cuando la página terminó de irse.
+    else u.set(withDelay(VIAJE_MS, withTiming(0, { duration: 0 })));
   }, [visible, reducido, u]);
   const punto = useDerivedValue(() => interpolate(u.get(), [0.8, 1], [0, 1], 'clamp'));
   return (

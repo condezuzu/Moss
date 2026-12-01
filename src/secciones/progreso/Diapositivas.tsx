@@ -207,12 +207,16 @@ function Puntos({ cual, partes }: { cual: number; partes: PartesDeProgreso }) {
 }
 
 function Punto({ i, diapositiva }: { i: number; diapositiva: SharedValue<number> }) {
-  const estilo = useAnimatedStyle(() => {
-    const a = entre(1 - Math.abs(diapositiva.get() - i), 0, 1);
-    return { width: 7 + 13 * a, opacity: 0.34 + 0.56 * a };
-  });
+  // El corto y el largo se funden: cambiar el ancho rehace el árbol en cada cuadro.
+  const corto = useAnimatedStyle(() => ({ opacity: 0.34 * entre(Math.abs(diapositiva.get() - i), 0, 1) }));
+  const largo = useAnimatedStyle(() => ({ opacity: 0.9 * entre(1 - Math.abs(diapositiva.get() - i), 0, 1) }));
   // El toque es del control entero: un punto no lo recibe, así el lugar se mide desde su borde.
-  return <Animated.View style={[st.punto, estilo]} pointerEvents="none" />;
+  return (
+    <View style={st.lugarDelPunto} pointerEvents="none">
+      <Animated.View style={[st.punto, st.puntoCorto, corto]} />
+      <Animated.View style={[st.punto, st.puntoLargo, largo]} />
+    </View>
+  );
 }
 
 const st = StyleSheet.create({
@@ -235,8 +239,11 @@ const st = StyleSheet.create({
   momentoFuerte: { borderColor: '#c4c2ba' },
   momentoTexto: { flex: 1, fontFamily: letras.texto, fontSize: 17, lineHeight: 22, color: colores.pergamino },
   momentoTextoBajo: { fontSize: 15, lineHeight: 19 },
-  puntos: { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, minWidth: 132, height: 44 },
-  punto: { height: 7, borderRadius: 4, backgroundColor: colores.pergamino },
+  puntos: { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, minWidth: 132, height: 44 },
+  lugarDelPunto: { width: 20, height: 7 },
+  punto: { position: 'absolute', top: 0, height: 7, borderRadius: 4, backgroundColor: colores.pergamino },
+  puntoCorto: { left: 6.5, width: 7 },
+  puntoLargo: { left: 0, width: 20 },
   que: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, marginBottom: 12 },
   queAbajo: { marginTop: 4, marginBottom: 0 },
   queTexto: { flexShrink: 1, fontFamily: letras.texto, fontSize: 14, lineHeight: 19, color: 'rgba(239, 230, 207, 0.78)' },

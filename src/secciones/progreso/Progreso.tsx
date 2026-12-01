@@ -9,7 +9,7 @@
 // (CON_ASCENT), no hay partes y arriba a la derecha va su «Pronto».
 
 import * as Haptics from 'expo-haptics';
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import Animated, {
   FadeIn, LayoutAnimationConfig, ReduceMotion, useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useReducedMotion, useScrollOffset, useSharedValue,
@@ -30,6 +30,7 @@ import { cambioDePeso, cinturaReciente } from '@/dominio/ultimasSemanas';
 import { lista, t } from '@/textos';
 import { colores, letras } from '@/tema';
 import { anunciar } from '../anuncio';
+import { SeccionVisible } from '../animados';
 import { alTocarDeNuevo, useEsLaActual } from '../arriba';
 import { EntradaPronto, GloboPronto } from '../ascent/Pronto';
 import { PESTANAS } from '../Barra';
@@ -60,7 +61,7 @@ const PROGRESO = PESTANAS.indexOf('progreso');
 const HACIA_LA_META: EtapaDelPlan = { cual: 'haciaLaMeta' };
 /** El peso se compara en las mismas 8 semanas que la cintura. */
 const SEMANAS_DE_LA_CINTURA = 8;
-/** Lo de Fuerza se arma un rato después de llegar a Progreso, o apenas se desliza hacia ella. */
+/** Lo de Fuerza se arma un rato después de que puede ser lo próximo (partes.ts), o apenas se desliza hacia ella. */
 const ARMAR_FUERZA_MS = 500;
 /** Entre el selector y la primera tarjeta, además del margen de la tarjeta. */
 const DEBAJO_DEL_SELECTOR = 4;
@@ -69,6 +70,8 @@ export function PaginaDeProgreso({ ancho, arriba, abajo, alAbrirMas, partes }: P
   const [vista, setVista] = useState<'principal' | 'metas'>('principal');
   const reducido = useReducedMotion();
   const esLaActual = useEsLaActual(PROGRESO);
+  // Debajo de una hoja también se ve: las líneas de Fuerza no se borran.
+  const seVe = useContext(SeccionVisible);
   const { height: alto } = useWindowDimensions();
   const e = useEstado();
   const scroll = useAnimatedRef<ScrollView>();
@@ -103,11 +106,12 @@ export function PaginaDeProgreso({ ancho, arriba, abajo, alAbrirMas, partes }: P
   }, [libres, conMetas]);
   const [armada, setArmada] = useState(enFuerza);
   if (enFuerza && !armada) setArmada(true);
+  const cerca = !!partes?.cerca;
   useEffect(() => {
-    if (!partes || armada || !esLaActual) return;
+    if (armada || !cerca) return;
     const espera = setTimeout(() => setArmada(true), ARMAR_FUERZA_MS);
     return () => clearTimeout(espera);
-  }, [partes, armada, esLaActual]);
+  }, [armada, cerca]);
   useAnimatedReaction(
     () => parte.get() > 0.001,
     (ahora, antes) => {
@@ -203,7 +207,7 @@ export function PaginaDeProgreso({ ancho, arriba, abajo, alAbrirMas, partes }: P
                 scrollsToTop={esLaActual && !conMetas && enFuerza}
                 scrollEventThrottle={16}
               >
-                {armada && <PanelDeFuerza ancho={ancho} partes={partes} visible={esLaActual && enFuerza} scroll={scrollDeFuerza} />}
+                {armada && <PanelDeFuerza ancho={ancho} partes={partes} visible={seVe && enFuerza} scroll={scrollDeFuerza} />}
               </ScrollView>
             </Animated.View>
           )}

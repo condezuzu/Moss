@@ -22,6 +22,8 @@ export type PartesDeProgreso = {
   subida: SharedValue<number>;
   /** La parte en la que está, sin decimales. */
   actual: Parte;
+  /** Si Fuerza puede ser lo próximo que se vea: su panel y su fondo se arman antes de que haga falta. */
+  cerca: boolean;
   alIr: (parte: Parte) => void;
   alIrADiapositiva: (i: number) => void;
 };
@@ -40,4 +42,27 @@ export function aQuienLeToca(x: { enPartes: boolean; parte: number; diapositiva:
   const i = Math.round(x.diapositiva);
   if (x.adelante) return i < x.diapositivas - 1 ? 'diapositiva' : 'seccion';
   return x.diapositivas > 0 && i > 0 ? 'diapositiva' : 'parte';
+}
+
+/**
+ * De dónde a dónde puede ir lo que mueve el dedo. Si salió de Progreso hacia un lado y vuelve sin levantarse, no pasa de
+ * largo por la otra parte. `progreso` y `ultima`: las secciones Progreso y la última.
+ */
+export function limitesDe(x: { quien: AQuien; enPartes: boolean; adelante: boolean; diapositivas: number; progreso: number; ultima: number }): readonly [number, number] {
+  'worklet';
+  if (x.quien === 'parte') return [CUERPO, FUERZA];
+  if (x.quien === 'diapositiva') return [0, Math.max(0, x.diapositivas - 1)];
+  if (!x.enPartes) return [0, x.ultima];
+  return x.adelante ? [x.progreso, x.ultima] : [0, x.progreso];
+}
+
+/**
+ * Cuando Progreso asoma con el dedo, muestra la parte de ese lado: desde Comida, Cuerpo; desde Sueño, Fuerza. Con las
+ * secciones de antes y de ahora, con decimales; si no acaba de asomar, null.
+ */
+export function parteAlAsomar(antes: number, ahora: number, progreso: number): Parte | null {
+  'worklet';
+  if (antes <= progreso - 1 && ahora > progreso - 1) return CUERPO;
+  if (antes >= progreso + 1 && ahora < progreso + 1) return FUERZA;
+  return null;
 }

@@ -33,11 +33,11 @@ type Props = {
   /** La pestaña de Progreso. */
   pestana: number;
   partes: PartesDeProgreso;
-  /** Progreso es la sección de ahora: el cuerpo se arma antes de que haga falta, así el dedo no da un tirón. */
-  cerca: boolean;
+  /** Cuánto lo tapa una hoja: debajo de ella se frena, como el cielo. */
+  tapado: SharedValue<number>;
 };
 
-export function FondoDeFuerza({ posicion, pestana, partes, cerca }: Props) {
+export function FondoDeFuerza({ posicion, pestana, partes, tapado }: Props) {
   const reducido = useReducedMotion();
   const cuerpo = useRango().cuerpo;
   const { parte, diapositiva, scroll, subida } = partes;
@@ -45,22 +45,24 @@ export function FondoDeFuerza({ posicion, pestana, partes, cerca }: Props) {
   const cuanto = useDerivedValue(() => entre(1 - Math.abs(posicion.get() - pestana), 0, 1) * entre(parte.get(), 0, 1) * (1 - subida.get()));
   const [seVe, setSeVe] = useState(false);
   useAnimatedReaction(
-    () => cuanto.get() > 0.001,
+    () => cuanto.get() > 0.001 && tapado.get() < 0.999,
     (ahora, antes) => {
       if (ahora !== antes) scheduleOnRN(setSeVe, ahora);
     },
   );
   const arriba = ARRIBA[cuerpo];
   const baja = useDerivedValue(() => -arriba - (reducido ? 0 : entre(scroll.get() * CON_EL_SCROLL, 0, TOPE_DEL_SCROLL)));
+  // Lo que se mueva lo despierta: al minuto quieto se para.
+  const despertar = useDerivedValue(() => scroll.get() + parte.get() + diapositiva.get());
   const estilo = useAnimatedStyle(() => ({ opacity: cuanto.get() }));
   const corrido = useAnimatedStyle(() => ({
     transform: [{ translateX: reducido ? 0 : (1 - entre(parte.get(), 0, 1)) * AL_ENTRAR - Math.max(0, diapositiva.get()) * POR_DIAPOSITIVA }],
   }));
   return (
     <Animated.View style={[StyleSheet.absoluteFill, st.fondo, estilo]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {(cerca || seVe) && (
+      {partes.cerca && (
         <Animated.View style={[StyleSheet.absoluteFill, corrido]}>
-          <CuerpoDeFondo baja={baja} activo={seVe} sobra={SOBRA} />
+          <CuerpoDeFondo baja={baja} activo={seVe} sobra={SOBRA} despertar={despertar} />
         </Animated.View>
       )}
       <View style={[StyleSheet.absoluteFill, st.sombra]} />

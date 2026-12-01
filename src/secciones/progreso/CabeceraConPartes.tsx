@@ -4,10 +4,10 @@
 
 import * as Haptics from 'expo-haptics';
 import { Platform, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
-import Animated, { interpolateColor, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
 import { t } from '@/textos';
-import { letras } from '@/tema';
+import { colores, letras } from '@/tema';
 import { DEBAJO_DE_LA_HORA, DEL_FONDO, LADOS } from '../franja';
 import { entre } from '../movimiento';
 import { Cabecera } from '../tarjetas';
@@ -56,7 +56,7 @@ function Selector({ ancho, partes }: { ancho: number; partes: PartesDeProgreso }
   const { parte } = partes;
   const pulgar = useAnimatedStyle(() => ({ transform: [{ translateX: entre(parte.get(), 0, 1) * mitad }] }));
   return (
-    <View style={st.selector} accessibilityRole="tablist" accessibilityLabel={t('fuerza.partes.que')}>
+    <View style={st.selector} accessibilityRole="radiogroup">
       <Animated.View style={[st.pulgar, { width: mitad }, pulgar]} pointerEvents="none" />
       <Opcion cual={CUERPO} texto={t('fuerza.partes.cuerpo')} partes={partes} />
       <Opcion cual={FUERZA} texto={t('fuerza.partes.fuerza')} partes={partes} />
@@ -66,7 +66,8 @@ function Selector({ ancho, partes }: { ancho: number; partes: PartesDeProgreso }
 
 function Opcion({ cual, texto, partes }: { cual: Parte; texto: string; partes: PartesDeProgreso }) {
   const { parte, actual, alIr } = partes;
-  const color = useAnimatedStyle(() => ({ color: interpolateColor(Math.abs(parte.get() - cual), [0, 1], ['rgba(239, 230, 207, 1)', 'rgba(239, 230, 207, 0.62)']) }));
+  // Con la transparencia y no con el color, que Reanimated no puede cambiar sin rehacer el árbol en cada cuadro.
+  const apagado = useAnimatedStyle(() => ({ opacity: 1 - 0.38 * entre(Math.abs(parte.get() - cual), 0, 1) }));
   return (
     <Pressable
       onPress={() => {
@@ -77,11 +78,11 @@ function Opcion({ cual, texto, partes }: { cual: Parte; texto: string; partes: P
       style={st.opcion}
       // Por dentro del borde mide 36: lo que se toca llega a los 44 del selector.
       hitSlop={{ top: BORDE + MARGEN, bottom: BORDE + MARGEN }}
-      accessibilityRole="tab"
+      accessibilityRole="radio"
       accessibilityState={{ selected: cual === actual }}
       accessibilityLabel={texto}
     >
-      <Animated.Text style={[st.texto, color]} numberOfLines={1} maxFontSizeMultiplier={1.4}>{texto}</Animated.Text>
+      <Animated.Text style={[st.texto, apagado]} numberOfLines={1} maxFontSizeMultiplier={1.4}>{texto}</Animated.Text>
     </Pressable>
   );
 }
@@ -99,5 +100,5 @@ const st = StyleSheet.create({
   },
   pulgar: { position: 'absolute', left: MARGEN, top: MARGEN, bottom: MARGEN, borderRadius: 10, backgroundColor: 'rgba(239, 230, 207, 0.15)' },
   opcion: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  texto: { fontFamily: letras.textoMedio, fontSize: 15, letterSpacing: 0.15 },
+  texto: { fontFamily: letras.textoMedio, fontSize: 15, letterSpacing: 0.15, color: colores.pergamino },
 });
