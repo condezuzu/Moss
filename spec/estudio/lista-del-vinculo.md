@@ -18,6 +18,50 @@ propia» es una cuenta o una simulación de los agentes, no un resultado publica
   «puede». Los umbrales marcados como convención no los validó ningún estudio.
 - Las frases van en español neutro (tú), como en la app. Los números de las frases son ejemplos.
 
+## Lo que elegiste (30/11/2026, a la noche)
+
+**Reglas para todos los textos:** son recomendaciones suaves («te recomiendo», «puedes»): no se le dice a la persona qué
+hacer ni que está haciendo algo mal. Nada obvio. La persona lee solo lo que está entre «»: el «para qué» y los datos
+de esta lista no se muestran.
+
+**Van:**
+
+| N.º | Cómo lo querés | Lo que hay que mirar al hacerlo |
+|---|---|---|
+| **1, cambiado** | Hora de dormir: «Tu periodo de melatonina empieza a las 0:30», y abajo, que dormir cerca de esa hora ayuda a dormirte más rápido. Sin la deuda de mañana ni otras horas para comparar | El error A: siguiéndola, la hora se adelanta sola. Es una estimación (±1 h) |
+| **3, cambiado** | **Personalizar sueño:** a qué hora querés dormirte, o a qué hora querés despertarte y Moss te recomienda cuándo dormirte, entre semana y el fin de semana. Si te venís durmiendo a otra hora (las 12 y querés las 10), una recomendación chica | El ritmo del cambio; cuándo no mostrarlo (insomnio, turnos, menores) |
+| **8, cambiado** | «Entrenamiento intenso»: come más de lo normal, y por qué | Solo con señales que coincidan; nunca por un día sin anotar |
+| **9** | Un aviso chico, solo si el registro muestra que viene durmiendo menos | Bajando de peso y con noches suficientes |
+| **10** | «Bajaste 2 kg y tu fuerza se mantiene, buen camino», **en Progreso**, y también cuando sube de peso, según su objetivo | No prueba que se ganó o conservó músculo |
+| **11** | «Mismo peso y 3 cm menos de cintura, probablemente menos grasa» | |
+| **12, cambiado** | Si entrena de noche: recomendarle no acostarse apenas llega | Cuánto rato, al hacerlo: 2 h no molestaron en los experimentos; las 4 h salen de un estudio observacional |
+| **13** | Un recordatorio para comer antes de entrenar, con qué comer | La evidencia es débil: «puede ayudarte» |
+| **14** | La creatina y el agua; quizás un recordatorio para tomarla | Falta confirmar si el recordatorio es de la creatina o del agua. Nunca recomendarla |
+| **15, cambiado** | Antes: «Según tus datos, hoy tu rendimiento puede ser más bajo. Te recomiendo bajar la intensidad». Ya entrenado: qué comer y dormirte más temprano, en recomendaciones leves | Dijo «debería ser bajo»: lo que hay permite «puede». Antes, en Ascent; después, la comida y el sueño van en Moss |
+| **17** | «La última vez, 60 kg × 8; busca 9», teniendo en cuenta el sueño y la comida. Si falta algo, «sin información suficiente», sin pedirlo ahí | El sueño sí se puede usar. **La comida de ayer no cambia lo que se levanta hoy:** ver qué se puede usar con respaldo |
+| **21** | Si el rendimiento viene bajando, decirlo con las posibles razones | Lo que coincide («puede influir»), no la causa |
+| **25** | Cuánto estás subiendo y si la progresión se está frenando | Con rango, o «todavía no se sabe» |
+| **26** | «Sin subida clara; haces menos series que antes»: cambiar una cosa | |
+| **27 y 28** | La meta con su rango, y volver más liviano después de una pausa | Error F en la meta |
+| **33** | «Tus últimas semanas», en tres líneas | |
+| **34** | Un consejo donde falta un dato, y un lugar con un consejo del día **según quién sos y tu resumen** | Que no parezca un dato ni un reproche |
+
+**No van:** 2, 4, 5 (como frase nueva: la energía que ya está en la app no se decidió), 7, 16, 18, 19, 20, 22, 23, 24,
+29, 30, 31 y 32. Es un no a esos textos: lo que ya muestra Ascent, que le gusta como está, no se saca por esto.
+**Sin decidir:** el 6 (el último café), que hoy ya es un aviso opcional y sigue igual.
+
+**Y además:** fusionar Progreso con el vínculo.
+
+**Las partes, en orden** (cada una, primero en la galería):
+1. **Progreso y el vínculo, juntos** (10, 11, 33 y 34, con el 13 y el «ya entrenaste» adentro del logo): galería 68, tres
+   ideas (`galeria/src/propuestas/47-progreso-y-vinculo.js`).
+2. **Dormir:** 1, 3, 9 y 12, con el error A.
+3. **Comer alrededor del entreno:** 8, 13, 14 y la parte de después del 15, con los errores C y D.
+4. **Ascent:** 15 (antes), 17, 21 y 25 a 28, con los errores B, E, F y G. Es otro repo: se coordina con la sesión de Ascent.
+5. **El consejo del día** según quién sos (34).
+6. **Los avisos de comida** según el despertar, con el error H.
+7. **Los bugs,** al final: los 20 del recorrido (spec/bugs.md) y los que aparezcan.
+
 ## Moss: la comida y el sueño
 
 | N.º | Lo que se lee | Para qué | Nivel, datos y lo que NO se dice |

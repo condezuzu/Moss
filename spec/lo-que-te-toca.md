@@ -3,7 +3,7 @@
 Todo lo que no puedo hacer yo: aprobar, decidir, entrar con tus cuentas, tocar el iPhone y lo de Ascent.
 Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar hecho: no lo puedo ver desde acá.
 
-Galería (versión 67): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
+Galería (versión 68): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
 
 ## La tanda del 27 y 28/11/2026
 
@@ -20,7 +20,7 @@ aplicadas con tu sí:
 
 **Te toca:**
 - Cerrar y abrir Moss dos veces para que tome la OTA.
-- Aprobar en la galería las propuestas nuevas del 27 y 28/11 (siguen en la 67): dónde vive Ascent (¿selector o un solo scroll?, ¿Perfil como botón
+- Aprobar en la galería las propuestas nuevas del 27 y 28/11 (siguen en la 68): dónde vive Ascent (¿selector o un solo scroll?, ¿Perfil como botón
   arriba de Inicio?, ¿«Fuerza», «Ascent» o «Gimnasio»?), Ascent A, B y C, «¿Por qué no estás mejorando?», «En qué se
   basa Moss» con dibujos, «¿Por qué?» dentro de Ascent, los avisos a la vista y tu plan de sueño, «¿Tienes un código?»,
   la animación al abrir (elegí una de tres), decir lo que comí y el pago mientras cargan los precios.
@@ -50,19 +50,19 @@ Por aire en `production` y `preview`, con la migración 0023 aplicada con tu sí
 - Para decidir (lo encontró el revisor): cambiar el margen de ida y vuelta (de 15 a 60 y de nuevo a 15) puede perder
   un despertar cerca de la mañana; el hábito «Dormir» y lo que va a Ascent siguen sin contar las noches poco seguras.
 
-### Primero, la lista del vínculo (30/11/2026, a la noche)
+### El vínculo, por partes (30/11/2026, a la noche)
 
-Pediste parar y hacerlo en orden: **elegís de la lista, se hace por partes y los bugs van al final.** La lista, con sus
-fuentes, los errores encontrados y el diagnóstico de los avisos, está en [spec/estudio/lista-del-vinculo.md](estudio/lista-del-vinculo.md).
-Nada está programado.
+Ya elegiste de la lista. Lo que va, lo que no, cómo lo querés y el orden de las partes están en
+[spec/estudio/lista-del-vinculo.md](estudio/lista-del-vinculo.md), «Lo que elegiste». Nada está programado en la app.
 
 **Te toca:**
-- Decir qué números van y cuáles no (1 a 34).
-- Decir si tres errores se corrigen antes: la hora de acostarse que se adelanta sola (A), el «−10 %» que no se sostiene
-  (B) y los avisos de comida con un trastorno de la alimentación (H). No son visuales.
-- Para los avisos: mandar las capturas de Perfil › Avisos (con «Más avisos» abierto) y de Ajustes › Notificaciones ›
-  Moss, sin cambiar nada, y decir si llegan «Tu deuda de sueño» y «Tu periodo de melatonina».
-- Después de elegir: la maqueta del logo en Progreso, y las partes, de a una.
+- **Parte 1, en la galería 68:** «Progreso y el vínculo, juntos». Decir cuál de las tres ideas va, o qué mezclar. Con eso
+  sigue la parte 2 (dormir).
+- Para los avisos (parte 6): mandar las capturas de Perfil › Avisos (con «Más avisos» abierto) y de Ajustes ›
+  Notificaciones › Moss, sin cambiar nada, y decir si llegan «Tu deuda de sueño» y «Tu periodo de melatonina».
+- Decir si la energía que ya está en la app se queda y si el recordatorio del 14 es de la creatina o del agua.
+- **La hora de acostarse se adelanta sola** (error A): se corrige en la parte 2. Hasta entonces, conviene no usarla para
+  ir acostándose cada vez más temprano.
 
 ### El 30/11/2026: el sueño y el recorrido de usuario nuevo
 
