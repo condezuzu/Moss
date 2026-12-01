@@ -49,7 +49,7 @@ const PARTE_DE_UNA_RARA = 0.25;
 const DIAS_DE_LO_ESPERADO = 42;
 const PESADAS_DE_LO_ESPERADO = 3;
 /** Después de la última pesada, la tendencia sigue con su pendiente hasta una semana; más, no se adivina. */
-const DIAS_QUE_SIGUE = 7;
+export const DIAS_QUE_SIGUE = 7;
 
 export type Recta = { pendiente: number; x: number; y: number; sxx: number; residuos: number };
 

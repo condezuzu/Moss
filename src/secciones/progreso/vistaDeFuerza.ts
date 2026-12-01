@@ -1,22 +1,23 @@
 // Lo que muestra Progreso › Fuerza con Ascent vinculada (galería 69; spec/estudio/lista-del-vinculo.md, «Parte 1»): lo de
-// hoy, tus últimas semanas y tus ejercicios. Las cuentas son de ultimasSemanas.ts; acá solo se juntan los datos de las dos
+// hoy, tus últimas semanas y tus ejercicios; y la cintura, en Cuerpo. Las cuentas son de ultimasSemanas.ts; acá solo se juntan los datos de las dos
 // apps. Sin un dato no se inventa nada: su línea no sale y, en su lugar, va un consejo.
 
 import { reglasDeCuidados, type Estado } from '@/almacen/almacen';
 import type { DeAscent } from '@/almacen/ascent';
 import { SNACK_PREVIO, type Clase, type Linea } from '@/dominio/alrededorDelEntreno';
-import { apagaLinea, type Reglas } from '@/dominio/cuidados';
+import { apagaLinea } from '@/dominio/cuidados';
 import { puntosDelEjercicio } from '@/dominio/estancados';
-import { sumarDias, type ClaveDia } from '@/dominio/fechas';
-import { objetivoPermitido } from '@/dominio/metas';
-import { CATALOGO, claveDelEjercicio, type Bloque } from '@/dominio/musculos';
+import { diasEntre, sumarDias, type ClaveDia } from '@/dominio/fechas';
+import { edadDe, MAYORIA_DE_EDAD, objetivoPermitido } from '@/dominio/metas';
+import { CARGA_DE_FABRICA, CATALOGO, claveDelEjercicio, type Bloque } from '@/dominio/musculos';
+import { viabilidad } from '@/dominio/progreso';
 import { SEMANAS_DE_LA_TENDENCIA, type PuntoDeFuerza } from '@/dominio/progresoCompartido';
 import {
-  cambioDePeso, cierreDe, coincidencias, estadoDelEjercicio, fuerzaEnConjunto, fuerzaPorSemana, pesoPorSemana, suenoPorSemana, ventana,
-  type CambioDePeso, type Cierre, type Coincidencias, type EstadoDelEjercicio, type EstadoEnConjunto,
+  cambioDePeso, cambioDePesoEntre, cierreDe, cinturaReciente, coincidencias, estadoDelEjercicio, fuerzaEnConjunto, fuerzaPorSemana, pesoPorSemana, suenoPorSemana,
+  ventana, type CambioDePeso, type Cierre, type Coincidencias, type EstadoDelEjercicio, type EstadoEnConjunto,
 } from '@/dominio/ultimasSemanas';
 import { t } from '@/textos';
-import type { Hoy } from '../ascent/vista';
+import { porQueNoCuenta, type Hoy } from '../ascent/vista';
 import type { Persona, Sueno } from '../persona';
 
 export type ClaveDeCarril = 'peso' | 'fuerza' | 'sueno';
@@ -34,7 +35,8 @@ export type SemanasDeFuerza = {
   /** Los que tienen datos, todos del mismo largo. */
   carriles: Carril[];
 };
-export type EjercicioDeFuerza = { e: Pick<Bloque, 'id' | 'ejercicio'>; estado: EstadoDelEjercicio; serie: SerieSemanal };
+/** `serie`: null si los kilos no son todo lo que se levanta. */
+export type EjercicioDeFuerza = { e: Pick<Bloque, 'id' | 'ejercicio'>; estado: EstadoDelEjercicio; serie: SerieSemanal | null };
 export type VistaDeFuerza = {
   hoy: HoyDeFuerza | null;
   /** Sin nada que mostrar hoy y sin entrenamientos: un consejo, si los cuidados lo permiten. */
@@ -52,22 +54,54 @@ const MAXIMO_DE_EJERCICIOS = 3;
 const PUNTOS_DEL_CARRIL = 3;
 /** Las mismas sesiones que hacen falta para que un ejercicio cuente en la fuerza en conjunto. */
 const SESIONES_POR_EJERCICIO = 3;
+/** Las pesadas de más atrás no cambian nada (13 semanas, y las 6 anteriores a cada pesada), y con años de ellas tardaba. */
+const DIAS_DE_PESADAS = 180;
 
 /**
  * Con un trastorno de la alimentación, el embarazo o la lactancia no se habla del peso ni de la cintura, y tampoco se
- * recomienda pesarse.
+ * recomienda pesarse. Las reglas piden alguna pesada de Moss: con cuidados marcados y sin ellas, no se sabe qué callar.
  */
-export const callarElPeso = (c: Reglas | null) => !!c?.cuidados.length && (!c.pesoMeta || c.etapa !== null || c.apagar.includes('pesarse'));
+export function callarElPeso(e: Estado): boolean {
+  if (!e.cuidados?.marcados.length) return false;
+  const c = reglasDeCuidados(e);
+  return !c || (c.cuidados.length > 0 && (!c.pesoMeta || c.etapa !== null || c.apagar.includes('pesarse')));
+}
 
-type ConPuntos = { e: Pick<Bloque, 'id' | 'ejercicio'>; puntos: PuntoDeFuerza[] };
+/** Tampoco se dice si el peso va bien ni se lo relaciona con la fuerza: «sin déficit», las metas de un profesional o ser menor. */
+const sinJuzgarElPeso = (e: Estado) =>
+  callarElPeso(e) || !!e.perfil?.sinDeficit || !!reglasDeCuidados(e)?.manuales || (!!e.perfil && edadDe(e.perfil, e.hoy) < MAYORIA_DE_EDAD);
 
-/** Los ejercicios que dicen cómo viene la fuerza: los multiarticulares con sesiones que cuentan o, sin ninguno, todos. */
-export function ejerciciosConFuerza(h: Pick<Hoy, 'hoy' | 'sesiones'>): ConPuntos[] {
+const inicioDelObjetivo = (e: Estado) => e.inicioDelObjetivo ?? e.metas[0]?.desde;
+
+/**
+ * `conElCuerpo`: se levanta el propio peso y los kilos son solo el lastre. Pasar de 10 a 5 kg con más repeticiones
+ * parecería perder la mitad de la fuerza, aunque haya subido.
+ */
+type ConPuntos = { e: Pick<Bloque, 'id' | 'ejercicio'>; puntos: PuntoDeFuerza[]; conElCuerpo: boolean };
+
+const seLevantaElCuerpo = (b: Bloque) => {
+  const carga = b.carga ?? (b.id ? CARGA_DE_FABRICA[b.id] : undefined);
+  return carga === 'lastre' || carga === 'corporal';
+};
+
+const enLasSemanas = (h: Pick<Hoy, 'hoy' | 'sesiones'>) => {
   const desde = sumarDias(h.hoy, -7 * SEMANAS_DE_LA_TENDENCIA);
-  const sesiones = h.sesiones.filter((s) => s.fecha > desde && s.fecha <= h.hoy);
-  const vistos = new Map<string, Pick<Bloque, 'id' | 'ejercicio'>>();
-  for (const s of sesiones) for (const b of s.bloques) vistos.set(claveDelEjercicio(b), { id: b.id, ejercicio: b.ejercicio });
-  const todos = [...vistos.values()].map((e) => ({ e, puntos: puntosDelEjercicio(sesiones, e, h.hoy) })).filter((x) => x.puntos.length > 0);
+  return h.sesiones.filter((s) => s.fecha > desde && s.fecha <= h.hoy);
+};
+
+/** Los ejercicios con algún 1RM estimado en las últimas 12 semanas. */
+export function ejerciciosConFuerza(h: Pick<Hoy, 'hoy' | 'sesiones'>): ConPuntos[] {
+  const sesiones = enLasSemanas(h);
+  const vistos = new Map<string, Omit<ConPuntos, 'puntos'>>();
+  for (const b of sesiones.flatMap((s) => s.bloques)) {
+    const clave = claveDelEjercicio(b);
+    vistos.set(clave, { e: { id: b.id, ejercicio: b.ejercicio }, conElCuerpo: seLevantaElCuerpo(b) || !!vistos.get(clave)?.conElCuerpo });
+  }
+  return [...vistos.values()].map((x) => ({ ...x, puntos: puntosDelEjercicio(sesiones, x.e, h.hoy) })).filter((x) => x.puntos.length > 0);
+}
+
+/** Los que mejor dicen cómo viene la fuerza: los multiarticulares con sesiones que cuentan o, sin ninguno, todos. */
+export function losQueMasDicen(todos: ConPuntos[]): ConPuntos[] {
   const grandes = todos.filter((x) => x.e.id && CATALOGO[x.e.id]?.multiarticular && x.puntos.length >= SESIONES_POR_EJERCICIO);
   return grandes.length ? grandes : todos;
 }
@@ -76,18 +110,24 @@ const DE_ANTES: readonly Clase[] = ['previa', 'previaLiviana', 'snackPrevio', 'a
 const DE_DESPUES: readonly Clase[] = ['reponer', 'despuesPronto', 'despues', 'antesDeDormir'];
 /** Una sesión de Ascent a menos de esto de la hora de la recomendación es esa misma. */
 const MISMA_SESION = 90;
+/** Como en Comida: lo de después sale desde un rato antes de terminar. */
+const ANTES_DE_TERMINAR = 15;
 
 /**
  * Lo de hoy, con la recomendación que ya da Comida (lineasDeHoy): acá no se suma ninguna, así las dos pantallas dicen lo
- * mismo. Con el entrenamiento de hoy en Ascent, lo de antes ya pasó; sin él, no se afirma que entrenó. `ahora`, en
- * minutos: si ya pasó el rato para el snack, tampoco se dice.
+ * mismo. Con el entrenamiento de hoy en Ascent, lo de antes ya pasó; sin él, no se afirma que entrenó, y mientras
+ * entrena no se dice nada: la sesión que todavía corre también llega, sin los minutos. Con dos por delante, la primera.
+ * `ahora`, en minutos: si ya pasó el rato para el snack, tampoco se dice.
  */
 export function hoyDeFuerza(h: Pick<Hoy, 'sesion'>, lineas: Iterable<Linea>, ahora: number): HoyDeFuerza | null {
-  const hecha = h.sesion?.como === 'hecha';
-  const todas = [...lineas].filter((l) => l.clase !== 'snackPrevio' || ahora < l.hora - SNACK_PREVIO[0]);
-  const linea = (hecha ? DE_DESPUES : DE_ANTES).flatMap((c) => todas.filter((l) => l.clase === c))[0];
-  if (!linea) return null;
   const s = h.sesion;
+  const hecha = s?.como === 'hecha';
+  if (hecha && ahora < s.inicio + s.minutos - ANTES_DE_TERMINAR) return null;
+  const clases = hecha ? DE_DESPUES : DE_ANTES;
+  const [linea] = [...lineas]
+    .filter((l) => clases.includes(l.clase) && (l.clase !== 'snackPrevio' || ahora < l.hora - SNACK_PREVIO[0]))
+    .sort((a, b) => (hecha ? 0 : a.hora - b.hora) || clases.indexOf(a.clase) - clases.indexOf(b.clase));
+  if (!linea) return null;
   const nombrada = s && s.nombre !== t('ascent.gimnasio.nombre') && (hecha || Math.abs(s.inicio - linea.hora) <= MISMA_SESION);
   return { momento: hecha ? 'despues' : 'antes', hora: linea.hora, sesion: nombrada ? s.nombre : null, linea };
 }
@@ -100,24 +140,26 @@ export function calcularFuerza(h: Hoy, { e, d, sueno, persona, lineas }: Entrada
   const { hoy } = h;
   const reglas = reglasDeCuidados(e);
   const cuidados = reglas?.cuidados.length ? reglas : null;
-  // Las reglas piden alguna pesada. Con cuidados marcados y sin ellas no se sabe qué callar: no va ningún consejo.
-  const sinReglas = !reglas && !!e.cuidados?.marcados.length;
+  // Los cuidados no se sincronizan: en otro teléfono llegan solo como «sin déficit». Y sin reglas no se sabe qué callar.
+  const sinConsejos = cuidados ? false : !!e.cuidados?.marcados.length || !!e.perfil?.sinDeficit;
   // Sin pesadas propias, el peso es el del ejemplo: tampoco va.
-  const sinPeso = persona.deEjemplo || callarElPeso(cuidados);
-  const callar = sinPeso || !!e.perfil?.sinDeficit || !!cuidados?.manuales;
+  const sinPeso = persona.deEjemplo || callarElPeso(e);
+  const callar = sinPeso || sinJuzgarElPeso(e);
+  const pesadas = persona.pesos.filter((p) => p.fecha >= sumarDias(hoy, -DIAS_DE_PESADAS));
 
-  const { semanas, conObjetivo } = ventana(hoy, e.inicioDelObjetivo ?? e.metas[0]?.desde);
-  const ejercicios = ejerciciosConFuerza(h);
-  const puntos = ejercicios.map((x) => x.puntos);
+  const { semanas, conObjetivo } = ventana(hoy, inicioDelObjetivo(e));
+  const todos = ejerciciosConFuerza(h);
+  const ejercicios = losQueMasDicen(todos);
+  const puntos = losQueMasDicen(todos.filter((x) => !x.conElCuerpo)).map((x) => x.puntos);
   const fuerza = fuerzaEnConjunto(puntos, { semanas, entrenado: h.entrenado });
-  const peso: CambioDePeso = sinPeso ? { estado: 'noSeSabe', kg: null, porSemana: null } : cambioDePeso(persona.tendencia, persona.pesos, hoy, semanas);
+  const peso: CambioDePeso = sinPeso ? { estado: 'noSeSabe', kg: null, porSemana: null } : cambioDePeso(persona.tendencia, pesadas, hoy, semanas);
 
   // Las que se fueron juntando con Ascent vinculada y las de Salud o de Moss, sin las que no son seguras.
   const noches = new Map<ClaveDia, number>(Object.entries(d.noches));
   if (!sueno.deEjemplo) for (const n of sueno.noches) if (n.confianza.duracion !== 'baja') noches.set(n.clave, n.dormido);
 
   const series: Carril[] = [
-    { clave: 'peso', serie: sinPeso ? [] : pesoPorSemana(persona.tendencia, hoy, semanas) },
+    { clave: 'peso', serie: sinPeso ? [] : pesoPorSemana(persona.tendencia, pesadas, hoy, semanas) },
     { clave: 'fuerza', serie: fuerzaPorSemana(puntos, semanas) },
     { clave: 'sueno', serie: suenoPorSemana(noches, hoy, semanas) },
   ];
@@ -128,16 +170,22 @@ export function calcularFuerza(h: Hoy, { e, d, sueno, persona, lineas }: Entrada
   const hay = (clave: ClaveDeCarril) => carriles.some((c) => c.clave === clave);
 
   const conEstado = ejercicios
-    .map((x) => ({ ...x, estado: estadoDelEjercicio(x.puntos, h.entrenado) }))
+    .map((x) => ({ ...x, estado: estadoDelEjercicio(x.puntos, h.entrenado, !x.conElCuerpo) }))
     .sort((a, b) => b.puntos.length - a.puntos.length)
     .filter((x) => x.estado !== 'noSeSabe')
     .slice(0, MAXIMO_DE_EJERCICIOS)
-    .map((x) => ({ e: x.e, estado: x.estado, serie: fuerzaPorSemana([x.puntos], SEMANAS_DE_LA_TENDENCIA) }));
+    .map((x) => ({ e: x.e, estado: x.estado, serie: x.conElCuerpo ? null : fuerzaPorSemana([x.puntos], SEMANAS_DE_LA_TENDENCIA) }));
+
+  // Recién vinculada, los datos de Ascent todavía no llegaron: no se sabe qué falta. Y «anota las repeticiones» va solo si
+  // es eso: con series de más de 10, por ejemplo, la fuerza tampoco se estima.
+  const llego = d.llego !== null;
+  const hechas = enLasSemanas(h).flatMap((s) => s.bloques.flatMap((b) => b.series));
+  const faltanReps = llego && !todos.length && (!hechas.length || porQueNoCuenta(hechas) === 'sinReps');
 
   const deHoy = hoyDeFuerza(h, lineas, h.minuto(h.ahora));
   return {
     hoy: deHoy,
-    consejoDeHoy: !deHoy && !d.sesiones.length && e.verEntreno && !sinReglas && (cuidados ? !apagaLinea('ayunasLarga', cuidados) : !e.perfil?.sinDeficit),
+    consejoDeHoy: !deHoy && llego && !d.sesiones.length && e.verEntreno && !sinConsejos && (!cuidados || !apagaLinea('ayunasLarga', cuidados)),
     semanas: carriles.length ? {
       fuerza,
       peso,
@@ -147,13 +195,60 @@ export function calcularFuerza(h: Hoy, { e, d, sueno, persona, lineas }: Entrada
         pesoKg: persona.pesoHoy,
         estado: persona.progreso.estado,
         ritmoDelPlan: persona.progreso.ritmoPlan,
+        ritmo: persona.progreso.ritmo,
+        rango: persona.progreso.rango,
       }),
       coincide: fuerza === 'baja'
-        ? coincidencias({ hoy, tendencia: sinPeso ? new Map() : persona.tendencia, pesadas: sinPeso ? [] : persona.pesos, noches })
+        ? coincidencias({ hoy, tendencia: callar ? new Map() : persona.tendencia, pesadas: callar ? [] : pesadas, noches })
         : null,
       carriles,
     } : null,
-    falta: !hay('fuerza') ? 'fuerza' : !hay('peso') && !sinReglas && !callarElPeso(cuidados) ? 'peso' : null,
+    falta: faltanReps ? 'fuerza' : llego && !hay('peso') && !sinConsejos && !callarElPeso(e) ? 'peso' : null,
     ejercicios: ejercicios.length ? conEstado : null,
+  };
+}
+
+// ------------------------------------------------------------ la cintura, en Cuerpo
+
+export type FraseDeLaCintura = 'mismoPeso' | 'menos' | 'mas' | 'igual';
+export type CierreDeLaCintura = 'menosGrasa' | 'vaConSubir' | 'parteDeSubir';
+export type VistaDeLaCintura = {
+  frase: FraseDeLaCintura | null;
+  cierre: CierreDeLaCintura | null;
+  /** Cuánto cambió, sin signo, y la última medida, en centímetros. */
+  cambio: number;
+  ultima: number;
+  desde: ClaveDia;
+  hasta: ClaveDia;
+  /** Un lugar por día, así la línea respeta las fechas; null en los días sin medida. */
+  serie: SerieSemanal;
+};
+
+/**
+ * La cintura de las últimas 8 semanas. El peso se compara entre la primera medida y la última, y no hasta hoy: si no,
+ * «mismo peso» hablaría de otros días. El cierre calla lo mismo que el de Fuerza. null sin dos medidas o si se calla.
+ */
+export function vistaDeLaCintura(e: Estado, persona: Pick<Persona, 'medidas' | 'tendencia' | 'pesos' | 'pesoHoy' | 'perfil'>): VistaDeLaCintura | null {
+  if (callarElPeso(e)) return null;
+  const c = cinturaReciente(persona.medidas, e.hoy);
+  if (!c) return null;
+  const [desde, hasta] = [c.puntos[0].fecha, c.puntos[c.puntos.length - 1].fecha];
+  const pesadas = persona.pesos.filter((p) => p.fecha >= sumarDias(e.hoy, -DIAS_DE_PESADAS));
+  const peso = cambioDePesoEntre(persona.tendencia, pesadas, desde, hasta);
+  const porFecha = new Map(c.puntos.map((p) => [p.fecha, p.cm]));
+  const frase = c.estado === 'noSeSabe' ? null : c.estado === 'menos' && peso.estado === 'igual' ? 'mismoPeso' : c.estado;
+
+  let cierre: CierreDeLaCintura | null = null;
+  if (!sinJuzgarElPeso(e)) {
+    const subiendo = objetivoPermitido(persona.perfil) === 'subir' && peso.estado === 'sube' && ventana(e.hoy, inicioDelObjetivo(e)).conObjetivo;
+    const ritmo = peso.porSemana !== null && persona.pesoHoy ? (peso.porSemana / persona.pesoHoy) * 100 : null;
+    if (c.estado === 'menos' && (peso.estado === 'baja' || peso.estado === 'igual')) cierre = 'menosGrasa';
+    else if (c.estado === 'mas' && subiendo) cierre = 'parteDeSubir';
+    // A un ritmo que Fuerza recomendaría bajar, acá no se dice que va bien.
+    else if (c.estado === 'igual' && subiendo && ritmo !== null && viabilidad('subir', ritmo, persona.pesoHoy!) === 'viable') cierre = 'vaConSubir';
+  }
+  return {
+    frase, cierre, cambio: Math.abs(c.cambio), ultima: c.puntos[c.puntos.length - 1].cm, desde, hasta,
+    serie: Array.from({ length: diasEntre(desde, hasta) + 1 }, (_, i) => porFecha.get(sumarDias(desde, i)) ?? null),
   };
 }

@@ -3,7 +3,7 @@
 // vistaDeFuerza.ts. Donde falta un dato va un consejo.
 
 import * as Haptics from 'expo-haptics';
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useAscent } from '@/almacen/ascent';
@@ -16,13 +16,13 @@ import { colores, letras } from '@/tema';
 import { abrirAscent } from '../ascent/abrir';
 import { MarcaChica } from '../ascent/MarcaChica';
 import { enFrase, nombreDelEjercicio } from '../ascent/palabras';
-import { useAhora, useHoyEnAscent } from '../ascent/titularDeHoy';
+import { useAhora } from '../ascent/titularDeHoy';
+import { calcularHoy } from '../ascent/vista';
 import { Icono } from '../comida/comunes';
 import { duracion, numero, sistemaDe, useEstado, useNumeros } from '../comida/datos';
 import { lineasDeHoy } from '../comida/entreno';
 import { usePersona, useSueno } from '../ganchos';
 import { Carril } from '../graficos/Graficos';
-import type { Persona } from '../persona';
 import { Aparece } from '../tarjetas';
 import { calcularFuerza, type ClaveDeCarril, type EjercicioDeFuerza, type HoyDeFuerza, type SemanasDeFuerza, type VistaDeFuerza } from './vistaDeFuerza';
 import { BORDE_DE_TARJETA, CarrilConNombre, Cierre, COLOR_DEL_CARRIL, EjeDeSemanas, Frase, MINIMO_DEL_CARRIL, RELLENO_DE_TARJETA, Tarjeta } from './piezasDeFuerza';
@@ -71,16 +71,19 @@ function fraseDe(s: SemanasDeFuerza, u: U): [string, string | null] {
 
 export function Fuerza({ ancho, visible }: { ancho: number; visible: boolean }) {
   const ahora = useAhora();
-  const h = useHoyEnAscent(ahora);
   const e = useEstado();
   const d = useAscent();
   const sueno = useSueno();
   const persona = usePersona();
   const numeros = useNumeros();
-  const v = useMemo(() => (h ? calcularFuerza(h, { e, d, sueno, persona, lineas: lineasDeHoy(e, ahora).values() }) : null), [h, e, d, sueno, persona, ahora]);
-  const sistema = sistemaDe(e);
+  // Las cuentas se rehacen solo a la vista: si no, anotar comida en otra sección las esperaba. Y al desvincular queda lo
+  // último mientras el panel se va.
+  const datos = useMemo(() => ({ e, d, sueno, persona, ahora }), [e, d, sueno, persona, ahora]);
+  const [usados, setUsados] = useState(datos);
+  if (visible && d.vinculo.vinculada && usados !== datos) setUsados(datos);
+  const v = useMemo(() => calcularFuerza(calcularHoy(usados), { ...usados, lineas: lineasDeHoy(usados.e, usados.ahora).values() }), [usados]);
+  const sistema = sistemaDe(usados.e);
   const u = useMemo(() => unidades(sistema), [sistema]);
-  if (!v) return null;
   const dentro = ancho - 2 * (RELLENO_DE_TARJETA + BORDE_DE_TARJETA);
   return (
     <>
@@ -92,7 +95,7 @@ export function Fuerza({ ancho, visible }: { ancho: number; visible: boolean }) 
           </Tarjeta>
         </Aparece>
       ) : v.consejoDeHoy && <Consejo rotulo={t('fuerza.hoy.titulo')} texto={t('fuerza.hoy.consejo')} />}
-      <Semanas v={v} persona={persona} u={u} ancho={dentro} visible={visible} />
+      <Semanas v={v} u={u} ancho={dentro} visible={visible} />
       {v.ejercicios && <Ejercicios lista={v.ejercicios} visible={visible} />}
       {/* La sección de Ascent, que baja desde arriba; y la app Ascent. */}
       <Acceso texto={t('fuerza.masDeAscent')} alTocar={abrirAscent}><Icono nombre="figure.strengthtraining.traditional" tam={19} color="#c4c2ba" /></Acceso>
@@ -109,32 +112,34 @@ const Consejo = ({ rotulo, texto }: { rotulo: string; texto: string }) => (
   </Aparece>
 );
 
-function Semanas({ v, persona, u, ancho, visible }: { v: VistaDeFuerza; persona: Persona; u: U; ancho: number; visible: boolean }) {
+function Semanas({ v, u, ancho, visible }: { v: VistaDeFuerza; u: U; ancho: number; visible: boolean }) {
   const consejo = v.falta && t(v.falta === 'fuerza' ? 'fuerza.semanas.consejoFuerza' : 'fuerza.semanas.consejoPeso');
   const s = v.semanas;
   if (!s) return consejo ? <Consejo rotulo={t('fuerza.semanas.titulo')} texto={consejo} /> : null;
   const valor = (clave: ClaveDeCarril, serie: readonly (number | null)[]) => {
     if (clave === 'fuerza') return t(`fuerza.estados.${s.fuerza}`);
-    if (clave === 'peso') return persona.pesoHoy === null ? '' : `${u.peso(persona.pesoHoy)} ${u.unidad}`;
     const ultimo = [...serie].reverse().find((x) => x !== null);
-    return ultimo == null ? '' : duracion(Math.round(ultimo / 5) * 5);
+    if (ultimo == null) return '';
+    return clave === 'peso' ? `${u.peso(ultimo)} ${u.unidad}` : duracion(Math.round(ultimo / 5) * 5);
   };
   const [frase, cierre] = fraseDe(s, u);
   return (
     <>
-      <Tarjeta opaca rotulo={t('fuerza.semanas.titulo')}>
-        <Frase>{frase}</Frase>
-        {cierre && <Cierre>{cierre}</Cierre>}
-        <View style={st.carriles}>
-          {s.carriles.map((c) => (
-            <CarrilConNombre
-              key={c.clave} nombre={t(`fuerza.semanas.carriles.${c.clave}`)} valor={valor(c.clave, c.serie)} serie={c.serie}
-              color={COLOR_DEL_CARRIL[c.clave]} minimo={MINIMO_DEL_CARRIL[c.clave]} ancho={ancho} alto={ALTO_DEL_CARRIL} visible={visible}
-            />
-          ))}
-          <EjeDeSemanas desde={plural('fuerza.semanas.hace', s.carriles[0].serie.length - 1)} hasta={t('fuerza.semanas.ahora')} />
-        </View>
-      </Tarjeta>
+      <Aparece>
+        <Tarjeta opaca rotulo={t('fuerza.semanas.titulo')}>
+          <Frase>{frase}</Frase>
+          {cierre && <Cierre>{cierre}</Cierre>}
+          <View style={st.carriles}>
+            {s.carriles.map((c) => (
+              <CarrilConNombre
+                key={c.clave} nombre={t(`fuerza.semanas.carriles.${c.clave}`)} valor={valor(c.clave, c.serie)} serie={c.serie}
+                color={COLOR_DEL_CARRIL[c.clave]} minimo={MINIMO_DEL_CARRIL[c.clave]} ancho={ancho} alto={ALTO_DEL_CARRIL} visible={visible}
+              />
+            ))}
+            <EjeDeSemanas desde={plural('fuerza.semanas.hace', s.carriles[0].serie.length - 1)} hasta={t('fuerza.semanas.ahora')} />
+          </View>
+        </Tarjeta>
+      </Aparece>
       {consejo && <Consejo rotulo={t(`fuerza.semanas.carriles.${v.falta!}`)} texto={consejo} />}
     </>
   );
@@ -142,22 +147,24 @@ function Semanas({ v, persona, u, ancho, visible }: { v: VistaDeFuerza; persona:
 
 function Ejercicios({ lista, visible }: { lista: EjercicioDeFuerza[]; visible: boolean }) {
   return (
-    <Tarjeta opaca rotulo={t('fuerza.ejercicios.titulo')} derecha={t('fuerza.ejercicios.ventana')} estilo={st.ejercicios}>
-      {!lista.length && <Cierre fuerte>{t('fuerza.ejercicios.todavia')}</Cierre>}
-      {lista.map((x, i) => {
-        const nombre = nombreDelEjercicio(x.e);
-        const estado = t(`fuerza.estados.${x.estado}`);
-        return (
-          <View key={x.e.id ?? x.e.ejercicio} style={[st.fila, i > 0 && st.filaSigue]} accessible accessibilityLabel={`${nombre}: ${estado}`}>
-            <View style={st.filaTextos}>
-              <Text style={st.filaNombre}>{nombre}</Text>
-              <Text style={st.filaEstado}>{estado}</Text>
+    <Aparece>
+      <Tarjeta opaca rotulo={t('fuerza.ejercicios.titulo')} derecha={t('fuerza.ejercicios.ventana')} estilo={st.ejercicios}>
+        {!lista.length && <Cierre fuerte>{t('fuerza.ejercicios.todavia')}</Cierre>}
+        {lista.map((x, i) => {
+          const nombre = nombreDelEjercicio(x.e);
+          const estado = t(`fuerza.estados.${x.estado}`);
+          return (
+            <View key={x.e.id ?? x.e.ejercicio} style={[st.fila, i > 0 && st.filaSigue]} accessible accessibilityLabel={`${nombre}: ${estado}`}>
+              <View style={st.filaTextos}>
+                <Text style={st.filaNombre}>{nombre}</Text>
+                <Text style={st.filaEstado}>{estado}</Text>
+              </View>
+              {x.serie && <Carril serie={x.serie} {...CHISPA} color={COLOR_DEL_CARRIL.fuerza} minimo={MINIMO_DEL_CARRIL.fuerza} visible={visible} />}
             </View>
-            <Carril serie={x.serie} {...CHISPA} color={COLOR_DEL_CARRIL.fuerza} minimo={MINIMO_DEL_CARRIL.fuerza} visible={visible} />
-          </View>
-        );
-      })}
-    </Tarjeta>
+          );
+        })}
+      </Tarjeta>
+    </Aparece>
   );
 }
 

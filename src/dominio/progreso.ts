@@ -17,8 +17,8 @@ export const LLEGASTE_KG = 0.5;
  * Al ritmo es estar a un cuarto del plan, o a 100 g por semana con un plan lento: más despacio (en Progreso, más
  * lento), solo si todo el margen queda debajo de eso. Casi sin moverte, estás quieto.
  */
-const AL_RITMO = 0.25;
-const AL_RITMO_KG = 0.1;
+export const AL_RITMO = 0.25;
+export const AL_RITMO_KG = 0.1;
 const QUIETO_KG_SEMANA = 0.05;
 /** Manteniendo, moverse menos de esto por semana es estar estable. */
 const ESTABLE_KG_SEMANA = 0.15;

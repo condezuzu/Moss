@@ -26,8 +26,11 @@ function azar(semilla: number): () => number {
 /** Cuánto del ruido se comparte entre los ejercicios: lo del día y lo de la semana. */
 const RUIDOS = { propio: [0, 0], mitad: [0.3, 0.2], casiTodo: [0.4, 0.4] } as const;
 
-/** En %, cuántas veces dice cada cosa si la fuerza cambió `real` % en la ventana: sube / se mantiene / baja / no se sabe. */
-function fuerza(ejercicios: number, veces: number, semanas: number, real: number, ruido: keyof typeof RUIDOS): string {
+/**
+ * En %, cuántas veces dice cada cosa si la fuerza cambió `real` % en la ventana: sube / se mantiene / baja / no se sabe.
+ * La última sesión es hoy; `ultimaSemana`, en %, es cuánto menos se levantó en los últimos 7 días (una descarga, un viaje).
+ */
+function fuerza(ejercicios: number, veces: number, semanas: number, real: number, ruido: keyof typeof RUIDOS, ultimaSemana = 0): string {
   const normal = azar(ejercicios * 1000 + veces * 100 + semanas + real * 7 + ruido.length);
   const [dia, semana] = RUIDOS[ruido];
   const sigma = SIGMA.entrenado / 100;
@@ -38,7 +41,7 @@ function fuerza(ejercicios: number, veces: number, semanas: number, real: number
     const largo = semanas - 1 / veces;
     const puntos = Array.from({ length: ejercicios }, () => dias.map((d, i) => {
       const desde = i / veces;
-      const y = (real / 100) * (desde / largo)
+      const y = (real / 100) * (desde / largo) + (largo - desde < 1 ? ultimaSemana / 100 : 0)
         + sigma * (Math.sqrt(dia) * d + Math.sqrt(semana) * semanasMalas[Math.floor(desde)] + Math.sqrt(1 - dia - semana) * normal());
       return { t: desde - largo, e1rm: 100 * Math.exp(y) };
     }));
@@ -57,12 +60,24 @@ it('la fuerza: sin ningún cambio, casi nunca dice que baja, aunque el ruido se 
   "3 ejercicios, 1 por semana, 12 semanas, ruido casiTodo": "6 / 41 / 1 / 51",
   "3 ejercicios, 1 por semana, 12 semanas, ruido mitad": "6 / 56 / 1 / 38",
   "3 ejercicios, 1 por semana, 12 semanas, ruido propio": "3 / 83 / 0 / 14",
-  "3 ejercicios, 2 por semana, 12 semanas, ruido casiTodo": "12 / 65 / 2 / 22",
-  "3 ejercicios, 2 por semana, 12 semanas, ruido mitad": "10 / 77 / 1 / 12",
+  "3 ejercicios, 2 por semana, 12 semanas, ruido casiTodo": "8 / 53 / 1 / 37",
+  "3 ejercicios, 2 por semana, 12 semanas, ruido mitad": "7 / 73 / 0 / 19",
   "3 ejercicios, 2 por semana, 12 semanas, ruido propio": "3 / 96 / 0 / 1",
   "5 ejercicios, 1 por semana, 12 semanas, ruido casiTodo": "8 / 40 / 2 / 50",
   "5 ejercicios, 1 por semana, 12 semanas, ruido mitad": "7 / 62 / 1 / 30",
   "5 ejercicios, 1 por semana, 12 semanas, ruido propio": "3 / 95 / 0 / 2",
+}
+`);
+});
+
+it('la fuerza: una semana floja, el mismo día que se entrena, casi nunca alcanza para decir que baja', () => {
+  expect(Object.fromEntries([[-10, 2], [-10, 3], [-15, 2]].map(([floja, veces]) => [
+`3 ejercicios, ${veces} por semana, la última semana ${floja} %`, fuerza(3, veces, 12, 0, 'propio', floja)]
+))).toMatchInlineSnapshot(`
+{
+  "3 ejercicios, 2 por semana, la última semana -10 %": "0 / 0 / 0 / 99",
+  "3 ejercicios, 2 por semana, la última semana -15 %": "0 / 0 / 0 / 100",
+  "3 ejercicios, 3 por semana, la última semana -10 %": "0 / 0 / 0 / 100",
 }
 `);
 });

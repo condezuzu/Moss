@@ -18,15 +18,13 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { elAlmacen } from '@/almacen';
-import { reglasDeCuidados } from '@/almacen/almacen';
 import { largoEn } from '@/dominio/cantidades';
 import { deportesDePerfil, etapaDelPlan, type EtapaDelPlan } from '@/dominio/cuestionario';
 import { rangoDeGrasa, ultimasMedidas } from '@/dominio/cuerpo';
 import { diaDeLaSemana, diasEntre, sumarDias, type ClaveDia, type DiaSemana } from '@/dominio/fechas';
-import { ESTILOS, EXTRAS, objetivoPermitido, pisoDe, repartirSemana, type Macros } from '@/dominio/metas';
+import { ESTILOS, EXTRAS, pisoDe, repartirSemana, type Macros } from '@/dominio/metas';
 import { plazoConFecha, plazoConRitmo, plazoVigente } from '@/dominio/progreso';
 import { comidasParaElControl } from '@/dominio/registros';
-import { cambioDePeso, cinturaReciente } from '@/dominio/ultimasSemanas';
 import { lista, t } from '@/textos';
 import { colores, letras } from '@/tema';
 import { anunciar } from '../anuncio';
@@ -47,7 +45,7 @@ import {
 } from '../tarjetas';
 import { tecladoDeNumeros } from '../teclado';
 import { ALTO_DE_LOS_TITULOS, ALTO_DEL_SELECTOR, CabeceraConPartes } from './CabeceraConPartes';
-import { callarElPeso } from './vistaDeFuerza';
+import { vistaDeLaCintura } from './vistaDeFuerza';
 import { ElGasto, LasMedidas, MasDatos, Semanas } from './MasDatos';
 import { PanelDeFuerza } from './PanelDeFuerza';
 import { FUERZA, type PartesDeProgreso } from './partes';
@@ -59,8 +57,6 @@ type Props = { ancho: number; arriba: number; abajo: number; alAbrirMas: (vista:
 
 const PROGRESO = PESTANAS.indexOf('progreso');
 const HACIA_LA_META: EtapaDelPlan = { cual: 'haciaLaMeta' };
-/** El peso se compara en las mismas 8 semanas que la cintura. */
-const SEMANAS_DE_LA_CINTURA = 8;
 /** Lo de Fuerza se arma un rato después de que puede ser lo próximo (partes.ts), o apenas se desliza hacia ella. */
 const ARMAR_FUERZA_MS = 500;
 /** Entre el selector y la primera tarjeta, además del margen de la tarjeta. */
@@ -483,38 +479,27 @@ function LaGrasa({ p, abierto, alAbrir, alMedir }: { p: Persona; abierto: boolea
 
 // ------------------------------------------------------------------ la cintura
 /**
- * Las de las últimas 8 semanas, con su línea. Lo que dice, y cuándo, en cinturaReciente: sin lo que hace falta, la línea
+ * Las de las últimas 8 semanas, con su línea. Lo que dice, y cuándo, en vistaDeLaCintura: sin lo que hace falta, la línea
  * va sin conclusión. Con un cuidado que no deja hablar del peso, no sale.
  */
 function LaCintura({ p, ancho }: { p: Persona; ancho: number }) {
   const e = useEstado();
-  const reglas = reglasDeCuidados(e);
-  const c = useMemo(() => cinturaReciente(p.medidas, e.hoy), [p.medidas, e.hoy]);
-  const peso = useMemo(() => cambioDePeso(p.tendencia, p.pesos, e.hoy, SEMANAS_DE_LA_CINTURA), [p.tendencia, p.pesos, e.hoy]);
-  if (!c || callarElPeso(reglas)) return null;
+  const c = useMemo(() => vistaDeLaCintura(e, p), [e, p]);
+  if (!c) return null;
   const sistema = sistemaDe(e);
   const enUnidad = (cm: number) => {
     const l = largoEn(cm, sistema);
     return `${numero(l.valor, 1)} ${l.unidad}`;
   };
-  const n = enUnidad(Math.abs(c.cambio));
-  const subiendo = objetivoPermitido(p.perfil) === 'subir' && peso.estado === 'sube';
-  const frase = c.estado === 'menos' ? t(peso.estado === 'igual' ? 'fuerza.cintura.mismoPeso' : 'fuerza.cintura.menos', { n })
-    : c.estado === 'mas' ? t('fuerza.cintura.mas', { n })
-    : c.estado === 'igual' ? t('fuerza.cintura.igual') : null;
-  const cierre = c.estado === 'menos' && peso.estado !== 'sube' ? t('fuerza.cintura.menosGrasa')
-    : c.estado === 'mas' && subiendo ? t('fuerza.cintura.parteDeSubir')
-    : c.estado === 'igual' && subiendo ? t('fuerza.cintura.vaConSubir') : null;
-  const ultima = c.puntos[c.puntos.length - 1];
   return (
     <Tarjeta rotulo={t('fuerza.cintura.titulo')}>
-      {frase && <Frase>{frase}</Frase>}
-      {cierre && <Cierre>{cierre}</Cierre>}
+      {c.frase && <Frase>{t(`fuerza.cintura.${c.frase}`, { n: enUnidad(c.cambio) })}</Frase>}
+      {c.cierre && <Cierre>{t(`fuerza.cintura.${c.cierre}`)}</Cierre>}
       <CarrilConNombre
-        nombre={t('fuerza.cintura.titulo')} valor={enUnidad(ultima.cm)} serie={c.puntos.map((x) => x.cm)}
+        nombre={t('fuerza.cintura.titulo')} valor={enUnidad(c.ultima)} serie={c.serie}
         color={COLOR_DEL_CARRIL.peso} minimo={MINIMO_DEL_CARRIL.cintura} ancho={ancho} alto={56}
       />
-      <EjeDeSemanas desde={fechaDiaMes(c.puntos[0].fecha)} hasta={fechaDiaMes(ultima.fecha)} />
+      <EjeDeSemanas desde={fechaDiaMes(c.desde)} hasta={fechaDiaMes(c.hasta)} />
     </Tarjeta>
   );
 }

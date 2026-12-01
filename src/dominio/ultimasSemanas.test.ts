@@ -19,14 +19,14 @@ const pesadas = (dias: number, desde: number, hasta: number, ultima = 0): Pesada
   Array.from({ length: Math.floor((dias - ultima) / 2) + 1 }, (_, i) => ({ fecha: hace(dias - 2 * i), kg: desde + ((hasta - desde) * 2 * i) / dias }));
 
 describe('cuántas semanas se miran', () => {
-  it('12 semanas o, si fue hace 6 o más, desde que se fijó el objetivo', () => {
+  it('12 semanas o, si fue hace 7 o más, desde que se fijó el objetivo', () => {
     expect(ventana(HOY, null)).toEqual({ semanas: 12, conObjetivo: true });
     expect(ventana(HOY, hace(200))).toEqual({ semanas: 12, conObjetivo: true });
     expect(ventana(HOY, hace(60))).toEqual({ semanas: 8, conObjetivo: true });
-    expect(ventana(HOY, hace(42))).toEqual({ semanas: 6, conObjetivo: true });
+    expect(ventana(HOY, hace(49))).toEqual({ semanas: 7, conObjetivo: true });
   });
   it('con un objetivo más nuevo se miran las 12, sin decir si va bien para él', () => {
-    expect(ventana(HOY, hace(41))).toEqual({ semanas: 12, conObjetivo: false });
+    expect(ventana(HOY, hace(48))).toEqual({ semanas: 12, conObjetivo: false });
     expect(ventana(HOY, HOY)).toEqual({ semanas: 12, conObjetivo: false });
   });
 });
@@ -61,6 +61,30 @@ describe('la fuerza en conjunto', () => {
     const vieja = tres(12).map((e) => e.map((p) => ({ ...p, t: p.t - 4 })));
     expect(fuerzaEnConjunto(vieja, { ...o, semanas: 16 })).toBe('noSeSabe');
   });
+  it('la sesión de hoy va con las de los 6 días anteriores: una semana floja no cuenta dos veces', () => {
+    // Dos sesiones por semana, sin cambios, y la última semana más floja: hoy no puede decir otra cosa que mañana.
+    const e1rm = [101, 99, 103, 99, 103, 103, 97, 101, 97, 101, 99, 100, 98, 100, 104, 101, 99, 98, 99, 99, 100, 98, 91, 91];
+    const dias = e1rm.map((_, i) => 7 * Math.floor((e1rm.length - 1 - i) / 2) + ((e1rm.length - 1 - i) % 2 ? 3 : 0));
+    const hoy = e1rm.map((kg, i) => ({ t: -dias[i] / 7, e1rm: kg }));
+    const manana = hoy.map((p) => ({ ...p, t: p.t - 1 / 7 }));
+    expect(fuerzaEnConjunto([hoy], o)).not.toBe('baja');
+    expect(fuerzaEnConjunto([hoy], o)).toBe(fuerzaEnConjunto([manana], o));
+    expect(estadoDelEjercicio(hoy, true)).toBe('sinSubida');
+  });
+  it('con la ventana más corta que tiene objetivo, se puede saber', () => {
+    const { semanas, conObjetivo } = ventana(HOY, hace(49));
+    expect(conObjetivo).toBe(true);
+    const todosLosDias = (pct: number) => Array.from({ length: 49 }, (_, i) => ({ t: (i - 48) / 7, e1rm: 100 * (1 + (pct * i) / 4800) }));
+    expect(fuerzaEnConjunto([todosLosDias(20)], { semanas, entrenado: true })).toBe('sube');
+    expect(fuerzaEnConjunto([todosLosDias(-20)], { semanas, entrenado: true })).toBe('baja');
+  });
+  it('si todos los ejercicios suben con la regla de Ascent, no dice que la fuerza se mantiene', () => {
+    const suave = Array.from({ length: 24 }, (_, i) => ({ t: (i - 23) / 2, e1rm: 100 * (1 + (2.5 * i) / 2300 + [1, -1, 0.5, -0.5][i % 4] / 100) }));
+    expect(tendenciaDeFuerza(suave, { hoy: 0, entrenado: true }).estado).toBe('sube');
+    expect(fuerzaEnConjunto([suave], o)).not.toBe('seMantiene');
+    // Con otro que no sube, sí puede.
+    expect(fuerzaEnConjunto([suave, ...tres(0, 12)], o)).toBe('seMantiene');
+  });
   it('lo de antes de la ventana y lo que todavía no pasó no cuentan', () => {
     const conVieja = tres(0).map((e) => [{ t: -30, e1rm: 400 }, ...e, { t: 2, e1rm: 400 }]);
     expect(fuerzaEnConjunto(conVieja, o)).toBe('seMantiene');
@@ -88,6 +112,9 @@ describe('cada ejercicio', () => {
   it('si Ascent dice «sin subida clara», acá puede decir además que baja o que se mantiene', () => {
     expect(estadoDelEjercicio(ejercicio(100, -15, 12, [0.5, -0.5]), true)).toBe('baja');
     expect(estadoDelEjercicio(ejercicio(100, -2, 12, [1, -1]), true)).toMatch(/seMantiene|sinSubida/);
+    // Si los kilos no son todo lo que se levanta, queda lo de Ascent.
+    expect(estadoDelEjercicio(ejercicio(100, -15, 12, [0.5, -0.5]), true, false)).toBe('sinSubida');
+    expect(estadoDelEjercicio(ejercicio(100, 15, 12, [0.5, -0.5]), true, false)).toBe('sube');
   });
 });
 
@@ -112,7 +139,12 @@ describe('el peso', () => {
   });
   it('para el dibujo, la tendencia de cada semana', () => {
     const tt = new Map([[hace(14), 80], [hace(7), 79], [HOY, 78]]);
-    expect(pesoPorSemana(tt, HOY, 4)).toEqual([null, 80, 79, 78]);
+    expect(pesoPorSemana(tt, [{ fecha: hace(3), kg: 78 }], HOY, 4)).toEqual([null, 80, 79, 78]);
+  });
+  it('una semana después de la última pesada, la línea se corta: desde ahí no hay dato', () => {
+    const ps = pesadas(70, 80, 76, 30);
+    expect(pesoPorSemana(tendencia(ps, HOY), ps, HOY, 6)).toEqual([expect.any(Number), expect.any(Number), null, null, null, null]);
+    expect(pesoPorSemana(tendencia(ps, HOY), [], HOY, 2)).toEqual([null, null]);
   });
 });
 
@@ -132,6 +164,11 @@ describe('lo que coincidió mientras la fuerza bajaba', () => {
     expect(x.kg!).toBeGreaterThan(1);
     expect(x.minutos).toBe(50);
   });
+  it('con la última pesada vieja o por una sola pesada rara, no dice cuánto bajó', () => {
+    const nada = new Map<string, number>();
+    expect(con(pesadas(70, 80, 72, 20), nada).kg).toBeNull();
+    expect(con([{ fecha: hace(60), kg: 80 }, { fecha: hace(30), kg: 80 }, { fecha: hace(1), kg: 77 }], nada).kg).toBeNull();
+  });
   it('dormir menos de 45 min de menos, subir de peso o tener pocas noches no coinciden con nada', () => {
     expect(con(pesadas(70, 75, 78), noches(450, 410))).toEqual({ kg: null, minutos: null });
     expect(con([], noches(480, 380, 10))).toEqual({ kg: null, minutos: null });
@@ -143,8 +180,10 @@ describe('el cierre de la frase', () => {
   const sube = { estado: 'sube', kg: 2, porSemana: 0.15 } as const;
   const igual = { estado: 'igual', kg: 0.2, porSemana: 0.02 } as const;
   const base: EntradaDelCierre = {
-    fuerza: 'seMantiene', peso: baja, objetivo: 'bajar', pesoKg: 75, estado: 'enCamino', ritmoDelPlan: -0.37, conObjetivo: true, callar: false,
+    fuerza: 'seMantiene', peso: baja, objetivo: 'bajar', pesoKg: 75, estado: 'enCamino', ritmoDelPlan: -0.37,
+    ritmo: -0.35, rango: { desde: -0.45, hasta: -0.25 }, conObjetivo: true, callar: false,
   };
+  const conRitmo = (ritmo: number) => ({ ritmo, rango: { desde: ritmo - 0.08, hasta: ritmo + 0.08 } });
   it('bajando, la fuerza se mantiene o sube: buen camino', () => {
     expect(cierreDe(base)).toBe('buenCamino');
     expect(cierreDe({ ...base, fuerza: 'sube' })).toBe('buenCamino');
@@ -164,14 +203,25 @@ describe('el cierre de la frase', () => {
     expect(cierreDe({ ...base, callar: true, peso: { ...baja, porSemana: -1.2 } })).toBeNull();
   });
   it('bajando demasiado rápido, probar más lento', () => {
-    expect(cierreDe({ ...base, peso: { ...baja, porSemana: -0.9 } })).toBe('bajarMasLento');
+    expect(cierreDe({ ...base, ...conRitmo(-0.9), peso: { ...baja, porSemana: -0.9 } })).toBe('bajarMasLento');
+  });
+  it('nunca dice otra cosa que el plan de Progreso, que mira solo las últimas semanas', () => {
+    // Despacio al principio y ahora mucho más rápido: para Progreso, adelantado.
+    expect(cierreDe({ ...base, ...conRitmo(-0.74), peso: { ...baja, porSemana: -0.42 } })).toBeNull();
+    // Rápido al principio y ahora quieto, al revés o sin saberse: no se recomienda ir más lento.
+    expect(cierreDe({ ...base, ...conRitmo(-0.29), peso: { ...baja, porSemana: -0.95 } })).toBeNull();
+    expect(cierreDe({ ...base, ...conRitmo(0.3), estado: 'alReves', peso: { ...baja, porSemana: -1.2 } })).toBeNull();
+    expect(cierreDe({ ...base, ritmo: null, rango: null, peso: { ...baja, porSemana: -1.2 } })).toBeNull();
+    const subir = { ...base, objetivo: 'subir', peso: { ...sube, porSemana: 0.5 }, ritmoDelPlan: 0.18 } as const;
+    expect(cierreDe({ ...subir, ...conRitmo(-0.2), estado: 'alReves' })).toBeNull();
+    expect(cierreDe({ ...base, objetivo: 'mantener', peso: igual, estado: 'seMueve', ritmoDelPlan: 0, ...conRitmo(0.26) })).toBeNull();
   });
   it('subiendo: buen camino solo si la fuerza también sube; si no y va rápido, probar más lento', () => {
-    const subir = { ...base, objetivo: 'subir', peso: sube, ritmoDelPlan: 0.18 } as const;
+    const subir = { ...base, ...conRitmo(0.15), objetivo: 'subir', peso: sube, ritmoDelPlan: 0.18 } as const;
     expect(cierreDe({ ...subir, fuerza: 'sube' })).toBe('buenCamino');
     expect(cierreDe(subir)).toBeNull();
-    expect(cierreDe({ ...subir, peso: { ...sube, porSemana: 0.3 } })).toBe('subirMasLento');
-    expect(cierreDe({ ...subir, fuerza: 'sube', peso: { ...sube, porSemana: 0.5 } })).toBe('subirMasLento');
+    expect(cierreDe({ ...subir, ...conRitmo(0.3), peso: { ...sube, porSemana: 0.3 } })).toBe('subirMasLento');
+    expect(cierreDe({ ...subir, ...conRitmo(0.5), fuerza: 'sube', peso: { ...sube, porSemana: 0.5 } })).toBe('subirMasLento');
   });
   it('yendo para el otro lado del objetivo, nada', () => {
     expect(cierreDe({ ...base, peso: sube })).toBeNull();
@@ -196,6 +246,10 @@ describe('la cintura', () => {
     expect(cinturaReciente(m([50, 88], [28, 89], [2, 85]), HOY)).toMatchObject({ estado: 'noSeSabe' });
     expect(cinturaReciente(m([50, 90], [2, 85]), HOY)).toMatchObject({ estado: 'noSeSabe' });
     expect(cinturaReciente(m([20, 90], [10, 87], [2, 85]), HOY)).toMatchObject({ estado: 'noSeSabe' });
+  });
+  it('si hace más de tres semanas que no se mide, la línea queda sin conclusión', () => {
+    expect(cinturaReciente(m([55, 88.5], [40, 87], [22, 85.5]), HOY)).toMatchObject({ estado: 'noSeSabe' });
+    expect(cinturaReciente(m([55, 88.5], [40, 87], [21, 85.5]), HOY)).toMatchObject({ estado: 'menos' });
   });
   it('si casi no se movió, lo dice', () => {
     expect(cinturaReciente(m([50, 85.5], [28, 85.8], [2, 86]), HOY)).toMatchObject({ estado: 'igual' });
