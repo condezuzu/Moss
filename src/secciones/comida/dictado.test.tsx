@@ -2,11 +2,12 @@
 // instante apagado antes de prenderse, y de vuelta apagado si no arranca. El reconocimiento de voz de
 // iOS, de mentira: cada evento se dispara a mano.
 
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act } from 'react';
 import { createRoot, type Root } from 'test-renderer';
 
-import { contextoDelDictado, useDictado } from './dictado';
+import { leerFrase } from '@/comida/frase';
+import { ANTES_DE_HABLAR_MS, contextoDelDictado, SILENCIO_MS, sumarLoDicho, textoDicho, useDictado, type Dicho } from './dictado';
 
 type Oyente = (ev?: unknown) => void;
 const mockOyentes: Record<string, Oyente> = {};
@@ -36,14 +37,20 @@ const alTerminar = jest.fn();
 /** Cada cuadro, con el micrófono encendido o apagado. */
 let cuadros: boolean[] = [];
 let d: Dictado;
-let raiz: Root;
+let raiz: Root | undefined;
 async function abrir(alAbrir?: boolean) {
   cuadros = [];
-  raiz = createRoot();
-  await act(async () => raiz.render(<Prueba alAbrir={alAbrir} ver={(x) => { d = x; cuadros.push(x.escuchando); }} />));
+  const nueva = createRoot();
+  raiz = nueva;
+  await act(async () => nueva.render(<Prueba alAbrir={alAbrir} ver={(x) => { d = x; cuadros.push(x.escuchando); }} />));
 }
 /** Lo que iOS tarda: el permiso y los idiomas. */
 const esperarAIos = () => act(async () => {});
+
+// Cerrada, no queda nada esperando el silencio.
+afterEach(async () => {
+  await act(async () => raiz?.unmount());
+});
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -112,7 +119,7 @@ describe('el micrófono no se ve apagado un instante antes de prenderse', () => 
   it('cerrado mientras pide el permiso, no llega a escuchar', async () => {
     await abrir(true);
     act(() => { void d.empezar([]); });
-    await act(async () => raiz.unmount());
+    await act(async () => raiz?.unmount());
     await esperarAIos();
     expect(mockModulo.start).not.toHaveBeenCalled();
   });
@@ -161,7 +168,7 @@ describe('el micrófono no se ve apagado un instante antes de prenderse', () => 
     expect(d.escuchando).toBe(true);
     expect(alTerminar).not.toHaveBeenCalled();
     // Y al cerrar, se corta lo que quedó en iOS.
-    await act(async () => raiz.unmount());
+    await act(async () => raiz?.unmount());
     expect(mockModulo.abort).toHaveBeenCalled();
   });
 
@@ -175,6 +182,115 @@ describe('el micrófono no se ve apagado un instante antes de prenderse', () => 
     expect(mockModulo.stop).toHaveBeenCalled();
     act(() => mockOyentes.end());
     expect([d.escuchando, alTerminar.mock.calls.at(-1)]).toEqual([false, ['una banana']]);
+  });
+});
+
+describe('da tiempo para pensar (lo pediste el 30/11/2026)', () => {
+  const llega = (texto: string, isFinal = false) => act(() => mockOyentes.result({ results: texto ? [{ transcript: texto }] : [], isFinal }));
+  const pasan = (ms: number) => act(() => { jest.advanceTimersByTime(ms); });
+  async function escuchando() {
+    await abrir();
+    act(() => { void d.empezar([]); });
+    await esperarAIos();
+    jest.useFakeTimers();
+    act(() => mockOyentes.start());
+  }
+  afterEach(() => { jest.useRealTimers(); });
+
+  it('una pausa corta no la termina, y cada palabra nueva vuelve a dar los 3 segundos', async () => {
+    await escuchando();
+    expect(mockModulo.start).toHaveBeenCalledWith(expect.objectContaining({ continuous: true }));
+    llega('dos huevos');
+    pasan(SILENCIO_MS - 100);
+    llega('dos huevos y una tostada');
+    pasan(SILENCIO_MS - 100);
+    expect(mockModulo.stop).not.toHaveBeenCalled();
+    pasan(200);
+    expect(mockModulo.stop).toHaveBeenCalledTimes(1);
+  });
+
+  it('al empezar espera más, por si todavía no sabe por dónde arrancar', async () => {
+    await escuchando();
+    pasan(ANTES_DE_HABLAR_MS - 100);
+    expect(mockModulo.stop).not.toHaveBeenCalled();
+    pasan(200);
+    expect(mockModulo.stop).toHaveBeenCalledTimes(1);
+  });
+
+  it('el punto que iOS pone al cerrar un tramo no alarga la espera', async () => {
+    await escuchando();
+    llega('dos huevos');
+    pasan(SILENCIO_MS - 500);
+    llega('Dos huevos.', true);
+    pasan(600);
+    expect(mockModulo.stop).toHaveBeenCalledTimes(1);
+  });
+
+  it('desde iOS 18, cada tramo se suma a lo de antes y al terminar llega todo', async () => {
+    await escuchando();
+    llega('dos huevos');
+    llega('Dos huevos.', true);
+    llega(' una tostada');
+    llega(' Una tostada.', true);
+    llega('', true);
+    act(() => mockOyentes.end());
+    expect(alTerminar).toHaveBeenLastCalledWith('Dos huevos. Una tostada.');
+    // Ya terminó: el silencio no vuelve a pararla.
+    pasan(ANTES_DE_HABLAR_MS * 2);
+    expect(mockModulo.stop).not.toHaveBeenCalled();
+  });
+
+  it('la vez siguiente empieza de cero, y al cerrar no queda esperando', async () => {
+    await escuchando();
+    llega('un café', true);
+    act(() => mockOyentes.end());
+    jest.useRealTimers();
+    act(() => { void d.empezar([]); });
+    await esperarAIos();
+    jest.useFakeTimers();
+    act(() => mockOyentes.start());
+    llega('un té');
+    await act(async () => raiz?.unmount());
+    pasan(ANTES_DE_HABLAR_MS * 2);
+    expect(mockModulo.stop).not.toHaveBeenCalled();
+    expect(alTerminar.mock.calls).toEqual([['un café']]);
+  });
+});
+
+describe('juntar los tramos', () => {
+  const todo = (...llegan: [string, boolean][]) => textoDicho(llegan.reduce<Dicho>((x, [texto, final]) => sumarLoDicho(x, texto, final), { cerrado: '', abierto: '' }));
+  it('hasta iOS 17 llega siempre todo: no se repite', () => {
+    expect(todo(['dos', false], ['dos huevos', false], ['dos huevos y café', false], ['Dos huevos y café.', true])).toBe('Dos huevos y café.');
+  });
+  it('si al parar iOS manda otra vez el último tramo, o todo junto, no se repite', () => {
+    const dos: [string, boolean][] = [['dos huevos', false], ['Dos huevos.', true], [' un café', false], [' Un café.', true]];
+    expect(todo(...dos, ['Un café', true])).toBe('Dos huevos. Un café.');
+    expect(todo(...dos, ['Dos huevos. Un café.', true])).toBe('Dos huevos. Un café.');
+  });
+  it('lo mismo dicho dos veces, cada una en su tramo, sí cuenta dos veces', () => {
+    expect(todo(['un café', false], ['Un café.', true], [' un café', false], [' Un café.', true])).toBe('Un café. Un café.');
+  });
+  it('un tramo que solo termina parecido no se confunde con el de antes', () => {
+    expect(todo(['pan', true], ['an', true])).toBe('pan an');
+  });
+  it('si la pausa corta la frase al medio, el punto de iOS no separa las dos mitades', () => {
+    expect(todo(['Doscientos gramos de.', true], [' Pollo.', true])).toBe('Doscientos gramos de Pollo.');
+    expect(todo(['Doscientos gramos.', true], [' de pollo', false])).toBe('Doscientos gramos de pollo');
+    expect(todo(['A cup of.', true], [' Coffee.', true])).toBe('A cup of Coffee.');
+    // Entre dos alimentos, el punto queda.
+    expect(todo(['Dos huevos.', true], [' Una tostada.', true])).toBe('Dos huevos. Una tostada.');
+    // «Helado» no termina en «de»: es la palabra entera.
+    expect(todo(['Un helado.', true], [' Un café.', true])).toBe('Un helado. Un café.');
+  });
+  it('y lo que entiende Moss es una sola cosa, con su cantidad', () => {
+    const entiende = (...tramos: string[]) => leerFrase(todo(...tramos.map((x): [string, boolean] => [x, true])), 'es', (b) => b === 'café con leche').dichos.map((x) => [x.cantidad, x.buscado]);
+    expect(entiende('Cien gramos de arroz.', ' Doscientos gramos de.', ' Pollo.')).toEqual([[100, 'arroz'], [200, 'pollo']]);
+    expect(entiende('Un café con.', ' Leche.')).toEqual([[1, 'café con leche']]);
+    expect(entiende('Dos huevos.', ' Una tostada.')).toEqual([[2, 'huevo'], [1, 'tostada']]);
+  });
+  it('un aviso vacío no borra lo que se estaba diciendo', () => {
+    expect(todo(['una manzana', false], ['', false])).toBe('una manzana');
+    expect(todo(['una manzana', false], ['', true])).toBe('una manzana');
   });
 });
 
