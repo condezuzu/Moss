@@ -1,6 +1,6 @@
 // Con Ascent vinculada, cómo llegas a entrenar también en Sueño (galeria/src/sueno.js, recuperacion): el mismo
 // titular de hoy que la sección, sin porcentaje, con lo que pone el límite en terracota; debajo, la línea del
-// rendimiento, solo con la noche corta y si el titular no la dice ya. Tocarlo abre Ascent. Va donde iría tu
+// rendimiento, solo con la noche corta y si el titular no la dice ya. Tocarlo lleva a Progreso › Fuerza. Va donde iría tu
 // energía, solo cuando ella no está. Sin vínculo o sin el titular, nada.
 
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -15,7 +15,7 @@ import { useEstado } from '../comida/datos';
 import { useSueno } from '../ganchos';
 import { CartaDeSueno } from '../sueno/comunes';
 import { Aparece } from '../tarjetas';
-import { abrirAscent } from './abrir';
+import { irAFuerza } from './abrir';
 import { useTitularDeAscent } from './titularDeHoy';
 
 export function RecuperacionEnSueno() {
@@ -32,7 +32,7 @@ export function RecuperacionEnSueno() {
   return (
     <Aparece>
       <CartaDeSueno titulo={t('ascent.vacio.titular')} derecha={<Text style={st.conAscent}>{t('ascent.conAscent')}</Text>}>
-        <Pressable onPress={abrirAscent} style={({ pressed }) => [st.fila, pressed && { opacity: 0.7 }]} accessibilityRole="button">
+        <Pressable onPress={irAFuerza} style={({ pressed }) => [st.fila, pressed && { opacity: 0.7 }]} accessibilityRole="button">
           <View style={st.textos}>
             <Text style={[st.titulo, titular.limita && st.limita]}>{titular.titulo}</Text>
             <Text style={st.texto}>{titular.texto}</Text>

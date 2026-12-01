@@ -4,7 +4,8 @@
 // en chico y lo que sigue a la meta del plan. Con los colores de la galería.
 
 import { BlurMask, Canvas, Circle, DashPathEffect, Group, Line, LinearGradient, Path, RadialGradient, Rect, RoundedRect, Skia, vec } from '@shopify/react-native-skia';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
+import { Easing, interpolate, useDerivedValue, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import type { Constelacion } from '@/datos/catalogo';
 import { diasEntre, type ClaveDia } from '@/dominio/fechas';
@@ -172,6 +173,63 @@ export function ChispaSkia({ valores, ancho, alto }: PropsDeChispa) {
           <Path path={dibujo.camino} style="stroke" strokeWidth={1.8} strokeCap="round" strokeJoin="round" color="#f6e3a6" />
           <Circle cx={dibujo.fin.x} cy={dibujo.fin.y} r={2} color="#fbf2d9" />
         </Group>
+      )}
+    </Canvas>
+  );
+}
+
+export type PropsDeCarril = {
+  /** Un valor por semana; null en las que no hay. */
+  serie: readonly (number | null)[];
+  ancho: number;
+  alto: number;
+  color: string;
+  /** Lo menos que abarca la escala: si no, un cambio chico parecería una montaña. */
+  minimo: number;
+  /** Se traza cuando se ve. */
+  visible?: boolean;
+};
+
+const TRAZO_DEL_CARRIL = { duration: 900, easing: Easing.bezier(0.3, 0.7, 0.2, 1) };
+
+/**
+ * Una medida en el tiempo, en su propia escala, con el último valor en un punto (Progreso › Fuerza). Cada medida va en
+ * su carril: en un solo gráfico con dos escalas parecerían compararse. Las semanas sin dato se saltean.
+ */
+export function CarrilSkia({ serie, ancho, alto, color, minimo, visible = true }: PropsDeCarril) {
+  const dibujo = useMemo(() => {
+    const puntos = serie.flatMap((v, i) => (v === null ? [] : [{ i, v }]));
+    if (!puntos.length) return null;
+    const valores = puntos.map((p) => p.v);
+    const min = Math.min(...valores);
+    const max = Math.max(...valores);
+    const medio = (min + max) / 2;
+    const rango = Math.max(max - min, minimo);
+    const X = (i: number) => 5 + (i / Math.max(1, serie.length - 1)) * (ancho - 10);
+    const Y = (v: number) => 6 + (1 - (v - (medio - rango / 2)) / rango) * (alto - 12);
+    const camino = Skia.PathBuilder.Make();
+    puntos.forEach((p, k) => (k ? camino.lineTo(X(p.i), Y(p.v)) : camino.moveTo(X(p.i), Y(p.v))));
+    const ultimo = puntos[puntos.length - 1];
+    return { camino: camino.detach(), fin: { x: X(ultimo.i), y: Y(ultimo.v) } };
+  }, [serie, ancho, alto, minimo]);
+  const reducido = useReducedMotion();
+  const u = useSharedValue(0);
+  useEffect(() => {
+    if (visible) u.set(reducido ? 1 : withTiming(1, TRAZO_DEL_CARRIL));
+    else u.set(0);
+  }, [visible, reducido, u]);
+  const punto = useDerivedValue(() => interpolate(u.get(), [0.8, 1], [0, 1], 'clamp'));
+  return (
+    <Canvas style={{ width: ancho, height: alto }} pointerEvents="none">
+      <Line p1={vec(0, alto - 0.5)} p2={vec(ancho, alto - 0.5)} color="rgba(239, 230, 207, 0.12)" strokeWidth={1} />
+      {dibujo && (
+        <>
+          <Path path={dibujo.camino} end={u} style="stroke" strokeWidth={2} strokeCap="round" strokeJoin="round" color={color} />
+          <Group opacity={punto}>
+            <Circle cx={dibujo.fin.x} cy={dibujo.fin.y} r={5.5} color="#0a0c12" />
+            <Circle cx={dibujo.fin.x} cy={dibujo.fin.y} r={4} color={color} />
+          </Group>
+        </>
       )}
     </Canvas>
   );

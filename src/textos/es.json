@@ -1808,6 +1808,128 @@
       }
     }
   },
+  "fuerza": {
+    "partes": {
+      "que": "Qué ver en Progreso",
+      "cuerpo": "Cuerpo",
+      "fuerza": "Fuerza"
+    },
+    "general": "Consejo general",
+    "hoy": {
+      "titulo": "Hoy",
+      "antes": "Entrenas {sesion} a las {hora}",
+      "antesSinNombre": "Entrenas a las {hora}",
+      "despues": "Ya entrenaste {sesion}",
+      "despuesSinNombre": "Ya entrenaste",
+      "previa": "Puede ayudarte que tu {comida} tenga carbohidratos y algo de proteína.",
+      "previaLiviana": "Tu {comida} queda cerca del entrenamiento: algo ligero puede caerte mejor.",
+      "snackPrevio": "Comer algo entre las {desde} y las {hasta} puede ayudarte. Por ejemplo, una fruta o pan.",
+      "despuesConGramos": "Te recomiendo unos {p} g de proteína en tu {comida}.",
+      "despuesSinGramos": "Te recomiendo algo con proteína en tu {comida}.",
+      "reponer": "Vuelves a entrenar a las {hora}: te recomiendo sumar carbohidratos en tu {comida}.",
+      "antesDeDormir": "Un yogur o leche antes de dormir también suma proteína.",
+      "consejo": "Si entrenas más de una hora y llevas muchas horas sin comer, algo pequeño antes puede ayudarte."
+    },
+    "semanas": {
+      "titulo": "Tus últimas semanas",
+      "hace": {
+        "uno": "hace {n} semana",
+        "otros": "hace {n} semanas"
+      },
+      "ahora": "hoy",
+      "carriles": {
+        "peso": "Peso",
+        "fuerza": "Fuerza",
+        "sueno": "Sueño"
+      },
+      "juntos": {
+        "baja": {
+          "sube": "Bajaste {kg} y tu fuerza subió",
+          "seMantiene": "Bajaste {kg} y tu fuerza se mantiene"
+        },
+        "sube": {
+          "sube": "Subiste {kg} y tu fuerza también subió",
+          "seMantiene": "Subiste {kg} y tu fuerza se mantiene"
+        },
+        "igual": {
+          "sube": "Tu peso se mantiene y tu fuerza subió",
+          "seMantiene": "Tu peso y tu fuerza se mantienen"
+        }
+      },
+      "soloFuerza": {
+        "sube": "Tu fuerza subió",
+        "seMantiene": "Tu fuerza se mantiene"
+      },
+      "soloPeso": {
+        "baja": "Bajaste {kg}",
+        "sube": "Subiste {kg}",
+        "igual": "Tu peso se mantiene"
+      },
+      "fuerzaBaja": "Tu fuerza viene bajando",
+      "todavia": "Todavía no se sabe cómo vienes",
+      "todaviaTexto": "Con más semanas de datos, lo verás aquí.",
+      "cierres": {
+        "buenCamino": "Buen camino.",
+        "parejo": "Vas parejo.",
+        "bajarMasLento": "Puedes probar bajar un poco más lento.",
+        "subirMasLento": "Puedes probar subir un poco más lento."
+      },
+      "coincide": {
+        "ambas": "En las últimas {n} semanas bajaste {kg} y dormiste {min} menos por noche: las dos cosas pueden influir. Te recomiendo probar dormirte un poco antes.",
+        "peso": "En las últimas {n} semanas bajaste {kg}: puede influir.",
+        "sueno": "En las últimas {n} semanas dormiste {min} menos por noche: puede influir. Te recomiendo probar dormirte un poco antes.",
+        "nada": "En Ascent puedes ver qué cambió en tu entrenamiento."
+      },
+      "consejoFuerza": "En Ascent, puedes anotar las repeticiones de cada serie: así se puede ver cómo viene tu fuerza.",
+      "consejoPeso": "Te recomiendo pesarte al despertar, después de ir al baño."
+    },
+    "estados": {
+      "sube": "Sube",
+      "seMantiene": "Se mantiene",
+      "baja": "Baja",
+      "sinSubida": "Sin subida clara",
+      "noSeSabe": "Todavía no se sabe"
+    },
+    "ejercicios": {
+      "titulo": "Tus ejercicios",
+      "ventana": "Últimas 12 semanas",
+      "todavia": "Con más sesiones, verás aquí cómo viene cada uno."
+    },
+    "enAscent": "Tu entrenamiento, en Ascent",
+    "masDeAscent": "Tus músculos, tus metas y tu año",
+    "cintura": {
+      "titulo": "Cintura",
+      "mismoPeso": "Mismo peso y {n} menos de cintura",
+      "menos": "Tienes {n} menos de cintura",
+      "mas": "Tienes {n} más de cintura",
+      "igual": "Tu cintura casi no cambió",
+      "menosGrasa": "Probablemente, menos grasa.",
+      "vaConSubir": "Va bien con tu objetivo de subir.",
+      "parteDeSubir": "Puede ser parte de subir de peso."
+    },
+    "diapositivas": {
+      "nombre": "Diapositivas",
+      "cual": "{n} de {de}: {titulo}",
+      "ejemplo": "Ejemplo",
+      "peso": {
+        "titulo": "Tu peso y tu fuerza",
+        "texto": "Si tu peso cambia, ves también cómo va tu fuerza."
+      },
+      "comer": {
+        "titulo": "Qué comer cuando entrenas",
+        "texto": "Antes y después, según la hora a la que entrenas.",
+        "antes": "Avena con fruta",
+        "entreno": "Entrenas piernas",
+        "despues": "Cena con proteína"
+      },
+      "influye": {
+        "titulo": "Qué puede influir en tu fuerza",
+        "texto": "Si baja, ves cómo dormiste y cómo cambió tu peso.",
+        "menos": "{min} menos"
+      },
+      "que": "Ascent es la app donde anotas tus entrenamientos."
+    }
+  },
   "sueno": {
     "titulo": "Sueño",
     "anoche": "Anoche",

@@ -15,6 +15,11 @@ export async function hayAscent(): Promise<boolean> {
   }
 }
 
+/** Abre la app Ascent o, si no está en este iPhone, su página en la App Store. */
+export function abrirLaAppDeAscent(): void {
+  Linking.openURL(ESQUEMA).catch(irALaAppStore);
+}
+
 export function irALaAppStore(): void {
   Linking.openURL(ASCENT_EN_LA_APP_STORE).catch(() => {});
 }

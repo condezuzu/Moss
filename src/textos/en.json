@@ -1808,6 +1808,128 @@
       }
     }
   },
+  "fuerza": {
+    "partes": {
+      "que": "What to see in Progress",
+      "cuerpo": "Body",
+      "fuerza": "Strength"
+    },
+    "general": "General tip",
+    "hoy": {
+      "titulo": "Today",
+      "antes": "You train {sesion} at {hora}",
+      "antesSinNombre": "You train at {hora}",
+      "despues": "You’ve trained {sesion} today",
+      "despuesSinNombre": "You’ve already trained",
+      "previa": "It may help if your {comida} has carbs and some protein.",
+      "previaLiviana": "Your {comida} is close to your workout: something light may sit better.",
+      "snackPrevio": "Eating something between {desde} and {hasta} may help. For example, fruit or bread.",
+      "despuesConGramos": "I’d suggest about {p} g of protein in your {comida}.",
+      "despuesSinGramos": "I’d suggest something with protein in your {comida}.",
+      "reponer": "You train again at {hora}: I’d suggest adding carbs to your {comida}.",
+      "antesDeDormir": "Yogurt or milk before bed also adds protein.",
+      "consejo": "If you train for over an hour and haven’t eaten in many hours, something small beforehand may help."
+    },
+    "semanas": {
+      "titulo": "Your last few weeks",
+      "hace": {
+        "uno": "{n} week ago",
+        "otros": "{n} weeks ago"
+      },
+      "ahora": "today",
+      "carriles": {
+        "peso": "Weight",
+        "fuerza": "Strength",
+        "sueno": "Sleep"
+      },
+      "juntos": {
+        "baja": {
+          "sube": "You lost {kg} and your strength went up",
+          "seMantiene": "You lost {kg} and kept your strength"
+        },
+        "sube": {
+          "sube": "You gained {kg} and your strength went up too",
+          "seMantiene": "You gained {kg} and your strength held steady"
+        },
+        "igual": {
+          "sube": "Your weight is steady and your strength went up",
+          "seMantiene": "Your weight and strength are holding steady"
+        }
+      },
+      "soloFuerza": {
+        "sube": "Your strength went up",
+        "seMantiene": "Your strength is holding steady"
+      },
+      "soloPeso": {
+        "baja": "You lost {kg}",
+        "sube": "You gained {kg}",
+        "igual": "Your weight is holding steady"
+      },
+      "fuerzaBaja": "Your strength has been going down",
+      "todavia": "It’s too early to tell how you’re doing",
+      "todaviaTexto": "With more weeks of data, you’ll see it here.",
+      "cierres": {
+        "buenCamino": "You’re on a good path.",
+        "parejo": "Nice and steady.",
+        "bajarMasLento": "You could try losing a bit more slowly.",
+        "subirMasLento": "You could try gaining a bit more slowly."
+      },
+      "coincide": {
+        "ambas": "Over the last {n} weeks, you lost {kg} and slept {min} less per night: both may play a part. I’d suggest trying to fall asleep a bit earlier.",
+        "peso": "Over the last {n} weeks, you lost {kg}: it may play a part.",
+        "sueno": "Over the last {n} weeks, you slept {min} less per night: it may play a part. I’d suggest trying to fall asleep a bit earlier.",
+        "nada": "In Ascent, you can see what changed in your training."
+      },
+      "consejoFuerza": "In Ascent, you can log the reps for each set: that shows how your strength is doing.",
+      "consejoPeso": "I’d suggest weighing yourself when you wake up, after using the bathroom."
+    },
+    "estados": {
+      "sube": "Going up",
+      "seMantiene": "Holding steady",
+      "baja": "Going down",
+      "sinSubida": "No clear increase",
+      "noSeSabe": "Too early to tell"
+    },
+    "ejercicios": {
+      "titulo": "Your exercises",
+      "ventana": "Last 12 weeks",
+      "todavia": "With more workouts, you’ll see how each one is doing here."
+    },
+    "enAscent": "Your training, in Ascent",
+    "masDeAscent": "Your muscles, goals, and year",
+    "cintura": {
+      "titulo": "Waist",
+      "mismoPeso": "Same weight, {n} off your waist",
+      "menos": "Your waist is {n} smaller",
+      "mas": "Your waist is {n} bigger",
+      "igual": "Your waist barely changed",
+      "menosGrasa": "Probably less fat.",
+      "vaConSubir": "That fits your goal of gaining weight.",
+      "parteDeSubir": "That can be part of gaining weight."
+    },
+    "diapositivas": {
+      "nombre": "Slides",
+      "cual": "{n} of {de}: {titulo}",
+      "ejemplo": "Example",
+      "peso": {
+        "titulo": "Your weight and strength",
+        "texto": "When your weight changes, see how your strength is doing."
+      },
+      "comer": {
+        "titulo": "What to eat when you train",
+        "texto": "Before and after, based on when you train.",
+        "antes": "Oatmeal with fruit",
+        "entreno": "You train legs",
+        "despues": "Dinner with protein"
+      },
+      "influye": {
+        "titulo": "What may affect your strength",
+        "texto": "If it drops, see how you slept and how your weight changed.",
+        "menos": "{min} less"
+      },
+      "que": "Ascent is the app where you log your workouts."
+    }
+  },
   "sueno": {
     "titulo": "Sleep",
     "anoche": "Last night",

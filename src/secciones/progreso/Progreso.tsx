@@ -4,34 +4,33 @@
 // peso con su tendencia y la grasa corporal (o la invitación a medirla). Semana a semana, las medidas
 // y el gasto con el balance quedan plegados en «Más datos». «Metas de hoy» abre las metas: quién las
 // pone, cómo se reparten los macros y repartir la semana. Sin datos propios, la persona de ejemplo.
-// Arriba está Ascent (spec/ascent.md, «Ascent en Progreso»), como si Progreso siguiera para arriba: la entrada
-// de arriba a la derecha la abre, y arriba de todo del scroll, arrastrar para abajo la baja siguiendo al dedo,
-// con Progreso pegado abajo. Arriba de todo asoma su borde.
+// Todo eso es la parte «Cuerpo», con la cintura; la otra es «Fuerza» (galería 69), con lo de Ascent o, sin vincular,
+// sus diapositivas. Se cambia tocando el selector de arriba o deslizando de costado (partes.ts). Con Ascent apagada
+// (CON_ASCENT), no hay partes y arriba a la derecha va su «Pronto».
 
 import * as Haptics from 'expo-haptics';
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, useWindowDimensions, View, type ViewStyle } from 'react-native';
-import { GestureDetector, ScrollView as ScrollConGestos, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
-  Easing, FadeIn, LayoutAnimationConfig, ReduceMotion, scrollTo, useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useReducedMotion, useScrollOffset, useSharedValue,
-  withDelay, withSequence, withTiming, type SharedValue,
+  FadeIn, LayoutAnimationConfig, ReduceMotion, useAnimatedReaction, useAnimatedRef, useAnimatedStyle, useDerivedValue, useReducedMotion, useScrollOffset, useSharedValue,
+  withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { elAlmacen } from '@/almacen';
+import { reglasDeCuidados } from '@/almacen/almacen';
+import { largoEn } from '@/dominio/cantidades';
 import { deportesDePerfil, etapaDelPlan, type EtapaDelPlan } from '@/dominio/cuestionario';
 import { rangoDeGrasa, ultimasMedidas } from '@/dominio/cuerpo';
-import { CON_ASCENT } from '@/lib/banderas';
 import { diaDeLaSemana, diasEntre, sumarDias, type ClaveDia, type DiaSemana } from '@/dominio/fechas';
-import { ESTILOS, EXTRAS, pisoDe, repartirSemana, type Macros } from '@/dominio/metas';
+import { ESTILOS, EXTRAS, objetivoPermitido, pisoDe, repartirSemana, type Macros } from '@/dominio/metas';
 import { plazoConFecha, plazoConRitmo, plazoVigente } from '@/dominio/progreso';
 import { comidasParaElControl } from '@/dominio/registros';
+import { cambioDePeso, cinturaReciente } from '@/dominio/ultimasSemanas';
 import { lista, t } from '@/textos';
 import { colores, letras } from '@/tema';
 import { anunciar } from '../anuncio';
 import { alTocarDeNuevo, useEsLaActual } from '../arriba';
-import { EntradaDeAscent, useUnaVez, YA_SE_ABRIO } from '../ascent/Entrada';
-import { BordeQueAsoma } from '../ascent/Polvo';
 import { EntradaPronto, GloboPronto } from '../ascent/Pronto';
 import { PESTANAS } from '../Barra';
 import { COLOR_DE_MACRO, Icono, MACROS, type Macro } from '../comida/comunes';
@@ -40,40 +39,50 @@ import { DEBAJO_DE_LA_HORA, FranjaBajoLaHora, LADOS } from '../franja';
 import { usePersona } from '../ganchos';
 import { Linea } from '../graficos/Graficos';
 import type { VistaDelMas } from '../HojaMas';
-import { entre, ENTRA_FUNDIDO, ENTRA_PANEL, SALE_FUNDIDO, SALE_PANEL, subirOBajar, UMBRAL, VELOCIDAD_MINIMA } from '../movimiento';
+import { entre, ENTRA_FUNDIDO, ENTRA_PANEL, SALE_FUNDIDO, SALE_PANEL } from '../movimiento';
 import { comidasDeEjemplo, type Persona } from '../persona';
 import {
   Aparece, AvisoDeEjemplo, BotonChico, Cabecera, Carta, Chip, Cifra, ComoSeCalcula, Dias, Eje, EtiquetaDeGrupo, Nota, Parrafo, SEMANA, Segmento,
 } from '../tarjetas';
 import { tecladoDeNumeros } from '../teclado';
+import { ALTO_DE_LOS_TITULOS, ALTO_DEL_SELECTOR, CabeceraConPartes } from './CabeceraConPartes';
+import { callarElPeso } from './vistaDeFuerza';
 import { ElGasto, LasMedidas, MasDatos, Semanas } from './MasDatos';
+import { PanelDeFuerza } from './PanelDeFuerza';
+import { FUERZA, type PartesDeProgreso } from './partes';
+import { CarrilConNombre, Cierre, COLOR_DEL_CARRIL, EjeDeSemanas, Frase, MINIMO_DEL_CARRIL, Tarjeta } from './piezasDeFuerza';
 import { calcularPlan, controlDeLaEtapa, ElPlan, Flecha, LaEstrategia, LaLlegada, MacrosEnLinea, SIN_ELEGIR, type EleccionDelPlazo } from './Plan';
 import { conSignoFijo, unidades, type U } from './unidades';
 
-/** Ascent, arriba (con CON_ASCENT): cuánto bajó (0 cerrada, 1 abierta), abrirla y lo que se decidió al soltar el dedo. */
-export type AscentArriba = { subida: SharedValue<number>; abierta: boolean; alAbrir: () => void; alSoltar: (abierta: boolean) => void };
-type Props = { ancho: number; arriba: number; abajo: number; alAbrirMas: (vista: VistaDelMas) => void; ascent?: AscentArriba };
-
-/** El borde que asoma arriba: cuánto baja con el dedo, y el tirón de la primera vez (Progreso y el borde). */
-const TECHO_BAJA = 150;
-const ASOMA = { progreso: 24, techo: 20 };
-const YA_ASOMO = 'moss:asomoAscent';
+type Props = { ancho: number; arriba: number; abajo: number; alAbrirMas: (vista: VistaDelMas) => void; partes?: PartesDeProgreso };
 
 const PROGRESO = PESTANAS.indexOf('progreso');
 const HACIA_LA_META: EtapaDelPlan = { cual: 'haciaLaMeta' };
+/** El peso se compara en las mismas 8 semanas que la cintura. */
+const SEMANAS_DE_LA_CINTURA = 8;
+/** Lo de Fuerza se arma un rato después de llegar a Progreso, o apenas se desliza hacia ella. */
+const ARMAR_FUERZA_MS = 500;
+/** Entre el selector y la primera tarjeta, además del margen de la tarjeta. */
+const DEBAJO_DEL_SELECTOR = 4;
 
-export function PaginaDeProgreso({ ancho, arriba, abajo, alAbrirMas, ascent }: Props) {
+export function PaginaDeProgreso({ ancho, arriba, abajo, alAbrirMas, partes }: Props) {
   const [vista, setVista] = useState<'principal' | 'metas'>('principal');
   const reducido = useReducedMotion();
   const esLaActual = useEsLaActual(PROGRESO);
   const { height: alto } = useWindowDimensions();
+  const e = useEstado();
   const scroll = useAnimatedRef<ScrollView>();
   const scrollY = useScrollOffset(scroll);
+  const scrollDeFuerza = useAnimatedRef<ScrollView>();
+  const scrollYDeFuerza = useScrollOffset(scrollDeFuerza);
+  const enFuerza = partes?.actual === FUERZA;
+  // Si algo lleva a Fuerza con las metas abiertas, las metas se cierran.
+  if (enFuerza && vista === 'metas') setVista('principal');
   // Tocar otra vez la pestaña: desde las metas vuelve a Progreso; en Progreso, sube arriba de todo.
   useEffect(() => alTocarDeNuevo(PROGRESO, () => {
     if (vista === 'metas') setVista('principal');
-    else scroll.current?.scrollTo({ y: 0, animated: !reducido });
-  }), [vista, reducido, scroll]);
+    else (enFuerza ? scrollDeFuerza : scroll).current?.scrollTo({ y: 0, animated: !reducido });
+  }), [vista, reducido, scroll, scrollDeFuerza, enFuerza]);
   // Progreso queda armado debajo de las metas, donde estaba y con lo que tenía abierto: se funde
   // mientras las metas entran de costado, y vuelve igual.
   const enMetas = useSharedValue(0);
@@ -83,78 +92,50 @@ export function PaginaDeProgreso({ ancho, arriba, abajo, alAbrirMas, ascent }: P
   const estiloPrincipal = useAnimatedStyle(() => ({ opacity: 1 - enMetas.get() }));
   const conMetas = vista === 'metas';
 
-  // ---- Ascent, arriba
-  const sinAscent = useSharedValue(0);
-  const subida = ascent?.subida ?? sinAscent;
-  // Arriba de todo del scroll, arrastrar para abajo baja Ascent siguiendo al dedo (más abajo es el scroll y de
-  // costado, las pestañas). Mientras, el scroll queda quieto arriba, y arriba de todo no rebota: el dedo es de Ascent.
-  const arrastrando = useSharedValue(false);
-  const [arribaDeTodo, setArribaDeTodo] = useState(true);
+  // ---- las partes
+  const sinPartes = useSharedValue(0);
+  const parte = partes?.parte ?? sinPartes;
+  const libres = partes?.libres;
+  // En las metas, deslizar de costado cambia de sección, como siempre.
+  useEffect(() => {
+    libres?.set(!conMetas);
+  }, [libres, conMetas]);
+  const [armada, setArmada] = useState(enFuerza);
+  if (enFuerza && !armada) setArmada(true);
+  useEffect(() => {
+    if (!partes || armada || !esLaActual) return;
+    const espera = setTimeout(() => setArmada(true), ARMAR_FUERZA_MS);
+    return () => clearTimeout(espera);
+  }, [partes, armada, esLaActual]);
   useAnimatedReaction(
-    () => scrollY.get() <= 1,
+    () => parte.get() > 0.001,
     (ahora, antes) => {
-      if (ahora !== antes) scheduleOnRN(setArribaDeTodo, ahora);
+      if (ahora && !antes) scheduleOnRN(setArmada, true);
     },
   );
-  const conAscent = !!ascent;
-  const puedeBajarla = useDerivedValue(() => conAscent && enMetas.get() === 0 && (arrastrando.get() || scrollY.get() <= 1));
-  const alSoltar = ascent?.alSoltar;
-  const bajarAscent = usePanGesture({
-    enabled: puedeBajarla,
-    activeOffsetY: 8,
-    failOffsetY: -8,
-    failOffsetX: [-14, 14],
-    onActivate: () => {
-      'worklet';
-      arrastrando.set(true);
-    },
-    onUpdate: (ev) => {
-      'worklet';
-      subida.set(entre(Math.max(0, ev.translationY - 8) / alto, 0, 1));
-    },
-    onDeactivate: (ev) => {
-      'worklet';
-      arrastrando.set(false);
-      const p = subida.get();
-      const abrir = !ev.canceled && (p >= UMBRAL || ev.velocityY >= VELOCIDAD_MINIMA);
-      subida.set(subirOBajar(p, abrir ? 1 : 0));
-      if (alSoltar) scheduleOnRN(alSoltar, abrir);
-    },
-  });
+  const scrollDelFondo = partes?.scroll;
   useAnimatedReaction(
-    () => scrollY.get(),
+    () => scrollYDeFuerza.get(),
     (y) => {
-      if (arrastrando.get() && y !== 0) scrollTo(scroll, 0, 0, false);
+      scrollDelFondo?.set(y);
     },
   );
-  // La primera vez que se llega a Progreso, como si alguien tirara apenas: Progreso baja un poco y vuelve, y el
-  // borde asoma un poco más. Una sola vez; con Reducir movimiento, nada.
-  const asomo = useSharedValue(0);
-  const [yaAsomo, asomar] = useUnaVez(YA_ASOMO);
+  // La cabecera es una sola: su alto va del de una parte al de la otra con el dedo, así el selector nunca salta.
+  const [titulos, setTitulos] = useState(ALTO_DE_LOS_TITULOS);
+  const tope = useSharedValue(ALTO_DE_LOS_TITULOS);
   useEffect(() => {
-    if (!conAscent || !esLaActual || yaAsomo !== false) return;
-    asomar();
-    if (reducido) return;
-    const tramo = (hasta: number, ms: number) => withTiming(hasta, { duration: ms, easing: Easing.inOut(Easing.ease) });
-    asomo.set(withDelay(700, withSequence(tramo(1, 450), tramo(0, 450), tramo(0.35, 300), tramo(0, 300))));
-  }, [conAscent, esLaActual, yaAsomo, asomar, reducido, asomo]);
-  // «Desliza hacia abajo» hasta que se abre una vez; al volver a Progreso, se pliega a la vista.
-  const [yaSeAbrio, abrio] = useUnaVez(YA_SE_ABRIO);
-  const abierta = !!ascent?.abierta;
-  const [pista, setPista] = useState(true);
-  useEffect(() => {
-    if (abierta && yaSeAbrio === false) abrio();
-    if (yaSeAbrio && !abierta) {
-      const plegar = setTimeout(() => setPista(false), reducido ? 0 : 450);
-      return () => clearTimeout(plegar);
-    }
-  }, [abierta, yaSeAbrio, abrio, reducido]);
-  // Progreso baja pegado a Ascent, como si siguiera para arriba.
-  const estiloPagina = useAnimatedStyle(() => ({ transform: [{ translateY: subida.get() * alto + asomo.get() * ASOMA.progreso }] }));
-  // El borde se apaga al bajar el scroll, en las metas y mientras Ascent llega.
-  const estiloTecho = useAnimatedStyle(() => ({ opacity: entre(1 - scrollY.get() / 60, 0, 1) * entre(1 - subida.get() * 2.4, 0, 1) * (1 - enMetas.get()) }));
-  const bajaDelTecho = useDerivedValue(() => subida.get() * TECHO_BAJA + asomo.get() * ASOMA.techo);
-  const relleno = { paddingTop: arriba + DEBAJO_DE_LA_HORA, paddingHorizontal: LADOS, paddingBottom: abajo + 40 };
+    tope.set(titulos);
+  }, [titulos, tope]);
+  const corrida = useDerivedValue(() => {
+    const enCuerpo = Math.min(scrollY.get(), tope.get());
+    return enCuerpo + (Math.min(scrollYDeFuerza.get(), tope.get()) - enCuerpo) * entre(parte.get(), 0, 1);
+  });
+  const estiloCuerpo = useAnimatedStyle(() => ({ transform: [{ translateX: -parte.get() * ancho }] }));
+  const estiloFuerza = useAnimatedStyle(() => ({ transform: [{ translateX: (1 - parte.get()) * ancho }] }));
+
+  const arribaDeTodo = arriba + DEBAJO_DE_LA_HORA;
+  const relleno = { paddingTop: arribaDeTodo, paddingHorizontal: LADOS, paddingBottom: abajo + 40 };
+  const rellenoConPartes = { ...relleno, paddingTop: arribaDeTodo + titulos + ALTO_DEL_SELECTOR + DEBAJO_DEL_SELECTOR };
   // El globo de «Ascent · Pronto»: dónde va (debajo de la entrada) y si se está cerrando.
   const pagina = useRef<ComponentRef<typeof View>>(null);
   const entrada = useRef<ComponentRef<typeof View>>(null);
@@ -173,45 +154,63 @@ export function PaginaDeProgreso({ ancho, arriba, abajo, alAbrirMas, ascent }: P
     if (!esLaActual) setGlobo(null);
   }
   // Con Ascent apagada, solo se nombra así: la entrada que dice «Pronto» (y su fila en Perfil).
-  const laEntrada = (
-    <View ref={entrada} collapsable={false} style={s.ascent}>
-      {CON_ASCENT && ascent ? (
-        <EntradaDeAscent alAbrir={ascent.alAbrir} conPista={yaSeAbrio === false || pista} />
-      ) : (
+  const cabecera = partes ? null : (
+    <View style={s.cabecera}>
+      <View style={s.cabeceraTextos}>
+        <Cabecera fecha={fechaCorta(e.hoy)} titulo={t('progreso.titulo')} />
+      </View>
+      <View ref={entrada} collapsable={false} style={s.ascent}>
         <EntradaPronto abierto={!!globo && !globo.cerrando} alTocar={abrirGlobo} />
-      )}
+      </View>
     </View>
   );
+  const oculta = (si: boolean) => ({ accessibilityElementsHidden: si, importantForAccessibility: si ? 'no-hide-descendants' : 'auto' } as const);
   return (
-    <Animated.View style={[{ width: ancho }, estiloPagina]} ref={pagina}>
+    <View style={{ width: ancho }} ref={pagina}>
       <Animated.View
         style={[s.vista, estiloPrincipal]}
         pointerEvents={conMetas ? 'none' : 'auto'}
         accessibilityElementsHidden={conMetas}
         importantForAccessibility={conMetas ? 'no-hide-descendants' : 'auto'}
       >
-        <GestureDetector gesture={bajarAscent}>
-          <View collapsable={false} style={s.vista}>
-            <ScrollConGestos
+        <View style={s.partes}>
+          <Animated.View style={[StyleSheet.absoluteFill, estiloCuerpo]} {...oculta(enFuerza)}>
+            <ScrollView
               ref={scroll}
-              simultaneousWith={bajarAscent}
-              bounces={!conAscent || !arribaDeTodo}
-              contentContainerStyle={relleno}
+              contentContainerStyle={partes ? rellenoConPartes : relleno}
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="on-drag"
               automaticallyAdjustKeyboardInsets
-              scrollsToTop={esLaActual && !conMetas}
+              scrollsToTop={esLaActual && !conMetas && !enFuerza}
               scrollEventThrottle={16}
               onScrollBeginDrag={cerrarGlobo}
             >
-              <Principal ancho={ancho} alAbrirMas={alAbrirMas} alVerMetas={() => setVista('metas')} ascent={laEntrada} />
-            </ScrollConGestos>
-          </View>
-        </GestureDetector>
-        {conAscent && <BordeQueAsoma baja={bajaDelTecho} estilo={estiloTecho} />}
-        {/* Cada scroll con su franja: esta se funde con Progreso y la de las metas entra con su panel. */}
-        <FranjaBajoLaHora scrollY={scrollY} arriba={arriba} />
+              {cabecera}
+              <Principal ancho={ancho} alAbrirMas={alAbrirMas} alVerMetas={() => setVista('metas')} />
+            </ScrollView>
+          </Animated.View>
+          {partes && (
+            <Animated.View style={[StyleSheet.absoluteFill, estiloFuerza]} {...oculta(!enFuerza)}>
+              <ScrollView
+                ref={scrollDeFuerza}
+                // Las diapositivas ocupan todo el alto, así el botón queda abajo.
+                contentContainerStyle={[rellenoConPartes, s.fuerza, { minHeight: alto }]}
+                showsVerticalScrollIndicator={false}
+                scrollsToTop={esLaActual && !conMetas && enFuerza}
+                scrollEventThrottle={16}
+              >
+                {armada && <PanelDeFuerza ancho={ancho} partes={partes} visible={esLaActual && enFuerza} scroll={scrollDeFuerza} />}
+              </ScrollView>
+            </Animated.View>
+          )}
+        </View>
+        {partes ? (
+          <CabeceraConPartes fecha={fechaCorta(e.hoy)} ancho={ancho} arriba={arriba} partes={partes} corrida={corrida} tope={tope} alMedirLosTitulos={setTitulos} />
+        ) : (
+          // Cada scroll con su franja: esta se funde con Progreso y la de las metas entra con su panel.
+          <FranjaBajoLaHora scrollY={scrollY} arriba={arriba} />
+        )}
       </Animated.View>
       {conMetas && (
         <Animated.View entering={reducido ? ENTRA_FUNDIDO : ENTRA_PANEL} exiting={reducido ? SALE_FUNDIDO : SALE_PANEL} style={StyleSheet.absoluteFill}>
@@ -222,7 +221,7 @@ export function PaginaDeProgreso({ ancho, arriba, abajo, alAbrirMas, ascent }: P
       {globo && !conMetas && (
         <GloboPronto arriba={globo.arriba} derecha={globo.derecha} anchoDePagina={ancho} cerrando={globo.cerrando} alCerrar={cerrarGlobo} alCerrado={quitarGlobo} />
       )}
-    </Animated.View>
+    </View>
   );
 }
 
@@ -243,7 +242,7 @@ function ScrollDeMetas({ relleno, arriba, esLaActual, alVolver }: { relleno: Vie
   );
 }
 
-function Principal({ ancho, alAbrirMas, alVerMetas, ascent }: { ancho: number; alAbrirMas: Props['alAbrirMas']; alVerMetas: () => void; ascent: ReactNode }) {
+function Principal({ ancho, alAbrirMas, alVerMetas }: { ancho: number; alAbrirMas: Props['alAbrirMas']; alVerMetas: () => void }) {
   const e = useEstado();
   const p = usePersona();
   const numeros = useNumeros();
@@ -285,12 +284,6 @@ function Principal({ ancho, alAbrirMas, alVerMetas, ascent }: { ancho: number; a
   );
   return (
     <>
-      <View style={s.cabecera}>
-        <View style={s.cabeceraTextos}>
-          <Cabecera fecha={fechaCorta(e.hoy)} titulo={t('progreso.titulo')} />
-        </View>
-        {ascent}
-      </View>
       {p.deEjemplo && <AvisoDeEjemplo texto={t('progreso.ejemplo')} />}
       <ControlCorto p={p} abierto={abierto === 'control'} alTocar={() => alternar('control')} etapa={controlDeLaEtapa(etapa, p)} />
       {calculo && e.llegada && etapa.cual !== 'haciaLaMeta' ? (
@@ -307,6 +300,7 @@ function Principal({ ancho, alAbrirMas, alVerMetas, ascent }: { ancho: number; a
         </ElPlan>
       )}
       <ElPeso p={p} hoy={e.hoy} u={u} ancho={interior} alRegistrar={() => alAbrirMas('peso')} />
+      <LaCintura p={p} ancho={interior} />
       <LaGrasa p={p} abierto={abierto === 'grasa'} alAbrir={() => alternar('grasa')} alMedir={() => alAbrirMas('medidas')} />
       <MasDatos abierto={masDatos} alTocar={() => setMasDatos((x) => !x)}>
         <Semanas p={p} hoy={e.hoy} comidas={comidas} ancho={interior} u={u} numeros={numeros} />
@@ -477,6 +471,44 @@ function LaGrasa({ p, abierto, alAbrir, alMedir }: { p: Persona; abierto: boolea
         <Parrafo>{t(p.perfil.sexo === 'm' ? 'cuerpo.comoSeEstimaHombre' : 'cuerpo.comoSeEstimaMujer')}</Parrafo>
       </ComoSeCalcula>
     </Carta>
+  );
+}
+
+// ------------------------------------------------------------------ la cintura
+/**
+ * Las de las últimas 8 semanas, con su línea. Lo que dice, y cuándo, en cinturaReciente: sin lo que hace falta, la línea
+ * va sin conclusión. Con un cuidado que no deja hablar del peso, no sale.
+ */
+function LaCintura({ p, ancho }: { p: Persona; ancho: number }) {
+  const e = useEstado();
+  const reglas = reglasDeCuidados(e);
+  const c = useMemo(() => cinturaReciente(p.medidas, e.hoy), [p.medidas, e.hoy]);
+  const peso = useMemo(() => cambioDePeso(p.tendencia, p.pesos, e.hoy, SEMANAS_DE_LA_CINTURA), [p.tendencia, p.pesos, e.hoy]);
+  if (!c || callarElPeso(reglas)) return null;
+  const sistema = sistemaDe(e);
+  const enUnidad = (cm: number) => {
+    const l = largoEn(cm, sistema);
+    return `${numero(l.valor, 1)} ${l.unidad}`;
+  };
+  const n = enUnidad(Math.abs(c.cambio));
+  const subiendo = objetivoPermitido(p.perfil) === 'subir' && peso.estado === 'sube';
+  const frase = c.estado === 'menos' ? t(peso.estado === 'igual' ? 'fuerza.cintura.mismoPeso' : 'fuerza.cintura.menos', { n })
+    : c.estado === 'mas' ? t('fuerza.cintura.mas', { n })
+    : c.estado === 'igual' ? t('fuerza.cintura.igual') : null;
+  const cierre = c.estado === 'menos' && peso.estado !== 'sube' ? t('fuerza.cintura.menosGrasa')
+    : c.estado === 'mas' && subiendo ? t('fuerza.cintura.parteDeSubir')
+    : c.estado === 'igual' && subiendo ? t('fuerza.cintura.vaConSubir') : null;
+  const ultima = c.puntos[c.puntos.length - 1];
+  return (
+    <Tarjeta rotulo={t('fuerza.cintura.titulo')}>
+      {frase && <Frase>{frase}</Frase>}
+      {cierre && <Cierre>{cierre}</Cierre>}
+      <CarrilConNombre
+        nombre={t('fuerza.cintura.titulo')} valor={enUnidad(ultima.cm)} serie={c.puntos.map((x) => x.cm)}
+        color={COLOR_DEL_CARRIL.peso} minimo={MINIMO_DEL_CARRIL.cintura} ancho={ancho} alto={56}
+      />
+      <EjeDeSemanas desde={fechaDiaMes(c.puntos[0].fecha)} hasta={fechaDiaMes(ultima.fecha)} />
+    </Tarjeta>
   );
 }
 
@@ -687,6 +719,9 @@ function Barras({ reparto, altos }: { reparto: Record<DiaSemana, Macros>; altos:
 
 const s = StyleSheet.create({
   vista: { flex: 1 },
+  // Las partes van una al lado de la otra: la que no se ve no asoma en la sección de al lado.
+  partes: { flex: 1, overflow: 'hidden' },
+  fuerza: { flexGrow: 1 },
   cabecera: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 },
   cabeceraTextos: { flexShrink: 1 },
   // Como en la galería: la entrada sube y se corre un poco hacia el borde.

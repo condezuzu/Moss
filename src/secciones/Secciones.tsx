@@ -22,7 +22,7 @@ import { useAlTocarUnAviso } from '@/recordatorios/programar';
 import { ponerSeccionActual, tocarDeNuevo } from './arriba';
 import { Ascent, pedirLaHojaDeVincular } from './Ascent';
 import { SeccionVisible } from './animados';
-import { alAbrirAscent } from './ascent/abrir';
+import { alAbrirAscent, alIrAFuerza } from './ascent/abrir';
 import { ALTO_BARRA, Barra, HABITOS, PESTANAS, VELO } from './Barra';
 import { PaginaDeComida } from './comida/Comida';
 import { AvisoFlotante, Icono } from './comida/comunes';
@@ -39,6 +39,8 @@ import { cerrarLasHojas } from './HojaModal';
 import { PantallaPremium } from './premium/Premium';
 import { PaginaDeInicio } from './inicio/Inicio';
 import { PaginaDePerfil } from './perfil/Perfil';
+import { FondoDeFuerza } from './progreso/FondoDeFuerza';
+import { aQuienLeToca, CUERPO, FUERZA, type AQuien, type Parte, type PartesDeProgreso } from './progreso/partes';
 import { PaginaDeProgreso } from './progreso/Progreso';
 import { abrirLaNota } from './sueno/Pendientes';
 import { FondoDeSueno, PaginaDeSueno } from './sueno/Sueno';
@@ -48,6 +50,8 @@ import { bajarTeclado } from './teclado';
 const ULTIMA = PESTANAS.length - 1;
 const PROGRESO = PESTANAS.indexOf('progreso');
 const FONDO = '#000';
+// Lo que se mueve el dedo, ya deslizando, para saber hacia dónde va: con menos lo decidiría un temblor.
+const DECIDE = 2;
 // Con una hoja abierta, lo de atrás: cuánto se achica y el radio de sus esquinas.
 const ACHICA = 0.07;
 const RADIO = 30;
@@ -107,6 +111,15 @@ export default function Secciones() {
   const base = useSharedValue(0);
   const subida = useSharedValue(0);
   const hoja = useSharedValue(0);
+  // Las dos partes de Progreso (progreso/partes.ts) y las diapositivas de Fuerza, con decimales mientras se deslizan.
+  const parte = useSharedValue<number>(CUERPO);
+  const diapositiva = useSharedValue(0);
+  const diapositivas = useSharedValue(0);
+  const partesLibres = useSharedValue(true);
+  const scrollDeFuerza = useSharedValue(0);
+  const [parteActual, setParteActual] = useState<Parte>(CUERPO);
+  // A quién mueve el dedo: se decide con lo primero que se mueve, y hasta ahí es null.
+  const toca = useSharedValue<AQuien | null>(null);
   // La hoja de registro de la comida: se abre desde Comida, Inicio o el «+».
   const registro = useRegistro();
   const conRegistro = useSharedValue(0);
@@ -168,6 +181,7 @@ export default function Secciones() {
       setVecinasDe(0);
       setAnterior(0);
       setAscentAbierta(false);
+      setParteActual(CUERPO);
       setHojaAbierta(false);
       setEditando(undefined);
       setVerMes(false);
@@ -178,8 +192,10 @@ export default function Secciones() {
     posicion.set(0);
     subida.set(0);
     hoja.set(0);
+    parte.set(CUERPO);
+    diapositiva.set(0);
     cerrarRegistro();
-  }, [conSecciones, posicion, subida, hoja]);
+  }, [conSecciones, posicion, subida, hoja, parte, diapositiva]);
   // Con Ascent arriba, una hoja abierta o sin las secciones (en la entrada), las pestañas no se deslizan.
   const deslizable = useDerivedValue(() => subida.get() === 0 && hoja.get() === 0 && conRegistro.get() === 0 && !sinSecciones.get());
 
@@ -211,7 +227,7 @@ export default function Secciones() {
     subida.set(subirOBajar(subida.get(), 0));
     setAscentAbierta(false);
   };
-  // Desde la entrada de Progreso, Sueño o la fila de Perfil: pasa por Progreso y la baja, como en la galería.
+  // Desde Fuerza: pasa por Progreso y la baja, como en la galería.
   const abrirAscent = () => {
     if (actual !== PROGRESO) {
       cambiarDePestana(PROGRESO);
@@ -221,21 +237,37 @@ export default function Secciones() {
     setAscentAbierta(true);
   };
   useEffect(() => alAbrirAscent(abrirAscent));
+  const irAParte = (cual: Parte) => {
+    setParteActual(cual);
+    parte.set(viaje(cual));
+  };
+  // Desde Sueño, la fila de Perfil o moss://vincular. Si hay que cambiar de sección, Progreso ya llega en Fuerza: dos
+  // viajes a la vez marean.
+  const irAFuerza = () => {
+    if (actual !== PROGRESO) {
+      setParteActual(FUERZA);
+      parte.set(FUERZA);
+    }
+    ir(PROGRESO, false);
+    if (actual === PROGRESO) irAParte(FUERZA);
+  };
+  useEffect(() => alIrAFuerza(irAFuerza));
   // «Más en Sueño», desde la sección de Ascent: se cierra y se va a Sueño.
   const irASuenoDesdeAscent = () => {
     setAscentAbierta(false);
     subida.set(0);
     ir(PESTANAS.indexOf('sueno'), false);
   };
-  // ascentArriba no cambia en cada render: su alAbrir llama al abrirAscent de ahora. El de cuando se armó tenía otro
-  // `actual` y, desde otra pestaña, vibraba de más y volvía a viajar a Progreso.
-  const abrirAscentAhora = useRef(abrirAscent);
-  useEffect(() => {
-    abrirAscentAhora.current = abrirAscent;
-  });
-  const ascentArriba = useMemo(
-    () => (CON_ASCENT ? { subida, abierta: ascentAbierta, alAbrir: () => abrirAscentAhora.current(), alSoltar: setAscentAbierta } : undefined),
-    [subida, ascentAbierta],
+  const partes = useMemo<PartesDeProgreso | undefined>(
+    () => (CON_ASCENT ? {
+      parte, diapositiva, diapositivas, libres: partesLibres, scroll: scrollDeFuerza, actual: parteActual,
+      alIr: (cual) => {
+        setParteActual(cual);
+        parte.set(viaje(cual));
+      },
+      alIrADiapositiva: (i) => diapositiva.set(viaje(i)),
+    } : undefined),
+    [parte, diapositiva, diapositivas, partesLibres, scrollDeFuerza, parteActual],
   );
   // Con Reducir movimiento la hoja del «+» no sube: aparece y se va con un fundido corto (HojaMas).
   const reducido = useReducedMotion();
@@ -343,7 +375,7 @@ export default function Secciones() {
     if ('vincular' in e) {
       if (!CON_ASCENT) return;
       cerrarCapas(false);
-      abrirAscent();
+      irAFuerza();
       pedirLaHojaDeVincular();
       return;
     }
@@ -357,39 +389,64 @@ export default function Secciones() {
     abrirRegistro({ ...(comida ? { comida } : {}), ...(via && via !== 'buscar' ? { panel: via } : {}) });
   });
 
+  const llegarAParte = (cual: Parte) => {
+    if (cual !== parteActual) Haptics.selectionAsync().catch(() => {});
+    setParteActual(cual);
+  };
+
   const tira = usePanGesture({
     enabled: deslizable,
     activeOffsetX: [-14, 14],
     failOffsetY: [-10, 10],
-    onActivate: (ev) => {
+    onActivate: () => {
       'worklet';
-      // Desde donde está y sin el trecho que hizo falta para arrancar: así no salta, tampoco si la tira
-      // venía viajando de un deslizamiento anterior.
-      const p = posicion.get();
-      desde.set(p + ev.translationX / ancho);
-      base.set(Math.round(p));
-      // Si se vuelve a deslizar antes de que se armen las vecinas, se arman ya: la que entra no llega vacía.
-      // Casi siempre ya están, y el estado no cambia.
-      scheduleOnRN(setVecinasDe, base.get());
+      toca.set(null);
       // El teclado de un campo de la sección que se deja quedaría tapando la que llega.
       scheduleOnRN(bajarTeclado);
     },
     onUpdate: (ev) => {
       'worklet';
+      let quien = toca.get();
+      // Acá y no al activarse: ahí la traslación vuelve a 0 (en iOS y en la web), y no se sabe hacia dónde va.
+      if (quien === null) {
+        if (Math.abs(ev.translationX) < DECIDE) return;
+        const p = posicion.get();
+        // Las partes, solo con Progreso quieto: si la tira venía viajando, se la agarra a ella.
+        quien = aQuienLeToca({
+          enPartes: CON_ASCENT && partesLibres.get() && Math.abs(p - PROGRESO) < 0.001,
+          parte: parte.get(), diapositiva: diapositiva.get(), diapositivas: diapositivas.get(), adelante: ev.translationX < 0,
+        });
+        toca.set(quien);
+        const en = quien === 'seccion' ? p : quien === 'parte' ? parte.get() : diapositiva.get();
+        // Desde donde está y sin el trecho que hizo falta para arrancar: así no salta, tampoco si la tira
+        // venía viajando de un deslizamiento anterior.
+        desde.set(en + ev.translationX / ancho);
+        base.set(Math.round(en));
+        // Si se vuelve a deslizar antes de que se armen las vecinas, se arman ya: la que entra no llega vacía.
+        // Casi siempre ya están, y el estado no cambia.
+        if (quien === 'seccion') scheduleOnRN(setVecinasDe, base.get());
+      }
+      const ultima = quien === 'seccion' ? ULTIMA : quien === 'parte' ? FUERZA : diapositivas.get() - 1;
       let p = desde.get() - ev.translationX / ancho;
       if (p < 0) p *= CEDE_EN_EL_BORDE;
-      if (p > ULTIMA) p = ULTIMA + (p - ULTIMA) * CEDE_EN_EL_BORDE;
-      posicion.set(p);
+      if (p > ultima) p = ultima + (p - ultima) * CEDE_EN_EL_BORDE;
+      (quien === 'seccion' ? posicion : quien === 'parte' ? parte : diapositiva).set(p);
     },
     onDeactivate: (ev) => {
       'worklet';
+      const quien = toca.get();
+      // Se levantó sin moverse más: si la tira venía viajando, sigue.
+      if (quien === null) return;
+      const cual = quien === 'seccion' ? posicion : quien === 'parte' ? parte : diapositiva;
+      const ultima = quien === 'seccion' ? ULTIMA : quien === 'parte' ? FUERZA : diapositivas.get() - 1;
       // Se cambia con un quinto de la pantalla o con un tirón rápido hacia ese lado.
-      const movido = posicion.get() - base.get();
+      const movido = cual.get() - base.get();
       const lejos = Math.abs(movido) >= UMBRAL;
       const rapido = Math.abs(ev.velocityX) >= VELOCIDAD_MINIMA && Math.sign(-ev.velocityX) === Math.sign(movido);
-      const destino = lejos || rapido ? entre(base.get() + (movido > 0 ? 1 : -1), 0, ULTIMA) : base.get();
-      posicion.set(viaje(destino));
-      scheduleOnRN(cambiarDePestana, destino, true);
+      const destino = lejos || rapido ? entre(base.get() + (movido > 0 ? 1 : -1), 0, ultima) : base.get();
+      cual.set(viaje(destino));
+      if (quien === 'seccion') scheduleOnRN(cambiarDePestana, destino, true);
+      else if (quien === 'parte') scheduleOnRN(llegarAParte, destino === FUERZA ? FUERZA : CUERPO);
     },
   });
 
@@ -444,6 +501,7 @@ export default function Secciones() {
                 <Animated.View style={[StyleSheet.absoluteFill, estilos.velo, estiloVelo]} pointerEvents="none" />
                 {/* La noche de Sueño sigue al dedo, como el velo: la página se desliza y el fondo no. */}
                 <FondoDeSueno posicion={posicion} />
+                {partes && <FondoDeFuerza posicion={posicion} pestana={PROGRESO} partes={partes} cerca={actual === PROGRESO} />}
                 <Animated.View style={[estilos.tira, { width: ancho * PESTANAS.length }, estiloTira]} pointerEvents="box-none">
                   {/* Las secciones de al lado quedan armadas pero fuera de la pantalla: VoiceOver no las recorre. */}
                   {PESTANAS.map((n, i) => (
@@ -464,7 +522,7 @@ export default function Secciones() {
                         ) : n === 'inicio' ? (
                           <PaginaDeInicio ancho={ancho} arriba={insets.top} abajo={abajo} alIr={ir} />
                         ) : n === 'progreso' ? (
-                          <PaginaDeProgreso ancho={ancho} arriba={insets.top} abajo={abajo} alAbrirMas={abrirHoja} ascent={ascentArriba} />
+                          <PaginaDeProgreso ancho={ancho} arriba={insets.top} abajo={abajo} alAbrirMas={abrirHoja} partes={partes} />
                         ) : n === 'sueno' ? (
                           <PaginaDeSueno ancho={ancho} arriba={insets.top} abajo={abajo} />
                         ) : (

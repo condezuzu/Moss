@@ -1,5 +1,5 @@
-// Abrir la sección de Ascent desde otra sección (la recuperación en Sueño, la fila de Perfil): la
-// abre Secciones.tsx, que pasa por Hábitos y la sube, como en la galería. Y, en ella, la hoja de una meta con lo
+// Ir a Progreso › Fuerza desde otra sección (la recuperación en Sueño, la fila de Perfil) y abrir la sección de Ascent
+// desde Fuerza: lo hace Secciones.tsx, que pasa por Progreso. Y, en ella, la hoja de una meta con lo
 // escrito («Reintentar», si no se pudo guardar): el pedido queda acá hasta que las metas de la sección se arman, así
 // anda también con la sección cerrada.
 
@@ -16,6 +16,19 @@ export function alAbrirAscent(abrir: () => void): () => void {
 
 export function abrirAscent(): void {
   oyente?.();
+}
+
+let oyenteDeFuerza: (() => void) | null = null;
+
+export function alIrAFuerza(ir: () => void): () => void {
+  oyenteDeFuerza = ir;
+  return () => {
+    if (oyenteDeFuerza === ir) oyenteDeFuerza = null;
+  };
+}
+
+export function irAFuerza(): void {
+  oyenteDeFuerza?.();
 }
 
 let metaPedida: Borrador | null = null;
