@@ -161,9 +161,14 @@ export function PanelDecir(p: Props) {
     return antes && nuevo ? `${antes}, ${nuevo}` : antes || nuevo;
   };
   const conMicrofono = hayDictado();
+  // Si se toca el texto mientras escucha, manda lo que se escribe: lo que iOS mande después lo pisaría.
+  const aMano = useRef(false);
   const dictado = useDictado({
-    alTexto: (x) => setTexto(conPrevio(x)),
+    alTexto: (x) => {
+      if (!aMano.current) setTexto(conPrevio(x));
+    },
     alTerminar: (x) => {
+      if (aMano.current) return;
       // Sin nada nuevo, lo ya revisado queda como estaba, con lo que se cambió a mano.
       if (previo.lista?.length && !x.trim()) return;
       if (previo.lista?.length) entenderYa(x, { lista: previo.lista, completo: conPrevio(x) });
@@ -182,6 +187,7 @@ export function PanelDecir(p: Props) {
     if (dictado.escuchando) dictado.parar();
     else {
       // Lo entendido sigue si el texto no se cambió a mano desde entonces.
+      aMano.current = false;
       setPrevio({ texto, lista: entendidos && entendido !== null && texto.trim() === entendido.trim() ? entendidos : null });
       dictado.empezar(contexto()).catch(() => {});
     }
@@ -299,9 +305,15 @@ export function PanelDecir(p: Props) {
       )}
       <TextInput
         value={texto}
-        onChangeText={setTexto}
+        onFocus={() => {
+          if (dictado.escuchando) dictado.parar();
+        }}
+        onChangeText={(x) => {
+          aMano.current = true;
+          setTexto(x);
+        }}
         multiline
-        maxLength={500}
+        maxLength={2000}
         // Con lo que se escribió en el buscador, abre entendiéndolo: el teclado no sube a taparlo.
         autoFocus={!p.textoInicial && (!p.escuchar || !conMicrofono)}
         placeholder={t('comida.decir.ejemplo')}

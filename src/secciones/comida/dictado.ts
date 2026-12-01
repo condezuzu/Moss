@@ -48,16 +48,55 @@ export function hayDictado(): boolean {
  */
 export const SILENCIO_MS = 3000;
 export const ANTES_DE_HABLAR_MS = 8000;
+/** Con la tele o gente hablando siempre hay palabras nuevas: igual para acá. */
+export const TOPE_MS = 3 * 60_000;
+/** Después de una pausa así, lo que llega puede ser el texto vuelto a empezar (esOtroTramo). */
+export const PAUSA_MS = 1000;
+/** Si iOS no avisa que terminó, se puede volver a tocar. */
+const ESPERA_EL_FIN_MS = 2000;
+/** Lo que tarda en arrancar la escucha que quedó pedida al cerrar. */
+const ARRANCA_MS = 1500;
 
 const soloPalabras = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const NUMERO = '(?:\\d+(?:[.,]\\d+)?|medi[oa]|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien(?:to)?|(?:dos|tres|cuatro|seis|sete|ocho|nove)cient[oa]s|quinient[oa]s|half|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|fifty|hundred)';
+const ARTICULO = '(?:un|una|uno|unos|unas|a|an|one|some)';
 /** Con esto al final o al principio de un tramo, la pausa cortó la frase al medio: «200 gramos de… pollo». */
 const SIGUE = /(?:^|\s)(?:de|del|con|sin|y|e|o|en|a|al|el|la|los|las|un|una|unos|unas|of|with|without|and|or|in|the|an)$/iu;
-const VIENE = /^(?:de|del|con|sin|of|with|without)\s/iu;
-/** Un tramo después del otro. Si la frase se cortó al medio, sin el punto que pone iOS: separaría los gramos de lo suyo. */
+const VIENE = /^(?:de|del|con|sin|of|with|without|gramos?|grams?)(?![\p{L}])/iu;
+/** Se corrige («no, tres»), como lo entiende frase.ts: con un punto en el medio no lo entendería. */
+const CORRIGE = new RegExp(`^(?:no|digo|perd[oó]n|mejor|i mean|sorry)(?![\\p{L}])[\\s,]*(?:(?:eran?|fueron|son|mejor|digo|it was|they were)\\s+)?(?:${NUMERO}|${ARTICULO})(?![\\p{L}])`, 'iu');
+/** Se quedó en la cantidad («dos… huevos»), si lo que sigue no trae la suya y no es una hora («a las 2»). */
+const QUEDO_EN_NUMERO = new RegExp(`(?:^|\\s)${NUMERO}$`, 'iu');
+const ES_HORA = /(?:^|\s)(?:a las?|at)\s\S+$/iu;
+const TRAE_CANTIDAD = new RegExp(`^(?:${NUMERO}|${ARTICULO})(?![\\p{L}])`, 'iu');
+
+/**
+ * Un tramo después del otro. Si la frase se cortó al medio, sin el punto que pone iOS: separaría los gramos de lo suyo.
+ * Si no, con una coma cuando iOS no puso nada: «arroz» y «pollo» se leerían como una sola cosa.
+ */
 function juntar(a: string, b: string): string {
   if (!a || !b) return a || b;
   const sinPunto = a.replace(/[.,;…]+$/u, '');
-  return `${SIGUE.test(sinPunto) || VIENE.test(b) ? sinPunto : a} ${b}`;
+  const cortada = SIGUE.test(sinPunto) || VIENE.test(b) || CORRIGE.test(b)
+    || (QUEDO_EN_NUMERO.test(sinPunto) && !ES_HORA.test(sinPunto) && !TRAE_CANTIDAD.test(b));
+  return `${cortada ? sinPunto : /[.,;:…!?]$/u.test(a) ? a : `${a},`} ${b}`;
+}
+
+const SIN_CONTENIDO = new RegExp(`^(?:${NUMERO}|${ARTICULO}|de|del|con|sin|y|e|o|en|al|el|la|los|las|of|with|without|and|or|in|the)$`, 'iu');
+/**
+ * Si lo que llega después de una pausa es otro tramo, y no el mismo corregido o más largo. Con el reconocimiento en el
+ * teléfono, iOS a veces vuelve a empezar el texto sin avisar que cerró lo de antes, que se perdía. Es otro si se achicó
+ * a la mitad (salvo que sea su comienzo: iOS a veces recorta el final) o si perdió casi todo lo que decía; los números y los artículos no cuentan, porque iOS los corrige («dos»
+ * por «2») y tomarlo como otro repetiría la comida.
+ */
+export function esOtroTramo(antes: string, llega: string): boolean {
+  const a = soloPalabras(antes).split(' ');
+  const b = soloPalabras(llega).split(' ');
+  if (b.length > 1 && `${a.join(' ')} `.startsWith(`${b.join(' ')} `)) return false;
+  if (b.length * 2 <= a.length) return true;
+  const dicen = a.filter((x) => !SIN_CONTENIDO.test(x));
+  if (!dicen.length) return !TRAE_CANTIDAD.test(b[0]);
+  return dicen.filter((x) => b.includes(x)).length * 2 < dicen.length;
 }
 
 /** Lo dicho: los tramos que iOS ya cerró y el que sigue abierto. */
@@ -66,12 +105,14 @@ export const textoDicho = (d: Dicho) => juntar(d.cerrado, d.abierto);
 
 /**
  * Suma lo que llega. En la escucha larga, desde iOS 18 cada pausa cierra un tramo y el siguiente llega solo, sin lo de
- * antes; hasta iOS 17 llega siempre todo. Al parar, iOS puede mandar otra vez el último tramo o todo junto, sin nada
+ * antes; hasta iOS 17 casi siempre llega todo. Después de una pausa (`trasPausa`), el texto puede volver a empezar sin
+ * que iOS cierre lo de antes: se cierra acá. Al parar, iOS puede mandar otra vez el último tramo o todo junto, sin nada
  * abierto: eso no se repite. Lo que llega vacío no borra lo dicho.
  */
-export function sumarLoDicho(d: Dicho, llega: string, esFinal: boolean): Dicho {
+export function sumarLoDicho(d: Dicho, llega: string, esFinal: boolean, trasPausa = false): Dicho {
   const texto = llega.trim();
   if (!texto) return esFinal ? { cerrado: textoDicho(d), abierto: '' } : d;
+  if (trasPausa && d.abierto && esOtroTramo(d.abierto, texto)) d = { cerrado: textoDicho(d), abierto: '' };
   if (!esFinal) return { ...d, abierto: texto };
   if (!d.abierto && d.cerrado) {
     const antes = soloPalabras(d.cerrado), nuevo = soloPalabras(texto);
@@ -83,6 +124,17 @@ export function sumarLoDicho(d: Dicho, llega: string, esFinal: boolean): Dicho {
 
 /** Cuántas palabras de contexto se le pasan a iOS. */
 const CONTEXTO = 100;
+
+/** Cuántas veces se le pidió a iOS que escuche. */
+let pedidosAIos = 0;
+
+function cortar() {
+  try {
+    ExpoSpeechRecognitionModule.abort();
+  } catch {
+    // Ya había terminado.
+  }
+}
 
 /**
  * Las palabras que ayudan a reconocer los nombres: lo que la persona suele comer y lo que guardó, intercaladas y sin
@@ -104,7 +156,7 @@ export function contextoDelDictado(suele: readonly string[], guardado: readonly 
 
 /**
  * Escuchar: el texto llega mientras se habla (`alTexto`) y, al terminar, entero (`alTerminar`). Para
- * solo con un silencio (SILENCIO_MS), o con `parar`. Las palabras de `contexto` (lo que la persona suele comer)
+ * solo con un silencio (SILENCIO_MS) o a los tres minutos (TOPE_MS), o con `parar`. Las palabras de `contexto` (lo que la persona suele comer)
  * ayudan a reconocer los nombres de acá. `escuchando` ya es verdadero mientras arranca (lo pediste el
  * 27/11/2026: el micrófono no se ve apagado un instante antes de prenderse); con `alAbrir`, desde el
  * primer cuadro, para la pantalla que abre escuchando. Si no arranca, vuelve a apagado con su `error`.
@@ -115,8 +167,17 @@ export function useDictado(op: { alTexto: (texto: string) => void; alTerminar: (
   const [arrancando, setArrancando] = useState(!!op.alAbrir);
   const [error, setError] = useState<ErrorDelDictado | null>(null);
   const dicho = useRef<Dicho>({ cerrado: '', abierto: '' });
-  // El silencio que se espera antes de parar.
+  // Cuándo llegaron las últimas palabras nuevas.
+  const ultimas = useRef(0);
+  // El silencio que se espera antes de parar, y el tope.
   const reloj = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const tope = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // El pedido que ya se mandó a parar y todavía no terminó.
+  const parando = useRef(0);
+  const dejarDeEsperar = () => {
+    clearTimeout(reloj.current);
+    clearTimeout(tope.current);
+  };
   const esperar = (ms: number) => {
     clearTimeout(reloj.current);
     reloj.current = setTimeout(parar, ms);
@@ -132,49 +193,55 @@ export function useDictado(op: { alTexto: (texto: string) => void; alTerminar: (
   useEffect(() => {
     const mandado = vivo;
     const elPedido = pedido;
-    const elReloj = reloj;
+    const elEmpezado = empezado;
+    const relojes = [reloj, tope];
     return () => {
-      clearTimeout(elReloj.current);
+      for (const r of relojes) clearTimeout(r.current);
       elPedido.current += 1;
       if (!mandado.current) return;
-      try {
-        ExpoSpeechRecognitionModule.abort();
-      } catch {
-        // Ya había terminado.
-      }
+      cortar();
+      // Si iOS todavía no avisó que empezó, el corte puede llegarle antes que el arranque, que espera el permiso, y
+      // quedaría escuchando. Se repite cuando ya arrancó, salvo que se haya pedido otra escucha.
+      const mio = pedidosAIos;
+      if (!elEmpezado.current) setTimeout(() => {
+        if (mio === pedidosAIos) cortar();
+      }, ARRANCA_MS);
     };
   }, []);
+  /** Los eventos de iOS no dicen de qué pedido son: cuentan solo si el de ahora es el que empezó. */
+  const esElDeAhora = () => empezado.current > 0 && empezado.current === pedido.current;
 
   useSpeechRecognitionEvent('start', () => {
     // De un pedido que se paró o se reemplazó mientras arrancaba: se corta.
-    if (enviado.current !== pedido.current) {
-      try {
-        ExpoSpeechRecognitionModule.abort();
-      } catch {
-        // Ya había terminado.
-      }
-      return;
-    }
+    if (enviado.current !== pedido.current) return cortar();
     empezado.current = pedido.current;
+    // También si el «end» de uno anterior lo había apagado: hay algo escuchando.
+    vivo.current = true;
+    ultimas.current = Date.now();
     setArrancando(false);
     setEscuchando(true);
     esperar(ANTES_DE_HABLAR_MS);
+    clearTimeout(tope.current);
+    tope.current = setTimeout(parar, TOPE_MS);
   });
   useSpeechRecognitionEvent('result', (ev) => {
-    if (empezado.current !== pedido.current) return;
+    if (!esElDeAhora()) return;
     const antes = textoDicho(dicho.current);
-    dicho.current = sumarLoDicho(dicho.current, ev.results[0]?.transcript ?? '', ev.isFinal);
+    dicho.current = sumarLoDicho(dicho.current, ev.results[0]?.transcript ?? '', ev.isFinal, Date.now() - ultimas.current >= PAUSA_MS);
     const texto = textoDicho(dicho.current);
     if (texto === antes) return;
-    // Los puntos y las mayúsculas que iOS pone al cerrar un tramo no son palabras nuevas.
-    if (soloPalabras(texto) !== soloPalabras(antes)) esperar(SILENCIO_MS);
+    // Los puntos y las mayúsculas que iOS pone al cerrar un tramo no son palabras nuevas. Ya parando, solo se espera el fin.
+    if (soloPalabras(texto) !== soloPalabras(antes)) {
+      ultimas.current = Date.now();
+      if (parando.current !== pedido.current) esperar(SILENCIO_MS);
+    }
     op.alTexto(texto);
   });
   useSpeechRecognitionEvent('end', () => {
     // De un pedido viejo, del que se paró mientras arrancaba o del stop() de iOS quieto: no toca el de ahora, y lo
     // de la vez anterior no vuelve.
-    if (empezado.current !== pedido.current) return;
-    clearTimeout(reloj.current);
+    if (!esElDeAhora()) return;
+    dejarDeEsperar();
     empezado.current = 0;
     vivo.current = false;
     setArrancando(false);
@@ -184,19 +251,19 @@ export function useDictado(op: { alTexto: (texto: string) => void; alTerminar: (
   useSpeechRecognitionEvent('error', (ev) => {
     // «Aborted» es de un abort de acá; y el error de un pedido viejo no apaga el de ahora.
     if (ev.error === 'aborted' || enviado.current !== pedido.current) return;
-    clearTimeout(reloj.current);
+    dejarDeEsperar();
     vivo.current = false;
     setArrancando(false);
     setEscuchando(false);
-    // Sin hablar no es un error: solo no hay nada.
-    if (ev.error === 'no-speech') return;
+    // Sin hablar no es un error: solo no hay nada. Y con algo dicho (una llamada la cortó), eso llega con el «end».
+    if (ev.error === 'no-speech' || (esElDeAhora() && textoDicho(dicho.current))) return;
     setError(ev.error === 'not-allowed' ? 'permiso' : ev.error === 'language-not-supported' || ev.error === 'service-not-allowed' ? 'idioma' : 'otro');
   });
 
   const empezar = async (contexto: readonly string[]) => {
     const mio = ++pedido.current;
     // Cada pedido empieza de cero.
-    clearTimeout(reloj.current);
+    dejarDeEsperar();
     dicho.current = { cerrado: '', abierto: '' };
     /** No arrancó: vuelve a apagado, con su mensaje. Si ya se pidió otra cosa, no toca nada. */
     const dejar = (porQue: ErrorDelDictado) => {
@@ -222,6 +289,7 @@ export function useDictado(op: { alTexto: (texto: string) => void; alTerminar: (
       // Desde acá hay algo que apagar si se cierra, aunque iOS todavía no haya avisado que empezó.
       vivo.current = true;
       enviado.current = mio;
+      pedidosAIos += 1;
       ExpoSpeechRecognitionModule.start({
         lang,
         interimResults: true,
@@ -239,9 +307,15 @@ export function useDictado(op: { alTexto: (texto: string) => void; alTerminar: (
     }
   };
   function parar() {
-    clearTimeout(reloj.current);
+    // Pararlo dos veces cancelaría lo último que iOS está por mandar.
+    if (esElDeAhora() && parando.current === pedido.current) return;
+    dejarDeEsperar();
     // Mientras arranca, se deja sin efecto; si ya escucha, se para y llega lo dicho.
-    if (empezado.current !== pedido.current) pedido.current += 1;
+    if (!esElDeAhora()) pedido.current += 1;
+    else {
+      parando.current = pedido.current;
+      reloj.current = setTimeout(() => { parando.current = 0; }, ESPERA_EL_FIN_MS);
+    }
     setArrancando(false);
     try {
       ExpoSpeechRecognitionModule.stop();

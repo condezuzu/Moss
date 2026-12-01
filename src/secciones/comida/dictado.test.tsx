@@ -7,7 +7,9 @@ import { act } from 'react';
 import { createRoot, type Root } from 'test-renderer';
 
 import { leerFrase } from '@/comida/frase';
-import { ANTES_DE_HABLAR_MS, contextoDelDictado, SILENCIO_MS, sumarLoDicho, textoDicho, useDictado, type Dicho } from './dictado';
+import {
+  ANTES_DE_HABLAR_MS, contextoDelDictado, esOtroTramo, PAUSA_MS, SILENCIO_MS, sumarLoDicho, textoDicho, TOPE_MS, useDictado, type Dicho,
+} from './dictado';
 
 type Oyente = (ev?: unknown) => void;
 const mockOyentes: Record<string, Oyente> = {};
@@ -240,6 +242,73 @@ describe('da tiempo para pensar (lo pediste el 30/11/2026)', () => {
     expect(mockModulo.stop).not.toHaveBeenCalled();
   });
 
+  it('si después de una pausa iOS vuelve a empezar el texto sin cerrar lo de antes, no se pierde', async () => {
+    await escuchando();
+    llega('dos huevos');
+    llega('dos huevos y una tostada');
+    pasan(PAUSA_MS + 800);
+    llega('café');
+    llega('café con leche');
+    act(() => mockOyentes.end());
+    expect(alTerminar).toHaveBeenLastCalledWith('dos huevos y una tostada, café con leche');
+  });
+
+  it('también si vuelve a empezar directo en un tramo cerrado', async () => {
+    await escuchando();
+    llega('dos huevos y una tostada');
+    pasan(PAUSA_MS + 800);
+    llega('Café con leche.', true);
+    act(() => mockOyentes.end());
+    expect(alTerminar).toHaveBeenLastCalledWith('dos huevos y una tostada, Café con leche.');
+  });
+
+  it('si después de una pausa sigue el mismo texto, corregido o más largo, no se repite', async () => {
+    await escuchando();
+    llega('dos huevos');
+    pasan(PAUSA_MS + 800);
+    llega('2 huevos y una tostada');
+    pasan(PAUSA_MS + 800);
+    llega('2 huevos y una tostada.', true);
+    act(() => mockOyentes.end());
+    expect(alTerminar).toHaveBeenLastCalledWith('2 huevos y una tostada.');
+  });
+
+  it('con la tele de fondo, siempre hay palabras nuevas: igual para a los tres minutos', async () => {
+    await escuchando();
+    let dicho = 'palabra';
+    for (let ms = 0; ms < TOPE_MS - 1000; ms += 1000) {
+      llega((dicho += ' más'));
+      pasan(1000);
+    }
+    expect(mockModulo.stop).not.toHaveBeenCalled();
+    pasan(2000);
+    expect(mockModulo.stop).toHaveBeenCalledTimes(1);
+  });
+
+  it('parar dos veces cancelaría lo último de iOS: el segundo toque no hace nada, salvo que iOS no avise que terminó', async () => {
+    await escuchando();
+    llega('un café');
+    act(() => d.parar());
+    act(() => d.parar());
+    expect(mockModulo.stop).toHaveBeenCalledTimes(1);
+    // Lo último llega igual, y ya no vuelve a esperar el silencio.
+    llega('un café con leche');
+    pasan(SILENCIO_MS + 100);
+    expect(mockModulo.stop).toHaveBeenCalledTimes(1);
+    act(() => d.parar());
+    expect(mockModulo.stop).toHaveBeenCalledTimes(2);
+    act(() => mockOyentes.end());
+    expect(alTerminar).toHaveBeenLastCalledWith('un café con leche');
+  });
+
+  it('si una llamada la corta con algo dicho, llega lo dicho y no un error', async () => {
+    await escuchando();
+    llega('dos huevos');
+    act(() => mockOyentes.error({ error: 'interrupted' }));
+    act(() => mockOyentes.end());
+    expect([d.escuchando, d.error, alTerminar.mock.calls]).toEqual([false, null, [['dos huevos']]]);
+  });
+
   it('la vez siguiente empieza de cero, y al cerrar no queda esperando', async () => {
     await escuchando();
     llega('un café', true);
@@ -257,6 +326,87 @@ describe('da tiempo para pensar (lo pediste el 30/11/2026)', () => {
   });
 });
 
+describe('el micrófono nunca queda prendido con la hoja cerrada', () => {
+  it('con tres toques rápidos, el «end» del primero no deja sin cortar lo que escucha', async () => {
+    await abrir();
+    act(() => { void d.empezar([]); });
+    await esperarAIos();
+    act(() => d.parar());
+    act(() => { void d.empezar([]); });
+    await esperarAIos();
+    // iOS empieza el primero, lo reinicia por el segundo y empieza el segundo.
+    act(() => mockOyentes.start());
+    act(() => mockOyentes.end());
+    act(() => mockOyentes.start());
+    expect(d.escuchando).toBe(true);
+    mockModulo.abort.mockClear();
+    await act(async () => raiz?.unmount());
+    expect(mockModulo.abort).toHaveBeenCalledTimes(1);
+  });
+
+  describe('si se cierra con el pedido mandado y sin empezar', () => {
+    beforeEach(() => { jest.useFakeTimers(); });
+    afterEach(() => { jest.useRealTimers(); });
+
+    it('se vuelve a cortar cuando ya arrancó', async () => {
+      await abrir();
+      act(() => { void d.empezar([]); });
+      await esperarAIos();
+      await act(async () => raiz?.unmount());
+      expect(mockModulo.abort).toHaveBeenCalledTimes(1);
+      jest.advanceTimersByTime(3000);
+      expect(mockModulo.abort).toHaveBeenCalledTimes(2);
+    });
+
+    it('salvo que ya se haya pedido otra escucha', async () => {
+      await abrir();
+      act(() => { void d.empezar([]); });
+      await esperarAIos();
+      await act(async () => raiz?.unmount());
+      await abrir();
+      act(() => { void d.empezar([]); });
+      await esperarAIos();
+      act(() => mockOyentes.start());
+      mockModulo.abort.mockClear();
+      jest.advanceTimersByTime(3000);
+      expect(mockModulo.abort).not.toHaveBeenCalled();
+      expect(d.escuchando).toBe(true);
+    });
+
+    it('ya escuchando, con una vez alcanza; y el «end» de ese corte no termina nada en la hoja siguiente', async () => {
+      await abrir();
+      act(() => { void d.empezar([]); });
+      await esperarAIos();
+      act(() => mockOyentes.start());
+      await act(async () => raiz?.unmount());
+      jest.advanceTimersByTime(3000);
+      expect(mockModulo.abort).toHaveBeenCalledTimes(1);
+      await abrir();
+      act(() => mockOyentes.end());
+      expect(alTerminar).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe('otro tramo, o el mismo corregido', () => {
+  it('es otro si se achicó a la mitad o perdió lo que decía', () => {
+    const otros: [string, string][] = [
+      ['dos huevos y una tostada', 'café'], ['dos huevos', 'dos'], ['dos huevos', 'dos tostadas'], ['banana', 'café'],
+      ['doscientos', 'gramos de pollo'], ['café con leche', 'café'], ['two eggs', 'a coffee with milk'],
+    ];
+    for (const [a, b] of otros) expect([a, b, esOtroTramo(a, b)]).toEqual([a, b, true]);
+  });
+  it('es el mismo si sigue o si iOS solo lo corrige: tomarlo como otro repetiría la comida', () => {
+    const mismos: [string, string][] = [
+      ['dos huevos', 'dos huevos y una tostada'], ['dos huevos', '2 huevos y una tostada'], ['dos huevos', 'Dos huevos.'],
+      ['doscientos', '200 gramos de pollo'], ['200 gramos de pollo', 'Doscientos gramos de pollo.'], ['un café con', 'Un café con leche.'],
+      ['dos huevos y una', '2 huevos y 1 tostada'], ['una tostada', 'Una tostada.'],
+      ['dos huevos y una', 'dos huevos'],
+    ];
+    for (const [a, b] of mismos) expect([a, b, esOtroTramo(a, b)]).toEqual([a, b, false]);
+  });
+});
+
 describe('juntar los tramos', () => {
   const todo = (...llegan: [string, boolean][]) => textoDicho(llegan.reduce<Dicho>((x, [texto, final]) => sumarLoDicho(x, texto, final), { cerrado: '', abierto: '' }));
   it('hasta iOS 17 llega siempre todo: no se repite', () => {
@@ -271,7 +421,7 @@ describe('juntar los tramos', () => {
     expect(todo(['un café', false], ['Un café.', true], [' un café', false], [' Un café.', true])).toBe('Un café. Un café.');
   });
   it('un tramo que solo termina parecido no se confunde con el de antes', () => {
-    expect(todo(['pan', true], ['an', true])).toBe('pan an');
+    expect(todo(['pan', true], ['an', true])).toBe('pan, an');
   });
   it('si la pausa corta la frase al medio, el punto de iOS no separa las dos mitades', () => {
     expect(todo(['Doscientos gramos de.', true], [' Pollo.', true])).toBe('Doscientos gramos de Pollo.');
@@ -279,6 +429,9 @@ describe('juntar los tramos', () => {
     expect(todo(['A cup of.', true], [' Coffee.', true])).toBe('A cup of Coffee.');
     // Entre dos alimentos, el punto queda.
     expect(todo(['Dos huevos.', true], [' Una tostada.', true])).toBe('Dos huevos. Una tostada.');
+    // Una hora no es una cantidad que quedó sin lo suyo, y «no» solo no corrige nada.
+    expect(todo(['Desayuné a las 8.', true], [' Café con leche.', true])).toBe('Desayuné a las 8. Café con leche.');
+    expect(todo(['Un café.', true], [' No comí nada más.', true])).toBe('Un café. No comí nada más.');
     // «Helado» no termina en «de»: es la palabra entera.
     expect(todo(['Un helado.', true], [' Un café.', true])).toBe('Un helado. Un café.');
   });
@@ -287,6 +440,15 @@ describe('juntar los tramos', () => {
     expect(entiende('Cien gramos de arroz.', ' Doscientos gramos de.', ' Pollo.')).toEqual([[100, 'arroz'], [200, 'pollo']]);
     expect(entiende('Un café con.', ' Leche.')).toEqual([[1, 'café con leche']]);
     expect(entiende('Dos huevos.', ' Una tostada.')).toEqual([[2, 'huevo'], [1, 'tostada']]);
+    // Una pausa después de la cantidad.
+    expect(entiende('Comí dos.', ' Huevos revueltos.')).toEqual([[2, 'huevo revuelto']]);
+    expect(entiende('200.', ' Gramos de pollo.')).toEqual([[200, 'pollo']]);
+    expect(entiende('Media.', ' Palta.')).toEqual([[0.5, 'palta']]);
+    // O antes de corregirse; lo que sigue después, con su cantidad, va aparte.
+    expect(entiende('Dos huevos.', ' No, tres.')).toEqual([[3, 'huevo']]);
+    expect(entiende('Una tostada.', ' Dos huevos.', ' No, tres.', ' Un café.')).toEqual([[1, 'tostada'], [3, 'huevo'], [1, 'café']]);
+    // Sin la puntuación de iOS, dos alimentos son dos.
+    expect(entiende('arroz', ' pollo').map(([, x]) => x)).toEqual(['arroz', 'pollo']);
   });
   it('un aviso vacío no borra lo que se estaba diciendo', () => {
     expect(todo(['una manzana', false], ['', false])).toBe('una manzana');
