@@ -949,7 +949,7 @@
     // listas ni el cielo se enteran.
     // Con los avisos de la pantalla bloqueada arriba, tampoco: el gesto se quedaría con el deslizador de la hora.
     // Con un menú de mantener apretado, una alerta o un velo de espera arriba, tampoco (detalles.js).
-    const bloqueado = () => !!(entrada.paso || comida.hojaAbierta || mas.abierta || inicio.editando || habitosSec.abierta || escena.viajando || ascent.ocupada || avisosBloqueo.abierta || Detalles.ocupado);
+    const bloqueado = () => !!(entrada.paso || comida.hojaAbierta || mas.abierta || inicio.editando || habitosSec.abierta || escena.viajando || ascent.ocupada || avisosBloqueo.abierta || Detalles.ocupado || ascent.hojaVincularAbierta || tel.classList.contains('cf-tapa'));
     tel.addEventListener('pointerdown', (ev) => {
       gesto = null;
       if (bloqueado() || (ev.pointerType === 'mouse' && ev.button !== 0)) return;

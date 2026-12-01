@@ -3,7 +3,7 @@
 Todo lo que no puedo hacer yo: aprobar, decidir, entrar con tus cuentas, tocar el iPhone y lo de Ascent.
 Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar hecho: no lo puedo ver desde acá.
 
-Galería (versión 68): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
+Galería (versión 69): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
 
 ## La tanda del 27 y 28/11/2026
 
@@ -20,8 +20,7 @@ aplicadas con tu sí:
 
 **Te toca:**
 - Cerrar y abrir Moss dos veces para que tome la OTA.
-- Aprobar en la galería las propuestas nuevas del 27 y 28/11 (siguen en la 68): dónde vive Ascent (¿selector o un solo scroll?, ¿Perfil como botón
-  arriba de Inicio?, ¿«Fuerza», «Ascent» o «Gimnasio»?), Ascent A, B y C, «¿Por qué no estás mejorando?», «En qué se
+- Aprobar en la galería las propuestas nuevas del 27 y 28/11 (siguen en la 69; dónde vive Ascent ya lo elegiste): Ascent A, B y C, «¿Por qué no estás mejorando?», «En qué se
   basa Moss» con dibujos, «¿Por qué?» dentro de Ascent, los avisos a la vista y tu plan de sueño, «¿Tienes un código?»,
   la animación al abrir (elegí una de tres), decir lo que comí y el pago mientras cargan los precios.
 - Decidir: sumar a la privacidad (docs/ y el sitio) dos líneas sobre lo mínimo de tus noches que queda en el teléfono;
@@ -56,8 +55,10 @@ Ya elegiste de la lista. Lo que va, lo que no, cómo lo querés y el orden de la
 [spec/estudio/lista-del-vinculo.md](estudio/lista-del-vinculo.md), «Lo que elegiste». Nada está programado en la app.
 
 **Te toca:**
-- **Parte 1, en la galería 68:** «Progreso y el vínculo, juntos». Decir cuál de las tres ideas va, o qué mezclar. Con eso
-  sigue la parte 2 (dormir).
+- **Parte 1, en la galería 69:** «Progreso: Cuerpo y Fuerza», adentro de Progreso, como elegiste: Fuerza con el fondo de
+  Ascent y, sin vincular, tres diapositivas. Decir si va, qué cambiar, si «Tus ejercicios» queda ahí o solo en Ascent, y lo que te quedaste por decir. Con tu sí te muestro
+  el plan para programarla, que incluye qué pasa con la sección de Ascent que hoy está arriba de Progreso. Después sigue la
+  parte 2 (dormir).
 - Para los avisos (parte 6): mandar las capturas de Perfil › Avisos (con «Más avisos» abierto) y de Ajustes ›
   Notificaciones › Moss, sin cambiar nada, y decir si llegan «Tu deuda de sueño» y «Tu periodo de melatonina».
 - Decir si la energía que ya está en la app se queda y si el recordatorio del 14 es de la creatina o del agua.

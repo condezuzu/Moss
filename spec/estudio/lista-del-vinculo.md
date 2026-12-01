@@ -50,11 +50,19 @@ de esta lista no se muestran.
 29, 30, 31 y 32. Es un no a esos textos: lo que ya muestra Ascent, que le gusta como está, no se saca por esto.
 **Sin decidir:** el 6 (el último café), que hoy ya es un aviso opcional y sigue igual.
 
-**Y además:** fusionar Progreso con el vínculo.
+**Y además:** fusionar Progreso con el vínculo. **Dónde vive (elegido el 30/11, a la noche):** «Dentro de Progreso», con el
+selector **«Cuerpo · Fuerza»** (tocando o deslizando de costado). Fuerza lleva el fondo de Ascent y, sin vincular, tiene
+diapositivas. Quedó algo que el dueño iba a decir y se olvidó: no se adivina.
 
 **Las partes, en orden** (cada una, primero en la galería):
-1. **Progreso y el vínculo, juntos** (10, 11, 33 y 34, con el 13 y el «ya entrenaste» adentro del logo): galería 68, tres
-   ideas (`galeria/src/propuestas/47-progreso-y-vinculo.js`).
+1. **Progreso, con «Cuerpo · Fuerza»** (10, 11, 33 y 34, con el 13 y el «ya entrenaste»): galería 69, para aprobar
+   (`galeria/src/propuestas/48-cuerpo-y-fuerza.js`). Cuerpo es Progreso con la cintura. Fuerza tiene lo de hoy, tus
+   últimas semanas, tus ejercicios (si sube, se mantiene o baja; viene de la maqueta que le gustó y no de la lista: **a
+   confirmar** si va en Fuerza o solo en Ascent) y la fila que abre Ascent. Si la
+   fuerza baja (21), Moss dice solo lo que coincidió de tu sueño y tu peso («pueden influir»); lo del entrenamiento va en
+   Ascent. Reemplaza «Dónde vive Ascent» (09) y «Progreso y el vínculo, juntos» (47), que quedan en Git.
+   **Al programarlo:** la sección de Ascent que hoy está arriba de Progreso pasa a Fuerza, y hay que decidir qué de lo que
+   muestra hoy se queda (no elegir un texto de la lista no es sacar lo que ya está).
 2. **Dormir:** 1, 3, 9 y 12, con el error A.
 3. **Comer alrededor del entreno:** 8, 13, 14 y la parte de después del 15, con los errores C y D.
 4. **Ascent:** 15 (antes), 17, 21 y 25 a 28, con los errores B, E, F y G. Es otro repo: se coordina con la sesión de Ascent.
@@ -197,6 +205,8 @@ build. Si Moss no sabe que te despertaste, hay que elegir: esperar, o arriesgar 
 despertar a nadie).
 
 ## Dónde vive Ascent
+
+**Elegido el 30/11/2026: dentro de Progreso, con «Cuerpo · Fuerza».** Lo que sigue es lo que se comparó antes.
 
 En la galería 67, «Dónde vive Ascent» tiene cuatro vistas (arriba de Progreso, dentro de Progreso, en un solo scroll y en
 su propia pestaña), y aparte están las A, B y C. **Ninguna es tu idea:** el logo en Progreso, tocarlo, ir a su propio
