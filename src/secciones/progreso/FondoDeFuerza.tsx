@@ -22,6 +22,8 @@ const CON_EL_SCROLL = 0.12;
 const TOPE_DEL_SCROLL = 40;
 const AL_ENTRAR = 56;
 const POR_DIAPOSITIVA = 10;
+/** Lo que se corre a la izquierda con las diapositivas, y lo que el dedo las pase: sin esto se veía dónde termina. */
+const SOBRA = 3 * POR_DIAPOSITIVA;
 
 /** Detrás de la fecha y el título, un poco más oscuro: se leen sobre cualquier cuerpo. */
 const SOMBRA = 'radial-gradient(250px 130px at 0px 76px, rgba(5, 6, 10, 0.82) 0%, rgba(5, 6, 10, 0.5) 45%, rgba(5, 6, 10, 0) 100%)';
@@ -38,8 +40,9 @@ type Props = {
 export function FondoDeFuerza({ posicion, pestana, partes, cerca }: Props) {
   const reducido = useReducedMotion();
   const cuerpo = useRango().cuerpo;
-  const { parte, diapositiva, scroll } = partes;
-  const cuanto = useDerivedValue(() => entre(1 - Math.abs(posicion.get() - pestana), 0, 1) * entre(parte.get(), 0, 1));
+  const { parte, diapositiva, scroll, subida } = partes;
+  // Mientras baja la sección de Ascent, se va: trae el suyo.
+  const cuanto = useDerivedValue(() => entre(1 - Math.abs(posicion.get() - pestana), 0, 1) * entre(parte.get(), 0, 1) * (1 - subida.get()));
   const [seVe, setSeVe] = useState(false);
   useAnimatedReaction(
     () => cuanto.get() > 0.001,
@@ -57,7 +60,7 @@ export function FondoDeFuerza({ posicion, pestana, partes, cerca }: Props) {
     <Animated.View style={[StyleSheet.absoluteFill, st.fondo, estilo]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {(cerca || seVe) && (
         <Animated.View style={[StyleSheet.absoluteFill, corrido]}>
-          <CuerpoDeFondo baja={baja} activo={seVe} />
+          <CuerpoDeFondo baja={baja} activo={seVe} sobra={SOBRA} />
         </Animated.View>
       )}
       <View style={[StyleSheet.absoluteFill, st.sombra]} />

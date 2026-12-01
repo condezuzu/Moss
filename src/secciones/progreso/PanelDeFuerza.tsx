@@ -8,6 +8,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { useAscent } from '@/almacen/ascent';
 import { LADOS } from '../franja';
+import { viaje } from '../movimiento';
 import { Diapositivas, DIAPOSITIVAS } from './Diapositivas';
 import { Fuerza } from './Fuerza';
 import type { PartesDeProgreso } from './partes';
@@ -26,7 +27,8 @@ export function PanelDeFuerza({ ancho, partes, visible, scroll }: { ancho: numbe
   const { diapositiva, diapositivas } = partes;
   useEffect(() => {
     diapositivas.set(mostrada ? 0 : DIAPOSITIVAS.length);
-    if (mostrada) diapositiva.set(0);
+    // El fondo se corre con las diapositivas: al irse, vuelve a su lugar sin saltar.
+    if (mostrada) diapositiva.set(viaje(0));
   }, [mostrada, diapositiva, diapositivas]);
   useEffect(() => {
     if (mostrada === vinculada) {

@@ -95,6 +95,7 @@ export function PaginaDeProgreso({ ancho, arriba, abajo, alAbrirMas, partes }: P
   // ---- las partes
   const sinPartes = useSharedValue(0);
   const parte = partes?.parte ?? sinPartes;
+  const subida = partes?.subida ?? sinPartes;
   const libres = partes?.libres;
   // En las metas, deslizar de costado cambia de sección, como siempre.
   useEffect(() => {
@@ -130,6 +131,8 @@ export function PaginaDeProgreso({ ancho, arriba, abajo, alAbrirMas, partes }: P
     const enCuerpo = Math.min(scrollY.get(), tope.get());
     return enCuerpo + (Math.min(scrollYDeFuerza.get(), tope.get()) - enCuerpo) * entre(parte.get(), 0, 1);
   });
+  // Progreso baja pegado a la sección de Ascent, como si siguiera para arriba.
+  const estiloPagina = useAnimatedStyle(() => ({ transform: [{ translateY: subida.get() * alto }] }));
   const estiloCuerpo = useAnimatedStyle(() => ({ transform: [{ translateX: -parte.get() * ancho }] }));
   const estiloFuerza = useAnimatedStyle(() => ({ transform: [{ translateX: (1 - parte.get()) * ancho }] }));
 
@@ -166,7 +169,7 @@ export function PaginaDeProgreso({ ancho, arriba, abajo, alAbrirMas, partes }: P
   );
   const oculta = (si: boolean) => ({ accessibilityElementsHidden: si, importantForAccessibility: si ? 'no-hide-descendants' : 'auto' } as const);
   return (
-    <View style={{ width: ancho }} ref={pagina}>
+    <Animated.View style={[{ width: ancho }, estiloPagina]} ref={pagina}>
       <Animated.View
         style={[s.vista, estiloPrincipal]}
         pointerEvents={conMetas ? 'none' : 'auto'}
@@ -221,7 +224,7 @@ export function PaginaDeProgreso({ ancho, arriba, abajo, alAbrirMas, partes }: P
       {globo && !conMetas && (
         <GloboPronto arriba={globo.arriba} derecha={globo.derecha} anchoDePagina={ancho} cerrando={globo.cerrando} alCerrar={cerrarGlobo} alCerrado={quitarGlobo} />
       )}
-    </View>
+    </Animated.View>
   );
 }
 

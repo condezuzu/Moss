@@ -18,6 +18,8 @@ export type PartesDeProgreso = {
   libres: SharedValue<boolean>;
   /** El scroll de Fuerza, para el fondo. */
   scroll: SharedValue<number>;
+  /** Cuánto bajó la sección de Ascent, de 0 a 1: Progreso baja pegado a ella, así nunca se superponen. */
+  subida: SharedValue<number>;
   /** La parte en la que está, sin decimales. */
   actual: Parte;
   alIr: (parte: Parte) => void;

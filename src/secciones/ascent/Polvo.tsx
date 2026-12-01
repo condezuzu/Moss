@@ -13,15 +13,15 @@ import { geometriaDelTecho, geometriaEnLaSeccion } from './rangosDeAscent';
 /**
  * El cuerpo de tu rango, de fondo en la sección: arriba a la derecha y cortado por el borde. `baja` lo corre (en
  * puntos): baja con la sección más despacio que ella y se corre apenas con el scroll. `activo`: la sección a la vista.
- * Cambia con un fundido.
+ * `sobra`: cuánto sigue dibujado pasando el borde derecho, para poder correrlo a la izquierda. Cambia con un fundido.
  */
-export function CuerpoDeFondo({ baja, activo }: { baja: SharedValue<number>; activo: boolean }) {
+export function CuerpoDeFondo({ baja, activo, sobra = 0 }: { baja: SharedValue<number>; activo: boolean; sobra?: number }) {
   const rango = useRango();
   const { width } = useWindowDimensions();
   const caja = useAnimatedStyle(() => ({ transform: [{ translateY: baja.get() }] }));
   return (
     <Animated.View key={`${rango.cuerpo}${rango.planeta ?? ''}`} entering={FadeIn.duration(800)} exiting={FadeOut.duration(800)} style={[st.fondo, caja]} pointerEvents="none">
-      <CuerpoDelRango rango={rango} geometria={geometriaEnLaSeccion(rango.rango, rango.planeta, width)} activo={activo} despertar={baja} />
+      <CuerpoDelRango rango={rango} geometria={{ ...geometriaEnLaSeccion(rango.rango, rango.planeta, width), ancho: width + sobra }} activo={activo} despertar={baja} />
     </Animated.View>
   );
 }

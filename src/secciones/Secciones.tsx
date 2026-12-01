@@ -260,14 +260,14 @@ export default function Secciones() {
   };
   const partes = useMemo<PartesDeProgreso | undefined>(
     () => (CON_ASCENT ? {
-      parte, diapositiva, diapositivas, libres: partesLibres, scroll: scrollDeFuerza, actual: parteActual,
+      parte, diapositiva, diapositivas, libres: partesLibres, scroll: scrollDeFuerza, subida, actual: parteActual,
       alIr: (cual) => {
         setParteActual(cual);
         parte.set(viaje(cual));
       },
       alIrADiapositiva: (i) => diapositiva.set(viaje(i)),
     } : undefined),
-    [parte, diapositiva, diapositivas, partesLibres, scrollDeFuerza, parteActual],
+    [parte, diapositiva, diapositivas, partesLibres, scrollDeFuerza, subida, parteActual],
   );
   // Con Reducir movimiento la hoja del «+» no sube: aparece y se va con un fundido corto (HojaMas).
   const reducido = useReducedMotion();
