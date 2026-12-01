@@ -100,6 +100,8 @@ export function calcularFuerza(h: Hoy, { e, d, sueno, persona, lineas }: Entrada
   const { hoy } = h;
   const reglas = reglasDeCuidados(e);
   const cuidados = reglas?.cuidados.length ? reglas : null;
+  // Las reglas piden alguna pesada. Con cuidados marcados y sin ellas no se sabe qué callar: no va ningún consejo.
+  const sinReglas = !reglas && !!e.cuidados?.marcados.length;
   // Sin pesadas propias, el peso es el del ejemplo: tampoco va.
   const sinPeso = persona.deEjemplo || callarElPeso(cuidados);
   const callar = sinPeso || !!e.perfil?.sinDeficit || !!cuidados?.manuales;
@@ -135,7 +137,7 @@ export function calcularFuerza(h: Hoy, { e, d, sueno, persona, lineas }: Entrada
   const deHoy = hoyDeFuerza(h, lineas, h.minuto(h.ahora));
   return {
     hoy: deHoy,
-    consejoDeHoy: !deHoy && !d.sesiones.length && e.verEntreno && (cuidados ? !apagaLinea('ayunasLarga', cuidados) : !e.perfil?.sinDeficit),
+    consejoDeHoy: !deHoy && !d.sesiones.length && e.verEntreno && !sinReglas && (cuidados ? !apagaLinea('ayunasLarga', cuidados) : !e.perfil?.sinDeficit),
     semanas: carriles.length ? {
       fuerza,
       peso,
@@ -151,7 +153,7 @@ export function calcularFuerza(h: Hoy, { e, d, sueno, persona, lineas }: Entrada
         : null,
       carriles,
     } : null,
-    falta: !hay('fuerza') ? 'fuerza' : !hay('peso') && !callarElPeso(cuidados) ? 'peso' : null,
+    falta: !hay('fuerza') ? 'fuerza' : !hay('peso') && !sinReglas && !callarElPeso(cuidados) ? 'peso' : null,
     ejercicios: ejercicios.length ? conEstado : null,
   };
 }

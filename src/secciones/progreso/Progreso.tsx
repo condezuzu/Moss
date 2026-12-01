@@ -215,7 +215,7 @@ export function PaginaDeProgreso({ ancho, arriba, abajo, alAbrirMas, partes }: P
       {conMetas && (
         <Animated.View entering={reducido ? ENTRA_FUNDIDO : ENTRA_PANEL} exiting={reducido ? SALE_FUNDIDO : SALE_PANEL} style={StyleSheet.absoluteFill}>
           {/* Las metas, con su «Volver» arriba, bajan 20 más (la galería, `.en-metas`). */}
-          <ScrollDeMetas relleno={{ ...relleno, paddingTop: relleno.paddingTop + 20 }}arriba={arriba} esLaActual={esLaActual} alVolver={() => setVista('principal')} />
+          <ScrollDeMetas relleno={{ ...relleno, paddingTop: relleno.paddingTop + 20 }} arriba={arriba} esLaActual={esLaActual} alVolver={() => setVista('principal')} />
         </Animated.View>
       )}
       {globo && !conMetas && (
