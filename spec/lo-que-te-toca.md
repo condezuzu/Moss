@@ -55,9 +55,9 @@ Ya elegiste de la lista. Lo que va, lo que no, cómo lo querés y el orden de la
 [spec/estudio/lista-del-vinculo.md](estudio/lista-del-vinculo.md), «Lo que elegiste». Nada está programado en la app.
 
 **Te toca:**
-- **Parte 1, en la galería 69:** «Progreso: Cuerpo y Fuerza», adentro de Progreso, como elegiste: Fuerza con el fondo de
-  Ascent y, sin vincular, tres diapositivas. Decir si va, qué cambiar, si «Tus ejercicios» queda ahí o solo en Ascent, y lo que te quedaste por decir. Con tu sí te muestro
-  el plan para programarla, que incluye qué pasa con la sección de Ascent que hoy está arriba de Progreso. Después sigue la
+- **Parte 1, «Cuerpo y Fuerza»:** aprobaste la maqueta de la galería 69. Falta tu sí al plan para programarla
+  ([lista-del-vinculo.md](estudio/lista-del-vinculo.md), «Parte 1: el plan para programarla»), con una decisión: si se
+  saca la sección de Ascent que hoy está arriba de Progreso. Si te acordás de lo que ibas a decir, se suma. Después sigue la
   parte 2 (dormir).
 - Para los avisos (parte 6): mandar las capturas de Perfil › Avisos (con «Más avisos» abierto) y de Ajustes ›
   Notificaciones › Moss, sin cambiar nada, y decir si llegan «Tu deuda de sueño» y «Tu periodo de melatonina».

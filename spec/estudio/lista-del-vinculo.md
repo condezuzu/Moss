@@ -70,6 +70,62 @@ diapositivas. Quedó algo que el dueño iba a decir y se olvidó: no se adivina.
 6. **Los avisos de comida** según el despertar, con el error H.
 7. **Los bugs,** al final: los 20 del recorrido (spec/bugs.md) y los que aparezcan.
 
+## Parte 1: el plan para programarla (30/11/2026, esperando el sí)
+
+La maqueta (galería 69) está aprobada. Nada está programado. «Tus ejercicios» se queda en Fuerza: lo propuse así y el dueño
+aprobó la maqueta sin cambiarlo.
+
+**Los pasos:**
+1. **Las reglas**, en `src/dominio/ultimasSemanas.ts` (pura, con tests y con su simulación): la fuerza en conjunto, la frase
+   según el objetivo y la cintura. Usa `tendenciaDeFuerza` y `ritmoConRango` sin cambiarlas.
+2. **Progreso en dos partes:** el selector fijo arriba, un scroll por parte y el fondo de Ascent, quieto detrás (como
+   `FondoDeSueno`). De Cuerpo se desliza a Fuerza y al revés; en los bordes sigue a Comida o a Sueño, como hoy.
+3. **Fuerza:** Hoy (la misma regla que Comida, `lineasDeHoy`), tus últimas semanas, tus ejercicios y abrir Ascent. Sin
+   datos, un consejo por lugar. Cuerpo sin datos sigue como hoy, con el ejemplo.
+4. **Sin vincular:** las diapositivas y la hoja de vincular de verdad.
+5. **Sacar la sección de arriba** (recomendado, a confirmar): el gesto, el borde, la entrada, el tutorial y sus bloques
+   (sugerencias, tus músculos, fatigados, tu año, estancados, por qué y metas). En el código de Ascent están todos.
+   **Antes de sacarla hay que confirmar que la versión publicada de Ascent los tiene, sobre todo las metas.**
+   - `useResumenParaAscent()` está montado en esa sección y le manda a Ascent el sueño, la necesidad y las metas: hay que
+     mudarlo a `Secciones.tsx` **primero**, o Ascent deja de recibirlos.
+   - Lo que hoy la abre pasa a abrir Fuerza: la fila de Sueño, la de Perfil y `moss://vincular`. También hay que revisar la
+     invitación de Inicio, y `subida` en la barra y en el cielo.
+   - Los archivos que comparten las dos apps no se tocan, aunque Moss deje de mostrar algo que usan.
+6. **Revisar:** un agente por parte y uno final, los cuatro tamaños en los dos idiomas y la huella. Después, **primero en
+   `preview`** para probar el gesto en el iPhone y, con su sí, en `production`.
+
+**Lo que no entra:** la hora de dormir de «Ya entrenaste» (espera la parte 2, por el error A), el consejo del día (parte 5) y
+los cambios en Ascent. Sin repeticiones anotadas (en Ascent vienen apagadas), la fuerza dice «todavía no se sabe» y va el
+consejo. **Ojo al publicar:** la rama lleva los pasos 3 y 4 del sueño, que esperan el sí a «¿Te volviste a dormir?». Sin ese
+sí, esta parte se publica sin ellos.
+
+### Los mínimos, con los estudios releídos y simulados
+
+**Cintura.** La lista pedía 3 medidas en 8 semanas y 2 cm. Al volver a medir, el error de la misma persona va de 0,7 a 9,2 cm
+y pasa los 3 cm en más de la mitad de los estudios ([Verweij 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC10271771/), con
+medidas hechas por otros, no por la propia persona). Al medirse en casa, el error técnico fue de 0,76 pulgadas, unos 1,9 cm
+([Barrios 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4855335/), 41 mujeres; se leyó entero solo hasta la mitad de los
+resultados). Simulé 40.000 casos **sin ningún cambio real**, con 1 y 1,9 cm de error por medida: con 2 cm, la app diría por
+error que bajó el 11 y el 26 % de las veces; con **3 cm y las tres medidas en orden, el 2 y el 10 %**. Queda así: 3 medidas
+en 8 semanas, en orden, y 3 cm. El costo: con un cambio real de 3 cm, lo dice el 52 o el 39 % de las veces. Si no llega,
+se muestra la línea sin conclusión.
+
+**Fuerza en conjunto.** Se junta la pendiente de cada ejercicio según su precisión, con el ruido acercado al de los estudios
+(3,3 %). «Se mantiene» solo si todo el rango del 80 % del cambio entra en ±5 % (convención). Simulado en 8 semanas, una
+vez por semana y **sin cambio real**: con un ejercicio, «todavía no se sabe» el 68 % de las veces; con tres, «se mantiene»
+el 74 % y, por error, «sube» el 11 % y «baja» el 11 %. **«Baja» va a pedir mucha más seguridad** (apuntar a cerca de 1 de
+cada 100 errores): decírselo mal a alguien desanima. La simulación supone que el ruido de cada ejercicio es independiente, y
+un mal día los afecta a todos: antes de programar se prueba con ese caso y, si hace falta, se piden más sesiones.
+
+**«Buen camino».** Describe lo que pasó (bajó de peso y la fuerza se mantiene) y no dice nada del músculo. Murphy y Koehler no
+encontraron diferencia clara en la fuerza con déficit (ES −0,31; p = 0,28; resumen), pero casi todos los participantes eran
+sedentarios y [faltan datos en entrenados](https://www.mysportscience.com/post/can-i-gain-muscle-and-lose-weight-at-the-same-time).
+No se dice si baja o sube más rápido que su plan, con «sin déficit» ni con los cuidados que apagan hablar del peso.
+
+**Comer antes.** King 2022, solo en resúmenes (la copia de PMC pide verificación y la revista, iniciar sesión; no se insistió):
+el efecto fue en el volumen, más en sesiones de más de 45 min y tras 8 h o más sin comer; un resumen dice que, sin ayuno, no
+hubo. Por eso «Hoy» no suma recomendaciones: muestra la de Comida, si hay. La regla se revisa en la parte 3.
+
 ## Moss: la comida y el sueño
 
 | N.º | Lo que se lee | Para qué | Nivel, datos y lo que NO se dice |
