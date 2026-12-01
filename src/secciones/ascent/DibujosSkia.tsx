@@ -3,7 +3,7 @@
 // cada ejercicio en chico. Y el cuerpo de tu rango, el de la app Ascent.
 
 import {
-  Atlas, BlurMask, Canvas, Circle, DashPathEffect, Fill, FilterMode, Group, LinearGradient, Mask, MipmapMode, Path, Rect, RadialGradient, Shader, Skia,
+  Atlas, BlurMask, Canvas, Circle, DashPathEffect, Fill, FilterMode, Group, LinearGradient, MipmapMode, Path, RadialGradient, Shader, Skia,
   useRSXformBuffer, vec, type SkImage, type SkPath, type SkRuntimeEffect,
 } from '@shopify/react-native-skia';
 import { useEffect, useMemo, useState } from 'react';
@@ -408,18 +408,16 @@ const VELO = 0.4;
 
 export type PropsDelRango = {
   rango: Rango;
-  /** Dónde va: geometriaEnLaSeccion o geometriaDelTecho (rangosDeAscent.ts). */
+  /** Dónde va: geometriaEnLaSeccion (rangosDeAscent.ts). */
   geometria: Geometria;
   /** Con la sección a la vista: el reloj avanza. Sin esto, un cuadro quieto. */
   activo?: boolean;
   /** Algo que se mueve (el scroll, la sección que baja): despierta al reloj si se había parado. */
   despertar?: SharedValue<number>;
-  /** Los puntos de abajo que se desvanecen: el techo termina sin corte. */
-  desvanece?: number;
 };
 
 /** El cuerpo de tu rango de Ascent, tal cual lo dibuja Ascent. */
-export function CuerpoDelRangoSkia({ rango, geometria: g, activo = false, despertar, desvanece = 0 }: PropsDelRango) {
+export function CuerpoDelRangoSkia({ rango, geometria: g, activo = false, despertar }: PropsDelRango) {
   const cfg = configDe(rango.rango, rango.planeta);
   const reloj = useReloj(activo, despertar);
   const f = Math.min(1, 2 / PixelRatio.get());
@@ -434,34 +432,20 @@ export function CuerpoDelRangoSkia({ rango, geometria: g, activo = false, desper
   }, [cfg, g, alcance, densidad]);
   const uniforms = useDerivedValue(() => ({ ...fijos, uTime: reloj.get() }));
   const aditivo = cfg.modo === MODO.nebulosa || cfg.modo === MODO.galaxia;
-  const dibujo = (
-    <Group transform={[{ scale: f }]}>
-      <Fill blendMode={aditivo ? 'plus' : 'srcOver'}>
-        <Shader source={efecto(cfg.modo, () => fuenteDelCuerpo(cfg.modo))} uniforms={uniforms} />
-      </Fill>
-      {cfg.modo === MODO.galaxia &&
-        RESPLANDORES_DE_LA_GALAXIA.map((r) => <Resplandor key={r.color} {...r} g={g} alcance={alcance} densidad={densidad} reloj={reloj} />)}
-      {aditivo && <Particulas galaxia={cfg.modo === MODO.galaxia} g={g} alcance={alcance} reloj={reloj} />}
-    </Group>
-  );
   return (
     <View style={{ width: g.ancho, height: g.alto, opacity: 1 - VELO }} pointerEvents="none">
       <Canvas
         style={{ position: 'absolute', width: g.ancho * f, height: g.alto * f, left: (g.ancho * (1 - f)) / 2, top: (g.alto * (1 - f)) / 2, transform: [{ scale: 1 / f }] }}
         pointerEvents="none"
       >
-        {desvanece > 0 ? (
-          <Mask
-            mode="alpha"
-            mask={
-              <Rect x={0} y={0} width={g.ancho * f} height={g.alto * f}>
-                <LinearGradient start={vec(0, (g.alto - desvanece) * f)} end={vec(0, g.alto * f)} colors={['white', 'transparent']} />
-              </Rect>
-            }
-          >
-            {dibujo}
-          </Mask>
-        ) : dibujo}
+        <Group transform={[{ scale: f }]}>
+          <Fill blendMode={aditivo ? 'plus' : 'srcOver'}>
+            <Shader source={efecto(cfg.modo, () => fuenteDelCuerpo(cfg.modo))} uniforms={uniforms} />
+          </Fill>
+          {cfg.modo === MODO.galaxia &&
+            RESPLANDORES_DE_LA_GALAXIA.map((r) => <Resplandor key={r.color} {...r} g={g} alcance={alcance} densidad={densidad} reloj={reloj} />)}
+          {aditivo && <Particulas galaxia={cfg.modo === MODO.galaxia} g={g} alcance={alcance} reloj={reloj} />}
+        </Group>
       </Canvas>
     </View>
   );
@@ -508,11 +492,6 @@ function Particulas({ galaxia, g, alcance, reloj }: { galaxia: boolean; g: Geome
       sampling={{ filter: FilterMode.Linear, mipmap: MipmapMode.Linear }}
     />
   );
-}
-
-/** El techo: el mismo cuerpo, más grande y colgado arriba de Progreso, del que asoma el borde de abajo. Quieto. */
-export function TechoDelRangoSkia(props: PropsDelRango) {
-  return <CuerpoDelRangoSkia {...props} activo={false} desvanece={110} />;
 }
 
 

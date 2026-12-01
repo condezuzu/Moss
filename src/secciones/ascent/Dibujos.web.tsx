@@ -28,6 +28,4 @@ export const Cuerpo = conSkia<PropsDelCuerpo>(async () => (await import('./Dibuj
 export const Parte = conSkia<PropsDeLaParte>(async () => (await import('./DibujosSkia')).ParteSkia, (p) => ({ width: p.ancho, height: p.alto }));
 export const Reloj = conSkia<PropsDelReloj>(async () => (await import('./DibujosSkia')).RelojSkia, (p) => ({ width: p.tam, height: p.tam }));
 export const Tendencia = conSkia<PropsDeChispa>(async () => (await import('./DibujosSkia')).TendenciaSkia, (p) => ({ width: p.ancho, height: p.alto }));
-const delRango = (p: PropsDelRango) => ({ width: p.geometria.ancho, height: p.geometria.alto });
-export const CuerpoDelRango = conSkia<PropsDelRango>(async () => (await import('./DibujosSkia')).CuerpoDelRangoSkia, delRango);
-export const TechoDelRango = conSkia<PropsDelRango>(async () => (await import('./DibujosSkia')).TechoDelRangoSkia, delRango);
+export const CuerpoDelRango = conSkia<PropsDelRango>(async () => (await import('./DibujosSkia')).CuerpoDelRangoSkia, (p) => ({ width: p.geometria.ancho, height: p.geometria.alto }));

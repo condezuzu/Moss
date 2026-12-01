@@ -287,12 +287,3 @@ export function geometriaEnLaSeccion(rango: number, planeta: string | null | und
   const radio = modo === 5 ? 330 : modo === 4 ? 340 : modo === 2 ? 100 : 180;
   return { ancho, alto: Math.ceil(cy + alcanceDe(modo, radio)), cx, cy, radio, giro: giroDe(modo) };
 }
-
-/**
- * Arriba de Progreso: un cuerpo de 760 que cuelga del borde de arriba y asoma 7 puntos. El lienzo cubre la franja de
- * 190 y 90 más arriba, que se ven cuando baja con el dedo.
- */
-export function geometriaDelTecho(rango: number, planeta: string | null | undefined, ancho: number): Geometria {
-  const { modo } = configDe(rango, planeta);
-  return { ancho, alto: 280, cx: ancho * 0.62, cy: 90 + 7 - 380, radio: 380, giro: giroDe(modo) };
-}

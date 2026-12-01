@@ -2,7 +2,7 @@
 // - el cielo de Hábitos, calidad baja y dos riquezas;
 // - un toque sobre una estrella, y otra vez el cielo después de recargar (tiene que acordarse);
 // - el día completo y tu universo;
-// - las secciones: Ascent arriba de Progreso (la entrada, arrastrar para abajo y volver empujando), las
+// - las secciones: las dos partes de Progreso y las diapositivas de Fuerza, deslizando de ida y de vuelta, las
 //   pestañas, Inicio y el «+»;
 // - decir lo que comí, escrito (en la web no hay micrófono), con sus preguntas, y anotarlo;
 // - las primeras pantallas de la entrada, en un navegador sin perfil.
@@ -129,9 +129,8 @@ await panel('Hoy / Universo');
 await pagina.waitForTimeout(2500);
 await foto('universo');
 
-// Las secciones: Ascent está arriba de Progreso (spec/ascent.md, «Ascent en Progreso»): la entrada de arriba a
-// la derecha la abre, arriba de todo de Progreso arrastrar para abajo la baja, y abajo de todo de Ascent empujar
-// para arriba (o «Volver a Progreso») vuelve; la tira de pestañas y el «+».
+// Las secciones: Progreso tiene dos partes, Cuerpo y Fuerza (galería 69), que se deslizan con el mismo gesto que las
+// secciones; sin Ascent vinculada, en Fuerza van las diapositivas. Después, la tira de pestañas y el «+».
 await abrir();
 const { width: an, height: al } = pagina.viewportSize();
 const arrastrar = async (desde, hasta, nombre) => {
@@ -155,29 +154,26 @@ await sinNombrarAscent('Hábitos');
 if (conAscent) {
   await pagina.getByRole('tab', { name: 'Progreso' }).click();
   await pagina.waitForTimeout(3500);
-  await foto('ascent-entrada');
-  const volver = pagina.getByText('Volver a Progreso', { exact: true });
-  // Cerrada, Ascent queda arriba, fuera de la pantalla.
-  const abierta = async () => {
-    const caja = await volver.boundingBox().catch(() => null);
-    return !!caja && caja.y > 0 && caja.y < al;
+  await foto('progreso-cuerpo');
+  const seVe = async (texto) => {
+    const caja = await pagina.getByText(texto, { exact: true }).first().boundingBox().catch(() => null);
+    return !!caja && caja.x >= 0 && caja.x < an - 40;
   };
-  await pagina.locator('[aria-label="Abrir Ascent"], [aria-label^="Abrir Ascent:"]').first().click();
-  await pagina.waitForTimeout(1800);
-  await foto('ascent');
-  if (!(await abierta())) errores.push('Ascent: la entrada de Progreso no abrió la sección');
-  await volver.click();
-  await pagina.waitForTimeout(1500);
-  await foto('ascent-de-vuelta');
-  // Arriba de todo de Progreso, arrastrar para abajo la baja siguiendo al dedo; abajo de todo, empujar para arriba vuelve.
-  await arrastrar([an / 2, 300], [an / 2, 560], 'ascent-bajando');
-  await foto('ascent-por-el-gesto');
-  if (!(await abierta())) errores.push('Ascent: arrastrar para abajo desde arriba de Progreso no la abrió');
-  await arrastrar([an / 2, al - 150], [an / 2, al - 470], 'ascent-subiendo');
-  if (await abierta()) errores.push('Ascent: empujar para arriba abajo de todo no volvió a Progreso');
-  // En el borde de la barra, donde no hay botón (soltar sobre un botón lo tocaría): no abre nada.
-  await arrastrar([3, al - 30], [3, al - 330], 'ascent-desde-la-barra');
-  if (await abierta()) errores.push('Ascent: se abrió desde la barra');
+  // De Cuerpo a Fuerza, por sus diapositivas, hasta Sueño; y de vuelta, de la última a la primera y a Cuerpo.
+  const diapositivas = ['Tu peso y tu fuerza', 'Qué comer cuando entrenas', 'Qué puede influir en tu fuerza'];
+  for (const [i, titulo] of diapositivas.entries()) {
+    await arrastrar([an - 40, 420], [an - 200, 420], i ? undefined : 'progreso-deslizando');
+    await foto(`fuerza-${i + 1}`);
+    if (!(await seVe(titulo))) errores.push(`Progreso: deslizando a la izquierda no llegó a «${titulo}»`);
+  }
+  await arrastrar([an - 40, 420], [an - 200, 420]);
+  if (await seVe(diapositivas[2])) errores.push('Progreso: después de la última diapositiva no pasó a Sueño');
+  for (const titulo of [...diapositivas].reverse()) {
+    await arrastrar([40, al - 130], [200, al - 130]);
+    if (!(await seVe(titulo))) errores.push(`Progreso: deslizando a la derecha no volvió a «${titulo}»`);
+  }
+  await arrastrar([40, al - 130], [200, al - 130]);
+  if (await seVe(diapositivas[0])) errores.push('Progreso: desde la primera diapositiva no volvió a Cuerpo');
   await pagina.getByRole('tab', { name: 'Hábitos' }).click();
   await pagina.waitForTimeout(1500);
 }

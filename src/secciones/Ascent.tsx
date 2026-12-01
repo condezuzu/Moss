@@ -1,7 +1,6 @@
-// Ascent, arriba de Progreso (spec/ascent.md, «Ascent en Progreso»), como la galería (galeria/src/ascent.js): como
-// si Progreso siguiera para arriba. Baja siguiendo al dedo desde arriba de todo de Progreso (el gesto es de
-// Progreso), con Progreso pegado abajo, y se llega abajo de todo, a lo principal: lo de hoy o, sin vincular,
-// vincular. Subiendo está el resto, de lo más a lo menos importante, y arriba de todo, de fondo, el cuerpo de tu
+// La sección de Ascent, arriba de Progreso (spec/ascent.md, «Ascent en Progreso»), como la galería
+// (galeria/src/ascent.js): como si Progreso siguiera para arriba. Se abre desde Progreso › Fuerza, baja con Progreso
+// pegado abajo, y se llega abajo de todo, a lo principal: lo de hoy o, si se desvinculó, vincular. Subiendo está el resto, de lo más a lo menos importante, y arriba de todo, de fondo, el cuerpo de tu
 // rango, como las estrellas. Volver es bajar: abajo de todo, empujar para arriba, «Volver a Progreso» o tocar
 // Progreso. El cielo sigue detrás, apenas oscurecido para leer.
 
@@ -44,7 +43,8 @@ const CUERPO_SIGUE = 0.38;
  */
 const ANCLA = { minIndexForVisible: 0 };
 
-// moss://vincular (desde Ascent): Secciones abre la sección y esto, la hoja; vinculada, solo la sección.
+// La hoja de vincular vive acá, aunque se abre desde las diapositivas de Fuerza o con moss://vincular (desde Ascent):
+// Secciones va a Fuerza y esto abre la hoja; vinculada, solo va a Fuerza.
 const alPedirVincular = new Set<() => void>();
 export const pedirLaHojaDeVincular = () => alPedirVincular.forEach((f) => f());
 const CUERPO_CORRE = 70;
@@ -76,8 +76,8 @@ export function Ascent({ subida, abierta, abajo, alCerrar, alIrASueno }: Props) 
   // Recién cuando la sección terminó de bajar: si aparece en el medio, la deja a mitad de camino.
   const [bajo, setBajo] = useState(false);
   const alBajar = (ya: boolean) => {
-    // En la web, al cerrarse el tutorial el foco vuelve a la entrada de Progreso y el navegador corre la página hasta
-    // ella: sin foco, no se mueve nada.
+    // En la web, al cerrarse el tutorial el foco vuelve a lo que abrió la sección, en Fuerza, y el navegador corre la
+    // página hasta ahí: sin foco, no se mueve nada.
     if (ya && Platform.OS === 'web') (globalThis.document?.activeElement as { blur?: () => void } | null)?.blur?.();
     setBajo(ya);
   };
