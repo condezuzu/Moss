@@ -4,9 +4,9 @@
 
 import * as Haptics from 'expo-haptics';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, {
-  Easing, useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming, type SharedValue,
+  Easing, FadeIn, ReduceMotion, useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
@@ -14,13 +14,14 @@ import { irALaAppStore } from '@/lib/ascent';
 import { horaDeReloj } from '@/recordatorios/programar';
 import { t } from '@/textos';
 import { colores, letras } from '@/tema';
+import { anunciar } from '../anuncio';
 import { MarcaChica } from '../ascent/MarcaChica';
 import { pedirLaHojaDeVincular } from '../Ascent';
 import { vincularDesdeMoss } from '../ascent/vincularDesdeMoss';
 import { Icono } from '../comida/comunes';
 import { duracion, sistemaDe, useEstado } from '../comida/datos';
 import { LADOS } from '../franja';
-import { entre } from '../movimiento';
+import { entre, SALE_FUNDIDO } from '../movimiento';
 import type { SerieSemanal } from './vistaDeFuerza';
 import type { PartesDeProgreso } from './partes';
 import { CarrilConNombre, COLOR_DEL_CARRIL, MINIMO_DEL_CARRIL } from './piezasDeFuerza';
@@ -29,6 +30,7 @@ import { unidades } from './unidades';
 export const DIAPOSITIVAS = ['peso', 'comer', 'influye'] as const;
 type Diapositiva = (typeof DIAPOSITIVAS)[number];
 const ULTIMA = DIAPOSITIVAS.length - 1;
+const TODAS = (1 << DIAPOSITIVAS.length) - 1;
 
 // Los ejemplos: ocho semanas en las que el peso baja; la fuerza se mantiene o, en la tercera, baja junto con el sueño.
 const PESO: SerieSemanal = [77.1, 77, 76.8, 76.6, 76.2, 75.8, 75.4, 75];
@@ -42,20 +44,29 @@ const DESDE = 0.43;
 const BAJO = 720;
 const MUY_BAJO = 600;
 const MARGEN_DEL_DIBUJO = 18;
+/** Si responde antes, la ruedita no llega a verse. */
+const LLEGA_LA_RUEDITA = FadeIn.duration(180).delay(400).reduceMotion(ReduceMotion.Never);
 const SUAVE = Easing.bezier(0.2, 0.7, 0.2, 1);
 
 export function Diapositivas({ ancho, partes }: { ancho: number; partes: PartesDeProgreso }) {
   const { height } = useWindowDimensions();
   const bajo = height < BAJO;
-  const { diapositiva } = partes;
-  // Cuáles asoman, en bits: cada dibujo se arma cuando se ve y se desarma cuando ya no.
-  const [asoman, setAsoman] = useState(1);
+  const { diapositiva, parte } = partes;
+  // Cuáles asoman, en bits: cada dibujo se arma cuando ya se ve bastante (primero los bits) y se desarma recién cuando
+  // salió del todo (los que siguen). Entre medio queda como estaba.
+  const [asoman, setAsoman] = useState(0);
+  const actualizar = (bits: number) => setAsoman((x) => (x & ~(bits >> DIAPOSITIVAS.length)) | (bits & TODAS));
   useAnimatedReaction(
-    () => DIAPOSITIVAS.reduce((bits, _, i) => bits | (Math.abs(diapositiva.get() - i) < 0.7 ? 1 << i : 0), 0),
+    () => DIAPOSITIVAS.reduce((bits, _, i) => {
+      const lejos = Math.abs(diapositiva.get() - i) + 1 - entre(parte.get(), 0, 1);
+      return bits | (lejos < 0.7 ? 1 << i : lejos >= 1 ? 1 << (i + DIAPOSITIVAS.length) : 0);
+    }, 0),
     (ahora, antes) => {
-      if (ahora !== antes) scheduleOnRN(setAsoman, ahora);
+      if (ahora !== antes) scheduleOnRN(actualizar, ahora);
     },
   );
+  // Pedir el código puede tardar, con mala red: la ruedita dice que el toque llegó.
+  const [vinculando, setVinculando] = useState(false);
   const [cual, setCual] = useState(0);
   useAnimatedReaction(
     () => entre(Math.round(diapositiva.get()), 0, ULTIMA),
@@ -95,13 +106,21 @@ export function Diapositivas({ ancho, partes }: { ancho: number; partes: PartesD
       {!bajo && que}
       <Pressable
         onPress={() => {
+          if (vinculando) return;
           Haptics.selectionAsync().catch(() => {});
-          vincularDesdeMoss(pedirLaHojaDeVincular).catch(() => {});
+          setVinculando(true);
+          vincularDesdeMoss(pedirLaHojaDeVincular).catch(() => {}).finally(() => setVinculando(false));
         }}
         style={({ pressed }) => [st.boton, pressed && st.botonApretado]}
         accessibilityRole="button"
+        accessibilityState={{ busy: vinculando }}
       >
         <Text style={st.botonTexto}>{t('ascent.vincular')}</Text>
+        {vinculando && (
+          <Animated.View entering={LLEGA_LA_RUEDITA} exiting={SALE_FUNDIDO} style={st.ruedita} pointerEvents="none">
+            <ActivityIndicator size="small" color={colores.tinta} />
+          </Animated.View>
+        )}
       </Pressable>
       <Pressable onPress={irALaAppStore} style={({ pressed }) => [st.conseguir, pressed && st.apretado]} accessibilityRole="link">
         <Text style={st.conseguirTexto}>{t('ascent.conseguir')}</Text>
@@ -188,6 +207,8 @@ function Puntos({ cual, partes }: { cual: number; partes: PartesDeProgreso }) {
     if (i < 0 || i > ULTIMA) return;
     Haptics.selectionAsync().catch(() => {});
     partes.alIrADiapositiva(i);
+    // El valor cambia recién con la animación: VoiceOver leería el de antes.
+    anunciar(t(`fuerza.diapositivas.${DIAPOSITIVAS[i]}.titulo`));
   };
   return (
     <Pressable
@@ -250,6 +271,7 @@ const st = StyleSheet.create({
   boton: { minHeight: 50, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 14, backgroundColor: colores.oro },
   botonApretado: { backgroundColor: colores.oroClaro },
   botonTexto: { fontFamily: letras.textoMedio, fontSize: 16, lineHeight: 20, textAlign: 'center', color: colores.tinta },
+  ruedita: { position: 'absolute', right: 16, top: 0, bottom: 0, justifyContent: 'center' },
   conseguir: { alignSelf: 'center', minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 },
   apretado: { opacity: 0.6 },
   conseguirTexto: { fontFamily: letras.texto, fontSize: 14, lineHeight: 18, textAlign: 'center', color: colores.oroClaro },

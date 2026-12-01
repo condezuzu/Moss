@@ -15,7 +15,8 @@ import type { PartesDeProgreso } from './partes';
 
 /** Lo que tarda en bajar la hoja de vincular: el cambio se ve después. */
 const BAJA_LA_HOJA = 450;
-const SALE = { duration: 220, easing: Easing.in(Easing.quad), reduceMotion: ReduceMotion.Never };
+/** Lo que tarda el scroll en subir: si estaba bajado, la cabecera vuelve con él y no salta. */
+const SALE = { duration: 320, easing: Easing.in(Easing.quad), reduceMotion: ReduceMotion.Never };
 const ENTRA = { duration: 480, easing: Easing.bezier(0.2, 0.7, 0.2, 1), reduceMotion: ReduceMotion.Never };
 
 export function PanelDeFuerza({ ancho, partes, visible, scroll }: { ancho: number; partes: PartesDeProgreso; visible: boolean; scroll: AnimatedRef<ScrollView> }) {
@@ -42,12 +43,13 @@ export function PanelDeFuerza({ ancho, partes, visible, scroll }: { ancho: numbe
     const espera = setTimeout(() => {
       // Sin verse, cambia sin animarse.
       if (!visible) return cambiar();
+      scroll.current?.scrollTo({ y: 0, animated: !reducido });
       u.set(withTiming(0, SALE, (fin) => {
         if (fin) scheduleOnRN(cambiar);
       }));
     }, visible && vinculada ? BAJA_LA_HOJA : 0);
     return () => clearTimeout(espera);
-  }, [mostrada, vinculada, visible, u, scroll]);
+  }, [mostrada, vinculada, visible, reducido, u, scroll]);
   const estilo = useAnimatedStyle(() => ({ opacity: u.get(), transform: [{ translateY: reducido ? 0 : 8 * (1 - u.get()) }] }));
   return (
     <Animated.View style={[st.panel, estilo]}>

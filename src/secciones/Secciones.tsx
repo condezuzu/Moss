@@ -252,11 +252,11 @@ export default function Secciones() {
     setParteActual(cual);
     parte.set(viaje(cual));
   };
-  // Desde Sueño, la fila de Perfil o moss://vincular. Si hay que cambiar de sección, Progreso ya llega en Fuerza: dos
-  // viajes a la vez marean.
-  const irAFuerza = () => {
+  // Desde Sueño, la fila de Perfil o moss://vincular (sin un toque, no vibra). Si hay que cambiar de sección, Progreso ya
+  // llega en Fuerza: dos viajes a la vez marean.
+  const irAFuerza = (vibrar = true) => {
     if (actual !== PROGRESO) dejarEnFuerza();
-    ir(PROGRESO, false);
+    ir(PROGRESO, vibrar);
     if (actual === PROGRESO) irAParte(FUERZA);
   };
   useEffect(() => alIrAFuerza(irAFuerza));
@@ -386,7 +386,7 @@ export default function Secciones() {
     if ('vincular' in e) {
       if (!CON_ASCENT) return;
       cerrarCapas(false);
-      irAFuerza();
+      irAFuerza(false);
       pedirLaHojaDeVincular();
       return;
     }

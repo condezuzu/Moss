@@ -86,8 +86,8 @@ const SIN_CONTENIDO = new RegExp(`^(?:${NUMERO}|${ARTICULO}|de|del|con|sin|y|e|o
 /**
  * Si lo que llega después de una pausa es otro tramo, y no el mismo corregido o más largo. Con el reconocimiento en el
  * teléfono, iOS a veces vuelve a empezar el texto sin avisar que cerró lo de antes, que se perdía. Es otro si se achicó
- * a la mitad (salvo que sea su comienzo: iOS a veces recorta el final) o si perdió casi todo lo que decía; los números y los artículos no cuentan, porque iOS los corrige («dos»
- * por «2») y tomarlo como otro repetiría la comida.
+ * a la mitad, salvo que sea su comienzo (iOS a veces recorta el final), o si perdió casi todo lo que decía. Los números
+ * y los artículos no cuentan: iOS los corrige («dos» por «2»), y tomarlo como otro repetiría la comida.
  */
 export function esOtroTramo(antes: string, llega: string): boolean {
   const a = soloPalabras(antes).split(' ');
