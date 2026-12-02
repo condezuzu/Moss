@@ -196,6 +196,14 @@ De dónde sale cada número:
 | Tope de 15 h | «15 h o más» | El peor protocolo crónico equivale a «hasta 2 noches» sin dormir (Van Dongen 2003), unas 16 h de sueño; por encima no hay referencia en gente sana que hace su vida | Convención |
 | Piso 0 | — | El «banco» existe pero es chico (Rupp 2009; UMP: −0,11 contra 1) | Derivado |
 
+**Relectura del 2/12/2026** (para «Cómo se calcula», galería 70): Harrison y Horne 1996 es gente **sin** deuda; con deuda,
+la primera noche con cama de sobra se duermen más de 3 h extra (Kitamura 2016, doi 10.1038/srep35812; Klerman y Dijk
+2005). El tope de 60 min por noche larga es una regla prudente de Moss, no un dato medido, y así se dice en la app;
+lo que sí está medido es que recuperarse lleva varias noches (Banks 2010; Kitamura 2016: unos 4 días). El τ_LA de 7,00 días
+(error estándar 1,67) sale de Ramakrishnan 2016, *Sleep* 39(1):249–262, doi 10.5665/sleep.5358: a los 7 días una
+noche pesa todavía un 37 %. El comentario de `TOPES_DE_UNA_NOCHE` en `src/dominio/sueno.ts` se corrige al pasar esto
+a la app.
+
 Comprobaciones (cuentas mías, para los tests):
 
 - **Falta constante**: 1 h cada noche da 6 h 30.

@@ -138,7 +138,7 @@ SDK y la memoria no alcanza.
 | App | `uy.moss.app` · equipo `XF9N8X9KJG` · EAS `condeag` |
 | Supabase | el proyecto de Ascent (`okeanaihymbvbdmrdqph`), esquema `moss`. Cómo y por qué: `spec/ascent.md` |
 | Sitio | la portada, la privacidad y los términos: https://condezuzu.github.io/moss-app/, del repo público `condezuzu/moss-app` (GitHub Pages, rama `main`). Se publica copiando `docs/` tal cual a la raíz de ese repo. **Ojo:** lo publicado (6/11/2026) es el de la 1.0, sin Ascent ni la suscripción; `docs/` ya trae las dos, para cuando se prendan (`CON_ASCENT` y `PREMIUM_SALE`): hasta entonces, no se publica `docs/` entero |
-| Actualizaciones por aire | `expo-updates`, con la huella nativa como versión. Canales: `production` (la build `store`), `preview` (`telefono` y `simulador`) y `development` (`dev`). Una OTA solo llega a las builds con la misma huella. Cada OTA se publica en `production` y en `preview` (con `--environment preview`): la build `telefono` de tu iPhone escucha `preview` |
+| Actualizaciones por aire | `expo-updates`, con la huella nativa como versión. Canales: `production` (la build `store`), `preview` (`telefono` y `simulador`) y `development` (`dev`). Una OTA solo llega a las builds con la misma huella. Cada OTA se publica en `production` y en `preview` (con `--environment preview`). **Ojo (2/12/2026):** tu iPhone tiene la build de la tienda, que escucha `production`; la única `telefono` es la 1.0.0 del 29/10, con otra huella, así que una OTA solo en `preview` no te llega |
 | La otra app | Ascent: `C:\Users\agusc\ascent`, github.com/condezuzu/ascent. Lo de Ascent para el vínculo (D27) está en la rama `moss-vinculo`, en el worktree `C:\Users\agusc\ascent-moss` |
 
 ## Comandos
@@ -201,7 +201,7 @@ Desde el 27/11, cada propuesta nueva va en su archivo, `galeria/src/propuestas/N
 `Galeria.propuesta`, al final de `galeria.js`: título, una frase, sus vistas y «Más estados» plegado), y su escenario
 en `herramientas/escenarios/nombre.mjs`, que se corre por su nombre como los de arriba:
 `ascent-portada`, `ascent-cuerpo`, `ascent-en-progreso`, `por-que-no-mejoro`, `base-con-dibujos`, `por-que-en-ascent`,
-`avisos-y-plan`, `despertares`, `madrugar`, `cuerpo-y-fuerza`, `codigo-en-el-pago`, `al-abrir`, `decir-mejor` y `pago-sin-precios`. Para armar y capturar en
+`avisos-y-plan`, `despertares`, `madrugar`, `cuerpo-y-fuerza`, `codigo-en-el-pago`, `al-abrir`, `decir-mejor`, `pago-sin-precios` y `deuda-explicada`. Para armar y capturar en
 paralelo sin pisarse, `GALERIA_SALIDA=<carpeta>` en `construir.mjs` y `servir.mjs`, `PORT=<puerto>` en `servir.mjs` y
 `GALERIA_URL` en `capturar-galeria.mjs`.
 

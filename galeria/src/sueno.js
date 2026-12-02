@@ -1397,6 +1397,7 @@ const SeccionSueno = (() => {
         const total = Math.round(n.dormido + n.siestas);
         if (!cuenta(n)) return `${dia} · ${u.duracion(total)} · ${tx('sueno.graficos.noCuenta')}`;
         const d = total - nec;
+        if (s.deudaNueva) return s.deudaNueva.linea({ dia, dormido: u.duracion(total), diferencia: d, cuanto: u.duracion(Math.abs(d)) });
         const cola = Math.abs(d) < 5 ? tx('sueno.graficos.justo') : tx(d < 0 ? 'sueno.graficos.menos' : 'sueno.graficos.mas', { t: u.duracion(Math.abs(d)) });
         return `${dia} · ${u.duracion(total)} · ${cola}`;
       };
@@ -1499,6 +1500,7 @@ const SeccionSueno = (() => {
         cifra.appendChild(cuanto);
         if (juicio !== 'sinDeuda') cifra.appendChild(el('em', 'sn-palabra ' + juicio, tx('sueno.deuda.juicio.' + juicio)));
         c.appendChild(cifra);
+        if (s.deudaNueva && conNoches) c.appendChild(s.deudaNueva.bajoElNumero());
       } else {
         // Con pocas noches: cuántas faltan, en vez de un número que todavía no se puede saber.
         const cifra = el('div', 'pg-cifra' + (conNoches ? '' : ' sn-muestra'));
@@ -1520,7 +1522,8 @@ const SeccionSueno = (() => {
         mas.appendChild(el('p', 'sn-nota', redondeada === 0 ? `${tx('sueno.graficos.alDia')} ${tx('sueno.deudaNoches', { n: d.noches, de: d.de })}.` : `${tx('sueno.deudaNoches', { n: d.noches, de: d.de })}.`));
         const p = s.clave === Datos.HOY ? periodoDeHoy() : null;
         if (p) mas.appendChild(ultimaComida(p));
-        const [enlace, caja] = desplegable('deuda', (k) => k.appendChild(el('p', null, conTelefono ? `${tx('sueno.deudaTexto')} ${tx('sueno.deuda.comoConTelefono')}` : tx('sueno.deudaTexto'))));
+        const [enlace, caja] = desplegable('deuda', (k) => (s.deudaNueva ? s.deudaNueva.como(k, { conTelefono })
+          : k.appendChild(el('p', null, conTelefono ? `${tx('sueno.deudaTexto')} ${tx('sueno.deuda.comoConTelefono')}` : tx('sueno.deudaTexto')))));
         mas.append(enlace, caja);
       }
       mas.hidden = !s.deudaAbierta;
@@ -2137,6 +2140,8 @@ const SeccionSueno = (() => {
       },
       // Para las capturas: la deuda desplegada (true) o compacta.
       abrirDeuda(si) { s.deudaAbierta = !!si; pintar(); },
+      // Para la propuesta «La deuda, explicada» (2/12): lo que dibuja en lugar de lo de ahora, o null para volver.
+      deudaNueva(p) { s.deudaNueva = p || null; pintar(); },
       // Para las capturas y los botones de la galería (17/11): la hoja del periodo, la nota de lo pendiente y lo que
       // necesitas dormir, abierto ahí mismo.
       periodo(accion, arg) {

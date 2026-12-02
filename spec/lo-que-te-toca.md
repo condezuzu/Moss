@@ -3,13 +3,22 @@
 Todo lo que no puedo hacer yo: aprobar, decidir, entrar con tus cuentas, tocar el iPhone y lo de Ascent.
 Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar hecho: no lo puedo ver desde acá.
 
-Galería (versión 69): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
+Galería (versión 70): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
+
+## La deuda, explicada (2/12/2026, galería 70)
+
+**Para aprobar en la galería** («Lo nuevo, para aprobar» › «La deuda, explicada»). La cuenta no cambia: cambia cómo se
+explica en Sueño. «Cómo se calcula» trae un ejemplo (por qué 7 noches de 1 hora no dan 7 horas), por qué pesan más las
+noches recientes, cuatro estudios con su enlace (releídos el 2/12) y qué tan precisa es, diciendo que el tope de 1 hora por
+noche larga y los tramos son reglas de Moss y no datos medidos. Debajo del número dice «En tus últimas 2 semanas», y la
+noche elegida en el gráfico dice que es esa noche. Con tu sí, pasa a la app.
 
 ## Cuerpo y Fuerza, y la voz (1 y 2/12/2026)
 
-**Solo en `preview`**, para tu iPhone (grupo `cc404bba-571a-441c-813d-ab6de7980a13`, huella 27c0c152). Va sin los pasos 3
-y 4 del sueño, que esperan tu sí a «¿Te volviste a dormir?»: salió de la rama local `ota/cuerpo-y-fuerza` (commit `6824be9`,
-que es `mejoras-1.1` con ese commit revertido). **En `production` todavía no:** sale con tu sí. Lo que trae:
+**En `production`** desde el 2/12, con tu sí (grupo `b3d89062-e97c-427b-805b-1c495ca5474f`, huella 27c0c152). Antes estuvo
+solo en `preview`, que tu iPhone no escucha: tienes la build de la tienda, y la única `telefono` es la 1.0.0 del 29/10, con
+otra huella. Va sin los pasos 3 y 4 del sueño, que esperan tu sí a «¿Te volviste a dormir?»: salió de la rama local
+`ota/cuerpo-y-fuerza` (commit `6824be9`, que es `mejoras-1.1` con ese commit revertido). Lo que trae:
 - **Progreso en dos partes, Cuerpo y Fuerza** (galería 69), con el fondo de tu rango de Ascent en Fuerza y, sin vincular,
   las tres diapositivas. Se desliza de Comida a Cuerpo, a Fuerza (o sus diapositivas) y a Sueño, y al revés. La sección de
   Ascent se queda y se abre desde Fuerza, con «Tus músculos, tus metas y tu año». Cómo quedó:
@@ -26,7 +35,6 @@ que es `mejoras-1.1` con ese commit revertido). **En `production` todavía no:**
   - **La voz:** decir varias cosas con pausas para pensar, una corrección («dos huevos… no, tres») y una pausa después de la
     cantidad («doscientos… gramos de pollo»). Contame si en alguna pausa se pierde, se repite o se corta antes de tiempo, y si
     sigue escuchando más de un minuto.
-- **Después, tu sí para `production`.**
 - **Para decidir, cuando quieras:** mandarle a Ascent si marcaste un trastorno de la alimentación, para que su sección sea
   tan cuidadosa como la de Moss. Es un dato de salud: sin tu sí, no se manda, y la sección de Ascent se queda en Moss.
 - **Anotado para la búsqueda de errores (no es de esta parte):** con un trastorno de la alimentación marcado, el «+»
