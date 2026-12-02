@@ -1,9 +1,36 @@
-# Lo que te toca a vos (al 30/11/2026)
+# Lo que te toca a vos (al 2/12/2026)
 
 Todo lo que no puedo hacer yo: aprobar, decidir, entrar con tus cuentas, tocar el iPhone y lo de Ascent.
 Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar hecho: no lo puedo ver desde acá.
 
 Galería (versión 69): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
+
+## Cuerpo y Fuerza, y la voz (1 y 2/12/2026)
+
+**Solo en `preview`**, para tu iPhone (grupo `cc404bba-571a-441c-813d-ab6de7980a13`, huella 27c0c152). Va sin los pasos 3
+y 4 del sueño, que esperan tu sí a «¿Te volviste a dormir?»: salió de la rama local `ota/cuerpo-y-fuerza` (commit `6824be9`,
+que es `mejoras-1.1` con ese commit revertido). **En `production` todavía no:** sale con tu sí. Lo que trae:
+- **Progreso en dos partes, Cuerpo y Fuerza** (galería 69), con el fondo de tu rango de Ascent en Fuerza y, sin vincular,
+  las tres diapositivas. Se desliza de Comida a Cuerpo, a Fuerza (o sus diapositivas) y a Sueño, y al revés. La sección de
+  Ascent se queda y se abre desde Fuerza, con «Tus músculos, tus metas y tu año». Cómo quedó:
+  [spec/progreso.md](progreso.md), «Cuerpo y Fuerza».
+- **La voz da tiempo para pensar:** deja de escuchar 3 segundos después de la última palabra (8 para empezar, 3 minutos
+  como tope), y no en cualquier pausa ([spec/registrar-rapido.md](registrar-rapido.md), arriba de todo).
+- Lo encontraron cuatro revisiones con agentes y quedó arreglado; las reglas cambiaron un poco y están con sus números en
+  [spec/estudio/lista-del-vinculo.md](estudio/lista-del-vinculo.md), «Parte 1».
+
+**Te toca:**
+- **Probar en tu iPhone** (cerrar y abrir Moss dos veces para que tome la actualización):
+  - **Deslizar en Progreso:** de Cuerpo a Fuerza y a Sueño, y de vuelta; también rápido, y volviendo sin levantar el dedo.
+    Con la web no se puede saber cómo se siente un dedo de verdad.
+  - **La voz:** decir varias cosas con pausas para pensar, una corrección («dos huevos… no, tres») y una pausa después de la
+    cantidad («doscientos… gramos de pollo»). Contame si en alguna pausa se pierde, se repite o se corta antes de tiempo, y si
+    sigue escuchando más de un minuto.
+- **Después, tu sí para `production`.**
+- **Para decidir, cuando quieras:** mandarle a Ascent si marcaste un trastorno de la alimentación, para que su sección sea
+  tan cuidadosa como la de Moss. Es un dato de salud: sin tu sí, no se manda, y la sección de Ascent se queda en Moss.
+- **Anotado para la búsqueda de errores (no es de esta parte):** con un trastorno de la alimentación marcado, el «+»
+  sigue mostrando «Registrar peso» con tu peso de hoy.
 
 ## La tanda del 27 y 28/11/2026
 
@@ -52,13 +79,11 @@ Por aire en `production` y `preview`, con la migración 0023 aplicada con tu sí
 ### El vínculo, por partes (30/11/2026, a la noche)
 
 Ya elegiste de la lista. Lo que va, lo que no, cómo lo querés y el orden de las partes están en
-[spec/estudio/lista-del-vinculo.md](estudio/lista-del-vinculo.md), «Lo que elegiste». Nada está programado en la app.
+[spec/estudio/lista-del-vinculo.md](estudio/lista-del-vinculo.md), «Lo que elegiste».
 
 **Te toca:**
-- **Parte 1, «Cuerpo y Fuerza»:** aprobaste la maqueta de la galería 69. Falta tu sí al plan para programarla
-  ([lista-del-vinculo.md](estudio/lista-del-vinculo.md), «Parte 1: el plan para programarla»), con una decisión: si se
-  saca la sección de Ascent que hoy está arriba de Progreso. Si te acordás de lo que ibas a decir, se suma. Después sigue la
-  parte 2 (dormir).
+- **Parte 1, «Cuerpo y Fuerza»:** programada y en `preview` (arriba de todo). Si te acordás de lo que ibas a decir, se
+  suma. Después sigue la parte 2 (dormir).
 - Para los avisos (parte 6): mandar las capturas de Perfil › Avisos (con «Más avisos» abierto) y de Ajustes ›
   Notificaciones › Moss, sin cambiar nada, y decir si llegan «Tu deuda de sueño» y «Tu periodo de melatonina».
 - Decir si la energía que ya está en la app se queda y si el recordatorio del 14 es de la creatina o del agua.
