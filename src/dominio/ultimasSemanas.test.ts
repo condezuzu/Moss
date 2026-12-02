@@ -78,6 +78,19 @@ describe('la fuerza en conjunto', () => {
     expect(fuerzaEnConjunto([todosLosDias(20)], { semanas, entrenado: true })).toBe('sube');
     expect(fuerzaEnConjunto([todosLosDias(-20)], { semanas, entrenado: true })).toBe('baja');
   });
+  it('con un objetivo de hace poco, no dice lo contrario que todos los ejercicios, que miran 12 semanas', () => {
+    // Tres ejercicios, dos veces por semana: lo que cambian en las primeras 5 semanas y en las últimas 7, en %.
+    const doce = (antes: number, despues: number) => [100, 60, 140].map((kg) => Array.from({ length: 24 }, (_, i) => {
+      const t = (i - 23) / 2;
+      const pct = t <= -7 ? (antes * (t + 11.5)) / 4.5 : antes + (despues * (t + 7)) / 7;
+      return { t, e1rm: kg * (1 + pct / 100 + [0.3, -0.3, 0.15, -0.15][i % 4] / 100) };
+    }));
+    for (const [antes, despues, dicen] of [[15, -8, 'sube'], [-40, 3, 'baja']] as const) {
+      const ejercicios = doce(antes, despues);
+      expect(ejercicios.map((x) => estadoDelEjercicio(x, true))).toEqual([dicen, dicen, dicen]);
+      expect(fuerzaEnConjunto(ejercicios, { semanas: 7, entrenado: true })).toBe('noSeSabe');
+    }
+  });
   it('si todos los ejercicios suben con la regla de Ascent, no dice que la fuerza se mantiene', () => {
     const suave = Array.from({ length: 24 }, (_, i) => ({ t: (i - 23) / 2, e1rm: 100 * (1 + (2.5 * i) / 2300 + [1, -1, 0.5, -0.5][i % 4] / 100) }));
     expect(tendenciaDeFuerza(suave, { hoy: 0, entrenado: true }).estado).toBe('sube');

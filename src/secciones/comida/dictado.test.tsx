@@ -49,9 +49,12 @@ async function abrir(alAbrir?: boolean) {
 /** Lo que iOS tarda: el permiso y los idiomas. */
 const esperarAIos = () => act(async () => {});
 
-// Cerrada, no queda nada esperando el silencio.
+// Cerrada, no queda nada esperando: ni el silencio ni el corte que se repite.
 afterEach(async () => {
+  jest.useFakeTimers();
   await act(async () => raiz?.unmount());
+  jest.clearAllTimers();
+  jest.useRealTimers();
 });
 
 beforeEach(() => {
@@ -170,6 +173,7 @@ describe('el micrófono no se ve apagado un instante antes de prenderse', () => 
     expect(d.escuchando).toBe(true);
     expect(alTerminar).not.toHaveBeenCalled();
     // Y al cerrar, se corta lo que quedó en iOS.
+    jest.useFakeTimers();
     await act(async () => raiz?.unmount());
     expect(mockModulo.abort).toHaveBeenCalled();
   });
@@ -373,6 +377,18 @@ describe('el micrófono nunca queda prendido con la hoja cerrada', () => {
       expect(d.escuchando).toBe(true);
     });
 
+    it('si ese arranque llega con la hoja siguiente abierta y sin escuchar, se corta y no la deja encendida', async () => {
+      await abrir();
+      act(() => { void d.empezar([]); });
+      await esperarAIos();
+      await act(async () => raiz?.unmount());
+      await abrir();
+      mockModulo.abort.mockClear();
+      act(() => mockOyentes.start());
+      expect(d.escuchando).toBe(false);
+      expect(mockModulo.abort).toHaveBeenCalledTimes(1);
+    });
+
     it('ya escuchando, con una vez alcanza; y el «end» de ese corte no termina nada en la hoja siguiente', async () => {
       await abrir();
       act(() => { void d.empezar([]); });
@@ -392,7 +408,7 @@ describe('otro tramo, o el mismo corregido', () => {
   it('es otro si se achicó a la mitad o perdió lo que decía', () => {
     const otros: [string, string][] = [
       ['dos huevos y una tostada', 'café'], ['dos huevos', 'dos'], ['dos huevos', 'dos tostadas'], ['banana', 'café'],
-      ['doscientos', 'gramos de pollo'], ['café con leche', 'café'], ['two eggs', 'a coffee with milk'],
+      ['doscientos', 'gramos de pollo'], ['café con leche', 'café'], ['y', 'café'], ['pan', 'panqueques'], ['two eggs', 'a coffee with milk'],
     ];
     for (const [a, b] of otros) expect([a, b, esOtroTramo(a, b)]).toEqual([a, b, true]);
   });
@@ -402,6 +418,12 @@ describe('otro tramo, o el mismo corregido', () => {
       ['doscientos', '200 gramos de pollo'], ['200 gramos de pollo', 'Doscientos gramos de pollo.'], ['un café con', 'Un café con leche.'],
       ['dos huevos y una', '2 huevos y 1 tostada'], ['una tostada', 'Una tostada.'],
       ['dos huevos y una', 'dos huevos'],
+      // Se piensa después de una palabra que no dice nada sola: lo que sigue es lo mismo, más largo.
+      ['en el', 'en el desayuno dos huevos'], ['y media', 'y media palta'], ['la', 'la cena fue pizza'], ['los dos', 'los dos huevos revueltos'],
+      ['and', 'and four eggs'], ['with', 'with milk'],
+      // iOS corrige la única palabra, o la unidad.
+      ['un yogur', 'Un yogurt.'], ['dos huevo', 'Dos huevos.'], ['un cafe', 'Un café.'], ['un maté', 'Un mate.'],
+      ['200 gramos', '200 g de pollo'], ['two hundred grams', '200 g of chicken'],
     ];
     for (const [a, b] of mismos) expect([a, b, esOtroTramo(a, b)]).toEqual([a, b, false]);
   });
@@ -429,6 +451,12 @@ describe('juntar los tramos', () => {
     expect(todo(['A cup of.', true], [' Coffee.', true])).toBe('A cup of Coffee.');
     // Entre dos alimentos, el punto queda.
     expect(todo(['Dos huevos.', true], [' Una tostada.', true])).toBe('Dos huevos. Una tostada.');
+    // Un número que ya es de algo no pasa a lo que sigue.
+    expect(todo(['Comí una pizza y media.', true], [' Ensalada.', true])).toBe('Comí una pizza y media. Ensalada.');
+    expect(todo(['I had a pizza and a half.', true], [' Salad.', true])).toBe('I had a pizza and a half. Salad.');
+    expect(todo(['Cené tipo 9.', true], [' Milanesas.', true])).toBe('Cené tipo 9. Milanesas.');
+    expect(todo(['Galletitas, cinco.', true], [' Yogur.', true])).toBe('Galletitas, cinco. Yogur.');
+    expect(todo(['Desayuné a las 8 y media.', true], [' Café.', true])).toBe('Desayuné a las 8 y media. Café.');
     // Una hora no es una cantidad que quedó sin lo suyo, y «no» solo no corrige nada.
     expect(todo(['Desayuné a las 8.', true], [' Café con leche.', true])).toBe('Desayuné a las 8. Café con leche.');
     expect(todo(['Un café.', true], [' No comí nada más.', true])).toBe('Un café. No comí nada más.');
@@ -444,8 +472,10 @@ describe('juntar los tramos', () => {
     expect(entiende('Comí dos.', ' Huevos revueltos.')).toEqual([[2, 'huevo revuelto']]);
     expect(entiende('200.', ' Gramos de pollo.')).toEqual([[200, 'pollo']]);
     expect(entiende('Media.', ' Palta.')).toEqual([[0.5, 'palta']]);
+    expect(entiende('Comí una pizza y media.', ' Ensalada de tomate.').map(([cuanto]) => cuanto)).toEqual([1.5, null]);
     // O antes de corregirse; lo que sigue después, con su cantidad, va aparte.
     expect(entiende('Dos huevos.', ' No, tres.')).toEqual([[3, 'huevo']]);
+    expect(entiende('Dos huevos.', ' No, perdón, tres.')).toEqual([[3, 'huevo']]);
     expect(entiende('Una tostada.', ' Dos huevos.', ' No, tres.', ' Un café.')).toEqual([[1, 'tostada'], [3, 'huevo'], [1, 'café']]);
     // Sin la puntuación de iOS, dos alimentos son dos.
     expect(entiende('arroz', ' pollo').map(([, x]) => x)).toEqual(['arroz', 'pollo']);

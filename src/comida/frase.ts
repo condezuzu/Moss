@@ -126,6 +126,8 @@ const SEPARADORES = new RegExp(
 /** Donde termina lo que se venía diciendo (un separador, o la comida que se vuelve a nombrar): ahí termina también la lista de un plato. */
 const CIERRE = '\u0001';
 
+/** «No, perdón, tres», «perdón, digo, tres»: es una sola corrección. */
+const VARIAS_VECES = /(?<![\p{L}])(?:no|digo|perd[oó]n|i mean|sorry)(?:\s*,?\s*(?:digo|perd[oó]n|i mean|sorry)(?![\p{L}]))+/gu;
 /** «Dos, no, tres medialunas»: queda la cantidad corregida. */
 const CORRECCION = new RegExp(`(?<![\\p{L}])${NUMERO}\\s*,?\\s*(?<![\\p{L}])(?:no|digo|perd[oó]n|mejor)(?![\\p{L}])\\s*,?\\s*(${NUMERO})(?![\\p{L}])`, 'gu');
 /**
@@ -399,6 +401,7 @@ function enComidas(texto: string, idioma: Idioma): Tramo[] {
 /** Lo de una comida, con las correcciones hechas y los separadores como comas. */
 function prepararGrupo(texto: string, idioma: Idioma): string {
   let s = ` ${texto} `;
+  s = s.replace(VARIAS_VECES, 'no');
   s = s.replace(CORRECCION, (_, segundo: string) => segundo);
   s = s.replace(CORRECCION_DESPUES, (_, cosa: string, segundo: string) => `${segundo}${cosa}`);
   // «Dos huevos, no, tres huevos»: el nombre repetido queda una vez.

@@ -102,6 +102,12 @@ describe('la comida dicha de una vez', () => {
     expect(resumen('me tomé un café y después una galletita').map(([c, , b]) => [c, b])).toEqual([[1, 'café'], [1, 'galletita']]);
   });
 
+  it('con varias palabras seguidas, es una sola corrección', () => {
+    for (const x of ['dos huevos, no, perdón, tres', 'dos huevos, no, digo, tres', 'dos huevos, perdón, digo, tres', 'dos huevos, no perdón tres']) {
+      expect([x, resumen(x).map(([c, , b]) => [c, b])]).toEqual([x, [[3, 'huevo']]]);
+    }
+    expect(resumen('dos, no, perdón, tres medialunas').map(([c, , b]) => [c, b])).toEqual([[3, 'medialuna']]);
+  });
   it('la corrección: «dos, no, tres» son tres', () => {
     expect(resumen('dos, no, tres medialunas').map(([c, , b]) => [c, b])).toEqual([[3, 'medialuna']]);
   });

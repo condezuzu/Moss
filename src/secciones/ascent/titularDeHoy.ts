@@ -1,5 +1,5 @@
 // El titular de hoy de la sección de Ascent (spec/ascent.md, «Ascent en Progreso»), para quien lo muestra
-// afuera (la entrada de Progreso, Inicio y Sueño) y para la sección misma: así todos dicen lo mismo.
+// afuera (Inicio y Sueño) y para la sección misma: así todos dicen lo mismo.
 
 import { useEffect, useMemo, useState } from 'react';
 

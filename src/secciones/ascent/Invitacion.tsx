@@ -1,7 +1,7 @@
 // La invitación de Inicio (spec/ascent.md, «Que se encuentre»; galeria/src/ascent.js): solo con Ascent en
 // este iPhone y sin vincular. Sin Ascent no se dice nada. «Vincular» abre la hoja, sin salir de Inicio: dos
-// toques; sin la sesión de Ascent en el llavero, abre Ascent con un código (vincularDesdeMoss.ts). «Ahora no» queda guardado en este iPhone y vuelve a las 4 horas (VUELVE_EN); la entrada de Progreso y
-// Perfil siguen ahí.
+// toques; sin la sesión de Ascent en el llavero, abre Ascent con un código (vincularDesdeMoss.ts). «Ahora no» queda
+// guardado en este iPhone y vuelve a las 4 horas (VUELVE_EN); Progreso › Fuerza y Perfil siguen ahí.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';

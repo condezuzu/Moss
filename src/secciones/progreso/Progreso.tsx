@@ -492,15 +492,17 @@ function LaCintura({ p, ancho }: { p: Persona; ancho: number }) {
     return `${numero(l.valor, 1)} ${l.unidad}`;
   };
   return (
-    <Tarjeta rotulo={t('fuerza.cintura.titulo')}>
-      {c.frase && <Frase>{t(`fuerza.cintura.${c.frase}`, { n: enUnidad(c.cambio) })}</Frase>}
-      {c.cierre && <Cierre>{t(`fuerza.cintura.${c.cierre}`)}</Cierre>}
-      <CarrilConNombre
-        nombre={t('fuerza.cintura.titulo')} valor={enUnidad(c.ultima)} serie={c.serie}
-        color={COLOR_DEL_CARRIL.peso} minimo={MINIMO_DEL_CARRIL.cintura} ancho={ancho} alto={56}
-      />
-      <EjeDeSemanas desde={fechaDiaMes(c.desde)} hasta={fechaDiaMes(c.hasta)} />
-    </Tarjeta>
+    <Aparece>
+      <Tarjeta rotulo={t('fuerza.cintura.titulo')}>
+        {c.frase && <Frase>{t(`fuerza.cintura.${c.frase}`, { n: enUnidad(c.cambio) })}</Frase>}
+        {c.cierre && <Cierre>{t(`fuerza.cintura.${c.cierre}`)}</Cierre>}
+        <CarrilConNombre
+          nombre={t('fuerza.cintura.titulo')} valor={enUnidad(c.ultima)} serie={c.serie}
+          color={COLOR_DEL_CARRIL.peso} minimo={MINIMO_DEL_CARRIL.cintura} ancho={ancho} alto={56}
+        />
+        <EjeDeSemanas desde={fechaDiaMes(c.desde)} hasta={fechaDiaMes(c.hasta)} />
+      </Tarjeta>
+    </Aparece>
   );
 }
 

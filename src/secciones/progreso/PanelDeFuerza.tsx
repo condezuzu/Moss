@@ -1,4 +1,4 @@
-// Lo de adentro de Progreso › Fuerza: con Ascent vinculada, Fuerza.tsx; sin vincular, las diapositivas. Al vincular o
+// Lo de adentro de Progreso › Fuerza: con Ascent vinculada, Fuerza.tsx; sin vincular, Diapositivas.tsx. Al vincular o
 // desvincular, lo de antes se va y lo nuevo entra.
 
 import { useEffect, useState } from 'react';
@@ -9,7 +9,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useAscent } from '@/almacen/ascent';
 import { LADOS } from '../franja';
 import { viaje } from '../movimiento';
-import { Diapositivas, DIAPOSITIVAS } from './Diapositivas';
+import { Diapositivas, useCuantasDiapositivas } from './Diapositivas';
 import { Fuerza } from './Fuerza';
 import type { PartesDeProgreso } from './partes';
 
@@ -26,11 +26,13 @@ export function PanelDeFuerza({ ancho, partes, visible, scroll }: { ancho: numbe
   const reducido = useReducedMotion();
   const u = useSharedValue(1);
   const { diapositiva, diapositivas } = partes;
+  const cuantas = useCuantasDiapositivas();
   useEffect(() => {
-    diapositivas.set(mostrada ? 0 : DIAPOSITIVAS.length);
+    const hay = mostrada ? 0 : cuantas;
+    diapositivas.set(hay);
     // El fondo se corre con las diapositivas: al irse, vuelve a su lugar sin saltar.
-    if (mostrada) diapositiva.set(viaje(0));
-  }, [mostrada, diapositiva, diapositivas]);
+    if (!hay) diapositiva.set(viaje(0));
+  }, [mostrada, cuantas, diapositiva, diapositivas]);
   useEffect(() => {
     if (mostrada === vinculada) {
       u.set(withTiming(1, ENTRA));

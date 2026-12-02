@@ -177,6 +177,9 @@ export function PanelDecir(p: Props) {
     // Abre escuchando: el micrófono se ve encendido desde el primer cuadro, no un instante apagado.
     alAbrir: p.escuchar && conMicrofono,
   });
+  const pararDeEscuchar = () => {
+    if (dictado.escuchando) dictado.parar();
+  };
   // Lo que la persona suele comer y lo que guardó ayudan a reconocer los nombres.
   const contexto = () => contextoDelDictado(recientes(e.registros.values(), 60).map((i) => i.nombre), tuyos.map((x) => x.nombre));
   // Si se toca el micrófono antes de que el panel termine de entrar, manda ese toque: ya no arranca solo.
@@ -275,7 +278,7 @@ export function PanelDecir(p: Props) {
     : <Boton tipo="secundario" texto={entendiendo ? t('comida.decir.entendiendo') : t('comida.decir.entender')} desactivado={!texto.trim() || entendiendo || dictado.escuchando} alTocar={() => entenderYa(texto)} />;
   // Con la foto, se puede no decir nada todavía: la foto queda en el día, sin anotar.
   const conFoto = (accion: () => void) => () => {
-    if (dictado.escuchando) dictado.parar();
+    pararDeEscuchar();
     accion();
   };
   const ayuda = dictado.escuchando
@@ -305,10 +308,10 @@ export function PanelDecir(p: Props) {
       )}
       <TextInput
         value={texto}
-        onFocus={() => {
-          if (dictado.escuchando) dictado.parar();
-        }}
+        // Al tocarlo o al escribir, y no con el foco: vuelve solo después de la pregunta del permiso, y cortaría el arranque.
+        onPressIn={pararDeEscuchar}
         onChangeText={(x) => {
+          pararDeEscuchar();
           aMano.current = true;
           setTexto(x);
         }}

@@ -67,9 +67,16 @@ export function callarElPeso(e: Estado): boolean {
   return !c || (c.cuidados.length > 0 && (!c.pesoMeta || c.etapa !== null || c.apagar.includes('pesarse')));
 }
 
-/** Tampoco se dice si el peso va bien ni se lo relaciona con la fuerza: «sin déficit», las metas de un profesional o ser menor. */
-const sinJuzgarElPeso = (e: Estado) =>
-  callarElPeso(e) || !!e.perfil?.sinDeficit || !!reglasDeCuidados(e)?.manuales || (!!e.perfil && edadDe(e.perfil, e.hoy) < MAYORIA_DE_EDAD);
+/**
+ * Además, con «sin déficit» (en otro teléfono, un trastorno de la alimentación llega solo así), las metas de un
+ * profesional o antes de los 18, no se dice si el peso va bien ni se lo relaciona con la fuerza, tampoco en un ejemplo.
+ */
+export function sinJuzgarElPeso(e: Estado): boolean {
+  if (e.perfil?.sinDeficit || callarElPeso(e) || (e.perfil && edadDe(e.perfil, e.hoy) < MAYORIA_DE_EDAD)) return true;
+  return !!e.cuidados?.marcados.length && !!reglasDeCuidados(e)?.manuales;
+}
+
+const SIN_PESO: CambioDePeso = { estado: 'noSeSabe', kg: null, porSemana: null };
 
 const inicioDelObjetivo = (e: Estado) => e.inicioDelObjetivo ?? e.metas[0]?.desde;
 
@@ -152,7 +159,8 @@ export function calcularFuerza(h: Hoy, { e, d, sueno, persona, lineas }: Entrada
   const ejercicios = losQueMasDicen(todos);
   const puntos = losQueMasDicen(todos.filter((x) => !x.conElCuerpo)).map((x) => x.puntos);
   const fuerza = fuerzaEnConjunto(puntos, { semanas, entrenado: h.entrenado });
-  const peso: CambioDePeso = sinPeso ? { estado: 'noSeSabe', kg: null, porSemana: null } : cambioDePeso(persona.tendencia, pesadas, hoy, semanas);
+  // La línea del peso puede verse igual, sola: lo que se calla es unirlo con la fuerza.
+  const peso = callar ? SIN_PESO : cambioDePeso(persona.tendencia, pesadas, hoy, semanas);
 
   // Las que se fueron juntando con Ascent vinculada y las de Salud o de Moss, sin las que no son seguras.
   const noches = new Map<ClaveDia, number>(Object.entries(d.noches));

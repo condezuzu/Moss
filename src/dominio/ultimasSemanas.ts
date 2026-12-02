@@ -76,11 +76,10 @@ function apartados(ejercicios: readonly (readonly PuntoDeFuerza[])[]): { t: numb
  *
  * Un mal día o una mala semana bajan todos los ejercicios a la vez. Si cada serie contara como un dato aparte, la app
  * diría «baja» o «sube» por error hasta 1 de cada 4 veces; por eso el error se mide juntando cada semana y nunca es menor
- * que el de los estudios. «Baja» pide mucha más seguridad que «sube»: dicho mal, desanima. Y si todos los ejercicios
- * suben con la regla de Ascent, acá no se dice otra cosa. Cuántas veces se equivoca, en
+ * que el de los estudios. «Baja» pide mucha más seguridad que «sube»: dicho mal, desanima. Cuántas veces se equivoca, en
  * ultimasSemanas.simulacion.test.ts.
  */
-export function fuerzaEnConjunto(ejercicios: readonly (readonly PuntoDeFuerza[])[], o: { semanas: number; entrenado: boolean }): EstadoEnConjunto {
+function laRecta(ejercicios: readonly (readonly PuntoDeFuerza[])[], o: { semanas: number; entrenado: boolean }): EstadoEnConjunto {
   const cuentan = queCuentan(ejercicios, o.semanas);
   const filas = apartados(cuentan);
   if (!filas.length) return 'noSeSabe';
@@ -109,10 +108,20 @@ export function fuerzaEnConjunto(ejercicios: readonly (readonly PuntoDeFuerza[])
 
   const gl = semanas.size - 1;
   if (b - t('p95', gl) * ee > 0) return 'sube';
+  if (b + t('p99', gl) * ee < 0 && b * largo <= -ZONA) return 'baja';
   const margen = t('p90', gl) * ee;
-  const estado = b + t('p99', gl) * ee < 0 && b * largo <= -ZONA ? 'baja'
-    : (b - margen) * largo > -ZONA && (b + margen) * largo < ZONA ? 'seMantiene' : null;
-  return estado && !cuentan.every((puntos) => tendenciaDeFuerza(puntos, { hoy: 0, entrenado: o.entrenado }).estado === 'sube') ? estado : 'noSeSabe';
+  return (b - margen) * largo > -ZONA && (b + margen) * largo < ZONA ? 'seMantiene' : 'noSeSabe';
+}
+
+/**
+ * La fuerza juntando los ejercicios. Si todos suben o todos bajan, acá no se dice otra cosa: con un objetivo de hace
+ * menos de 12 semanas, el conjunto mira menos semanas que cada ejercicio y pueden no coincidir.
+ */
+export function fuerzaEnConjunto(ejercicios: readonly (readonly PuntoDeFuerza[])[], o: { semanas: number; entrenado: boolean }): EstadoEnConjunto {
+  const estado = laRecta(ejercicios, o);
+  if (estado === 'noSeSabe') return estado;
+  const suyos = ejercicios.filter((e) => queCuentan([e], o.semanas).length).map((e) => estadoDelEjercicio(e, o.entrenado));
+  return (['sube', 'baja'] as const).some((x) => x !== estado && suyos.every((y) => y === x)) ? 'noSeSabe' : estado;
 }
 
 export type EstadoDelEjercicio = EstadoEnConjunto | 'sinSubida';
@@ -126,7 +135,7 @@ export function estadoDelEjercicio(puntos: readonly PuntoDeFuerza[], entrenado: 
   const { estado } = tendenciaDeFuerza(puntos, { hoy: 0, entrenado });
   if (estado !== 'sinSubidaClara') return estado;
   if (!afinar) return 'sinSubida';
-  const solo = fuerzaEnConjunto([puntos], { semanas: SEMANAS_DE_LA_TENDENCIA, entrenado });
+  const solo = laRecta([puntos], { semanas: SEMANAS_DE_LA_TENDENCIA, entrenado });
   return solo === 'baja' || solo === 'seMantiene' ? solo : 'sinSubida';
 }
 

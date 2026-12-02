@@ -1,6 +1,7 @@
 // Progreso › Fuerza sin Ascent vinculada (galería 69): tres diapositivas con ejemplos de lo que se ve con las dos apps y,
 // siempre debajo, cómo vincular. Se pasan con el mismo gesto que cambia de parte y de sección (partes.ts) o tocando los
-// puntos. Cada dibujo se arma cuando asoma.
+// puntos. Cada dibujo se arma cuando asoma. Hablan del peso, con un ejemplo en el que baja: a quien no se le habla así del
+// suyo (sinJuzgarElPeso) le queda solo cómo vincular.
 
 import * as Haptics from 'expo-haptics';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -22,12 +23,12 @@ import { Icono } from '../comida/comunes';
 import { duracion, sistemaDe, useEstado } from '../comida/datos';
 import { LADOS } from '../franja';
 import { entre, SALE_FUNDIDO } from '../movimiento';
-import type { SerieSemanal } from './vistaDeFuerza';
+import { sinJuzgarElPeso, type SerieSemanal } from './vistaDeFuerza';
 import type { PartesDeProgreso } from './partes';
 import { CarrilConNombre, COLOR_DEL_CARRIL, MINIMO_DEL_CARRIL } from './piezasDeFuerza';
 import { unidades } from './unidades';
 
-export const DIAPOSITIVAS = ['peso', 'comer', 'influye'] as const;
+const DIAPOSITIVAS = ['peso', 'comer', 'influye'] as const;
 type Diapositiva = (typeof DIAPOSITIVAS)[number];
 const ULTIMA = DIAPOSITIVAS.length - 1;
 const TODAS = (1 << DIAPOSITIVAS.length) - 1;
@@ -48,7 +49,11 @@ const MARGEN_DEL_DIBUJO = 18;
 const LLEGA_LA_RUEDITA = FadeIn.duration(180).delay(400).reduceMotion(ReduceMotion.Never);
 const SUAVE = Easing.bezier(0.2, 0.7, 0.2, 1);
 
+/** Cuántas hay: ninguna si no se le habla así del peso. */
+export const useCuantasDiapositivas = () => (sinJuzgarElPeso(useEstado()) ? 0 : DIAPOSITIVAS.length);
+
 export function Diapositivas({ ancho, partes }: { ancho: number; partes: PartesDeProgreso }) {
+  const hay = useCuantasDiapositivas() > 0;
   const { height } = useWindowDimensions();
   const bajo = height < BAJO;
   const { diapositiva, parte } = partes;
@@ -83,27 +88,31 @@ export function Diapositivas({ ancho, partes }: { ancho: number; partes: PartesD
   );
   return (
     <>
-      <View style={[st.ventana, { width: ancho }]}>
-        <Animated.View style={[st.riel, { width: ancho * DIAPOSITIVAS.length }, riel]}>
-          {DIAPOSITIVAS.map((x, i) => (
-            <View
-              key={x}
-              style={[st.diapositiva, { width: ancho }]}
-              accessibilityElementsHidden={i !== cual}
-              importantForAccessibility={i === cual ? 'auto' : 'no-hide-descendants'}
-            >
-              <View style={[st.dibujo, bajo && st.dibujoBajo]}>
-                <Text style={st.ejemplo}>{t('fuerza.diapositivas.ejemplo')}</Text>
-                <Dibujo cual={x} ancho={ancho - 2 * (LADOS + MARGEN_DEL_DIBUJO + 1)} alto={height} visible={!!(asoman & (1 << i))} />
-              </View>
-              <Text style={[st.titulo, bajo && st.tituloBajo]} accessibilityRole="header">{t(`fuerza.diapositivas.${x}.titulo`)}</Text>
-              <Text style={st.texto}>{t(`fuerza.diapositivas.${x}.texto`)}</Text>
-            </View>
-          ))}
-        </Animated.View>
-      </View>
-      <Puntos cual={cual} partes={partes} />
-      {!bajo && que}
+      {hay ? (
+        <>
+          <View style={[st.ventana, { width: ancho }]}>
+            <Animated.View style={[st.riel, { width: ancho * DIAPOSITIVAS.length }, riel]}>
+              {DIAPOSITIVAS.map((x, i) => (
+                <View
+                  key={x}
+                  style={[st.diapositiva, { width: ancho }]}
+                  accessibilityElementsHidden={i !== cual}
+                  importantForAccessibility={i === cual ? 'auto' : 'no-hide-descendants'}
+                >
+                  <View style={[st.dibujo, bajo && st.dibujoBajo]}>
+                    <Text style={st.ejemplo}>{t('fuerza.diapositivas.ejemplo')}</Text>
+                    <Dibujo cual={x} ancho={ancho - 2 * (LADOS + MARGEN_DEL_DIBUJO + 1)} alto={height} visible={!!(asoman & (1 << i))} />
+                  </View>
+                  <Text style={[st.titulo, bajo && st.tituloBajo]} accessibilityRole="header">{t(`fuerza.diapositivas.${x}.titulo`)}</Text>
+                  <Text style={st.texto}>{t(`fuerza.diapositivas.${x}.texto`)}</Text>
+                </View>
+              ))}
+            </Animated.View>
+          </View>
+          <Puntos cual={cual} partes={partes} />
+        </>
+      ) : <View style={st.aire} />}
+      {(!bajo || !hay) && que}
       <Pressable
         onPress={() => {
           if (vinculando) return;
@@ -125,7 +134,7 @@ export function Diapositivas({ ancho, partes }: { ancho: number; partes: PartesD
       <Pressable onPress={irALaAppStore} style={({ pressed }) => [st.conseguir, pressed && st.apretado]} accessibilityRole="link">
         <Text style={st.conseguirTexto}>{t('ascent.conseguir')}</Text>
       </Pressable>
-      {bajo && que}
+      {hay ? bajo && que : <View style={st.aire} />}
     </>
   );
 }
@@ -243,6 +252,7 @@ function Punto({ i, diapositiva }: { i: number; diapositiva: SharedValue<number>
 const st = StyleSheet.create({
   ventana: { flexGrow: 1, marginHorizontal: -LADOS, overflow: 'hidden' },
   riel: { flexGrow: 1, flexDirection: 'row' },
+  aire: { flexGrow: 1 },
   diapositiva: { paddingHorizontal: LADOS },
   dibujo: {
     flexGrow: 1, justifyContent: 'center', minHeight: 176, maxHeight: 330, marginTop: 6, paddingTop: 38, paddingBottom: 18, paddingHorizontal: MARGEN_DEL_DIBUJO,

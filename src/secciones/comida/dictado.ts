@@ -64,10 +64,11 @@ const ARTICULO = '(?:un|una|uno|unos|unas|a|an|one|some)';
 const SIGUE = /(?:^|\s)(?:de|del|con|sin|y|e|o|en|a|al|el|la|los|las|un|una|unos|unas|of|with|without|and|or|in|the|an)$/iu;
 const VIENE = /^(?:de|del|con|sin|of|with|without|gramos?|grams?)(?![\p{L}])/iu;
 /** Se corrige («no, tres»), como lo entiende frase.ts: con un punto en el medio no lo entendería. */
-const CORRIGE = new RegExp(`^(?:no|digo|perd[oó]n|mejor|i mean|sorry)(?![\\p{L}])[\\s,]*(?:(?:eran?|fueron|son|mejor|digo|it was|they were)\\s+)?(?:${NUMERO}|${ARTICULO})(?![\\p{L}])`, 'iu');
-/** Se quedó en la cantidad («dos… huevos»), si lo que sigue no trae la suya y no es una hora («a las 2»). */
+const CORRIGE = new RegExp(`^(?:(?:no|digo|perd[oó]n|mejor|i mean|sorry)(?![\\p{L}])[\\s,]*)+(?:(?:eran?|fueron|son|it was|they were)\\s+)?(?:${NUMERO}|${ARTICULO})(?![\\p{L}])`, 'iu');
+/** Se quedó en la cantidad («dos… huevos»), si lo que sigue no trae la suya. */
 const QUEDO_EN_NUMERO = new RegExp(`(?:^|\\s)${NUMERO}$`, 'iu');
-const ES_HORA = /(?:^|\s)(?:a las?|at)\s\S+$/iu;
+/** Salvo que ese número ya sea de algo: «una pizza y media», «galletitas, cinco», «a las 2», «tipo 9». */
+const YA_TIENE_LO_SUYO = new RegExp(`(?:(?:^|\\s)(?:y|and an?)\\s+(?:medi[oa]|half)|,\\s*${NUMERO}|(?:^|\\s)(?:(?:a|sobre|hacia|de) las?|tipo|at|around)\\s+\\S+)$`, 'iu');
 const TRAE_CANTIDAD = new RegExp(`^(?:${NUMERO}|${ARTICULO})(?![\\p{L}])`, 'iu');
 
 /**
@@ -78,16 +79,24 @@ function juntar(a: string, b: string): string {
   if (!a || !b) return a || b;
   const sinPunto = a.replace(/[.,;…]+$/u, '');
   const cortada = SIGUE.test(sinPunto) || VIENE.test(b) || CORRIGE.test(b)
-    || (QUEDO_EN_NUMERO.test(sinPunto) && !ES_HORA.test(sinPunto) && !TRAE_CANTIDAD.test(b));
+    || (QUEDO_EN_NUMERO.test(sinPunto) && !YA_TIENE_LO_SUYO.test(sinPunto) && !TRAE_CANTIDAD.test(b));
   return `${cortada ? sinPunto : /[.,;:…!?]$/u.test(a) ? a : `${a},`} ${b}`;
 }
 
-const SIN_CONTENIDO = new RegExp(`^(?:${NUMERO}|${ARTICULO}|de|del|con|sin|y|e|o|en|al|el|la|los|las|of|with|without|and|or|in|the)$`, 'iu');
+const SIN_CONTENIDO = new RegExp(`^(?:${NUMERO}|${ARTICULO}|g|gr|gramos?|grams?|ml|mililitros?|milliliters?|de|del|con|sin|y|e|o|en|al|el|la|los|las|of|with|without|and|or|in|the)$`, 'iu');
+const sinTildes = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '');
+/** La misma palabra o la misma corregida: «cafe» y «café», «huevo» y «huevos». */
+function sonLaMisma(x: string, y: string): boolean {
+  const [corta, larga] = [sinTildes(x), sinTildes(y)].sort((p, q) => p.length - q.length);
+  return corta === larga || (corta.length >= 4 && larga.startsWith(corta));
+}
 /**
  * Si lo que llega después de una pausa es otro tramo, y no el mismo corregido o más largo. Con el reconocimiento en el
  * teléfono, iOS a veces vuelve a empezar el texto sin avisar que cerró lo de antes, que se perdía. Es otro si se achicó
- * a la mitad, salvo que sea su comienzo (iOS a veces recorta el final), o si perdió casi todo lo que decía. Los números
- * y los artículos no cuentan: iOS los corrige («dos» por «2»), y tomarlo como otro repetiría la comida.
+ * a la mitad, salvo que sea su comienzo (iOS a veces recorta el final), o si perdió casi todo lo que decía. Los
+ * números, las unidades y los artículos no cuentan, y una palabra corregida es la misma: iOS los corrige («dos» por «2»,
+ * «cafe» por «café»), y tomarlo como otro repetiría la comida. Si solo había de esas («en el», «y media»), es el mismo si
+ * empieza igual o sigue con una cantidad.
  */
 export function esOtroTramo(antes: string, llega: string): boolean {
   const a = soloPalabras(antes).split(' ');
@@ -95,8 +104,8 @@ export function esOtroTramo(antes: string, llega: string): boolean {
   if (b.length > 1 && `${a.join(' ')} `.startsWith(`${b.join(' ')} `)) return false;
   if (b.length * 2 <= a.length) return true;
   const dicen = a.filter((x) => !SIN_CONTENIDO.test(x));
-  if (!dicen.length) return !TRAE_CANTIDAD.test(b[0]);
-  return dicen.filter((x) => b.includes(x)).length * 2 < dicen.length;
+  if (!dicen.length) return a[0] !== b[0] && !TRAE_CANTIDAD.test(b[0]);
+  return dicen.filter((x) => b.some((y) => sonLaMisma(x, y))).length * 2 < dicen.length;
 }
 
 /** Lo dicho: los tramos que iOS ya cerró y el que sigue abierto. */
@@ -212,8 +221,8 @@ export function useDictado(op: { alTexto: (texto: string) => void; alTerminar: (
   const esElDeAhora = () => empezado.current > 0 && empezado.current === pedido.current;
 
   useSpeechRecognitionEvent('start', () => {
-    // De un pedido que se paró o se reemplazó mientras arrancaba: se corta.
-    if (enviado.current !== pedido.current) return cortar();
+    // De un pedido que se paró o se reemplazó mientras arrancaba, o de la hoja de antes: se corta.
+    if (!pedido.current || enviado.current !== pedido.current) return cortar();
     empezado.current = pedido.current;
     // También si el «end» de uno anterior lo había apagado: hay algo escuchando.
     vivo.current = true;

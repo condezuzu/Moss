@@ -132,7 +132,9 @@ describe('tus últimas semanas', () => {
 
   it('con una meta «sin déficit» o antes de los 18 no juzga el peso, ni dice que puede influir en la fuerza', () => {
     for (const o of [{ sinDeficit: true }, { nacimiento: 2010 }]) {
-      expect(vista(o).semanas).toMatchObject({ fuerza: 'seMantiene', cierre: null });
+      // Ni en la frase: «Bajaste 2,9 kg y tu fuerza subió» también los une. La línea del peso sigue, sola.
+      expect(vista(o).semanas).toMatchObject({ fuerza: 'seMantiene', cierre: null, peso: { estado: 'noSeSabe', kg: null } });
+      expect(carriles(o)).toEqual(['peso', 'fuerza', 'sueno']);
       expect(vista({ ...o, fuerza: -16, peso: -5, sueno: -60 }).semanas!.coincide).toEqual({ kg: null, minutos: expect.any(Number) });
     }
   });
