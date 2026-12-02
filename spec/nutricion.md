@@ -1104,7 +1104,8 @@ Son hábitos automáticos, como los de Salud, que se encienden solos en el cielo
   la proteína»: lo enciende al llegar a la proteína y, si lo edita sin tocar la meta, el
   campo queda; si toca una meta, pasa a ser esa.
 - «Registrar todas las comidas»: se cumple con desayuno, almuerzo y cena, o con
-  las comidas que elija el usuario. Ya no se ofrece; al que lo tiene le sigue andando.
+  las comidas que elija el usuario. Se dejó de ofrecer el 27/11/2026 y volvió al editor
+  el 2/12 (lo pediste: quien no desayuna y registra todo lo demás también lo cumple).
 - «Quedar dentro de las calorías», según el objetivo que se usa (`objetivoPermitido`):
   - bajando, entre la meta y un 10 % menos: pasarse la apaga;
   - manteniendo, hasta un 10 % de más o de menos;

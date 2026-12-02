@@ -36,6 +36,8 @@ import { useAnimatedReaction, useDerivedValue, useSharedValue, type DerivedValue
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
 import { elAlmacen } from '@/almacen';
+import { deAscent } from '@/almacen/ascent';
+import { claveDeMarca } from '@/dominio/dias';
 import { objetivoDeAhora } from '@/almacen/almacen';
 import { riquezaDe } from '@/dominio/luz';
 import { pinturaQueAgranda } from './agrandar';
@@ -316,6 +318,14 @@ export default function Cielo({ paginaX, subida, tapado, abajo = 0, entrada, alE
             continue;
           }
           if (h.auto === 'ascent') {
+            // Desvinculada, nada la enciende sola: se marca a mano, como la guarda el editor.
+            if (!deAscent().estado().vinculo.vinculada) {
+              const e = elAlmacen().estado();
+              const prendida = !e.marcas.get(claveDeMarca(h.id, e.hoy))?.hecho;
+              elAlmacen().marcar(h.id, prendida, 'toque');
+              setAviso({ texto: t.t(prendida ? 'cielo.encendida' : 'cielo.apagada', { habito: nombre }), clave: Date.now() });
+              continue;
+            }
             setAviso({ texto: t.t('cielo.seEnciendeConAscent'), clave: Date.now() });
             continue;
           }

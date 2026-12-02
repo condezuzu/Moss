@@ -1,7 +1,7 @@
 // El editor de un hábito (spec/plan.md, etapa 9): sin listas, se abre manteniendo apretada su
 // estrella o con el «+» de Hábitos. El nombre, el ícono, los días y cómo se cumple: a mano, solo con
-// Salud (pasos, sueño, agua, atención plena) o solo con la comida. Un día que cambia de cantidad pasa
-// a otra constelación.
+// Salud (pasos, sueño, agua, atención plena), solo con la comida o, vinculada, solo con Ascent. Un día que
+// cambia de cantidad pasa a otra constelación.
 
 import * as Haptics from 'expo-haptics';
 import type { SFSymbol } from 'expo-symbols';
@@ -15,6 +15,7 @@ import { pedirPermisoDeAvisos } from '@/recordatorios/programar';
 import type { DiaSemana } from '@/dominio/fechas';
 import { cantidadesPorDia, fuenteDeComida, metaDeComida, metaEscrita, metaParaEscribir, type DatoDeSalud, type Fuente, type Habito, type MetaDeComida } from '@/dominio/habitos';
 import { catalogo } from '@/datos/catalogo';
+import { CON_ASCENT } from '@/lib/banderas';
 import { idioma, t } from '@/textos';
 import { colores, letras } from '@/tema';
 import { decimal } from '@/comida/porciones';
@@ -50,8 +51,8 @@ export const METAS: Record<Exclude<DatoDeSalud, 'acostarse'>, readonly number[]>
 const ESCRITA_EN: Record<keyof typeof METAS, number> = { pasos: 1, sueno: 60, agua: 1000, mindfulness: 1 };
 const ICONO_DE_SALUD: Record<keyof typeof METAS, SFSymbol> = { pasos: 'figure.walk', sueno: 'moon', agua: 'drop', mindfulness: 'figure.mind.and.body' };
 const ICONO_DE_COMIDA = { proteina: 'fork.knife', macros: 'chart.pie', registrar: 'list.bullet', calorias: 'flame' } as const satisfies Record<MetaDeComida, SFSymbol>;
-/** Los de comida que se ofrecen. «Registrar todas las comidas» ya no (27/11/2026): sigue a la vista solo en el hábito que lo tiene. */
-const DE_COMIDA: readonly MetaDeComida[] = ['proteina', 'macros', 'calorias'];
+/** Los de comida que se ofrecen. «Registrar todas las comidas» volvió el 2/12/2026. */
+const DE_COMIDA: readonly MetaDeComida[] = ['proteina', 'macros', 'registrar', 'calorias'];
 const TODOS: DiaSemana[] = [0, 1, 2, 3, 4, 5, 6];
 const MAS_ESTRELLAS = Math.max(...catalogo.map((c) => c.estrellas.length));
 
@@ -67,10 +68,11 @@ export function textoDeMeta(dato: keyof typeof METAS, meta: number): string {
 export function nombreDe(f: Fuente): string | null {
   if (f.tipo === 'salud' && f.dato !== 'acostarse') return textoDeMeta(f.dato, f.meta);
   if (f.tipo === 'comida') return t(`habitos.comidas.${metaDeComida(f)}`);
+  if (f.tipo === 'ascent') return t('habitos.entrenar');
   return null;
 }
 
-type Como = 'manual' | 'salud' | 'comida';
+type Como = 'manual' | 'salud' | 'comida' | 'ascent';
 
 export function EditorDeHabito({ id, alCerrar }: { id: string | null; alCerrar: () => void }) {
   const e = useEstado();
@@ -81,14 +83,14 @@ export function EditorDeHabito({ id, alCerrar }: { id: string | null; alCerrar: 
   const ascent = useAscent();
   // El gimnasio de Ascent sin el vínculo es un hábito más, a mano: el editor ya lo muestra así, y así se guarda.
   const sinAscent = ascent.listo && !ascent.vinculo.vinculada;
+  const conAscent = CON_ASCENT && ascent.vinculo.vinculada;
   const [fuente, setFuente] = useState<Fuente>(original ? (original.fuente.tipo === 'ascent' && sinAscent ? { tipo: 'manual' } : original.fuente) : { tipo: 'manual' });
   // Mientras el nombre sea el propuesto, sigue a la meta que se elige.
   const [nombrePropio, setNombrePropio] = useState(!!original && original.nombre !== nombreDe(original.fuente));
   const guardado = original ? e.avisos.habitos?.find((a) => a.habito === original.id) : undefined;
   const [aviso, setAviso] = useState<Omit<AvisoDeHabito, 'habito'> | null>(guardado ? { cuando: guardado.cuando, dias: guardado.dias, ...(guardado.mensaje ? { mensaje: guardado.mensaje } : {}) } : null);
   const [sinPermiso, setSinPermiso] = useState(false);
-  const como: Como = fuente.tipo === 'salud' ? 'salud' : fuente.tipo === 'comida' ? 'comida' : 'manual';
-  const deComida = original?.fuente.tipo === 'comida' && original.fuente.meta === 'registrar' ? [...DE_COMIDA, original.fuente.meta] : DE_COMIDA;
+  const como: Como = fuente.tipo;
 
   const cambiarFuente = (f: Fuente, iconoSugerido?: SFSymbol) => {
     setFuente(f);
@@ -99,7 +101,12 @@ export function EditorDeHabito({ id, alCerrar }: { id: string | null; alCerrar: 
     if (c === como) return;
     if (c === 'manual') cambiarFuente({ tipo: 'manual' });
     else if (c === 'salud') cambiarFuente({ tipo: 'salud', dato: 'pasos', meta: 8000 }, 'figure.walk');
-    else cambiarFuente({ tipo: 'comida', meta: 'proteina' }, 'fork.knife');
+    else if (c === 'comida') cambiarFuente({ tipo: 'comida', meta: 'proteina' }, 'fork.knife');
+    else {
+      cambiarFuente({ tipo: 'ascent' }, 'dumbbell');
+      // Con el descanso que cuenta (cuentaComoEntreno), toca todos los días: quien entrena sin días fijos no los elige.
+      setDias(TODOS);
+    }
   };
   const nombreFinal = nombre.trim() || nombreDe(fuente) || '';
   const valido = nombreFinal.length > 0 && nombreFinal.length <= 80 && dias.length > 0;
@@ -173,11 +180,17 @@ export function EditorDeHabito({ id, alCerrar }: { id: string | null; alCerrar: 
 
       <EtiquetaDeGrupo>{t('habitos.como')}</EtiquetaDeGrupo>
       <Segmento<Como>
-        opciones={[['manual', t('habitos.aMano')], ['salud', t('habitos.conSalud')], ['comida', t('habitos.conComida')]]}
+        opciones={[['manual', t('habitos.aMano')], ['salud', t('habitos.conSalud')], ['comida', t('habitos.conComida')], ...(conAscent || como === 'ascent' ? [['ascent', t('habitos.conAscent')] as const] : [])]}
         elegida={como}
         alElegir={elegirComo}
       />
-      <Parrafo chico>{t(como === 'manual' ? 'habitos.aManoTexto' : como === 'salud' ? 'habitos.saludTexto' : 'habitos.comidaTexto')}</Parrafo>
+      <Parrafo chico>{t(`habitos.${como}Texto`)}</Parrafo>
+      {fuente.tipo === 'manual' && (
+        <Aparece key="manual" style={st.opciones}>
+          <Pastilla texto={t('habitos.noche')} elegida={!!fuente.noche} alTocar={() => setFuente(fuente.noche ? { tipo: 'manual' } : { tipo: 'manual', noche: true })} />
+          {fuente.noche && <Parrafo chico>{t('habitos.nocheTexto')}</Parrafo>}
+        </Aparece>
+      )}
       {fuente.tipo === 'salud' && fuente.dato !== 'acostarse' && (
         <Aparece key="salud" style={st.opciones}>
           <View style={st.fila}>
@@ -200,7 +213,7 @@ export function EditorDeHabito({ id, alCerrar }: { id: string | null; alCerrar: 
       )}
       {fuente.tipo === 'comida' && (
         <Aparece key="comida" style={st.opciones}>
-          {deComida.map((meta) => (
+          {DE_COMIDA.map((meta) => (
             <Pastilla key={meta} texto={t(`habitos.comidas.${meta}`)} elegida={metaDeComida(fuente) === meta} alTocar={() => cambiarFuente(fuenteDeComida(meta), ICONO_DE_COMIDA[meta])} />
           ))}
         </Aparece>

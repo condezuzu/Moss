@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import {
-  bloquesDeLaRutina, cargaAntesDe, diasDeLaRutina, entrenadoSegunAscent, entrenoEl, estancamiento, gruposDelDia, gruposDeLaSesion, horasSinComer, leerAjustesDeAscent, leerRutinaDeAscent, metaConAscentDe, metaDelDiaConAscent, pesoUnico, SEMANAS_SIN_SUBIR, semanaDesde, semanasParaComparar, sesionesConBloques, tuAnio, type MarcaDeAscent, type SesionDeAscent,
+  bloquesDeLaRutina, cargaAntesDe, cuentaComoEntreno, diasDeLaRutina, entrenadoSegunAscent, entrenoEl, estancamiento, gruposDelDia, gruposDeLaSesion, horasSinComer, leerAjustesDeAscent, leerRutinaDeAscent, metaConAscentDe, metaDelDiaConAscent, pesoUnico, SEMANAS_SIN_SUBIR, semanaDesde, semanasParaComparar, sesionesConBloques, tuAnio, type MarcaDeAscent, type SesionDeAscent,
 } from './conAscent';
 import { grupoDelAnio } from './progresoCompartido';
 import type { Peso } from './control';
@@ -127,6 +127,14 @@ describe('lo demás', () => {
     expect(gruposDeLaSesion(s)).toEqual(['piernas', 'hombros']);
     const [b] = sesionesConBloques([s], () => 0);
     expect(b.bloques[1].series[1]).toEqual({ peso: 0, reps: 8 });
+  });
+
+  it('«Entrenar» con Ascent: el día que entrenas y hasta dos de descanso quedan encendidos; el tercero, no', () => {
+    // Tres días de gimnasio y dos de descanso, como el 27/11 al 2/12: el 29 descansó.
+    const sesiones = ['2026-11-27', '2026-11-28', '2026-11-30', '2026-12-01', '2026-12-02'].map((fecha) => ({ fecha }));
+    expect(['2026-11-29', '2026-12-03', '2026-12-04'].map((d) => cuentaComoEntreno(sesiones, d))).toEqual([true, true, true]);
+    expect(cuentaComoEntreno(sesiones, '2026-12-05')).toBe(false);
+    expect(cuentaComoEntreno(sesiones, '2026-11-26')).toBe(false);
   });
 
   it('el grupo y los músculos salen del catálogo de Ascent por el id; el propio, del grupo que trae', () => {

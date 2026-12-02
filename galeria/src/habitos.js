@@ -215,7 +215,7 @@ const SeccionHabitos = (() => {
 
       cuerpo.appendChild(el('div', 'aj-etq', tx('habitos.como')));
       cuerpo.appendChild(segmento([['manual', tx('habitos.aMano')], ['salud', tx('habitos.conSalud')], ['comida', tx('habitos.conComida')]], como, elegirComo));
-      cuerpo.appendChild(el('p', 'aj-nota', tx(como === 'manual' ? 'habitos.aManoTexto' : como === 'salud' ? 'habitos.saludTexto' : 'habitos.comidaTexto')));
+      cuerpo.appendChild(el('p', 'aj-nota', tx(como === 'manual' ? 'habitos.manualTexto' : como === 'salud' ? 'habitos.saludTexto' : 'habitos.comidaTexto')));
       if (ed.fuente.tipo === 'salud' && ed.fuente.dato !== 'acostarse') {
         const caja = el('div', 'hh-opciones');
         const datos = el('div', 'hh-fila');

@@ -147,6 +147,17 @@ function delDia(sesiones: readonly Sesion[], dia: ClaveDia): Sesion | null {
 /** Si Ascent dice que ese día se entrenó: el gimnasio automático se enciende. */
 export const entrenoEl = (sesiones: readonly Pick<Sesion, 'fecha'>[], dia: ClaveDia) => sesiones.some((s) => s.fecha === dia);
 
+/** Hasta cuántos días seguidos de descanso dejan encendido «Entrenar» con Ascent: una regla de Moss (2/12/2026). */
+export const DESCANSO_QUE_CUENTA = 2;
+
+/**
+ * Si un hábito con la fuente «Ascent» de todos los días queda encendido ese día: se entrenó ese día o en uno de los dos
+ * anteriores. Quien entrena tres días y descansa dos (lo pediste el 2/12) no tiene días fijos: el descanso no le apaga la
+ * estrella. Con días fijos, cuenta solo el día que se entrenó (entrenoEl).
+ */
+export const cuentaComoEntreno = (sesiones: readonly Pick<Sesion, 'fecha'>[], dia: ClaveDia) =>
+  Array.from({ length: DESCANSO_QUE_CUENTA + 1 }, (_, i) => sumarDias(dia, -i)).some((d) => entrenoEl(sesiones, d));
+
 /** Los días de la semana que se suele entrenar (la mitad de las 4 semanas anteriores o más). */
 export function diasDeEntrenar(sesiones: readonly Sesion[], hoy: ClaveDia): DiaSemana[] {
   const f = frecuenciaPorDia(sesiones, sumarDias(hoy, 1));

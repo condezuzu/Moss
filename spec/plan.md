@@ -475,6 +475,10 @@ teléfono.
 
 ## Etapa 9 · Los hábitos
 
+**Los de la noche (2/12/2026):** un hábito a mano puede ser «de la noche» (`noche` en su fuente): si lo haces antes de
+dormir sin el teléfono, a la mañana siguiente, hasta el mediodía, aparece «Anoche» arriba de Hábitos con un toque para
+marcarlo, y cuenta para el día anterior (`anocheParaMarcar` en `habitos.ts`; `Anoche.tsx`).
+
 - **El editor:**
   - Sin listas: se abre desde la estrella o desde un «+» en el cielo.
   - Al cambiar la cantidad de un día, la constelación vieja se apaga y sube a tu cielo, y la nueva se arma.

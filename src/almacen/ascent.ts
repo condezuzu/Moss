@@ -10,7 +10,7 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
 import {
-  entrenoEl, leerAjustesDeAscent, leerRutinaDeAscent, metaConAscentDe, pesoUnico, primerDiaQueHaceFalta,
+  cuentaComoEntreno, entrenoEl, leerAjustesDeAscent, leerRutinaDeAscent, metaConAscentDe, pesoUnico, primerDiaQueHaceFalta,
   type AjustesDeAscent, type EjercicioDeAscent, type GimnasioDeAscent, type MarcaDeAscent, type PesoCompartido, type RutinaDeAscent, type SesionDeAscent,
 } from '@/dominio/conAscent';
 import type { Peso } from '@/dominio/control';
@@ -523,9 +523,10 @@ export function deAscent(): AlmacenDeAscent {
   AppState.addEventListener('change', (e) => {
     if (e === 'active') a.refrescar().catch(() => {});
   });
-  // El gimnasio automático (spec/ascent.md, función 9): con una sesión de hoy en Ascent, los hábitos
-  // con la fuente «Ascent» se encienden solos, como los de Salud (y como Salud, nunca los apagan).
-  // Y lo dormido de cada noche se va guardando mientras está vinculada.
+  // El gimnasio automático (spec/ascent.md, función 9): con una sesión en Ascent ese día o en uno de los dos anteriores
+  // (cuentaComoEntreno), los hábitos con la fuente «Ascent» se encienden solos, como los de Salud (y como Salud, nunca los
+  // apagan). La última semana entera: el día que no se abrió Moss también queda. Y lo dormido de cada noche se va
+  // guardando mientras está vinculada.
   let antes: { salud: unknown; noches: unknown } = { salud: null, noches: null };
   // Los pesos de Ascent también cuentan para el control (sin vínculo, ninguno): van al almacén cuando cambian.
   let pesosPuestos: readonly PesoCompartido[] | null = null;
@@ -548,9 +549,13 @@ export function deAscent(): AlmacenDeAscent {
       almacen.ponerGimnasioDeAscent(gimnasio);
     }
     if (!d.vinculo.vinculada) return;
-    if (entrenoEl(d.sesiones, e.hoy)) {
-      for (const h of habitosDelDia(e.habitos, e.hoy)) {
-        if (h.fuente.tipo === 'ascent' && seEnciendeSola(e.marcas.get(claveDeMarca(h.id, e.hoy)), 'ascent')) almacen.marcar(h.id, true, 'ascent');
+    // El descanso cuenta solo en los de todos los días: con días fijos, faltar uno es faltar. La marca se lee del estado
+    // de ahora: marcar avisa enseguida y vuelve a llamar a revisar en el medio de la vuelta.
+    for (let atras = 6; atras >= 0; atras--) {
+      const dia = sumarDias(e.hoy, -atras);
+      for (const h of habitosDelDia(e.habitos, dia)) {
+        if (h.fuente.tipo !== 'ascent' || !(h.dias.length === 7 ? cuentaComoEntreno : entrenoEl)(d.sesiones, dia)) continue;
+        if (seEnciendeSola(almacen.estado().marcas.get(claveDeMarca(h.id, dia)), 'ascent')) almacen.marcarEnDia(h.id, dia, true, 'ascent');
       }
     }
     if (e.salud !== antes.salud || e.noches !== antes.noches) {

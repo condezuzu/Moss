@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { enDosLineas, fuenteDeComida, metaDeComida, metaEscrita, metaParaEscribir, type MetaDeComida } from './habitos';
+import { anocheParaMarcar, enDosLineas, fuenteDeComida, metaDeComida, metaEscrita, metaParaEscribir, type Habito, type MetaDeComida } from './habitos';
 
 describe('los hábitos de comida, como los entiende también una versión anterior de Moss', () => {
   // Las metas que conocen las versiones de antes del 27/11/2026: con otra, se cerraban al dibujar su estrella.
@@ -19,6 +19,26 @@ describe('los hábitos de comida, como los entiende también una versión anteri
   it('«Llegar a tus macros» va como la proteína: una versión anterior la enciende al llegar a la proteína', () => {
     expect(fuenteDeComida('macros')).toEqual({ tipo: 'comida', meta: 'proteina', macros: true });
     expect(fuenteDeComida('proteina')).toEqual({ tipo: 'comida', meta: 'proteina' });
+  });
+});
+
+describe('lo de anoche, a la mañana: los hábitos de la noche se marcan hasta el mediodía', () => {
+  const escribir: Habito = { id: 'e', nombre: 'Escribir', icono: 'pencil', dias: [0, 1, 2, 3, 4, 5, 6], fuente: { tipo: 'manual', noche: true }, orden: 0, desde: '2026-11-01' };
+  const leer: Habito = { ...escribir, id: 'l', nombre: 'Leer', fuente: { tipo: 'manual' } };
+  const nada = () => false;
+
+  it('de mañana, el de la noche de ayer sin marcar; el que no es de la noche, no', () => {
+    expect(anocheParaMarcar([escribir, leer], nada, '2026-12-03', '2026-12-03', 9 * 60).map((h) => h.id)).toEqual(['e']);
+  });
+
+  it('desde el mediodía ya no, ni marcado, ni antes del corte (todavía es la noche)', () => {
+    expect(anocheParaMarcar([escribir], nada, '2026-12-03', '2026-12-03', 12 * 60)).toEqual([]);
+    expect(anocheParaMarcar([escribir], (id, dia) => id === 'e' && dia === '2026-12-02', '2026-12-03', '2026-12-03', 9 * 60)).toEqual([]);
+    expect(anocheParaMarcar([escribir], nada, '2026-12-02', '2026-12-03', 2 * 60)).toEqual([]);
+  });
+
+  it('solo si ayer le tocaba', () => {
+    expect(anocheParaMarcar([{ ...escribir, dias: [1] }], nada, '2026-12-03', '2026-12-03', 9 * 60)).toEqual([]);
   });
 });
 

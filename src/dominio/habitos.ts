@@ -4,12 +4,15 @@ import type { Comida } from './comidas';
 import { diaDeLaSemana, sumarDias, type ClaveDia, type DiaSemana } from './fechas';
 
 export type DatoDeSalud = 'pasos' | 'agua' | 'mindfulness' | 'sueno' | 'acostarse';
-/** Lo que enciende un hábito de comida. «Registrar» ya no se ofrece (27/11/2026); al que lo tiene le sigue andando. */
+/** Lo que enciende un hábito de comida. «Registrar» se dejó de ofrecer el 27/11/2026 y volvió el 2/12 (lo pediste: quien no desayuna también registra todo). */
 export type MetaDeComida = 'proteina' | 'macros' | 'registrar' | 'calorias';
 
-/** De dónde sale que un hábito se cumpla: a mano o solo, desde Salud, Ascent o la comida. */
+/**
+ * De dónde sale que un hábito se cumpla: a mano o solo, desde Salud, Ascent o la comida. Uno a mano «de la noche» (2/12/2026)
+ * se puede marcar a la mañana siguiente, hasta el mediodía, y cuenta para el día anterior (anocheParaMarcar).
+ */
 export type Fuente =
-  | { tipo: 'manual' }
+  | { tipo: 'manual'; noche?: true }
   | { tipo: 'salud'; dato: DatoDeSalud; meta: number }
   | { tipo: 'ascent' }
   /**
@@ -37,6 +40,19 @@ export type Habito = {
 };
 
 export const esAutomatico = (h: Habito) => h.fuente.tipo !== 'manual';
+
+/** Hasta qué hora del reloj se puede marcar lo de anoche: el mediodía. */
+export const MEDIODIA = 12 * 60;
+
+/**
+ * Los hábitos «de la noche» de ayer que todavía no se marcaron, si es de mañana: con el día de Moss ya en la fecha del
+ * reloj (pasada la hora de corte) y antes del mediodía. Antes del corte sigue siendo la noche: se marcan como siempre.
+ */
+export function anocheParaMarcar(habitos: Habito[], hecho: (habito: string, dia: ClaveDia) => boolean, hoy: ClaveDia, fechaDelReloj: ClaveDia, minutoDelReloj: number): Habito[] {
+  if (hoy !== fechaDelReloj || minutoDelReloj >= MEDIODIA) return [];
+  const ayer = sumarDias(hoy, -1);
+  return habitosDelDia(habitos, ayer).filter((h) => h.fuente.tipo === 'manual' && h.fuente.noche && !hecho(h.id, ayer));
+}
 
 /** Lo que enciende un hábito de comida, también «Llegar a tus macros» (ver Fuente). */
 export const metaDeComida = (f: Extract<Fuente, { tipo: 'comida' }>): MetaDeComida => (f.macros ? 'macros' : f.meta);

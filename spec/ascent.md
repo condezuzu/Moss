@@ -506,7 +506,12 @@ Ascent (la recuperación) hacen la misma cuenta.
      «Calorías según el día».
 9. **Gimnasio automático**
    - Un hábito automático más, como los de Salud, con fuente «Ascent»: se
-     enciende cuando `moss.ascent_sesiones(hoy)` trae el día de hoy.
+     enciende cuando `moss.ascent_sesiones` trae ese día.
+   - Desde el 2/12/2026 se elige en el editor («Ascent», solo vinculada: antes no había
+     cómo crearlo), y el descanso cuenta: queda encendido el día que entrenas y hasta
+     dos días seguidos sin entrenar (`cuentaComoEntreno`, regla de Moss; lo pediste
+     porque entrenas tres días y descansas dos, sin días fijos). Se revisa la última
+     semana, así el día que no abriste Moss también queda.
    - Se revisa al abrir la app. Sube del musgo con la misma luz que los de Salud.
 
 ### Ascent en Progreso (para aprobar, lo pediste el 2/11/2026; revisada con la evidencia el 5/11/2026)

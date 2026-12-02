@@ -31,6 +31,7 @@ import { abrirRegistro, avisar, cerrarRegistro, quitarAviso, useAviso, useRegist
 import { guardarSenales } from '@/salud/anclas';
 import { leerEnlace, type Enlace } from './enlaces';
 import { Entrada } from './entrada/Entrada';
+import { Anoche } from './habitos/Anoche';
 import { EditorDeHabito } from './habitos/Editor';
 import { Mes } from './habitos/Mes';
 import { Sugeridos, useVolverAOfrecer } from './habitos/Sugeridos';
@@ -532,7 +533,10 @@ export default function Secciones() {
                     >
                       <SeccionVisible.Provider value={i === actual}>
                         {i === HABITOS ? (
-                          <BotonesDeHabitos ancho={ancho} arriba={insets.top} alNuevo={() => setEditando(null)} alMes={() => setVerMes(true)} />
+                          <>
+                            <BotonesDeHabitos ancho={ancho} arriba={insets.top} alNuevo={() => setEditando(null)} alMes={() => setVerMes(true)} />
+                            <Anoche ancho={ancho} arriba={insets.top} />
+                          </>
                         ) : !armada(i) ? (
                           <View style={{ width: ancho }} pointerEvents="none" />
                         ) : n === 'comida' ? (

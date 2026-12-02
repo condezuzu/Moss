@@ -14,8 +14,10 @@ SDK y la memoria no alcanza.
 
 ## Reglas de trabajo
 
-- **Lo visual nuevo se aprueba primero en la galería**, con datos de mentira, y
-  recién después se programa en la app.
+- **Sin galería desde el 2/12/2026** (lo pediste: gasta tokens y ya era difícil de ver):
+  lo visual nuevo va directo a la app, se mira en la web con capturas, lo revisan los
+  agentes y se publica en `production` para que lo veas en tu iPhone. La galería queda
+  como está, sin actualizar.
 - **Nada aparece ni desaparece de golpe** (lo pediste el 22/10/2026): lo que
   cambia en pantalla entra, sale o se acomoda con una animación (en la app,
   `entering`, `exiting` y `layout` de Reanimated; en la galería, CSS), y respeta
