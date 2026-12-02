@@ -3,7 +3,20 @@
 Todo lo que no puedo hacer yo: aprobar, decidir, entrar con tus cuentas, tocar el iPhone y lo de Ascent.
 Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar hecho: no lo puedo ver desde acá.
 
-Galería (versión 71): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
+Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
+
+## Lo que pediste el 2/12 mirando la app (en production, sin los pasos 3 y 4 del sueño)
+
+- **Hábitos** (grupo c0292f03): en el editor, «Ascent» como forma de cumplirse; con todos los días, el descanso de hasta
+  dos días seguidos también cuenta. **Te toca:** abrir tu hábito «Entrenar» (mantener apretada su estrella) y elegir
+  «Ascent»: hoy es a mano, por eso no se prendió. «Registrar todas las comidas» vuelve al editor. Un hábito a mano puede
+  ser «de la noche» (para «Escribir»): a la mañana, hasta el mediodía, aparece «Anoche» arriba de Hábitos para marcarlo.
+- **Fuerza rehecha, macros con más color y la barra nueva** (grupo 1005cc29): tus metas arriba (anillo, lo que sigue y el
+  plan completo), tus músculos con «Para esta semana», los kilos que mueves por semana, tu año por semanas y los
+  fatigados abajo; lo demás, en «Más de tu entrenamiento» (`spec/progreso.md`, «Cuerpo y Fuerza»). **Mirá en tu iPhone:**
+  tocar un día de tu año, el plan completo de una meta y cómo se ven los colores nuevos.
+- **Tu peso en Ascent:** se lo pedí a la sesión de Ascent (que lea `moss.pesos_compartidos`); te va a mostrar su plan.
+  Preguntó si el ranking de amigos también usa el peso de Moss: eso lo decidís con ella.
 
 ## La deuda, explicada (2/12/2026, galería 70)
 
