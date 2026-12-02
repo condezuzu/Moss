@@ -3,15 +3,15 @@
 Todo lo que no puedo hacer yo: aprobar, decidir, entrar con tus cuentas, tocar el iPhone y lo de Ascent.
 Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar hecho: no lo puedo ver desde acá.
 
-Galería (versión 70): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
+Galería (versión 71): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
 
 ## La deuda, explicada (2/12/2026, galería 70)
 
-**Para aprobar en la galería** («Lo nuevo, para aprobar» › «La deuda, explicada»). La cuenta no cambia: cambia cómo se
-explica en Sueño. «Cómo se calcula» trae un ejemplo (por qué 7 noches de 1 hora no dan 7 horas), por qué pesan más las
+**Aprobada y en la app** (la galería 71 ya muestra Sueño así). Falta publicarla por aire: sale con tu sí. La cuenta no
+cambia: cambia cómo se explica en Sueño. «Cómo se calcula» trae un ejemplo (por qué 7 noches de 1 hora no dan 7 horas), por qué pesan más las
 noches recientes, cuatro estudios con su enlace (releídos el 2/12) y qué tan precisa es, diciendo que el tope de 1 hora por
 noche larga y los tramos son reglas de Moss y no datos medidos. Debajo del número dice «En tus últimas 2 semanas», y la
-noche elegida en el gráfico dice que es esa noche. Con tu sí, pasa a la app.
+noche elegida en el gráfico dice que es esa noche ([spec/sueno.md](sueno.md), «La deuda, explicada»).
 
 ## Cuerpo y Fuerza, y la voz (1 y 2/12/2026)
 

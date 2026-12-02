@@ -67,6 +67,19 @@ const SeccionSueno = (() => {
 .sueno .pg-como { overflow: hidden; color: var(--sn-2); transition: height 0.3s ease, opacity 0.25s ease; }
 .sueno .pg-como:not([hidden]) { animation: sn-aparece 0.3s ease both; }
 .sueno .pg-como.cerrando { height: 0 !important; opacity: 0; margin: 0; animation: none; }
+/* La deuda (2/12): de cuántas noches es, y «Cómo se calcula» con un ejemplo y los estudios con su enlace. */
+.sueno .sn-deuda-bajo { margin: -4px 0 2px; font: 400 13px/1.3 var(--texto); color: var(--sn-3); }
+.sueno .sn-explica { display: grid; gap: 10px; padding: 4px 0 2px; }
+.sueno .sn-explica p { margin: 0; font: 400 13.5px/1.45 var(--texto); color: var(--sn-2); text-wrap: pretty; }
+.sueno .sn-explica .sn-ejemplo-deuda { padding: 10px 12px; border-radius: 12px; background: rgba(150, 178, 240, 0.07); color: var(--tinta); }
+.sueno .sn-explica h5 { margin: 6px 0 0; font: 500 12px/1.2 var(--texto); letter-spacing: 0.14em; text-transform: uppercase; color: var(--sn-3); }
+.sueno .sn-estudios { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.sueno .sn-estudios a { display: grid; gap: 3px; min-height: 44px; padding: 8px 0; border-bottom: 1px solid rgba(150, 178, 240, 0.09); color: inherit; text-decoration: none; }
+.sueno .sn-estudios li:last-child a { border-bottom: 0; }
+.sueno .sn-estudios span { font: 400 13.5px/1.4 var(--texto); color: var(--tinta); }
+.sueno .sn-estudios em { display: inline-flex; align-items: center; gap: 4px; font: 400 12.5px/1.2 var(--texto); font-style: normal; color: var(--oro-claro); }
+.sueno .sn-estudios em svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sueno .sn-estudios a:active span { opacity: 0.7; }
 .sueno .sn-nota, .sueno .sn-pie, .sueno .sn-poco-nota { color: var(--sn-3); }
 .sueno .sn-carta .pg-cifra b { font-size: 32px; }
 .sueno .sn-carta.sn-entra, .sueno .sn-noches.sn-entra { animation: sn-aparece 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
@@ -634,6 +647,28 @@ const SeccionSueno = (() => {
     };
     const confianza = (nivel) => el('em', 'sn-confianza ' + nivel, tx('sueno.confianza.' + nivel));
     const chipDeEjemplo = () => el('em', 'sn-ejemplo', tx('sueno.vacio.ejemplo'));
+    // «Cómo se calcula» de la deuda (galería 70, aprobada el 2/12): un ejemplo, los estudios con su enlace y qué tan precisa es.
+    const explicaLaDeuda = (conTelefono) => {
+      const caja = el('div', 'sn-explica');
+      caja.append(el('p', null, tx('sueno.deudaComo.que')), el('p', 'sn-ejemplo-deuda', tx('sueno.deudaComo.ejemplo')),
+        el('p', null, tx('sueno.deudaComo.pesan')), el('p', null, tx('sueno.deudaComo.detalles')), el('h5', null, tx('sueno.deudaComo.base')));
+      const lista = el('ul', 'sn-estudios');
+      for (const { clave, url } of Sueno.ESTUDIOS_DE_LA_DEUDA) {
+        const a = el('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        const quien = el('em', null, tx(`sueno.deudaComo.estudios.${clave}.quien`));
+        quien.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>');
+        a.append(el('span', null, tx(`sueno.deudaComo.estudios.${clave}.dice`)), quien);
+        const li = el('li');
+        li.appendChild(a);
+        lista.appendChild(li);
+      }
+      caja.append(lista, el('h5', null, tx('sueno.deudaComo.precisa')), el('p', null, tx('sueno.deudaComo.precisaTexto')));
+      if (conTelefono) caja.appendChild(el('p', null, tx('sueno.deuda.comoConTelefono')));
+      return caja;
+    };
     const desplegable = (clave, armar) => {
       const caja = el('div', 'pg-texto pg-como');
       caja.hidden = s.abierto !== clave;
@@ -1397,9 +1432,9 @@ const SeccionSueno = (() => {
         const total = Math.round(n.dormido + n.siestas);
         if (!cuenta(n)) return `${dia} · ${u.duracion(total)} · ${tx('sueno.graficos.noCuenta')}`;
         const d = total - nec;
-        if (s.deudaNueva) return s.deudaNueva.linea({ dia, dormido: u.duracion(total), diferencia: d, cuanto: u.duracion(Math.abs(d)) });
-        const cola = Math.abs(d) < 5 ? tx('sueno.graficos.justo') : tx(d < 0 ? 'sueno.graficos.menos' : 'sueno.graficos.mas', { t: u.duracion(Math.abs(d)) });
-        return `${dia} · ${u.duracion(total)} · ${cola}`;
+        // Dice que es esa noche, para que no se confunda con la deuda.
+        const lectura = Math.abs(d) < 5 ? 'justo' : d < 0 ? 'menos' : 'mas';
+        return tx('sueno.deuda.lectura.' + lectura, { dia, dormido: u.duracion(total), t: u.duracion(Math.abs(d)) });
       };
       lista.forEach((n, i) => {
         const c = Fechas.sumarDias(fin, i - DIAS + 1);
@@ -1500,7 +1535,7 @@ const SeccionSueno = (() => {
         cifra.appendChild(cuanto);
         if (juicio !== 'sinDeuda') cifra.appendChild(el('em', 'sn-palabra ' + juicio, tx('sueno.deuda.juicio.' + juicio)));
         c.appendChild(cifra);
-        if (s.deudaNueva && conNoches) c.appendChild(s.deudaNueva.bajoElNumero());
+        if (conNoches && s.clave === Datos.HOY) c.appendChild(el('p', 'sn-deuda-bajo', tx('sueno.deuda.bajo')));
       } else {
         // Con pocas noches: cuántas faltan, en vez de un número que todavía no se puede saber.
         const cifra = el('div', 'pg-cifra' + (conNoches ? '' : ' sn-muestra'));
@@ -1522,8 +1557,7 @@ const SeccionSueno = (() => {
         mas.appendChild(el('p', 'sn-nota', redondeada === 0 ? `${tx('sueno.graficos.alDia')} ${tx('sueno.deudaNoches', { n: d.noches, de: d.de })}.` : `${tx('sueno.deudaNoches', { n: d.noches, de: d.de })}.`));
         const p = s.clave === Datos.HOY ? periodoDeHoy() : null;
         if (p) mas.appendChild(ultimaComida(p));
-        const [enlace, caja] = desplegable('deuda', (k) => (s.deudaNueva ? s.deudaNueva.como(k, { conTelefono })
-          : k.appendChild(el('p', null, conTelefono ? `${tx('sueno.deudaTexto')} ${tx('sueno.deuda.comoConTelefono')}` : tx('sueno.deudaTexto')))));
+        const [enlace, caja] = desplegable('deuda', (k) => k.appendChild(explicaLaDeuda(conTelefono)));
         mas.append(enlace, caja);
       }
       mas.hidden = !s.deudaAbierta;
@@ -2140,8 +2174,6 @@ const SeccionSueno = (() => {
       },
       // Para las capturas: la deuda desplegada (true) o compacta.
       abrirDeuda(si) { s.deudaAbierta = !!si; pintar(); },
-      // Para la propuesta «La deuda, explicada» (2/12): lo que dibuja en lugar de lo de ahora, o null para volver.
-      deudaNueva(p) { s.deudaNueva = p || null; pintar(); },
       // Para las capturas y los botones de la galería (17/11): la hoja del periodo, la nota de lo pendiente y lo que
       // necesitas dormir, abierto ahí mismo.
       periodo(accion, arg) {

@@ -2010,6 +2010,12 @@
       "usar": "Use {usar}",
       "conTelefono": "Estimated with your phone. A watch or a ring makes it more precise.",
       "comoConTelefono": "Without a watch, Moss counts as sleep all the time your phone was still, minus your margin to fall asleep, which you can change in Fine-tune, further down.",
+      "bajo": "Over your last 2 weeks",
+      "lectura": {
+        "justo": "{dia}: you slept {dormido}, just what you need",
+        "menos": "{dia}: you slept {dormido}, {t} less than you need",
+        "mas": "{dia}: you slept {dormido}, {t} more than you need"
+      },
       "porNoche": {
         "titulo": "Night by night",
         "noche": "Night",
@@ -2030,7 +2036,33 @@
     "sinDeuda": "No debt",
     "deudaDe": "short of what you need ({necesidad} a night)",
     "deudaNoches": "From {n} of the last {de} nights",
-    "deudaTexto": "What you were short of what you need each night over the last two weeks. Recent nights count more: last night counts in full and the one two weeks ago, very little. Sleeping extra pays it down, up to an hour a night. Naps count. Nights without data don't lower it. Under 5 hours is low; 5 to 10, medium; 10 or more, high. It's approximate: half an hour more or less in what you need changes it by about 3 hours.",
+    "deudaComo": {
+      "que": "It’s how much sleep you’ve missed over your last 14 nights, compared with what you need. Each short night adds what it was missing, and each long night subtracts the extra, up to 1 hour.",
+      "ejemplo": "For example, if you need 8\u00a0h and start sleeping 7 every night, your debt is 1\u00a0h after the first night, 2\u00a0h after the second, 4\u00a0h\u00a030 after a week and 6\u00a0h\u00a030 after two weeks. It doesn’t reach 14\u00a0h because earlier nights already count less.",
+      "pesan": "Recent nights count more: last night counts in full, the one a week ago a bit over a third, and the one two weeks ago about a sixth. That way a bad night fades little by little instead of vanishing all at once after 14 days.",
+      "detalles": "Naps count, and nights without data don’t lower it. Under 5 h is low; 5 to 10, medium; 10 or more, high.",
+      "base": "What it’s based on",
+      "precisa": "How precise it is",
+      "precisaTexto": "It’s an estimate, so it’s shown rounded to the half hour. It depends mostly on how much sleep you need: half an hour more or less changes it by about 3 hours. And two parts are Moss’s own rules, not measured numbers: the 1-hour cap per long night and the low, medium and high ranges. It shows where you’re heading, not an exact number.",
+      "estudios": {
+        "vanDongen": {
+          "dice": "Sleeping less than you need adds up night after night, even when you barely notice it.",
+          "quien": "Van Dongen et al., 2003"
+        },
+        "ramakrishnan": {
+          "dice": "Sleep you missed weighs less as days go by: after a week, a bit over a third. That’s where each night’s weight comes from.",
+          "quien": "Ramakrishnan et al., 2016"
+        },
+        "banks": {
+          "dice": "A long night helps, but it isn’t enough to make up for several days of short sleep.",
+          "quien": "Banks et al., 2010"
+        },
+        "kitamura": {
+          "dice": "With 12\u00a0hours in bed, people who slept about 1\u00a0hour less than they needed took about 4\u00a0days to recover.",
+          "quien": "Kitamura et al., 2016"
+        }
+      }
+    },
     "vitales": "Overnight, from the watch",
     "vital": {
       "frecuencia": "Heart rate",
@@ -2111,8 +2143,6 @@
       "deMenos": "Short",
       "deMas": "Extra",
       "necesitas": "You need {t}",
-      "menos": "{t} short",
-      "mas": "{t} extra",
       "justo": "just what you need",
       "sinDatos": "no data: doesn’t add or subtract",
       "noCuenta": "low confidence: doesn’t count",

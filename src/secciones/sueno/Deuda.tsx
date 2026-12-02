@@ -11,7 +11,8 @@ import Animated, { useAnimatedStyle, useReducedMotion, withTiming } from 'react-
 import { elAlmacen } from '@/almacen';
 import { sumarDias, type ClaveDia } from '@/dominio/fechas';
 import { cercaDeLaCama } from '@/dominio/loQueFalta';
-import { cuentaParaLaDeuda, deudaDeSueno, faltaDeLaNoche, juicioDeLaDeuda, MINIMOS, necesidadesPara, necesidadPropuesta, nochesDeLaDeuda, redondearDeuda, TOPES_DE_UNA_NOCHE, type Noche } from '@/dominio/sueno';
+import { cuentaParaLaDeuda, deudaDeSueno, ESTUDIOS_DE_LA_DEUDA, faltaDeLaNoche, juicioDeLaDeuda, MINIMOS, necesidadesPara, necesidadPropuesta, nochesDeLaDeuda, redondearDeuda, TOPES_DE_UNA_NOCHE, type Noche } from '@/dominio/sueno';
+import { abrirEnMoss } from '@/lib/sitio';
 import { plural, t } from '@/textos';
 import { colores, letras } from '@/tema';
 import { Icono } from '../comida/comunes';
@@ -48,8 +49,9 @@ function Barras({ lista, necesidad, fin, primera, animar }: { lista: (Noche | nu
     const total = Math.round(n.dormido + n.siestas);
     if (!cuenta(n)) return `${dia} · ${duracion(total)} · ${t('sueno.graficos.noCuenta')}`;
     const d = total - necesidad;
-    const cola = Math.abs(d) < 5 ? t('sueno.graficos.justo') : t(d < 0 ? 'sueno.graficos.menos' : 'sueno.graficos.mas', { t: duracion(Math.abs(d)) });
-    return `${dia} · ${duracion(total)} · ${cola}`;
+    // Dice que es esa noche, para que no se confunda con la deuda.
+    const lectura = Math.abs(d) < 5 ? 'justo' : d < 0 ? 'menos' : 'mas';
+    return t(`sueno.deuda.lectura.${lectura}`, { dia, dormido: duracion(total), t: duracion(Math.abs(d)) });
   };
   const claveDe = (i: number) => sumarDias(fin, i - DIAS + 1);
   return (
@@ -197,6 +199,33 @@ function LaNecesidad({ duermes, necesidad, edad, propuesta }: { duermes: number 
   );
 }
 
+/** «Cómo se calcula» de la deuda (galería 70, aprobada el 2/12/2026): qué suma y qué resta, un ejemplo, los estudios con su enlace y qué tan precisa es. */
+function ExplicaLaDeuda({ conTelefono }: { conTelefono: boolean }) {
+  return (
+    <View style={st.explica}>
+      <Text style={st.como}>{t('sueno.deudaComo.que')}</Text>
+      <Text style={[st.como, st.ejemplo]}>{t('sueno.deudaComo.ejemplo')}</Text>
+      <Text style={st.como}>{t('sueno.deudaComo.pesan')}</Text>
+      <Text style={st.como}>{t('sueno.deudaComo.detalles')}</Text>
+      <Text style={st.explicaTitulo} accessibilityRole="header">{t('sueno.deudaComo.base')}</Text>
+      <View>
+        {ESTUDIOS_DE_LA_DEUDA.map(({ clave, url }, i) => (
+          <Pressable key={clave} onPress={() => abrirEnMoss(url)} style={({ pressed }) => [st.estudio, i > 0 && st.estudioConLinea, pressed && st.apretado]} accessibilityRole="link">
+            <Text style={st.estudioDice}>{t(`sueno.deudaComo.estudios.${clave}.dice`)}</Text>
+            <View style={st.estudioQuien}>
+              <Text style={st.estudioQuienTexto}>{t(`sueno.deudaComo.estudios.${clave}.quien`)}</Text>
+              <Icono nombre="arrow.up.right" tam={10} peso="semibold" />
+            </View>
+          </Pressable>
+        ))}
+      </View>
+      <Text style={st.explicaTitulo} accessibilityRole="header">{t('sueno.deudaComo.precisa')}</Text>
+      <Text style={st.como}>{t('sueno.deudaComo.precisaTexto')}</Text>
+      {conTelefono && <Text style={st.como}>{t('sueno.deuda.comoConTelefono')}</Text>}
+    </View>
+  );
+}
+
 export function LaDeuda({ noches, hoy, clave, necesidad, edad, conNoches, muestra, acostarse, reflujo, animar }: {
   /** Las noches de verdad (sin las de ejemplo). */
   noches: Noche[];
@@ -234,12 +263,15 @@ export function LaDeuda({ noches, hoy, clave, necesidad, edad, conNoches, muestr
     <CartaDeSueno titulo={t('sueno.deuda.titulo')} derecha={conNoches ? undefined : <ChipDeEjemplo />}>
       <View style={!conNoches && st.muestra}>
         {d && juicio ? (
-          <View style={st.cifraFila} accessible accessibilityLabel={juicio === 'sinDeuda' ? t('sueno.deuda.juicio.sinDeuda') : `${enHoras(redondeada)}, ${t(`sueno.deuda.juicio.${juicio}`)}`}>
-            {/* «Sin deuda», con su tilde verde, como en la galería. */}
-            {juicio === 'sinDeuda' && <View style={st.tilde}><Icono nombre="checkmark" tam={13} color="#0b2a26" peso="bold" /></View>}
-            <Text style={st.cifra}>{juicio === 'sinDeuda' ? t('sueno.deuda.juicio.sinDeuda') : enHoras(redondeada)}</Text>
-            {juicio !== 'sinDeuda' && <Text style={[st.pastilla, st[`pastilla_${juicio}`]]}>{t(`sueno.deuda.juicio.${juicio}`)}</Text>}
-          </View>
+          <>
+            <View style={st.cifraFila} accessible accessibilityLabel={juicio === 'sinDeuda' ? t('sueno.deuda.juicio.sinDeuda') : `${enHoras(redondeada)}, ${t(`sueno.deuda.juicio.${juicio}`)}`}>
+              {/* «Sin deuda», con su tilde verde, como en la galería. */}
+              {juicio === 'sinDeuda' && <View style={st.tilde}><Icono nombre="checkmark" tam={13} color="#0b2a26" peso="bold" /></View>}
+              <Text style={st.cifra}>{juicio === 'sinDeuda' ? t('sueno.deuda.juicio.sinDeuda') : enHoras(redondeada)}</Text>
+              {juicio !== 'sinDeuda' && <Text style={[st.pastilla, st[`pastilla_${juicio}`]]}>{t(`sueno.deuda.juicio.${juicio}`)}</Text>}
+            </View>
+            {conNoches && clave === hoy && <Text style={st.bajo}>{t('sueno.deuda.bajo')}</Text>}
+          </>
         ) : (
           <>
             {/* Con pocas noches: cuántas faltan, en vez de un número que todavía no se puede saber. */}
@@ -275,7 +307,7 @@ export function LaDeuda({ noches, hoy, clave, necesidad, edad, conNoches, muestr
               <Nota>{`${t('sueno.deudaNoches', { n: d.noches, de: d.de })}.`}</Nota>
               {estaNoche !== null && <EstaNoche acostarse={estaNoche} reflujo={reflujo} />}
               <ComoSeCalcula abierto={como} alTocar={() => setComo((x) => !x)}>
-                <Text style={st.como}>{conTelefono ? `${t('sueno.deudaTexto')} ${t('sueno.deuda.comoConTelefono')}` : t('sueno.deudaTexto')}</Text>
+                <ExplicaLaDeuda conTelefono={conTelefono} />
               </ComoSeCalcula>
             </>
           )}
@@ -297,6 +329,7 @@ const st = StyleSheet.create({
   muestra: { opacity: 0.84 },
   cifraFila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   cifra: { flexShrink: 1, flexGrow: 1, fontFamily: letras.numero, fontSize: 34, letterSpacing: -0.5, color: colores.cifra, fontVariant: ['tabular-nums'] },
+  bajo: { marginTop: -2, fontFamily: letras.texto, fontSize: 13, lineHeight: 17, color: SN.tenue },
   tilde: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: SN.verdeClaro },
   pastilla: { overflow: 'hidden', paddingHorizontal: 12, paddingVertical: 6.5, borderRadius: 999, fontFamily: letras.textoMedio, fontSize: 12.5, lineHeight: 14, letterSpacing: 0.3 },
   pastilla_baja: { color: '#b9d6fb', backgroundColor: 'rgba(120, 170, 240, 0.18)' },
@@ -360,4 +393,12 @@ const st = StyleSheet.create({
   estaTitulo: { fontFamily: letras.textoMedio, fontSize: 15, lineHeight: 19, color: colores.pergamino },
   estaTexto: { fontFamily: letras.textoLiviano, fontSize: 13, lineHeight: 19, color: 'rgba(239, 230, 207, 0.78)' },
   como: { fontFamily: letras.textoLiviano, fontSize: 13.5, lineHeight: 20, color: SN.texto },
+  explica: { gap: 10 },
+  ejemplo: { overflow: 'hidden', paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, backgroundColor: 'rgba(150, 178, 240, 0.07)', color: colores.pergamino },
+  explicaTitulo: { marginTop: 6, fontFamily: letras.texto, fontSize: 11, letterSpacing: 1.5, textTransform: 'uppercase', color: SN.tenue },
+  estudio: { gap: 3, minHeight: 44, paddingVertical: 8 },
+  estudioConLinea: { borderTopWidth: 1, borderColor: 'rgba(150, 178, 240, 0.09)' },
+  estudioDice: { fontFamily: letras.texto, fontSize: 13.5, lineHeight: 19, color: colores.pergamino },
+  estudioQuien: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  estudioQuienTexto: { fontFamily: letras.texto, fontSize: 12.5, lineHeight: 16, color: colores.oroClaro },
 });

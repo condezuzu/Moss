@@ -295,6 +295,11 @@ describe('las dos semanas', () => {
     expect(deudaDeSueno([null, null, null, ...semanas(4, [], 420)], 480)).toBeNull();
   });
 
+  it('el ejemplo de «Cómo se calcula»: necesitando 8 h, empezar a dormir 7 da 1 h, 2 h, 4 h 30 a la semana y 6 h 30 a las dos semanas', () => {
+    const tras = (k: number) => redondearDeuda(deudaDeSueno(durmiendo(Array.from({ length: 14 }, (_, i) => (i >= 14 - k ? 420 : 480))), 480)!.minutos);
+    expect([tras(1), tras(2), tras(7), tras(14)]).toEqual([60, 120, 270, 390]);
+  });
+
   it('una noche mala pesa menos cada día: 4 h anoche suman 4 h; hace una semana, 1 h 28; hace 13 noches, 37 min', () => {
     const con = (hace: number) => deudaDeSueno(durmiendo(Array.from({ length: 14 }, (_, i) => (i === 13 - hace ? 240 : 480))), 480)!.minutos;
     // Lo que falta en una noche suma entero (sin tope desde el 28/11): de 4 h a 8 faltan 4.

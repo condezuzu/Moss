@@ -525,17 +525,24 @@ export type Deuda = {
   de: number;
 };
 /**
- * Lo que una noche puede pagar, en minutos (spec/estudio/deuda-y-melatonina.md, 1.5): lo que sobra paga hasta una hora,
- * porque con cama de sobra casi no se duerme más que eso por encima de lo que se necesita (Harrison y Horne 1996;
- * Klerman y Dijk 2008). Lo que falta suma entero: el tope de 3 horas (2 si la estimó el teléfono) se sacó el
- * 28/11/2026, cuando pediste que cuente todo.
+ * Lo que una noche puede pagar, en minutos (spec/estudio/deuda-y-melatonina.md, 1.5 y «Relectura del 2/12/2026»): lo que
+ * sobra paga hasta una hora. Es una regla prudente de Moss, no un dato medido (así lo dice «Cómo se calcula»): lo medido
+ * es que recuperarse lleva varias noches (Banks 2010; Kitamura 2016). Lo que falta suma entero: el tope de 3 horas (2 si
+ * la estimó el teléfono) se sacó el 28/11/2026, cuando pediste que cuente todo.
  */
 export const TOPES_DE_UNA_NOCHE = { sobra: 60 } as const;
 /**
  * En cuántas noches una noche pierde casi dos tercios de su peso: 7, la constante con que sube y baja la deuda
- * en el modelo validado que la publica (7,0 ± 1,7 días, Ramakrishnan 2016).
+ * en el modelo validado que la publica (7,00 días, con error estándar 1,67; Ramakrishnan 2016, Sleep 39(1):249–262).
  */
 const NOCHES_DEL_PESO = 7;
+/** Los estudios de «Cómo se calcula» de la deuda (releídos el 2/12/2026): la clave de sus textos (sueno.deudaComo.estudios) y su enlace. */
+export const ESTUDIOS_DE_LA_DEUDA = [
+  { clave: 'vanDongen', url: 'https://doi.org/10.1093/sleep/26.2.117' },
+  { clave: 'ramakrishnan', url: 'https://doi.org/10.5665/sleep.5358' },
+  { clave: 'banks', url: 'https://doi.org/10.1093/sleep/33.8.1013' },
+  { clave: 'kitamura', url: 'https://doi.org/10.1038/srep35812' },
+] as const;
 /** Cuánto pesa la noche `i` de `n`, de la más vieja a anoche: anoche 1, y cada noche de antes, e^(−1/7) de la siguiente. */
 const pesoDeLaNoche = (i: number, n: number) => Math.exp(-(n - 1 - i) / NOCHES_DEL_PESO);
 

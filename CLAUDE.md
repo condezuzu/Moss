@@ -201,7 +201,7 @@ Desde el 27/11, cada propuesta nueva va en su archivo, `galeria/src/propuestas/N
 `Galeria.propuesta`, al final de `galeria.js`: título, una frase, sus vistas y «Más estados» plegado), y su escenario
 en `herramientas/escenarios/nombre.mjs`, que se corre por su nombre como los de arriba:
 `ascent-portada`, `ascent-cuerpo`, `ascent-en-progreso`, `por-que-no-mejoro`, `base-con-dibujos`, `por-que-en-ascent`,
-`avisos-y-plan`, `despertares`, `madrugar`, `cuerpo-y-fuerza`, `codigo-en-el-pago`, `al-abrir`, `decir-mejor`, `pago-sin-precios` y `deuda-explicada`. Para armar y capturar en
+`avisos-y-plan`, `despertares`, `madrugar`, `cuerpo-y-fuerza`, `codigo-en-el-pago`, `al-abrir`, `decir-mejor` y `pago-sin-precios`. Para armar y capturar en
 paralelo sin pisarse, `GALERIA_SALIDA=<carpeta>` en `construir.mjs` y `servir.mjs`, `PORT=<puerto>` en `servir.mjs` y
 `GALERIA_URL` en `capturar-galeria.mjs`.
 

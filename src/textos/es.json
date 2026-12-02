@@ -2010,6 +2010,12 @@
       "usar": "Usar {usar}",
       "conTelefono": "Estimada con tu teléfono. Con un reloj o un anillo es más precisa.",
       "comoConTelefono": "Sin reloj, Moss cuenta como sueño todo el rato que tu teléfono estuvo quieto, menos tu margen para dormirte, que se cambia en Afinar, más abajo.",
+      "bajo": "En tus últimas 2 semanas",
+      "lectura": {
+        "justo": "{dia}: dormiste {dormido}, justo lo que necesitas",
+        "menos": "{dia}: dormiste {dormido}, {t} menos de lo que necesitas",
+        "mas": "{dia}: dormiste {dormido}, {t} más de lo que necesitas"
+      },
       "porNoche": {
         "titulo": "Noche por noche",
         "noche": "Noche",
@@ -2030,7 +2036,33 @@
     "sinDeuda": "Sin deuda",
     "deudaDe": "menos de lo que necesitas ({necesidad} por noche)",
     "deudaNoches": "Con {n} de las últimas {de} noches",
-    "deudaTexto": "Lo que te faltó para lo que necesitas cada noche de las últimas dos semanas. Las noches recientes pesan más: anoche cuenta entera y la de hace dos semanas, muy poco. Dormir de más descuenta, hasta una hora por noche. Las siestas cuentan. Las noches sin datos no la bajan. Menos de 5 horas es baja; de 5 a 10, media; desde 10, alta. Es aproximada: media hora más o menos en lo que necesitas la cambia en unas 3 horas.",
+    "deudaComo": {
+      "que": "Es lo que te faltó dormir en tus últimas 14 noches, comparado con lo que necesitas. Cada noche corta suma lo que le faltó, y cada noche larga resta lo que le sobró, hasta 1 hora.",
+      "ejemplo": "Por ejemplo, si necesitas 8\u00a0h y empiezas a dormir 7 todas las noches, la deuda es de 1\u00a0h después de la primera noche, 2\u00a0h después de la segunda, 4\u00a0h\u00a030 a la semana y 6\u00a0h\u00a030 a las dos semanas. No llega a 14\u00a0h porque las noches de antes ya pesan menos.",
+      "pesan": "Las noches recientes pesan más: anoche cuenta entera, la de hace una semana, algo más de un tercio, y la de hace dos semanas, cerca de un sexto. Así una mala noche se va apagando poco a poco y no desaparece de golpe a los 14 días.",
+      "detalles": "Las siestas cuentan, y las noches sin datos no la bajan. Menos de 5 h es baja; de 5 a 10, media; desde 10, alta.",
+      "base": "En qué se basa",
+      "precisa": "Qué tan precisa es",
+      "precisaTexto": "Es una estimación, y por eso se muestra redondeada a la media hora. Depende sobre todo de cuánto necesitas dormir: media hora más o menos la cambia en unas 3 horas. Y dos partes son reglas de Moss, no números medidos: el tope de 1 hora por noche larga y los tramos de baja, media y alta. Sirve para ver hacia dónde vas, no como un número exacto.",
+      "estudios": {
+        "vanDongen": {
+          "dice": "Dormir menos de lo que necesitas se acumula noche a noche, aunque casi no lo notes.",
+          "quien": "Van Dongen y otros, 2003"
+        },
+        "ramakrishnan": {
+          "dice": "Lo que dormiste de menos pesa cada vez menos con los días: a la semana, algo más de un tercio. De ahí sale cuánto pesa cada noche.",
+          "quien": "Ramakrishnan y otros, 2016"
+        },
+        "banks": {
+          "dice": "Una noche larga ayuda, pero no alcanza para recuperar varios días de dormir poco.",
+          "quien": "Banks y otros, 2010"
+        },
+        "kitamura": {
+          "dice": "Con 12\u00a0horas en la cama, a quienes dormían cerca de 1\u00a0hora menos de lo que necesitaban les llevó unos 4\u00a0días recuperarse.",
+          "quien": "Kitamura y otros, 2016"
+        }
+      }
+    },
     "vitales": "De noche, según el reloj",
     "vital": {
       "frecuencia": "Frecuencia cardíaca",
@@ -2111,8 +2143,6 @@
       "deMenos": "De menos",
       "deMas": "De más",
       "necesitas": "Necesitas {t}",
-      "menos": "{t} menos",
-      "mas": "{t} más",
       "justo": "justo lo que necesitas",
       "sinDatos": "sin datos: no suma ni resta",
       "noCuenta": "poco segura: no cuenta",

@@ -45,7 +45,8 @@ cual con cuatro semanas de mentira.
 3. **La deuda de sueño** de las dos semanas, arriba de todo y compacta. Desde el
    17/11/2026 (lo pediste así, cuando Moss te daba 16 h 30 y Rise 4 h):
    - «Deuda de sueño» y el número de una («4 h», «6 h 30»; «Sin deuda» en 0), con
-     la palabra a la derecha en una pastilla: Baja, Media o Alta;
+     la palabra a la derecha en una pastilla: Baja, Media o Alta, y debajo «En tus
+     últimas 2 semanas» (2/12/2026: el número no es de una noche);
    - debajo, «Duermes unas 7 h 10 · Necesitas 8 h». «Necesitas 8 h» se toca y se
      cambia ahí mismo (el mismo ajuste de «Necesito dormir»), y si tu historial da
      otra, una línea chica la propone: «Tus noches largas rondan 7 h 30. Usar 7 h 30»;
@@ -57,6 +58,17 @@ cual con cuatro semanas de mentira.
      frase que juzgaba («hace días que duermes bastante menos…»): el número es una
      estimación. Tampoco «Acuéstate a las…»: la hora de acostarte va debajo, en tu
      periodo de melatonina.
+   - **«La deuda, explicada»** (galería 70, aprobada y en la app el 2/12/2026): en
+     el gráfico, la noche elegida dice que es esa noche («Mié 2: dormiste 7 h 40 min,
+     20 min menos de lo que necesitas»), para que no parezca la deuda. «Cómo se
+     calcula» dice qué suma y qué resta, con un ejemplo (8 h de necesidad y 7
+     dormidas: 1 h, 2 h, 4 h 30 a la semana y 6 h 30 a las dos, como los muestra la
+     tarjeta, a la media hora; no 14, porque las de antes pesan menos; con su test), por qué pesan más las recientes, cuatro estudios con su
+     enlace (`ESTUDIOS_DE_LA_DEUDA`: Van Dongen 2003, Ramakrishnan 2016, Banks 2010 y
+     Kitamura 2016, releídos ese día) y qué tan precisa es, diciendo que el tope de
+     1 hora por noche larga y los tramos son reglas de Moss, no datos medidos
+     ([`estudio/deuda-y-melatonina.md`](estudio/deuda-y-melatonina.md), «Relectura
+     del 2/12/2026»).
 
    Debajo, con la noche de hoy, **tu periodo de melatonina** y, con su aviso
    activado, la fila de **«Lo que tienes en la cabeza»** (ver «Tu periodo de

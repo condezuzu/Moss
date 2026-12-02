@@ -29,9 +29,13 @@ export function urlDe(pagina: keyof typeof PAGINAS | 'contacto'): string {
   return SITIO + PAGINAS[pagina === 'contacto' ? 'privacidad' : pagina][idioma()];
 }
 
-/** La página dentro de Moss, en una hoja con el cielo de fondo (lo pediste el 29/10/2026: no en Safari). Si no se puede, en el navegador. */
+/** La página del sitio dentro de Moss (abrirEnMoss). */
 export function abrirPagina(pagina: keyof typeof PAGINAS | 'contacto'): void {
-  const url = urlDe(pagina);
+  abrirEnMoss(urlDe(pagina));
+}
+
+/** Una página web dentro de Moss, en una hoja con el cielo de fondo (lo pediste el 29/10/2026: no en Safari). Si no se puede, en el navegador. */
+export function abrirEnMoss(url: string): void {
   WebBrowser.openBrowserAsync(url, {
     presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET,
     toolbarColor: colores.noche0,
