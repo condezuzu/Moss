@@ -7,8 +7,8 @@ Galería (versión 71): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
 
 ## La deuda, explicada (2/12/2026, galería 70)
 
-**Aprobada y en la app** (la galería 71 ya muestra Sueño así). Falta publicarla por aire: sale con tu sí. La cuenta no
-cambia: cambia cómo se explica en Sueño. «Cómo se calcula» trae un ejemplo (por qué 7 noches de 1 hora no dan 7 horas), por qué pesan más las
+**Aprobada, en la app y en production desde el 2/12** (con tu sí; grupo b154eb50-…, desde `ota/cuerpo-y-fuerza`, sin
+los pasos 3 y 4 del sueño). La galería 71 ya muestra Sueño así. La cuenta no cambia: cambia cómo se explica en Sueño. «Cómo se calcula» trae un ejemplo (por qué 7 noches de 1 hora no dan 7 horas), por qué pesan más las
 noches recientes, cuatro estudios con su enlace (releídos el 2/12) y qué tan precisa es, diciendo que el tope de 1 hora por
 noche larga y los tramos son reglas de Moss y no datos medidos. Debajo del número dice «En tus últimas 2 semanas», y la
 noche elegida en el gráfico dice que es esa noche ([spec/sueno.md](sueno.md), «La deuda, explicada»).
