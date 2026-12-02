@@ -2,6 +2,25 @@
 
 *26 de octubre de 2026. Cada dato lleva su fuente entre corchetes ([n]); la lista del final (§6) da el enlace y la fecha de cada una, y marca **(2025)** o **(2026)** lo que es de esos años. «Sin verificar» quiere decir que no lo pude confirmar en una fuente primaria. [M1]–[M4] son archivos de Moss.*
 
+**Da tiempo para pensar (1/12/2026, lo pediste el 30/11):** anotando el día entero a la noche, dejaba de escuchar en cualquier
+pausa. La causa: desde iOS 18, con `continuous: false`, iOS cierra en cada pausa. Ahora escucha con `continuous: true` y lo
+corta Moss (`dictado.ts`, con tests; **sin probar en un iPhone**):
+- **Los tiempos:** 3 s después de la última palabra nueva, 8 s antes de la primera y 3 minutos como tope (con la tele de fondo
+  siempre hay palabras nuevas). Los puntos y las mayúsculas que pone iOS no cuentan como palabras.
+- **Los tramos:** desde iOS 18, cada pausa cierra uno y el siguiente llega solo. Se juntan sin repetirlos. Si la pausa cortó la
+  frase («doscientos gramos de… pollo», «comí dos… huevos», «dos huevos… no, tres»), se saca el punto de iOS; si iOS no puso
+  nada entre dos alimentos, va una coma.
+- **Si iOS vuelve a empezar el texto sin cerrar lo de antes,** se cierra acá (`esOtroTramo`). Hay reportes con el
+  reconocimiento en el teléfono, en iOS 17 (foros de Apple, [731761](https://developer.apple.com/forums/thread/731761) y
+  [765609](https://developer.apple.com/forums/thread/765609); los leyó el agente que revisó), y lo dicho antes de la pausa se perdía. No se confunde con una
+  corrección («dos» por «2»): repetiría la comida.
+- **El micrófono nunca queda prendido con la hoja cerrada:** si se cierra mientras arranca, el corte se repite 1,5 s después.
+- **Lo escrito a mano manda:** tocar el texto la para, y lo que iOS mande después no lo pisa. Se puede escribir hasta 2.000
+  caracteres.
+
+**Para mirar en el iPhone:** qué llega en cada pausa, si sigue más de un minuto (si tu idioma no tiene modelo en el teléfono, lo
+reconoce Apple y corta al minuto) y qué pasa con una llamada.
+
 **Lo que ya está (26/10):** «Lo de siempre» (`deSiempre`, en la hoja de registro, 2 toques) y decir o escribir la comida entera con el micrófono propio (`expo-speech-recognition`, en el teléfono cuando el idioma lo permite), `frase.ts` y `entender.ts`, con las preguntas de §5.4. Cómo quedó, en [`nutricion.md`](nutricion.md), «Decir la comida de una vez». Falta medir la voz con frases de acá (§5.6) y lo de §4 desde el 3.
 
 ---

@@ -70,10 +70,24 @@ diapositivas. Quedó algo que el dueño iba a decir y se olvidó: no se adivina.
 6. **Los avisos de comida** según el despertar, con el error H.
 7. **Los bugs,** al final: los 20 del recorrido (spec/bugs.md) y los que aparezcan.
 
-## Parte 1: el plan para programarla (30/11/2026, esperando el sí)
+## Parte 1: Cuerpo y Fuerza (programada el 1/12/2026)
 
-La maqueta (galería 69) está aprobada. Nada está programado. «Tus ejercicios» se queda en Fuerza: lo propuse así y el dueño
-aprobó la maqueta sin cambiarlo.
+La maqueta (galería 69) y el plan están aprobados. Cómo quedó en la app: [`../progreso.md`](../progreso.md), «Cuerpo y
+Fuerza». **Lo que cambió al programarla:**
+- **La sección de Ascent se queda** (lo decidió el dueño el 1/12) y se abre desde Fuerza: la de Ascent no sabe si la persona
+  marcó un trastorno de la alimentación ([`../ascent.md`](../ascent.md), «Ascent en Progreso»).
+- **El objetivo necesita 7 semanas, no 6:** la fuerza pide 6 semanas de la primera sesión a la última, y en 42 días no entran.
+- **La semana de hoy es una sola, de 7 días.** Antes la sesión de hoy quedaba sola, y una mala semana contaba dos veces:
+  después de una semana floja, «baja» salía por error hasta el 12,5 % de las veces el día de entrenar (simulado).
+- **«Se mantiene» y «baja» no contradicen a los ejercicios:** si todos suben con la regla de Ascent, «todavía no se sabe».
+- **El lastre no es toda la fuerza:** las dominadas, los fondos y las flexiones quedan fuera del conjunto y sin línea, con el
+  estado de Ascent sin afinar. Pasar de 10 a 5 kg con más repeticiones parecía perder la mitad de la fuerza.
+- **«Buen camino» y «más lento» miran también las últimas semanas,** que es lo que muestra Progreso: si las dos cuentas no
+  coinciden, no se dice nada. Antes podía decir «buen camino» mientras el plan decía «más rápido que el plan».
+- **La cintura:** hace falta una medida de las últimas 3 semanas, y el peso se compara entre la primera medida y la última.
+- **Antes de los 18** tampoco se juzga el peso.
+
+El plan, como se aprobó. «Tus ejercicios» se queda en Fuerza: estaba en la maqueta aprobada.
 
 **Los pasos:**
 1. **Las reglas**, en `src/dominio/ultimasSemanas.ts` (pura, con tests y con su simulación): la fuerza en conjunto, la frase
@@ -110,7 +124,16 @@ error que bajó el 11 y el 26 % de las veces; con **3 cm y las tres medidas en o
 en 8 semanas, en orden, y 3 cm. El costo: con un cambio real de 3 cm, lo dice el 52 o el 39 % de las veces. Si no llega,
 se muestra la línea sin conclusión.
 
-**Fuerza en conjunto.** Se junta la pendiente de cada ejercicio según su precisión, con el ruido acercado al de los estudios
+**Fuerza en conjunto, como quedó (1/12).** Un mal día o una mala semana bajan todos los ejercicios a la vez, así que el
+error se mide juntando cada semana y nunca es menor que el de los estudios. «Sube» pide p95. «Baja», p99 y un 5 % o más. «Se
+mantiene», que todo el rango del 80 % entre en ±5 %. Simulado en 12 semanas **sin cambio real**, con 1, 3 o 5 ejercicios, 1 o 2
+sesiones por semana y el ruido propio o compartido: «baja» sale por error del 0 al 2 % de las veces, y «sube», del 3 al 8 %
+(la primera regla, hasta el 28 %). Con la última semana un 10 o un 15 % más floja, «baja» dio 0 % en los tres casos
+probados. El costo, con 3 ejercicios una vez por semana y la mitad del ruido compartido: si bajó de verdad un 10 % en 12
+semanas, lo dice el 92 % de las veces; si bajó un 5 %, el 35 %. **Es una simulación:** cuánto se comparte el ruido es un
+supuesto, y no dice cuánto se equivoca con personas de verdad (`ultimasSemanas.simulacion.test.ts`).
+
+**Fuerza en conjunto, la primera versión (30/11).** Se junta la pendiente de cada ejercicio según su precisión, con el ruido acercado al de los estudios
 (3,3 %). «Se mantiene» solo si todo el rango del 80 % del cambio entra en ±5 % (convención). Simulado en 8 semanas, una
 vez por semana y **sin cambio real**: con un ejercicio, «todavía no se sabe» el 68 % de las veces; con tres, «se mantiene»
 el 74 % y, por error, «sube» el 11 % y «baja» el 11 %. **«Baja» va a pedir mucha más seguridad** (apuntar a cerca de 1 de

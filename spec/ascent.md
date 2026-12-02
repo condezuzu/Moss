@@ -511,6 +511,20 @@ Ascent (la recuperación) hacen la misma cuenta.
 
 ### Ascent en Progreso (para aprobar, lo pediste el 2/11/2026; revisada con la evidencia el 5/11/2026)
 
+**Desde el 1/12/2026, Progreso tiene dos partes: Cuerpo y Fuerza** (galería 69, la elegiste; [`progreso.md`](progreso.md),
+«Cuerpo y Fuerza»). Salieron la entrada de arriba a la derecha, el borde del planeta y bajar la sección arrastrando desde
+arriba de todo; lo de abajo que los describe es historia.
+- **La sección de Ascent se queda por ahora** (lo decidiste el 1/12). Se abre desde Fuerza, vinculada, con «Tus músculos,
+  tus metas y tu año»: baja con Progreso pegado abajo y se vuelve igual que antes.
+- **Por qué no se sacó:** la de Moss sabe si la persona marcó un trastorno de la alimentación; la de Ascent no
+  (`cuidadoConLaComida: false`, fijo en su código, visto el 30/11 en su commit 19f27c8). Para sacarla, primero Ascent
+  tendría que recibir ese dato de salud y usarlo, con la versión cuidadosa si le falta, y eso lo decides solo tú. Además,
+  quien instala Ascent no tiene su sección hasta que le llega la OTA.
+- **`Ascent.tsx` queda siempre montada:** tiene la hoja de vincular y `useResumenParaAscent()`, que le manda a Ascent el
+  sueño y las metas de comida.
+- **Llevan a Fuerza:** la fila de Sueño, la de Perfil y `moss://vincular`, que además abre la hoja de vincular (vinculada,
+  solo Fuerza).
+
 **Rehecha otra vez el 19/11/2026, igual en las dos apps** (lo pediste por voz en el chat de Ascent; directo a la app,
 sin galería): la especificación compartida es [`musculos-compartido.md`](musculos-compartido.md), y las cuentas,
 `src/dominio/puntajeMuscular.ts`, idéntico en Ascent. De donde llegas para arriba: tus músculos (el cuerpo con el
@@ -538,7 +552,7 @@ arma Ascent; la hora, de Perfil › Entrenamiento o de la última de ese día); 
 sigue los multiarticulares de la rutina; «Tu semana en Ascent» está, en «Tus músculos»; el
 estancamiento usa tu umbral, y la sección, la entrada y el borde de arriba de Progreso
 toman el color y el cuerpo de tu rango (desde el 2, dibujados en Skia como la galería:
-`CuerpoDelRangoSkia` y `TechoDelRangoSkia` en `DibujosSkia.tsx`). Hasta que llegan (la base
+`CuerpoDelRangoSkia` en `DibujosSkia.tsx`; el borde salió el 1/12). Hasta que llegan (la base
 sin la migración, o sin rutina activa) no se inventa: la sesión de hoy sale de Perfil ›
 Entrenamiento con la última de ese día de la semana, «Tu fuerza» mira los ejercicios de las
 últimas 4 semanas, «Tu semana en Ascent» no está, el umbral es el de fábrica (6) y va el
@@ -1143,8 +1157,8 @@ Necesita una build nativa nueva: va en una rama, como siempre que cambia
 11. **Esquemas y enlaces:**
     - `LSApplicationQueriesSchemes: ["moss"]` en `app.json`.
     - La ruta `ascent://vincular`.
-    - Del lado de Moss ya está `moss://vincular` (18/11/2026): abre Ascent arriba de Progreso con la hoja de
-      vincular (vinculada, solo la sección). El botón de Ascent para vincular desde Moss usa ese enlace, y
+    - Del lado de Moss ya está `moss://vincular` (18/11/2026): desde el 1/12 abre Progreso › Fuerza con la hoja de
+      vincular (vinculada, solo Fuerza). El botón de Ascent para vincular desde Moss usa ese enlace, y
       `https://apps.apple.com/app/id6828034537` si Moss no está.
 12. **Texto de borrar la cuenta:** que diga que borra la cuenta de Ascent y lo
     de Ascent, y que Moss, si la tiene, sigue intacta y deja de recibir sus

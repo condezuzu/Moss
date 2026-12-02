@@ -5,6 +5,35 @@ Lo que muestra la sección Progreso (cambio 9 de la
 están en `src/dominio/progreso.ts`, `src/dominio/cuerpo.ts` y
 `src/dominio/control.ts`, con sus tests. La galería las usa tal cual.
 
+## Cuerpo y Fuerza (1/12/2026, galería 69 aprobada)
+
+Progreso tiene dos partes, con un selector que queda fijo arriba. **Cuerpo** es todo lo de abajo más la cintura.
+**Fuerza** tiene de fondo el cuerpo de tu rango de Ascent. Con `CON_ASCENT` apagada no hay partes.
+
+- **Deslizar es un solo gesto**, el que ya cambiaba de sección (`Secciones.tsx`): `progreso/partes.ts` decide si mueve la
+  sección, la parte o la diapositiva. El orden es Comida · Cuerpo · Fuerza (o sus tres diapositivas) · Sueño, en los dos
+  sentidos, y con las metas abiertas cambia de sección. Al llegar deslizando se ve la parte de ese lado (desde Comida,
+  Cuerpo; desde Sueño, Fuerza); tocando la pestaña, la que estaba. Volver sin levantar el dedo no saltea ninguna. **Se
+  decide con el primer movimiento, no al activarse:** ahí RNGH vuelve la traslación a 0, también en iOS, y la velocidad
+  puede no estar.
+- **Fuerza, vinculada** (`vistaDeFuerza.ts`, con tests):
+  - **Hoy:** la misma recomendación que da Comida, sin sumar ninguna. «Ya entrenaste», solo con la sesión de hoy en Ascent.
+  - **Tus últimas semanas:** una línea para el peso, otra para la fuerza y otra para el sueño, con una frase. Las cuentas
+    y sus mínimos están en `src/dominio/ultimasSemanas.ts` y en
+    [`estudio/lista-del-vinculo.md`](estudio/lista-del-vinculo.md), «Parte 1».
+  - **Tus ejercicios:** hasta tres, con su estado, que nunca contradice al de Ascent. Los que se hacen con lastre, sin línea
+    y fuera del conjunto: los kilos no son todo lo que se levanta.
+  - **Las cuentas se rehacen solo a la vista,** con las pesadas de los últimos 180 días.
+  - Al final, la sección de Ascent y la app. Donde falta un dato va un consejo.
+- **Fuerza, sin vincular:** tres diapositivas con ejemplos y, siempre a la vista, el botón para vincular.
+- **La cintura** (`vistaDeLaCintura`): 3 medidas en 8 semanas, en orden, la última de hace 3 semanas o menos, y 3 cm. Si no
+  llega, la línea sin conclusión. El peso se compara entre la primera medida y la última, y la línea respeta las fechas.
+- **Lo que se calla:** con un trastorno de la alimentación, el embarazo o la lactancia no se ven ni el peso ni la cintura, y
+  no se recomienda pesarse. Si hay cuidados marcados y ninguna pesada (no se pueden calcular sus reglas), no va ningún
+  consejo. Con «sin déficit», las metas de un profesional o menos de 18 años, el peso no se juzga ni se relaciona con la
+  fuerza. En Fuerza, el peso de la persona de ejemplo no se muestra nunca. Recién vinculada, hasta que llegan los datos de
+  Ascent, no hay consejos.
+
 ## Más simple, con el plan arriba (2/11/2026, para aprobar en la galería)
 
 Lo pediste: «hay mucho gráfico, mucho visual, muchas palabras; una persona normal no
@@ -12,8 +41,7 @@ quiere ver todo esto», con el plan al principio, el control más arriba y más 
 grasa corporal en el medio invitando a medirla. La app sigue como abajo hasta que lo
 apruebes. De arriba abajo:
 
-1. **Arriba a la derecha, Ascent:** la sección queda arriba de Progreso y se sube como a
-   tu universo ([`ascent.md`](ascent.md), «Ascent arriba de Progreso»).
+1. **Arriba a la derecha, Ascent** (hasta el 1/12/2026: ahora es la parte Fuerza; con `CON_ASCENT` apagada, «Pronto»).
 2. **El próximo control, en una línea:** «Control el lunes · en 5 días», lo que tiene
    («2 de 4 días con comida · pesada ✓») y su estado. Tocándolo se abre qué pasa ese día y
    el día de la semana. **En Inicio**, debajo de la luna, desde dos días antes.
