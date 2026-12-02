@@ -10,6 +10,7 @@ import { Easing, useDerivedValue, useReducedMotion, useSharedValue, withTiming, 
 
 import { useCalidad } from '@/cielo/dia';
 import { colores } from '@/tema';
+import { COLOR_DE_MACRO, RGB_DE_MACRO } from '../comida/comunes';
 import { altoDelArco } from './medidas';
 
 const LLENO = '#ece4cf';
@@ -193,7 +194,8 @@ export function ArcoSkia({ ancho, grueso, fraccion, estrella = true, ms = 1100 }
 export type FraccionesDeMacros = { proteina: number; carbohidratos: number; grasas: number };
 export type PropsDeMacros = { tam: number; grueso: number; fracciones: FraccionesDeMacros; ms?: number };
 
-const COLOR_DEL_ANILLO = { proteina: [colores.oroClaro, 'rgba(246, 227, 166, 0.13)'], carbohidratos: [colores.salvia, 'rgba(166, 191, 148, 0.13)'], grasas: [colores.grasas, 'rgba(169, 196, 245, 0.13)'] } as const;
+const anillo = (m: keyof FraccionesDeMacros) => [COLOR_DE_MACRO[m], `rgba(${RGB_DE_MACRO[m]}, 0.16)`] as const;
+const COLOR_DEL_ANILLO = { proteina: anillo('proteina'), carbohidratos: anillo('carbohidratos'), grasas: anillo('grasas') };
 
 function UnAnillo({ r, grueso, fraccion, macro, ms }: { r: number; grueso: number; fraccion: number; macro: keyof FraccionesDeMacros; ms: number }) {
   const ahora = useHacia(fraccion, ms);

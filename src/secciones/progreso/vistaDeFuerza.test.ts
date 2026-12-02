@@ -109,7 +109,7 @@ describe('tus últimas semanas', () => {
   it('bajando con la fuerza que se mantiene: buen camino, y las tres líneas del mismo largo', () => {
     const { semanas, falta } = vista();
     expect(semanas).toMatchObject({ fuerza: 'seMantiene', peso: { estado: 'baja' }, cierre: 'buenCamino', coincide: null });
-    expect(semanas!.carriles.map((c) => c.clave)).toEqual(['peso', 'fuerza', 'sueno']);
+    expect(semanas!.carriles.map((c) => c.clave)).toEqual(['peso', 'kilos', 'sueno']);
     expect(new Set(semanas!.carriles.map((c) => c.serie.length)).size).toBe(1);
     expect(falta).toBeNull();
   });
@@ -134,7 +134,7 @@ describe('tus últimas semanas', () => {
     for (const o of [{ sinDeficit: true }, { nacimiento: 2010 }]) {
       // Ni en la frase: «Bajaste 2,9 kg y tu fuerza subió» también los une. La línea del peso sigue, sola.
       expect(vista(o).semanas).toMatchObject({ fuerza: 'seMantiene', cierre: null, peso: { estado: 'noSeSabe', kg: null } });
-      expect(carriles(o)).toEqual(['peso', 'fuerza', 'sueno']);
+      expect(carriles(o)).toEqual(['peso', 'kilos', 'sueno']);
       expect(vista({ ...o, fuerza: -16, peso: -5, sueno: -60 }).semanas!.coincide).toEqual({ kg: null, minutos: expect.any(Number) });
     }
   });
@@ -156,7 +156,8 @@ describe('tus últimas semanas', () => {
 
 describe('lo que falta', () => {
   it('sin repeticiones anotadas no hay fuerza ni ejercicios, y se aconseja anotarlas', () => {
-    expect(carriles({ reps: null })).toEqual(['peso', 'sueno']);
+    // Sin repeticiones no se estima la fuerza, pero los kilos de Ascent llegan igual.
+    expect(carriles({ reps: null })).toEqual(['peso', 'kilos', 'sueno']);
     expect(vista({ reps: null })).toMatchObject({ semanas: { fuerza: 'noSeSabe' }, falta: 'fuerza', ejercicios: null });
   });
 
@@ -173,7 +174,7 @@ describe('lo que falta', () => {
   });
 
   it('sin pesadas, el peso del ejemplo nunca se muestra: se aconseja pesarse', () => {
-    expect(carriles({ peso: null })).toEqual(['fuerza', 'sueno']);
+    expect(carriles({ peso: null })).toEqual(['kilos', 'sueno']);
     expect(vista({ peso: null })).toMatchObject({ semanas: { peso: { estado: 'noSeSabe', kg: null }, cierre: null }, falta: 'peso' });
   });
 
@@ -186,7 +187,7 @@ describe('lo que falta', () => {
 
 describe('los cuidados', () => {
   it('con un trastorno de la alimentación no se ve el peso, no se juzga y no se recomienda pesarse', () => {
-    expect(carriles({ cuidados: ['tca'] })).toEqual(['fuerza', 'sueno']);
+    expect(carriles({ cuidados: ['tca'] })).toEqual(['kilos', 'sueno']);
     const v = vista({ cuidados: ['tca'], fuerza: -16, peso: -5 });
     expect(v.semanas).toMatchObject({ fuerza: 'baja', peso: { estado: 'noSeSabe', kg: null }, cierre: null, coincide: { kg: null } });
     expect(v.falta).toBeNull();
@@ -198,13 +199,13 @@ describe('los cuidados', () => {
 
   it('en el embarazo y la lactancia tampoco se ve el peso', () => {
     for (const cual of ['embarazo', 'lactancia']) {
-      expect(carriles({ sexo: 'f', cuidados: [cual] })).toEqual(['fuerza', 'sueno']);
+      expect(carriles({ sexo: 'f', cuidados: [cual] })).toEqual(['kilos', 'sueno']);
       expect(vista({ sexo: 'f', cuidados: [cual], peso: null }).falta).toBeNull();
     }
   });
 
   it('con otro cuidado, el peso se ve como siempre', () => {
-    expect(carriles({ cuidados: ['presion'] })).toEqual(['peso', 'fuerza', 'sueno']);
+    expect(carriles({ cuidados: ['presion'] })).toEqual(['peso', 'kilos', 'sueno']);
   });
 });
 
@@ -222,7 +223,6 @@ describe('tus ejercicios', () => {
     // De +10 kg × 5 a +5 kg × 9: con el cuerpo incluido, más fuerza. Solo con el lastre parecería menos de la mitad.
     const conLastre = vista({ lastre: [[10, 5], [7.5, 7], [5, 9]] });
     expect(conLastre.semanas!.fuerza).toBe('seMantiene');
-    expect(conLastre.semanas!.carriles.find((c) => c.clave === 'fuerza')).toEqual(vista().semanas!.carriles.find((c) => c.clave === 'fuerza'));
     const { h } = datos({ lastre: [[10, 5], [7.5, 7], [5, 9]] });
     const dominadas = ejerciciosConFuerza(h).find((x) => x.e.id === 'dominadas')!;
     expect(dominadas.conElCuerpo).toBe(true);

@@ -12,7 +12,7 @@ import type { ConsejoDeHoy } from '@/dominio/paraHoy';
 import type { Tema } from '@/dominio/segunElDeporte';
 import { t } from '@/textos';
 import { colores, letras } from '@/tema';
-import { Icono } from '../comida/comunes';
+import { COLOR_DE_MACRO, Icono } from '../comida/comunes';
 import { comidaDeAhora, useEstado } from '../comida/datos';
 import { abrirRegistro } from '../comida/registro';
 import { ACOMODA } from '../tarjetas';
@@ -27,7 +27,7 @@ const ICONO: Record<Exclude<ConsejoDeHoy['tipo'], 'deporte'>, SFSymbol> = {
 // Lo del deporte, por su tema: los carbohidratos con el color de los carbohidratos, el agua como el agua.
 const ICONO_DEL_TEMA: Record<Tema, SFSymbol> = { carbohidratos: 'bolt', agua: 'drop', alcohol: 'moon', piernas: 'figure.run', minerales: 'fork.knife', sueno: 'moon', energia: 'bolt' };
 const COLOR: Partial<Record<ConsejoDeHoy['tipo'] | Tema, string>> = {
-  pocosCarbohidratos: colores.salvia, pocaProteina: colores.oroClaro, faltaProteina: colores.oroClaro, muchaGrasa: colores.grasas, agua: AGUA, carbohidratos: colores.salvia,
+  pocosCarbohidratos: COLOR_DE_MACRO.carbohidratos, pocaProteina: COLOR_DE_MACRO.proteina, faltaProteina: COLOR_DE_MACRO.proteina, muchaGrasa: COLOR_DE_MACRO.grasas, agua: AGUA, carbohidratos: COLOR_DE_MACRO.carbohidratos,
 };
 
 /** Lo que se dice cambia con la hora: se rehace cada cinco minutos. */

@@ -5,7 +5,8 @@ import type { Medidas } from './cuerpo';
 import { sumarDias } from './fechas';
 import { tendenciaDeFuerza, type PuntoDeFuerza } from './progresoCompartido';
 import {
-  cambioDePeso, cierreDe, cinturaReciente, coincidencias, estadoDelEjercicio, fuerzaEnConjunto, fuerzaPorSemana, pesoPorSemana, suenoPorSemana, ventana, type EntradaDelCierre,
+  cambioDePeso, cierreDe, cinturaReciente, coincidencias, estadoDelEjercicio, fuerzaEnConjunto, fuerzaPorSemana, kilosPorSemana, pesoPorSemana, resumenDeKilos, suenoPorSemana, ventana,
+  type EntradaDelCierre,
 } from './ultimasSemanas';
 
 const HOY = '2026-11-30';
@@ -165,6 +166,22 @@ describe('el sueño', () => {
   it('el promedio de cada semana, con tres noches o más', () => {
     const noches = new Map([[HOY, 420], [hace(1), 480], [hace(2), 450], [hace(7), 400], [hace(8), 400]]);
     expect(suenoPorSemana(noches, HOY, 2)).toEqual([null, 450]);
+  });
+});
+
+describe('los kilos que mueves cada semana', () => {
+  it('la suma de cada semana; antes de la primera sesión, nada, y una semana sin entrenar, 0', () => {
+    const sesiones = [{ fecha: hace(15), kilos: 4000 }, { fecha: hace(6), kilos: 5000 }, { fecha: hace(2), kilos: 3000 }];
+    expect(kilosPorSemana(sesiones, HOY, 4)).toEqual([null, 4000, 0, 8000]);
+    expect(kilosPorSemana([], HOY, 2)).toEqual([null, null]);
+  });
+
+  it('las últimas 4 semanas contra las 4 de antes; sin las 8, solo cuánto', () => {
+    const r = resumenDeKilos([5000, 5000, 5000, 5000, 6000, 5000, 6000, 7000]);
+    expect(r.ahora).toBe(6000);
+    expect(r.cambio).toBeCloseTo(0.2);
+    expect(resumenDeKilos([null, null, 5000, 5000, 6000, 5000, 6000, 7000])).toEqual({ ahora: 6000, cambio: null });
+    expect(resumenDeKilos([null, null])).toEqual({ ahora: null, cambio: null });
   });
 });
 

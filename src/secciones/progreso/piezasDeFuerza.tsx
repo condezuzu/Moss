@@ -11,9 +11,9 @@ import { ACOMODA } from '../tarjetas';
 import type { ClaveDeCarril, SerieSemanal } from './vistaDeFuerza';
 
 /** Se distinguen también con daltonismo sobre este fondo (la skill dataviz); además, cada línea lleva su nombre. */
-export const COLOR_DEL_CARRIL: Record<ClaveDeCarril, string> = { peso: '#b48d38', fuerza: '#d4577f', sueno: '#4f78e6' };
+export const COLOR_DEL_CARRIL: Record<ClaveDeCarril | 'fuerza', string> = { peso: '#b48d38', kilos: '#d4577f', fuerza: '#d4577f', sueno: '#4f78e6' };
 /** Lo menos que abarca cada escala: kilos, % y minutos. La cintura, en centímetros. */
-export const MINIMO_DEL_CARRIL: Record<ClaveDeCarril | 'cintura', number> = { peso: 2, fuerza: 8, sueno: 40, cintura: 4 };
+export const MINIMO_DEL_CARRIL: Record<ClaveDeCarril | 'fuerza' | 'cintura', number> = { peso: 2, kilos: 1000, fuerza: 8, sueno: 40, cintura: 4 };
 
 /** `opaca`: sobre el fondo de Ascent, para que el cuerpo no se vea debajo del texto. */
 export function Tarjeta({ rotulo, derecha, opaca, consejo, estilo, children }: {

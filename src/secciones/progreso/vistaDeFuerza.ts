@@ -1,5 +1,5 @@
 // Lo que muestra Progreso › Fuerza con Ascent vinculada (galería 69; spec/estudio/lista-del-vinculo.md, «Parte 1»): lo de
-// hoy, tus últimas semanas y tus ejercicios; y la cintura, en Cuerpo. Las cuentas son de ultimasSemanas.ts; acá solo se juntan los datos de las dos
+// hoy, tus últimas semanas (desde el 2/12/2026, con los kilos que mueves en vez de la fuerza estimada) y tus ejercicios; y la cintura, en Cuerpo. Las cuentas son de ultimasSemanas.ts; acá solo se juntan los datos de las dos
 // apps. Sin un dato no se inventa nada: su línea no sale y, en su lugar, va un consejo.
 
 import { reglasDeCuidados, type Estado } from '@/almacen/almacen';
@@ -13,14 +13,14 @@ import { CARGA_DE_FABRICA, CATALOGO, claveDelEjercicio, type Bloque } from '@/do
 import { viabilidad } from '@/dominio/progreso';
 import { SEMANAS_DE_LA_TENDENCIA, type PuntoDeFuerza } from '@/dominio/progresoCompartido';
 import {
-  cambioDePeso, cambioDePesoEntre, cierreDe, cinturaReciente, coincidencias, estadoDelEjercicio, fuerzaEnConjunto, fuerzaPorSemana, pesoPorSemana, suenoPorSemana,
-  ventana, type CambioDePeso, type Cierre, type Coincidencias, type EstadoDelEjercicio, type EstadoEnConjunto,
+  cambioDePeso, cambioDePesoEntre, cierreDe, cinturaReciente, coincidencias, estadoDelEjercicio, fuerzaEnConjunto, fuerzaPorSemana, kilosPorSemana, pesoPorSemana,
+  resumenDeKilos, suenoPorSemana, ventana, type CambioDePeso, type Cierre, type Coincidencias, type EstadoDelEjercicio, type EstadoEnConjunto, type ResumenDeKilos,
 } from '@/dominio/ultimasSemanas';
 import { t } from '@/textos';
 import { porQueNoCuenta, type Hoy } from '../ascent/vista';
 import type { Persona, Sueno } from '../persona';
 
-export type ClaveDeCarril = 'peso' | 'fuerza' | 'sueno';
+export type ClaveDeCarril = 'peso' | 'kilos' | 'sueno';
 /** Un valor por semana, de la más vieja a esta; null en las que no hay. */
 export type SerieSemanal = (number | null)[];
 export type Carril = { clave: ClaveDeCarril; serie: SerieSemanal };
@@ -32,6 +32,8 @@ export type SemanasDeFuerza = {
   cierre: Cierre | null;
   /** Solo con la fuerza bajando. */
   coincide: Coincidencias | null;
+  /** Los kilos por semana de las últimas 4 y cuánto cambiaron (lo pediste el 2/12: la fuerza estimada no se entendía). */
+  kilos: ResumenDeKilos;
   /** Los que tienen datos, todos del mismo largo. */
   carriles: Carril[];
 };
@@ -168,7 +170,7 @@ export function calcularFuerza(h: Hoy, { e, d, sueno, persona, lineas }: Entrada
 
   const series: Carril[] = [
     { clave: 'peso', serie: sinPeso ? [] : pesoPorSemana(persona.tendencia, pesadas, hoy, semanas) },
-    { clave: 'fuerza', serie: fuerzaPorSemana(puntos, semanas) },
+    { clave: 'kilos', serie: kilosPorSemana(d.sesiones, hoy, semanas) },
     { clave: 'sueno', serie: suenoPorSemana(noches, hoy, semanas) },
   ];
   // Las líneas empiezan todas en la misma semana: la primera en la que alguna tiene un dato.
@@ -210,6 +212,7 @@ export function calcularFuerza(h: Hoy, { e, d, sueno, persona, lineas }: Entrada
         ? coincidencias({ hoy, tendencia: callar ? new Map() : persona.tendencia, pesadas: callar ? [] : pesadas, noches })
         : null,
       carriles,
+      kilos: resumenDeKilos(carriles.find((c) => c.clave === 'kilos')?.serie ?? []),
     } : null,
     falta: faltanReps ? 'fuerza' : llego && !hay('peso') && !sinConsejos && !callarElPeso(e) ? 'peso' : null,
     ejercicios: ejercicios.length ? conEstado : null,

@@ -16,15 +16,31 @@ Progreso tiene dos partes, con un selector que queda fijo arriba. **Cuerpo** es 
   Cuerpo; desde Sueño, Fuerza); tocando la pestaña, la que estaba. Volver sin levantar el dedo no saltea ninguna. **Se
   decide con el primer movimiento, no al activarse:** ahí RNGH vuelve la traslación a 0, también en iOS, y la velocidad
   puede no estar.
-- **Fuerza, vinculada** (`vistaDeFuerza.ts`, con tests):
-  - **Hoy:** la misma recomendación que da Comida, sin sumar ninguna. «Ya entrenaste», solo con la sesión de hoy en Ascent.
-  - **Tus últimas semanas:** una línea para el peso, otra para la fuerza y otra para el sueño, con una frase. Las cuentas
-    y sus mínimos están en `src/dominio/ultimasSemanas.ts` y en
-    [`estudio/lista-del-vinculo.md`](estudio/lista-del-vinculo.md), «Parte 1».
-  - **Tus ejercicios:** hasta tres, con su estado, que nunca contradice al de Ascent. Los que se hacen con lastre, sin línea
-    y fuera del conjunto: los kilos no son todo lo que se levanta.
-  - **Las cuentas se rehacen solo a la vista,** con las pesadas de los últimos 180 días.
-  - Al final, la sección de Ascent y la app. Donde falta un dato va un consejo.
+- **Fuerza, vinculada, rehecha el 2/12/2026** (lo pediste mirándola en el iPhone; sin galería: directo a la app). De
+  arriba abajo, cada parte en su tarjeta (`Fuerza.tsx`, con las piezas de `ascent/Vinculada.tsx`):
+  1. **Tus metas:** hasta 10 desde Moss (el servidor deja 20, compartidas con Ascent). Cada una con un anillo que se llena
+     (el nivel estimado contra la meta), su objetivo («Levantar 35 kg por mancuerna 8 veces»), cuándo llegas a tu ritmo y
+     **Lo que sigue**: el primer paso del plan y, si llegas, el segundo. **Plan completo** (`HojaDelPlan.tsx`) dice
+     cuántas semanas si llegas cada vez (con la fecha), tu ritmo real, cómo seguirlo (si llegas, sigue; si no, repite; dos
+     semanas sin llegar, baja un 10 %, regla de Moss) y cada semana con su peso. El plan es la doble progresión de Ascent
+     (`planDeLaMeta.ts`, con tests): una repetición más por semana hasta el tope de la rutina (o dos más que la meta) y,
+     al llegar, el peso siguiente (`pesoSiguiente`), desde lo de la última sesión.
+  2. **Tus músculos**, con **Para esta semana** debajo: hasta tres sugerencias de los músculos grandes (lo que te falta
+     para 10 series, lo que pasó de 20 o, si no hay, uno que ya llegó).
+  3. **Tus últimas semanas:** el peso, **los kilos movidos** de cada semana en barras (series × repeticiones × kilos, como
+     los cuenta Ascent; en lugar de la fuerza estimada, que no se entendía) y el sueño. La frase compara los kilos de las
+     últimas 4 semanas con las 4 anteriores (`kilosPorSemana` y `resumenDeKilos`), y abajo va cómo va el peso.
+  4. **Tu año:** desde tu primera sesión (como mucho un año), una columna por semana y una fila por día, así se ve el
+     ritmo (tres días y dos de descanso). Tocar un día dice qué hiciste, con la mejor serie de cada ejercicio; el punto es
+     una marca nueva de **cualquier ejercicio**, sacada de tus sesiones (`marcasPorDia`): las de Ascent son solo de
+     algunos. **Tus números** (entrenamientos, marcas y sueño promedio, sin hábitos ni comida) y tus últimas marcas, plegados.
+  5. **Músculos fatigados**, abajo de todo: los tres primeros y «Ver todos».
+  6. **Más de tu entrenamiento**, chico: una hoja con lo de hoy (la misma recomendación que da Comida), las sugerencias
+     de hoy, tus ejercicios, por qué puedes estar estancado y tu rutina.
+
+  Ya no están «Tu entrenamiento en Ascent» ni la entrada a la sección de Ascent: lo suyo está en Fuerza. La sección sigue
+  montada solo por la hoja de vincular y el resumen que lee Ascent. El fondo suma estrellas (un tercio titila) y una
+  nebulosa con el color de tu rango. Las cuentas se rehacen solo a la vista. Donde falta un dato va un consejo.
 - **Fuerza, sin vincular:** tres diapositivas con ejemplos y, siempre a la vista, el botón para vincular.
 - **La cintura** (`vistaDeLaCintura`): 3 medidas en 8 semanas, en orden, la última de hace 3 semanas o menos, y 3 cm. Si no
   llega, la línea sin conclusión. El peso se compara entre la primera medida y la última, y la línea respeta las fechas.

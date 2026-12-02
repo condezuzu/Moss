@@ -218,6 +218,41 @@ export function suenoPorSemana(noches: ReadonlyMap<ClaveDia, number>, hoy: Clave
   });
 }
 
+// ------------------------------------------------------------ los kilos que mueves cada semana
+
+/**
+ * Los kilos movidos de cada semana (lo pediste el 2/12/2026: «cuánto peso mueves por semana»): la suma de las sesiones
+ * de Ascent, como las cuenta Ascent (series × repeticiones × kilos). Antes de la primera sesión, null; después, una
+ * semana sin entrenar es 0. Las semanas terminan hoy, como las del sueño.
+ */
+export function kilosPorSemana(sesiones: readonly { fecha: ClaveDia; kilos: number }[], hoy: ClaveDia, semanas: number): (number | null)[] {
+  const primera = sesiones.reduce<ClaveDia | null>((a, s) => (s.kilos > 0 && (!a || s.fecha < a) ? s.fecha : a), null);
+  return Array.from({ length: semanas }, (_, i) => {
+    const fin = sumarDias(hoy, -7 * (semanas - 1 - i));
+    const desde = sumarDias(fin, -7);
+    if (!primera || fin < primera) return null;
+    return sesiones.reduce((suma, s) => (s.fecha > desde && s.fecha <= fin ? suma + Math.max(0, s.kilos) : suma), 0);
+  });
+}
+
+/** Lo que se compara de los kilos: las últimas 4 semanas contra las 4 de antes, como lo que coincidió. */
+export type ResumenDeKilos = {
+  /** Los kilos por semana de las últimas 4 (con menos, las que hay); null sin ninguna. */
+  ahora: number | null;
+  /** Cuánto cambió contra las 4 de antes, en tanto por uno; null sin las 8 semanas o sin kilos antes. */
+  cambio: number | null;
+};
+
+export function resumenDeKilos(serie: readonly (number | null)[]): ResumenDeKilos {
+  const n = SEMANAS_DE_LA_COMPARACION;
+  const conDatos = (xs: readonly (number | null)[]) => xs.filter((x): x is number => x !== null);
+  const ahora = conDatos(serie.slice(-n));
+  const antes = conDatos(serie.slice(-2 * n, -n));
+  const media = ahora.length ? promedio(ahora) : null;
+  const antesMedia = antes.length === n ? promedio(antes) : null;
+  return { ahora: media, cambio: media !== null && antesMedia ? media / antesMedia - 1 : null };
+}
+
 // ------------------------------------------------------------ lo que coincidió, si la fuerza baja
 
 /** Lo que se compara: las últimas 4 semanas contra las 4 de antes, con 14 noches o más en cada tramo. */

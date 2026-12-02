@@ -40,7 +40,15 @@ export function Icono({ nombre, tam = 18, color = colores.oroClaro, peso = 'regu
 /** Un fondo en degradado, como los de la galería: en la web, backgroundImage; en el teléfono, el de React Native. */
 export const degradado = (g: string) => (Platform.OS === 'web' ? { backgroundImage: g } : { experimental_backgroundImage: g }) as ViewStyle;
 
-export const COLOR_DE_MACRO = { proteina: colores.oroClaro, carbohidratos: colores.salvia, grasas: colores.grasas } as const;
+/**
+ * El color de cada macro: oro, rosa y azul, vivos (2/12/2026: los de antes, pálidos, se veían apagados; y el verde ya es
+ * de lo que está bien). Se distinguen también con daltonismo, y cada uno va siempre con su nombre.
+ */
+export const COLOR_DE_MACRO = { proteina: '#e8b64c', carbohidratos: '#e8708f', grasas: '#5f9fe8' } as const;
+/** Lo mismo en «r, g, b», para las transparencias. */
+export const RGB_DE_MACRO = { proteina: '232, 182, 76', carbohidratos: '232, 112, 143', grasas: '95, 159, 232' } as const;
+/** El fondo de la barra de cada macro: su color, apenas. Vacía también dice de quién es. */
+export const fondoDeMacro = (m: keyof typeof RGB_DE_MACRO) => `rgba(${RGB_DE_MACRO[m]}, 0.16)`;
 export type Macro = keyof typeof COLOR_DE_MACRO;
 export const MACROS: readonly Macro[] = ['proteina', 'carbohidratos', 'grasas'];
 
@@ -50,7 +58,6 @@ export function Punto({ macro, tam = 6 }: { macro: Macro; tam?: number }) {
   return <View style={{ width: tam, height: tam, borderRadius: tam / 2, backgroundColor: color, shadowColor: color, shadowOpacity: 0.9, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } }} />;
 }
 
-const RGB_DE_MACRO = { proteina: '246, 227, 166', carbohidratos: '166, 191, 148', grasas: '169, 196, 245' } as const;
 // El temblor de la galería (@keyframes tiembla): corto, en el primer quinto de cada vuelta, y quieto el resto.
 const TIEMBLA_X = [0, 0.8, -0.9, 0.6, -0.7, 0.9, -0.5, 0.6, -0.8, 0.4, -0.3, 0];
 const TIEMBLA_Y = [0, -0.5, 0.4, 0.7, -0.6, 0.2, 0.6, -0.7, 0.1, 0.5, -0.3, 0];
@@ -83,7 +90,7 @@ export function PuntoDeMacro({ macro, estado }: { macro: Macro; estado: EstadoDe
     const f = Math.min(1, paso - i);
     const quieto = paso >= TIEMBLA_X.length - 1;
     return {
-      opacity: 0.55 + 0.45 * encendido.get(),
+      opacity: 0.8 + 0.2 * encendido.get(),
       transform: [{ translateX: quieto ? 0 : TIEMBLA_X[i] + (TIEMBLA_X[i + 1] - TIEMBLA_X[i]) * f }, { translateY: quieto ? 0 : TIEMBLA_Y[i] + (TIEMBLA_Y[i + 1] - TIEMBLA_Y[i]) * f }],
     };
   });

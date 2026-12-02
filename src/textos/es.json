@@ -1809,6 +1809,72 @@
     }
   },
   "fuerza": {
+    "metas": {
+      "titulo": "Tus metas",
+      "avance": "Vas en el {n} % de tu meta",
+      "proxima": "Lo que sigue",
+      "paso": "{paso} en todas las series",
+      "siLlegas": "Si llegas, después {paso}. Si no, repítelo.",
+      "siLlegasLaCumples": "Si llegas, cumples tu meta.",
+      "sinUltima": "Cuando anotes {ejercicio} con peso y repeticiones en Ascent, aparece tu plan.",
+      "planCompleto": "Plan completo"
+    },
+    "plan": {
+      "titulo": "Plan: {ejercicio}",
+      "resumen": {
+        "uno": "{n} semana si llegas cada semana: hasta el {fecha}.",
+        "otros": "{n} semanas si llegas cada semana: hasta el {fecha}."
+      },
+      "lejos": "Tu meta queda a más de un año a este ritmo: aquí van las primeras {n} semanas.",
+      "ritmo": "Con tu ritmo de estas semanas, entre {de} y {a} semanas.",
+      "ritmoExacto": {
+        "uno": "Con tu ritmo de estas semanas, en {n} semana.",
+        "otros": "Con tu ritmo de estas semanas, en {n} semanas."
+      },
+      "como": "Cómo seguirlo",
+      "reglas": [
+        "Si haces todas las repeticiones en todas las series, pasa a la semana siguiente.",
+        "Si no llegas, repite la misma semana.",
+        "Si dos semanas seguidas no llegas, baja un 10\u00a0% el peso y vuelve a subir desde ahí."
+      ],
+      "semanas": "Semana por semana",
+      "semana": "Semana {n}",
+      "tuMeta": "tu meta",
+      "base": [
+        "Doble progresión: se suma una repetición por semana hasta el tope de tu rutina de Ascent (o dos más que tu meta) y, al llegar, se sube el peso y se vuelve a las de abajo. Es lo que recomienda el Colegio Americano de Medicina del Deporte (ACSM, 2009): subir la carga cuando haces una o dos repeticiones de más.",
+        "El peso sube de a 2,5\u00a0kg (de a 1 por debajo de 20), el mismo paso que usa la «Próxima vez» de Ascent.",
+        "Bajar un 10\u00a0% después de dos semanas sin llegar es una regla de Moss, no un dato medido: ayuda a no quedarte trabado en el mismo peso.",
+        "Las semanas suponen que llegas cada vez: es el camino más corto, no una promesa."
+      ]
+    },
+    "semana": {
+      "titulo": "Para esta semana",
+      "faltan": {
+        "uno": "{musculo}: te falta {s} serie para llegar a 10.",
+        "otros": "{musculo}: te faltan {s} series para llegar a 10."
+      },
+      "demas": "{musculo}: llevas {n} series; pasar de 20 no suele sumar.",
+      "llego": "{musculo}: ya llegaste a las 10 series de la semana."
+    },
+    "fatigados": {
+      "todos": "Ver todos ({n})",
+      "menos": "Ver menos"
+    },
+    "anio": {
+      "texto": "Cada día que entrenaste, con el color de lo que más trabajaste; el punto es una marca nueva en cualquier ejercicio. Toca un día para ver qué hiciste.",
+      "desde": "desde {mes}",
+      "vacio": "Cuando entrenes con Ascent, aquí aparece cada día.",
+      "numeros": "Tus números",
+      "marcaEn": "marca en {ejercicios}",
+      "yMas": {
+        "uno": "y {n} más",
+        "otros": "y {n} más"
+      }
+    },
+    "mas": {
+      "titulo": "Más de tu entrenamiento",
+      "texto": "Lo de hoy, tus ejercicios, por qué puedes estar estancado y tu rutina."
+    },
     "partes": {
       "cuerpo": "Cuerpo",
       "fuerza": "Fuerza"
@@ -1839,7 +1905,15 @@
       "carriles": {
         "peso": "Peso",
         "fuerza": "Fuerza",
+        "kilos": "Kilos movidos",
         "sueno": "Sueño"
+      },
+      "kilos": {
+        "solo": "Mueves {kg} por semana.",
+        "igual": "Mueves {kg} por semana, lo mismo que el mes anterior.",
+        "mas": "Mueves {kg} por semana, un {p}\u00a0% más que el mes anterior.",
+        "menos": "Mueves {kg} por semana, un {p}\u00a0% menos que el mes anterior.",
+        "que": "Los kilos movidos son series × repeticiones × kilos de cada semana. Dicen cuánto trabajaste, no cuánta fuerza tienes: la de cada ejercicio está en tus metas."
       },
       "juntos": {
         "baja": {
@@ -2598,7 +2672,7 @@
       "basaTexto": "Cada punto sale de guías clínicas, consensos de expertos y estudios con personas, y va ordenado por cuánto ayuda y cuán firme es la evidencia. Lo que no se sostiene no está: comidas «para dormir», gafas para la luz azul, el modo nocturno, el ruido blanco y las mantas con peso.",
       "pie": "Son consejos para personas sanas. Si duermes mal casi todas las noches desde hace meses, lo que más ayuda es la terapia cognitivo-conductual para el insomnio: háblalo con un médico. Si roncas fuerte o alguien te ha visto dejar de respirar dormido, también.",
       "hoy": {
-        "acostarse": "Esta noche, a la cama a las {hora}.",
+        "acostarse": "Esta noche, conviene acostarte a las {hora}.",
         "cafe": "Hoy, hasta las {hora}.",
         "fuerte": "Hoy, lo fuerte hasta las {hora}.",
         "cena": "Hoy, antes de las {hora}.",
@@ -4456,13 +4530,13 @@
         "recuperar": "Para recuperarte mejor, enfócate en {macros}."
       },
       "sueno": {
-        "dormistePoco": "Dormiste poco. Esta noche, unas {horas}: a la cama hacia las {hora}.",
+        "dormistePoco": "Dormiste poco. Esta noche, unas {horas}: acostarte hacia las {hora}.",
         "dormistePocoSinHora": "Dormiste poco. Esta noche, unas {horas}; si puedes, una siesta de 30 minutos antes de las 16.",
-        "deuda": "Para bajar tu deuda, esta noche unas {horas}: a la cama hacia las {hora}.",
+        "deuda": "Para bajar tu deuda, esta noche unas {horas}: acostarte hacia las {hora}.",
         "deudaSinHora": "Para bajar tu deuda, unas {horas} por noche, varias noches seguidas.",
-        "bien": "Dormiste bien. Esta noche, unas {horas}: a la cama hacia las {hora}.",
+        "bien": "Dormiste bien. Esta noche, unas {horas}: acostarte hacia las {hora}.",
         "bienSinHora": "Dormiste bien. Esta noche, unas {horas}, a tu hora de siempre.",
-        "soloHora": "Esta noche, unas {horas}: a la cama hacia las {hora}.",
+        "soloHora": "Esta noche, unas {horas}: acostarte hacia las {hora}.",
         "sinDatos": "Esta noche, unas {horas}. Cuando Moss tenga tus noches, te dice a qué hora acostarte."
       }
     }

@@ -1809,6 +1809,72 @@
     }
   },
   "fuerza": {
+    "metas": {
+      "titulo": "Your goals",
+      "avance": "You're {n}% of the way to your goal",
+      "proxima": "Next up",
+      "paso": "{paso} on every set",
+      "siLlegas": "If you hit it, then {paso}. If not, repeat it.",
+      "siLlegasLaCumples": "If you hit it, you reach your goal.",
+      "sinUltima": "Once you log {ejercicio} with weight and reps in Ascent, your plan shows up.",
+      "planCompleto": "Full plan"
+    },
+    "plan": {
+      "titulo": "Plan: {ejercicio}",
+      "resumen": {
+        "uno": "{n} week if you hit it every week: until {fecha}.",
+        "otros": "{n} weeks if you hit it every week: until {fecha}."
+      },
+      "lejos": "At this pace your goal is more than a year away: here are the first {n} weeks.",
+      "ritmo": "At your pace these weeks, between {de} and {a} weeks.",
+      "ritmoExacto": {
+        "uno": "At your pace these weeks, in {n} week.",
+        "otros": "At your pace these weeks, in {n} weeks."
+      },
+      "como": "How to follow it",
+      "reglas": [
+        "If you hit every rep on every set, move on to the next week.",
+        "If you don't, repeat the same week.",
+        "If you miss two weeks in a row, drop the weight 10% and build back up from there."
+      ],
+      "semanas": "Week by week",
+      "semana": "Week {n}",
+      "tuMeta": "your goal",
+      "base": [
+        "Double progression: add one rep a week up to the top of your Ascent routine (or two more than your goal), then add weight and go back down. It's what the American College of Sports Medicine recommends (ACSM, 2009): add load once you can do one or two extra reps.",
+        "Weight goes up by 2.5\u00a0kg (by 1 below 20), the same step Ascent's «Next time» uses.",
+        "Dropping 10% after two weeks without hitting it is a Moss rule, not a measured number: it helps you not get stuck at the same weight.",
+        "The weeks assume you hit it every time: it's the shortest path, not a promise."
+      ]
+    },
+    "semana": {
+      "titulo": "For this week",
+      "faltan": {
+        "uno": "{musculo}: {s} more set to reach 10.",
+        "otros": "{musculo}: {s} more sets to reach 10."
+      },
+      "demas": "{musculo}: {n} sets so far; going past 20 doesn't usually add much.",
+      "llego": "{musculo}: you've reached 10 sets this week."
+    },
+    "fatigados": {
+      "todos": "See all ({n})",
+      "menos": "See less"
+    },
+    "anio": {
+      "texto": "Each day you trained, colored by what you worked most; the dot is a new record in any exercise. Tap a day to see what you did.",
+      "desde": "since {mes}",
+      "vacio": "Once you train with Ascent, each day shows up here.",
+      "numeros": "Your numbers",
+      "marcaEn": "record in {ejercicios}",
+      "yMas": {
+        "uno": "and {n} more",
+        "otros": "and {n} more"
+      }
+    },
+    "mas": {
+      "titulo": "More on your training",
+      "texto": "Today, your exercises, why you might be stuck and your routine."
+    },
     "partes": {
       "cuerpo": "Body",
       "fuerza": "Strength"
@@ -1839,7 +1905,15 @@
       "carriles": {
         "peso": "Weight",
         "fuerza": "Strength",
+        "kilos": "Weight moved",
         "sueno": "Sleep"
+      },
+      "kilos": {
+        "solo": "You move {kg} a week.",
+        "igual": "You move {kg} a week, the same as the month before.",
+        "mas": "You move {kg} a week, {p}% more than the month before.",
+        "menos": "You move {kg} a week, {p}% less than the month before.",
+        "que": "Weight moved is sets × reps × weight for each week. It tells you how much you worked, not how strong you are: each exercise's strength is in your goals."
       },
       "juntos": {
         "baja": {

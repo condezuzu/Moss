@@ -47,9 +47,9 @@ export function alReabrirLaMeta(abrir: (b: Borrador) => void): () => void {
   };
 }
 
-/** Abre la sección y, en ella, la hoja de la meta con lo escrito. */
+/** Va a Fuerza, donde están las metas desde el 2/12/2026, y abre la hoja de la meta con lo escrito. */
 export function reabrirLaMeta(b: Borrador): void {
-  abrirAscent();
+  irAFuerza();
   if (alPedirLaMeta) alPedirLaMeta(b);
   else metaPedida = b;
 }

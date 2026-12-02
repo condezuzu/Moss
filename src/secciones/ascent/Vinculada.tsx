@@ -5,8 +5,8 @@
 // «En qué se basa», solo lo suyo. Las cuentas están en vista.ts y en puntajeMuscular.ts.
 
 import * as Haptics from 'expo-haptics';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type ViewInstance, type ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { reglasDeCuidados } from '@/almacen/almacen';
@@ -14,7 +14,7 @@ import { deAscent, falloDeMeta, useAscent, type FalloDeMeta, type MetaPedida } f
 import type { Sistema } from '@/dominio/cantidades';
 import { POCAS_PESADAS, PROTEINA_POR_KG, type Razon } from '@/dominio/progresoCompartido';
 import { musculosPrincipales } from '@/dominio/fatiga';
-import { diasEntre, sumarDias, type ClaveDia } from '@/dominio/fechas';
+import { diaDeLaSemana, diasEntre, lunesDe, sumarDias, type ClaveDia } from '@/dominio/fechas';
 import { periodoDeMelatonina } from '@/dominio/melatonina';
 import type { Musculo } from '@/dominio/musculos';
 import { RANGO, type EstadoDelPuntaje } from '@/dominio/puntajeMuscular';
@@ -30,12 +30,13 @@ import { usePersona, useSueno } from '../ganchos';
 import { cerrarLasHojas } from '../HojaModal';
 import { alReabrirLaMeta, reabrirLaMeta } from './abrir';
 import { C, GRUPOS_DEL_ANIO, useAcento } from './colores';
-import { Cuerpo, Parte as ParteDeCerca, Reloj, type EstadoDibujado } from './Dibujos';
+import { Anillo, Cuerpo, Parte as ParteDeCerca, Reloj, type EstadoDibujado } from './Dibujos';
+import { HojaDelPlan, planDe, textoDelPaso } from './HojaDelPlan';
 import { HojaDeMeta, type Borrador } from './HojaDeMeta';
 import { conMayuscula, enFrase, enLaUnidad, enLista, ladoDe, nivelEn, nombreDelEjercicio, nombreDelMusculo, pesoEn, siguienteEn, tx, type Lado } from './palabras';
 import { Cambia, Desplegable, Etiqueta, Flecha, Fundido, Nota, Parte, Una, Escala, Enlace } from './piezas';
 import {
-  calcularTodo, calcularTusMusculos, METAS_TOPE, objetivoDeHoy, type EjercicioDeLaSemana, type Estancado, type Falta, type Hoy, type MetaConProyeccion, type MusculoDeLaSemana, type Todo,
+  calcularTodo, calcularTusMusculos, METAS_EN_MOSS, METAS_TOPE, objetivoDeHoy, type EjercicioDeLaSemana, type Estancado, type Falta, type Hoy, type MetaConProyeccion, type MusculoDeLaSemana, type Todo,
   type TusMusculos as DeTusMusculos,
 } from './vista';
 
@@ -62,7 +63,7 @@ export function RestoVinculada({ h, tm, preparada }: { h: Hoy; tm: DeTusMusculos
   if (!todo) return <View style={st.esperando} />;
   return (
     <>
-      <Metas todo={todo} tm={tm} />
+      <Metas todo={todo} tm={tm} hoy={h.hoy} />
       {todo.estancados.length > 0 && <PorQue todo={todo} />}
       <Estancados todo={todo} />
       <TuAnio h={h} todo={todo} />
@@ -160,6 +161,40 @@ export function ParaHoy({ h, tm, alIrASueno }: { h: Hoy; tm: DeTusMusculos; alIr
   );
 }
 
+// ------------------------------------------------------------ para esta semana (debajo de tus músculos, en Fuerza)
+/** Lo que suele servir por músculo y semana: de 10 a 20 series (la franja de la barra). */
+const SERIES_QUE_SIRVEN = [10, 20] as const;
+const SUGERENCIAS_DE_LA_SEMANA = 3;
+/** Los músculos de los que se sugiere algo: los grandes. Los chicos suman series de rebote y llenarían la lista. */
+const GRANDES: readonly Musculo[] = ['pecho', 'dorsales', 'hombros', 'cuadriceps', 'gluteos', 'isquios', 'biceps', 'triceps'];
+
+/**
+ * Hasta tres sugerencias para la semana, sacadas de tus músculos (lo pediste el 2/12/2026): primero lo que empezaste y
+ * te falta para llegar a 10 series, después lo que pasó de 20 y, si no hay nada de eso, uno que ya llegó. Sin órdenes.
+ */
+export function ParaEstaSemana({ tm }: { tm: DeTusMusculos }) {
+  const a = useAcento();
+  if (!tm.conDatos) return null;
+  const grandes = tm.musculos.filter((m) => GRANDES.includes(m.musculo));
+  const faltan = grandes.filter((m) => m.series > 0 && m.series < SERIES_QUE_SIRVEN[0]).sort((x, y) => x.series - y.series)
+    .map((m) => plural('fuerza.semana.faltan', SERIES_QUE_SIRVEN[0] - m.series, { musculo: nombreDelMusculo(m.musculo), s: series(SERIES_QUE_SIRVEN[0] - m.series) }));
+  const demas = grandes.filter((m) => m.series > SERIES_QUE_SIRVEN[1]).map((m) => t('fuerza.semana.demas', { musculo: nombreDelMusculo(m.musculo), n: series(m.series) }));
+  const llego = grandes.filter((m) => m.series >= SERIES_QUE_SIRVEN[0] && m.series <= SERIES_QUE_SIRVEN[1]).map((m) => t('fuerza.semana.llego', { musculo: nombreDelMusculo(m.musculo) }));
+  const lineas = [...faltan, ...demas, ...(faltan.length + demas.length ? [] : llego.slice(0, 1))].slice(0, SUGERENCIAS_DE_LA_SEMANA);
+  if (!lineas.length) return null;
+  return (
+    <View style={st.paraHoy}>
+      <Etiqueta>{t('fuerza.semana.titulo')}</Etiqueta>
+      {lineas.map((x) => (
+        <View key={x} style={st.sugerencia}>
+          <View style={[st.sugerenciaPunto, { backgroundColor: a.claro }]} />
+          <Text style={[st.sugerenciaTexto, st.crece]}>{x}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 // ------------------------------------------------------------ tus músculos (lo principal, donde se llega)
 /** Los músculos que se ven de frente y los de espalda: la lista de cada lado va al lado del dibujo. */
 const DEL_FRENTE: readonly Musculo[] = ['pecho', 'hombros', 'biceps', 'antebrazos', 'abdomen', 'cuadriceps', 'aductores'];
@@ -174,7 +209,7 @@ const cifra = (v: number) => numero(v, v % 1 ? 1 : 0);
 /** Un peso de Ascent (en kg) en la unidad de cada uno: «62,5 kg» o «137,5 lb»; el de un lado, «27,5 kg por mancuerna». */
 const conUnidad = (kg: number, s: Sistema, lado: Lado = null) => enLaUnidad(`${cifra(pesoEn(kg, s))} kg`, s, lado);
 
-export function TusMusculos({ tm, hoy }: { tm: DeTusMusculos; hoy?: ReactNode }) {
+export function TusMusculos({ tm, hoy, debajo }: { tm: DeTusMusculos; hoy?: ReactNode; debajo?: ReactNode }) {
   const { width } = useWindowDimensions();
   const [lado, setLado] = useState<'frente' | 'espalda'>('frente');
   const [elegido, setElegido] = useState<Musculo | null>(null);
@@ -220,6 +255,7 @@ export function TusMusculos({ tm, hoy }: { tm: DeTusMusculos; hoy?: ReactNode })
           )}
         </>
       )}
+      {debajo}
       <Nota style={st.anotas}>{t('ascent.tus.anotas')}</Nota>
       <EnQueSeBasa de="musculos" />
     </View>
@@ -373,7 +409,7 @@ function FilaDelEjercicio({ x, musculo, ayuda, sistema }: { x: EjercicioDeLaSema
 }
 
 /** La nota de tu rutina de Ascent y lo que la mejoraría (más arriba, aparte). */
-function Rutina({ nota }: { nota: DeTusMusculos['nota'] }) {
+export function Rutina({ nota }: { nota: DeTusMusculos['nota'] }) {
   const a = useAcento();
   return (
     <Parte titulo={t('ascent.tus.rutina.titulo')} derecha={nota ? <Text style={[st.rutinaNota, { color: nota.nota === 'mejorable' ? C.lejos : a.claro }]}>{tx(`ascent.tus.rutina.nota.${nota.nota}`)}</Text> : undefined}>
@@ -393,21 +429,31 @@ function Rutina({ nota }: { nota: DeTusMusculos['nota'] }) {
 }
 
 // ------------------------------------------------------------ músculos fatigados
-function Fatigados({ tm }: { tm: DeTusMusculos }) {
+/** Los primeros fatigados a la vista; el resto, al tocar (lo pediste: «que tengan que tocar para ver toda la lista»). */
+const FATIGADOS_A_LA_VISTA = 3;
+
+export function Fatigados({ tm, estilo }: { tm: DeTusMusculos; estilo?: StyleProp<ViewStyle> }) {
+  const [todos, setTodos] = useState(false);
+  const fila = (m: DeTusMusculos['fatigados'][number], i: number) => (
+    <View key={m.musculo} style={[st.fatigado, i === 0 && st.sinBorde]}>
+      <Reloj tam={24} hecho={1 - m.dias / m.total} color={C.lejos} />
+      <Text style={st.fatigadoNombre}>{nombreDelMusculo(m.musculo)}</Text>
+      <Text style={st.fatigadoCuando}>{cuandoVuelve(m)}</Text>
+    </View>
+  );
+  const resto = tm.fatigados.slice(FATIGADOS_A_LA_VISTA);
   return (
-    <Parte titulo={t('ascent.fatigados.titulo')}>
+    <Parte titulo={t('ascent.fatigados.titulo')} estilo={estilo}>
       <Una>{t('ascent.fatigados.texto')}</Una>
       {!tm.fatigados.length ? (
         <Text style={st.ninguno}>{t('ascent.fatigados.ninguno')}</Text>
       ) : (
         <View style={st.fatigados}>
-          {tm.fatigados.map((m, i) => (
-            <View key={m.musculo} style={[st.fatigado, i === 0 && st.sinBorde]}>
-              <Reloj tam={24} hecho={1 - m.dias / m.total} color={C.lejos} />
-              <Text style={st.fatigadoNombre}>{nombreDelMusculo(m.musculo)}</Text>
-              <Text style={st.fatigadoCuando}>{cuandoVuelve(m)}</Text>
-            </View>
-          ))}
+          {tm.fatigados.slice(0, FATIGADOS_A_LA_VISTA).map(fila)}
+          <Desplegable abierto={todos}>{resto.map((m, i) => fila(m, i + FATIGADOS_A_LA_VISTA))}</Desplegable>
+          {resto.length > 0 && (
+            <Enlace texto={todos ? t('fuerza.fatigados.menos') : t('fuerza.fatigados.todos', { n: tm.fatigados.length })} alTocar={() => setTodos((x) => !x)} expandido={todos} estilo={st.verTodos} />
+          )}
           <Text style={st.parteNota}>{t('ascent.fatigados.comoSeCalcula')}</Text>
         </View>
       )}
@@ -420,7 +466,7 @@ function Fatigados({ tm }: { tm: DeTusMusculos }) {
 const v1 = (n: number) => numero(Math.round(n * 10) / 10, Math.round(n * 10) % 10 ? 1 : 0);
 const horasDe = (min: number) => duracion(Math.round(min / 5) * 5);
 
-function Estancados({ todo }: { todo: Todo }) {
+export function Estancados({ todo }: { todo: Todo }) {
   const est = todo.estancados;
   const sistema = sistemaDe(useEstado());
   return (
@@ -504,7 +550,7 @@ function RazonVista({ x, est }: { x: Razon; est: Estancado }) {
 /** Lo que es de la persona y no del ejercicio: si les toca a todos, va una vez, arriba. */
 const DE_LA_PERSONA: readonly Razon['que'][] = ['bajando', 'definicion', 'proteina', 'sueno'];
 
-function PorQue({ todo }: { todo: Todo }) {
+export function PorQue({ todo }: { todo: Todo }) {
   const est = todo.estancados;
   const comunes = est.length > 1 ? DE_LA_PERSONA.filter((q) => est.every((e) => e.r.razones.some((x) => x.que === q))) : [];
   return (
@@ -598,8 +644,10 @@ function useFilas<T>(lista: readonly T[], clave: (x: T) => string) {
   return { filas, sacar };
 }
 
-function Metas({ todo, tm }: { todo: Todo; tm: DeTusMusculos }) {
+export function Metas({ todo, tm, hoy, estilo }: { todo: Todo; tm: DeTusMusculos; hoy: ClaveDia; estilo?: StyleProp<ViewStyle> }) {
   const sistema = sistemaDe(useEstado());
+  // El plan completo que se mira: la meta o, cerrado, null.
+  const [plan, setPlan] = useState<MetaConProyeccion | null>(null);
   // La hoja de la meta: la que se cambia o, con null, una nueva; con lo escrito, si no se pudo guardar. `vez` la arma de
   // nuevo en cada apertura.
   const [hoja, setHoja] = useState<{ abierta: boolean; meta: MetaConProyeccion | null; borrador: Borrador | null; vez: number }>({ abierta: false, meta: null, borrador: null, vez: 0 });
@@ -626,14 +674,15 @@ function Metas({ todo, tm }: { todo: Todo; tm: DeTusMusculos }) {
     deAscent().borrarMeta(id).catch((e: unknown) => avisar(textoDelFallo(falloDeMeta(e), true)));
   };
   return (
-    <Parte titulo={t('ascent.metas.titulo')}>
+    <Parte titulo={t('fuerza.metas.titulo')} estilo={estilo}>
       <Desplegable abierto={!todo.metas.length}><Una>{t('ascent.metas.ninguna')}</Una></Desplegable>
       {filas.map((f, i) => (
         <Desplegable key={f.k} abierto={!f.sale} entra={f.entra} alPlegarse={() => sacar(f.k)}>
-          <FilaDeMeta x={f.x} todo={todo} tm={tm} primera={i === 0} sistema={sistema} alEditar={() => abrir(f.x)} />
+          <FilaDeMeta x={f.x} todo={todo} tm={tm} primera={i === 0} sistema={sistema} alEditar={() => abrir(f.x)} alVerPlan={() => setPlan(f.x)} />
         </Desplegable>
       ))}
-      <Enlace texto={t('ascent.metas.nueva')} alTocar={() => abrir(null)} />
+      {/* Desde Moss, hasta 10: el servidor deja 20, que comparte con Ascent. */}
+      <Enlace texto={t('ascent.metas.nueva')} alTocar={() => (todo.metas.length >= METAS_EN_MOSS ? avisar(t('ascent.metas.demasiadas', { n: todo.metas.length })) : abrir(null))} />
       <Desplegable abierto={todo.proteina !== null && todo.metas.some((x) => !x.alcanzada)}>
         <Text style={st.metaHacer}>{t('ascent.metas.comer', { g: todo.proteina ?? 0 })}</Text>
       </Desplegable>
@@ -650,11 +699,14 @@ function Metas({ todo, tm }: { todo: Todo; tm: DeTusMusculos }) {
         alGuardar={guardar}
         alBorrar={borrar}
       />
+      <HojaDelPlan x={plan} sistema={sistema} hoy={hoy} alCerrar={() => setPlan(null)} />
     </Parte>
   );
 }
 
-function FilaDeMeta({ x, todo, tm, primera, sistema, alEditar }: { x: MetaConProyeccion; todo: Todo; tm: DeTusMusculos; primera: boolean; sistema: Sistema; alEditar: () => void }) {
+function FilaDeMeta({ x, todo, primera, sistema, alEditar, alVerPlan }: {
+  x: MetaConProyeccion; todo: Todo; tm: DeTusMusculos; primera: boolean; sistema: Sistema; alEditar: () => void; alVerPlan: () => void;
+}) {
   const a = useAcento();
   const p = x.proyeccion;
   // La meta y lo que llega de Ascent van en total: lo que se anota por mancuerna o por lado se dice así, la mitad.
@@ -663,6 +715,9 @@ function FilaDeMeta({ x, todo, tm, primera, sistema, alEditar }: { x: MetaConPro
   // Alcanzada, solo con una serie de verdad (metaAlcanzada). Si lo que ya pasa la meta es el nivel estimado, se dice
   // eso y se invita a probarla: 40 kg × 8 no es haber levantado 50 kg una vez.
   const parte = x.alcanzada ? 1 : x.nivel === null ? null : Math.min(1, x.nivel / x.objetivo);
+  // Lo que sigue es el primer paso del plan: lo que conviene la próxima vez y, si llegas, el de después.
+  const plan = x.alcanzada ? null : planDe(x, sistema);
+  const [uno, dos] = plan?.semanas ?? [];
   const linea = x.alcanzada ? t('ascent.metas.alcanzada')
     : p.estado === 'lograda' ? t('ascent.metas.nivelPasa')
     : p.estado === 'enCamino'
@@ -670,31 +725,36 @@ function FilaDeMeta({ x, todo, tm, primera, sistema, alEditar }: { x: MetaConPro
         : p.semanas[1] === p.semanas[0] ? plural('ascent.metas.enCaminoExacto', p.semanas[0])
         : t('ascent.metas.enCamino', { de: p.semanas[0], a: p.semanas[1] })) + (p.realista ? '' : ' ' + t('ascent.metas.lejana'))
       : p.estado === 'noSube' ? t('ascent.metas.noSube') : null;
-  const ej = tm.ejercicios.find((y) => y.e.id === x.meta.ejercicio);
-  const proxima = ej?.proxima;
-  const siguiente = ej ? siguienteEn(deLado(ej.peso), sistema) : null;
-  const peso = ej && ej.peso > 0 ? conUnidad(deLado(ej.peso), sistema, lado) : t('ascent.tus.mismoPeso');
-  const queHacer = !proxima || proxima.decision === 'noSeSabe' ? null
-    : proxima.decision === 'subir' ? (siguiente === null ? t('ascent.tus.proxima.subirSinPeso') : enLaUnidad(t('ascent.tus.proxima.subirA', { kg: cifra(siguiente) }), sistema, lado))
-    : tx(`ascent.tus.proxima.${proxima.razon}`, { tope: ej?.tope ?? '', peso });
   const kg = cifra(pesoEn(deLado(x.meta.kilos), sistema));
+  const porciento = parte === null ? null : Math.round(parte * 100);
   return (
     <View style={[st.meta, primera && st.sinBorde]}>
-      <View style={st.metaCab}>
-        <Text style={st.metaNombre}>{nombreDelEjercicio(x.e)}</Text>
-        <Text style={st.metaObjetivo}>{enLaUnidad(x.meta.reps === 1 ? t('ascent.metas.objetivoUna', { kg }) : t('ascent.metas.objetivoVarias', { kg, reps: x.meta.reps }), sistema, lado)}</Text>
+      <View style={st.metaFila}>
+        <View style={st.metaAnillo} accessible accessibilityLabel={porciento === null ? undefined : t('fuerza.metas.avance', { n: porciento })}>
+          <Anillo tam={56} hecho={parte ?? 0} color={a.claro} />
+          <Text style={st.metaPorciento}>{porciento === null ? '—' : `${porciento}%`}</Text>
+        </View>
+        <View style={st.crece}>
+          <Text style={st.metaNombre}>{nombreDelEjercicio(x.e)}</Text>
+          <Text style={st.metaObjetivo}>{enLaUnidad(x.meta.reps === 1 ? t('ascent.metas.objetivoUna', { kg }) : t('ascent.metas.objetivoVarias', { kg, reps: x.meta.reps }), sistema, lado)}</Text>
+          {x.nivel !== null && !x.alcanzada && (
+            <Text style={st.metaNivel}>{enLaUnidad(t('ascent.metas.nivelKg', { kg: numero(nivelEn(deLado(x.meta.reps === 1 ? x.nivel : x.nivel / (1 + x.meta.reps / 30)), sistema), 1) }), sistema, lado)}</Text>
+          )}
+        </View>
       </View>
-      {parte !== null && <View style={st.metaPista}><View style={[st.metaLleno, { width: `${parte * 100}%`, backgroundColor: a.claro }]} /></View>}
-      {x.nivel !== null && (
-        <Text style={st.metaNivel}>{enLaUnidad(t('ascent.metas.nivelKg', { kg: numero(nivelEn(deLado(x.meta.reps === 1 ? x.nivel : x.nivel / (1 + x.meta.reps / 30)), sistema), 1) }), sistema, lado)}</Text>
-      )}
       {/* Lo que falta para estimarla se lee fuerte: es lo que hay que saber hasta que haya una fecha. */}
       {x.falta && !x.alcanzada
         ? <Text style={st.metaFalta}>{textoDeLaFalta(x.falta)}</Text>
-        : <Text style={st.metaLinea}>{linea}</Text>}
+        : linea && <Text style={st.metaLinea}>{linea}</Text>}
       {!x.alcanzada && p.estado !== 'lograda' && (
         <>
-          {queHacer && <Text style={st.metaHacer}>{queHacer}</Text>}
+          {uno ? (
+            <View style={[st.metaPaso, { borderLeftColor: a.claro }]}>
+              <Text style={st.metaPasoEtq}>{t('fuerza.metas.proxima')}</Text>
+              <Text style={st.metaPasoTexto}>{t('fuerza.metas.paso', { paso: textoDelPaso(uno.kilos, uno.reps, sistema, plan!.lado) })}</Text>
+              <Text style={st.metaHacer}>{dos ? t('fuerza.metas.siLlegas', { paso: textoDelPaso(dos.kilos, dos.reps, sistema, plan!.lado) }) : t('fuerza.metas.siLlegasLaCumples')}</Text>
+            </View>
+          ) : !x.ultima && <Text style={st.metaHacer}>{t('fuerza.metas.sinUltima', { ejercicio: nombreDelEjercicio(x.e) })}</Text>}
           {todo.alejan.map((y) => (
             <Text key={y.que} style={[st.metaHacer, { color: C.lejos }]}>
               {y.que === 'sueno' ? t('ascent.metas.alejaSueno', { h: horasDe(y.minutos) }) : t('ascent.metas.alejaProteina', { g: numero(y.gPorKg, 1) })}
@@ -702,8 +762,11 @@ function FilaDeMeta({ x, todo, tm, primera, sistema, alEditar }: { x: MetaConPro
           ))}
         </>
       )}
-      {/* Recién puesta, todavía no tiene su id: se puede cambiar cuando el servidor la guardó. */}
-      <Enlace texto={t('ascent.metas.editar')} alTocar={x.meta.pendiente ? () => {} : alEditar} estilo={x.meta.pendiente && st.apretado} />
+      <View style={st.metaEnlaces}>
+        {uno && <Enlace texto={t('fuerza.metas.planCompleto')} alTocar={alVerPlan} />}
+        {/* Recién puesta, todavía no tiene su id: se puede cambiar cuando el servidor la guardó. */}
+        <Enlace texto={t('ascent.metas.editar')} alTocar={x.meta.pendiente ? () => {} : alEditar} estilo={x.meta.pendiente && st.apretado} />
+      </View>
     </View>
   );
 }
@@ -768,31 +831,57 @@ export function MapaDelAnio({ hoy, dias, elegido, alElegir, vacio }: { hoy: Clav
   );
 }
 
-function TuAnio({ h, todo }: { h: Hoy; todo: Todo }) {
+/** Lo que se dice de cada día hecho: los primeros ejercicios con su mejor serie; el resto, contado. */
+const EJERCICIOS_DEL_DIA = 4;
+/** Lo más chico que se dibuja un día: con más semanas que las que entran así, van las últimas. */
+const MINIMO_DE_LA_CELDA = 7;
+
+export function TuAnio({ h, todo, estilo }: { h: Hoy; todo: Todo; estilo?: StyleProp<ViewStyle> }) {
   const [elegido, setElegido] = useState<ClaveDia | null>(null);
+  const [numeros, setNumeros] = useState(false);
   const sistema = sistemaDe(useEstado());
   const a = todo.anio;
+  const meses = lista('fecha.mesesCortos');
   const detalle = (fecha: ClaveDia) => {
     const x = a.dias.find((y) => y.fecha === fecha);
     const [, m, dd] = fecha.split('-').map(Number);
-    const cuando = t('fecha.corta', { num: dd, mes: lista('fecha.mesesCortos')[m - 1] });
-    if (fecha === h.hoy) return t('ascent.anio.detalle.hoy', { cuando });
-    if (!x?.grupo) return t('ascent.anio.detalle.descanso', { cuando });
-    return t(x.marca ? 'ascent.anio.detalle.marca' : 'ascent.anio.detalle.entreno', { cuando, grupo: enFrase(tx(`ascent.hoy.grupos.${x.grupo}`)) });
+    const cuando = `${lista('fecha.diasCortos')[diaDeLaSemana(fecha)]} ${t('fecha.corta', { num: dd, mes: meses[m - 1] })}`;
+    if (!x?.grupo && !x?.hecho?.length) return fecha === h.hoy ? t('ascent.anio.detalle.hoy', { cuando }) : t('ascent.anio.detalle.descanso', { cuando });
+    const hecho = (x.hecho ?? []).slice(0, EJERCICIOS_DEL_DIA).map((y) => {
+      const lado = ladoDe({ id: y.e.id, carga: y.carga });
+      return y.kilos > 0 && y.reps ? `${nombreDelEjercicio(y.e)} ${textoDelPaso(lado ? y.kilos / 2 : y.kilos, y.reps, sistema, null)}` : nombreDelEjercicio(y.e);
+    });
+    const mas = (x.hecho?.length ?? 0) - hecho.length;
+    const lista_ = hecho.join(', ') + (mas > 0 ? ` ${plural('fuerza.anio.yMas', mas)}` : '');
+    const marcas = x.marcas?.length ? ` · ${t('fuerza.anio.marcaEn', { ejercicios: enLista(x.marcas.map((y) => nombreDelEjercicio(y).toLowerCase())) })}` : '';
+    return `${cuando}: ${lista_ || enFrase(tx(`ascent.hoy.grupos.${x.grupo!}`))}${marcas}`;
   };
   const datos: [string, string][] = [
     ['entrenamientos', numero(a.datos.entrenamientos)],
     ['marcas', numero(a.datos.marcas)],
-    ['habitos', numero(a.datos.diasConHabitos)],
     ['sueno', a.datos.sueno === null ? '—' : t('ascent.anio.horas', { h: Math.floor(a.datos.sueno / 60), m: String(Math.round(a.datos.sueno % 60)).padStart(2, '0') })],
-    ['comida', numero(a.datos.diasConComida)],
   ];
+  if (!a.desde) return <Parte titulo={t('ascent.anio.titulo')} estilo={estilo}><Una>{t('fuerza.anio.vacio')}</Una></Parte>;
+  const [, mesDesde] = a.desde.split('-').map(Number);
   return (
-    <Parte titulo={t('ascent.anio.titulo')} derecha={t('ascent.anio.hastaHoy', { anio: h.hoy.slice(0, 4) })}>
-      <Una>{t('ascent.anio.texto2')}</Una>
-      <MapaDelAnio hoy={h.hoy} dias={a.dias} elegido={elegido} alElegir={(f) => { Haptics.selectionAsync().catch(() => {}); setElegido(f); }} />
+    <Parte titulo={t('ascent.anio.titulo')} derecha={t('fuerza.anio.desde', { mes: meses[mesDesde - 1] })} estilo={estilo}>
+      <Una>{t('fuerza.anio.texto')}</Una>
+      <SemanasDelAnio hoy={h.hoy} desde={a.desde} dias={a.dias} elegido={elegido} alElegir={(f) => { Haptics.selectionAsync().catch(() => {}); setElegido(f); }} />
       <LeyendaDelAnio />
       <View style={st.anioDetalle} accessibilityLiveRegion="polite">{elegido && <Cambia texto={detalle(elegido)} style={st.anioDetalleTexto} />}</View>
+      <Pressable onPress={() => setNumeros((x) => !x)} style={({ pressed }) => [st.numerosCab, pressed && st.apretado]} hitSlop={6} accessibilityRole="button" accessibilityState={{ expanded: numeros }}>
+        <Text style={st.numerosTitulo}>{t('fuerza.anio.numeros')}</Text>
+        <Flecha abierta={numeros} />
+      </Pressable>
+      <Desplegable abierto={numeros}>
+      <View style={st.grilla}>
+        {datos.map(([k, v]) => (
+          <View key={k} style={st.dato}>
+            <Text style={st.datoValor}>{v}</Text>
+            <Text style={st.datoNombre}>{tx(`ascent.anio.datos.${k}`)}</Text>
+          </View>
+        ))}
+      </View>
       {a.ultimas.length > 0 && (
         <>
           <Etiqueta style={st.anioUltimasEtq}>{t('ascent.anio.ultimas')}</Etiqueta>
@@ -810,15 +899,93 @@ function TuAnio({ h, todo }: { h: Hoy; todo: Todo }) {
           </View>
         </>
       )}
-      <View style={st.grilla}>
-        {datos.map(([k, v]) => (
-          <View key={k} style={st.dato}>
-            <Text style={st.datoValor}>{v}</Text>
-            <Text style={st.datoNombre}>{tx(`ascent.anio.datos.${k}`)}</Text>
-          </View>
-        ))}
-      </View>
+      </Desplegable>
     </Parte>
+  );
+}
+
+/**
+ * Tu año por semanas, de tu primera sesión a hoy: una columna por semana y una fila por día (de lunes a domingo), así se
+ * ve el ritmo de cada uno (tres días y dos de descanso, por ejemplo). Arriba, el mes donde empieza. Un solo toque para
+ * todo el dibujo, como el mapa de antes.
+ */
+function SemanasDelAnio({ hoy, desde, dias, elegido, alElegir }: { hoy: ClaveDia; desde: ClaveDia; dias: Todo['anio']['dias']; elegido: ClaveDia | null; alElegir: (f: ClaveDia) => void }) {
+  const [ancho, setAncho] = useState(0);
+  const porFecha = useMemo(() => new Map(dias.map((x) => [x.fecha, x])), [dias]);
+  const primero = lunesDe(desde);
+  const semanas = Math.floor(diasEntre(primero, lunesDe(hoy)) / 7) + 1;
+  const ETQ = 14;
+  const MESES = 14;
+  // Con muchas semanas, el hueco se achica y, si aun así no entran con celdas de 7, van las últimas que entran.
+  const HUECO = ancho && (ancho - ETQ) / semanas < 12 ? 2 : 3;
+  const caben = ancho ? Math.floor((ancho - ETQ) / (MINIMO_DE_LA_CELDA + HUECO)) : semanas;
+  const columnas = Math.max(1, Math.min(semanas, caben));
+  const lado = ancho ? Math.min(20, (ancho - ETQ) / columnas - HUECO) : 0;
+  const corrida = semanas - columnas;
+  // De lunes a domingo, como las semanas de la app.
+  const letraDe = (fila: number) => lista('fecha.diasCortos')[(fila + 1) % 7].charAt(0);
+  const meses = lista('fecha.mesesCortos');
+  const fechaDe = (col: number, fila: number) => sumarDias(primero, (col + corrida) * 7 + fila);
+  const tocar = (x: number, y: number) => {
+    if (!lado) return;
+    // Lo de adentro no recibe toques (pointerEvents), así la posición es siempre desde el borde del dibujo.
+    const col = Math.floor((x - ETQ) / (lado + HUECO));
+    const fila = Math.floor((y - MESES - HUECO) / (lado + HUECO));
+    if (!Number.isFinite(col) || !Number.isFinite(fila) || col < 0 || col >= columnas || fila < 0 || fila > 6) return;
+    const f = fechaDe(col, fila);
+    if (f <= hoy) alElegir(f);
+  };
+  const entrenados = dias.filter((x) => x.grupo || x.hecho?.length).length;
+  const dibujo = useRef<ViewInstance>(null);
+  return (
+    <Pressable
+      ref={dibujo}
+      onLayout={(ev) => setAncho(ev.nativeEvent.layout.width)}
+      // Desde la pantalla, menos dónde está el dibujo: locationX no siempre se mide desde él (en la web no llega).
+      onPress={(ev) => {
+        const { pageX, pageY } = ev.nativeEvent;
+        dibujo.current?.measureInWindow((x, y) => tocar(pageX - x, pageY - y));
+      }}
+      style={st.mapa}
+      accessibilityRole="image"
+      accessibilityLabel={t('ascent.anio.mapa', { n: entrenados, m: dias.filter((x) => x.marca).length })}
+    >
+      {lado > 0 && (
+        <View pointerEvents="none" style={{ gap: HUECO }}>
+          {/* Cada mes donde empieza, sin ancho fijo; si queda pegado al anterior, no va. */}
+          <View style={{ height: MESES }}>
+            {Array.from({ length: columnas }, (_, col) => {
+              const mes = Number(fechaDe(col, 0).slice(5, 7));
+              return col === 0 || Number(fechaDe(col - 1, 0).slice(5, 7)) !== mes ? { col, mes } : null;
+            }).filter((x): x is { col: number; mes: number } => x !== null).filter((x, i, xs) => i === 0 || (x.col - xs[i - 1].col) * (lado + HUECO) >= 22).map(({ col, mes }) => (
+              <Text key={col} numberOfLines={1} style={[st.mapaMes, st.mapaMesArriba, { left: ETQ + col * (lado + HUECO) }]}>{conMayuscula(meses[mes - 1])}</Text>
+            ))}
+          </View>
+          {Array.from({ length: 7 }, (_, fila) => (
+            <View key={fila} style={[st.mapaFila, { height: lado, gap: HUECO }]}>
+              <Text style={[st.mapaMes, { width: ETQ - HUECO }]}>{fila % 2 === 0 ? letraDe(fila) : ''}</Text>
+              {Array.from({ length: columnas }, (_, col) => {
+                const f = fechaDe(col, fila);
+                const x = porFecha.get(f);
+                const futuro = f > hoy;
+                return (
+                  <View
+                    key={col}
+                    style={[
+                      st.mapaDia, { width: lado, height: lado, borderRadius: Math.min(4, lado / 4) },
+                      futuro ? st.mapaFuturo : x?.grupo ? { backgroundColor: GRUPOS_DEL_ANIO[x.grupo] } : x?.hecho?.length ? { backgroundColor: C.claro } : null,
+                      (f === hoy || f === elegido) && st.mapaHoy,
+                    ]}
+                  >
+                    {!futuro && x?.marca && <View style={[st.mapaMarca, { width: Math.min(4, lado / 2), height: Math.min(4, lado / 2) }]} />}
+                  </View>
+                );
+              })}
+            </View>
+          ))}
+        </View>
+      )}
+    </Pressable>
   );
 }
 
@@ -954,6 +1121,17 @@ const st = StyleSheet.create({
   metaLinea: { marginTop: 8, fontFamily: letras.texto, fontSize: 14, lineHeight: 19, color: C.tinta },
   metaFalta: { marginTop: 8, fontFamily: letras.textoMedio, fontSize: 15, lineHeight: 20.5, color: C.tinta },
   metaHacer: { marginTop: 5, fontFamily: letras.texto, fontSize: 13, lineHeight: 18, color: C.sub },
+  metaFila: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  metaAnillo: { width: 56, height: 56, alignItems: 'center', justifyContent: 'center' },
+  metaPorciento: { position: 'absolute', fontFamily: letras.numero, fontSize: 13, color: C.tinta, fontVariant: ['tabular-nums'] },
+  metaPaso: { marginTop: 12, paddingLeft: 12, borderLeftWidth: 2 },
+  metaPasoEtq: { fontFamily: letras.textoMedio, fontSize: 11, letterSpacing: 1, textTransform: 'uppercase', color: C.sub },
+  metaPasoTexto: { marginTop: 3, fontFamily: letras.textoMedio, fontSize: 16, lineHeight: 21, color: C.tinta },
+  metaEnlaces: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, rowGap: 4 },
+  verTodos: { marginTop: 4 },
+  numerosCab: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', marginTop: 14, paddingVertical: 4 },
+  numerosTitulo: { fontFamily: letras.textoMedio, fontSize: 13.5, color: C.tinta },
+  mapaMesArriba: { position: 'absolute', top: 0 },
   // Tu año
   mapa: { marginTop: 14, gap: 2 },
   mapaFila: { flexDirection: 'row', alignItems: 'center', gap: 1.5 },

@@ -268,6 +268,25 @@ export function RelojSkia({ tam, hecho, color, etiqueta }: PropsDelReloj) {
   );
 }
 
+// ------------------------------------------------------------ el anillo de una meta
+export type PropsDelAnillo = { tam: number; hecho: number; color: string; grosor?: number };
+
+/** El avance de una meta en un aro (lo pediste el 2/12/2026: un círculo que se llena, no una barra). Se llena al aparecer. */
+export function AnilloSkia({ tam, hecho, color, grosor = 4 }: PropsDelAnillo) {
+  const reducido = useReducedMotion();
+  const lleno = useSharedValue(0);
+  useEffect(() => {
+    lleno.set(withTiming(Math.max(0, Math.min(1, hecho)), { duration: reducido ? 0 : 900 }));
+  }, [hecho, reducido, lleno]);
+  const aro = useMemo(() => Skia.PathBuilder.Make().addArc(Skia.XYWHRect(grosor / 2, grosor / 2, tam - grosor, tam - grosor), -90, 359.9).detach(), [tam, grosor]);
+  return (
+    <Canvas style={{ width: tam, height: tam }} pointerEvents="none">
+      <Circle cx={tam / 2} cy={tam / 2} r={(tam - grosor) / 2} style="stroke" strokeWidth={grosor} color="rgba(170, 178, 196, 0.16)" />
+      <Path path={aro} style="stroke" strokeWidth={grosor} strokeCap="round" color={color} start={0} end={lleno} />
+    </Canvas>
+  );
+}
+
 // ------------------------------------------------------------ la tendencia de un ejercicio
 export type PropsDeChispa = { t: TendenciaDeFuerza | null; puntos: { t: number; e1rm: number }[]; ancho: number; alto: number };
 

@@ -369,36 +369,6 @@ export function pesoUnico(propios: readonly Peso[], compartidos: readonly PesoCo
   return [...porDia.values()].sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
 }
 
-// ------------------------------------------------------------ tu año
-
-export type TuAnio = { entrenamientos: number; marcas: number; diasConHabitos: number; sueno: number | null; diasConComida: number };
-
-/**
- * Lo de las dos apps en un año: los días de gimnasio y las marcas de Ascent, y de Moss los días con
- * algún hábito hecho, lo dormido en promedio y los días con algo de comida anotado.
- */
-export function tuAnio(p: {
-  anio: number;
-  sesiones: readonly Pick<Sesion, 'fecha'>[];
-  marcas: readonly MarcaDeAscent[];
-  dias: Iterable<{ clave: ClaveDia; hechos: readonly string[] }>;
-  noches: ReadonlyMap<ClaveDia, number>;
-  diasConComida: Iterable<ClaveDia>;
-}): TuAnio {
-  const delAnio = (f: ClaveDia) => f.startsWith(`${p.anio}-`);
-  const marcas = new Set(p.marcas.filter((m) => delAnio(m.fecha)).map((m) => `${m.ejercicio}|${m.fecha}|${m.kilos}|${m.reps}`));
-  const noches = [...p.noches].filter(([f]) => delAnio(f)).map(([, m]) => m);
-  let diasConHabitos = 0;
-  for (const d of p.dias) if (delAnio(d.clave) && d.hechos.length) diasConHabitos++;
-  return {
-    entrenamientos: new Set(p.sesiones.filter((s) => delAnio(s.fecha)).map((s) => s.fecha)).size,
-    marcas: marcas.size,
-    diasConHabitos,
-    sueno: noches.length ? noches.reduce((s, m) => s + m, 0) / noches.length : null,
-    diasConComida: new Set([...p.diasConComida].filter(delAnio)).size,
-  };
-}
-
 /** Desde qué semana del año (lunes) hay sesiones para mirar, para no pedir de más. */
 export const primerDiaQueHaceFalta = (hoy: ClaveDia, dias: number) => {
   const anio = `${hoy.slice(0, 4)}-01-01`;

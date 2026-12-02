@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import {
-  bloquesDeLaRutina, cargaAntesDe, cuentaComoEntreno, diasDeLaRutina, entrenadoSegunAscent, entrenoEl, estancamiento, gruposDelDia, gruposDeLaSesion, horasSinComer, leerAjustesDeAscent, leerRutinaDeAscent, metaConAscentDe, metaDelDiaConAscent, pesoUnico, SEMANAS_SIN_SUBIR, semanaDesde, semanasParaComparar, sesionesConBloques, tuAnio, type MarcaDeAscent, type SesionDeAscent,
+  bloquesDeLaRutina, cargaAntesDe, cuentaComoEntreno, diasDeLaRutina, entrenadoSegunAscent, entrenoEl, estancamiento, gruposDelDia, gruposDeLaSesion, horasSinComer, leerAjustesDeAscent, leerRutinaDeAscent, metaConAscentDe, metaDelDiaConAscent, pesoUnico, SEMANAS_SIN_SUBIR, semanaDesde, semanasParaComparar, sesionesConBloques, type MarcaDeAscent, type SesionDeAscent,
 } from './conAscent';
 import { grupoDelAnio } from './progresoCompartido';
 import type { Peso } from './control';
@@ -168,18 +168,6 @@ describe('lo demás', () => {
     expect(grupoDelAnio(['brazos', 'espalda'])).toBe('brazos');
     expect(grupoDelAnio(['core', 'cardio'])).toBeNull();
     expect(grupoDelAnio([])).toBeNull();
-  });
-
-  it('tu año cuenta solo lo de ese año', () => {
-    const r = tuAnio({
-      anio: 2026,
-      sesiones: [sesion('2025-12-30'), sesion('2026-01-05'), sesion('2026-01-05')],
-      marcas: [marca('Sentadilla', '2025-12-01', 100), marca('Sentadilla', '2026-03-01', 105), marca('Sentadilla', '2026-03-01', 105)],
-      dias: [{ clave: '2026-02-01', hechos: ['leer'] }, { clave: '2026-02-02', hechos: [] }],
-      noches: new Map([['2026-02-01', 420], ['2026-02-02', 480], ['2025-12-31', 200]]),
-      diasConComida: ['2026-02-01', '2025-12-31'],
-    });
-    expect(r).toEqual({ entrenamientos: 1, marcas: 1, diasConHabitos: 1, sueno: 450, diasConComida: 1 });
   });
 });
 

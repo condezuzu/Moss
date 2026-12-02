@@ -36,7 +36,7 @@ import { ACOMODA, Aparece } from '../tarjetas';
 import { Relleno, useCuenta } from '../animados';
 import { Anillo, Arco, Luna, Macros as AnillosDeMacros } from '../kcal/Figuras';
 import { Barra } from '../kcal/Kcal';
-import { Boton, COLOR_DE_MACRO, degradado, Etiqueta, Icono, MACROS, Punto, PuntoDeMacro, type Macro } from './comunes';
+import { Boton, COLOR_DE_MACRO, degradado, Etiqueta, fondoDeMacro, Icono, MACROS, Punto, PuntoDeMacro, type Macro } from './comunes';
 import { alTocarLaPagina, cerrarLaFilaAbierta, FilaQueSeDesliza } from './FilaQueSeDesliza';
 import { useFotos } from './fotos';
 import { HojaDeFoto, MiniaturaDeFoto, TiraDeFotos } from './FotosDelDia';
@@ -379,8 +379,8 @@ export function BarrasDeMacros({ comido, meta, conEstado, promedio }: { comido: 
                 {meta ? t('comida.gramosDe', { n: numero(Math.round(comido[m])), meta: numero(meta[m]) }) : `${numero(Math.round(comido[m]))} g`}
               </Text>
             )}
-            <View style={estilos.barra}>
-              <Relleno fraccion={lleno} style={[estilos.barraLlena, { backgroundColor: COLOR_DE_MACRO[m], opacity: estado === 'falta' ? 0.75 : 1 }]} />
+            <View style={[estilos.barra, { backgroundColor: fondoDeMacro(m) }]}>
+              <Relleno fraccion={lleno} style={[estilos.barraLlena, { backgroundColor: COLOR_DE_MACRO[m], opacity: estado === 'falta' ? 0.9 : 1 }]} />
             </View>
           </View>
         );
@@ -1031,10 +1031,10 @@ const estilos = StyleSheet.create({
   macrosDePromedio: { gap: 12 },
   macro: { flex: 1, gap: 7, minWidth: 0 },
   macroNombre: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  macroNombreTexto: { flexShrink: 1, fontFamily: letras.texto, fontSize: 9.5, letterSpacing: 1.2, textTransform: 'uppercase', color: 'rgba(239, 230, 207, 0.62)' },
+  macroNombreTexto: { flexShrink: 1, fontFamily: letras.texto, fontSize: 9.5, letterSpacing: 1.2, textTransform: 'uppercase', color: 'rgba(239, 230, 207, 0.78)' },
   macroNombreDePromedio: { letterSpacing: 0.57 },
   macroCifra: { fontFamily: letras.numeroMedio, fontSize: 14, color: colores.pergamino, fontVariant: ['tabular-nums'] },
-  barra: { height: 4, borderRadius: 4, backgroundColor: 'rgba(239, 230, 207, 0.08)', overflow: 'hidden' },
+  barra: { height: 6, borderRadius: 4, overflow: 'hidden' },
   barraLlena: { height: '100%', borderRadius: 4 },
   paginaCabeza: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, marginBottom: 10 },
   paginaTitulo: { fontFamily: letras.numeroMedio, fontSize: 17, color: colores.pergamino },

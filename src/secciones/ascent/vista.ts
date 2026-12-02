@@ -8,8 +8,8 @@
 import { metaVigente, type Estado } from '@/almacen/almacen';
 import type { DeAscent } from '@/almacen/ascent';
 import {
-  bloquesDeLaRutina, diasDeEntrenar, diasDeLaRutina, entrenadoSegunAscent, grupoDe, gruposDelDia, gruposDeLaSesion, metaConAscentDe, sesionesConBloques, tuAnio, type MarcaDeAscent,
-  type RutinaDeAscent, type TuAnio,
+  bloquesDeLaRutina, diasDeEntrenar, diasDeLaRutina, entrenadoSegunAscent, grupoDe, gruposDelDia, gruposDeLaSesion, metaConAscentDe, sesionesConBloques, type MarcaDeAscent,
+  type RutinaDeAscent,
 } from '@/dominio/conAscent';
 import {
   grupoDelAnio, type GrupoDelAnio, estaEstancado, razonesDeEstancamiento, UMBRAL_DE_ASCENT, type RazonesDeEstancamiento, type SemanaDeEntreno, tendenciaDeFuerza, type TendenciaDeFuerza, DIAS_DE_COMIDA, PROTEINA_POR_KG, proyeccionDeMeta, SUENO_POCO, type ProyeccionDeMeta,
@@ -20,6 +20,7 @@ import { puntosDelEjercicio, semanaDeEntreno, semanasParaLasRazones } from '@/do
 import { musculosParaLaFatiga } from '@/dominio/fatiga';
 import { diaDeLaSemana, diasEntre, minutosEnElDia, sumarDias, type ClaveDia } from '@/dominio/fechas';
 import { metaRepartida } from '@/dominio/metas';
+import { marcasPorDia } from '@/dominio/planDeLaMeta';
 import {
   CARGA_DE_FABRICA, CATALOGO, claveDelEjercicio, esfuerzoDeSerie, grupoDelEjercicio, mejorE1rm, MUSCULOS, musculosDe, musculosTrabajados, PARTES, peorEstado,
   type Bloque, type Carga, type Cuando, type EstadoMuscular, type GrupoDeAscent, type Musculo, type Parte, type Serie, type SesionConBloques, type UnoRMDe,
@@ -33,7 +34,7 @@ import { titularDeHoy, type Titular } from '@/dominio/recuperado';
 import {
   DESPERTO_ANTES, estadoDeLaNoche, NOCHE_CORTA, nochesCortasSeguidas, type EstadoDeLaNoche, type Noche as NocheDelRendimiento,
 } from '@/dominio/rendimiento';
-import { totalDelDia, vigentes } from '@/dominio/registros';
+import { totalDelDia } from '@/dominio/registros';
 import { habitualDe } from '@/dominio/sinReloj';
 import { SERIES_SEGUN, type Objetivo } from '@/dominio/sugerenciasDeHoy';
 import { calidadDeNoche, deudaDeSueno, ultimasNoches } from '@/dominio/sueno';
@@ -223,7 +224,14 @@ export function objetivoDeHoy(h: Pick<Hoy, 'hoy' | 'rutina'>): Objetivo {
 
 export type DeLaFuerza = { e: Pick<Bloque, 'id' | 'ejercicio'>; t: TendenciaDeFuerza; puntos: { t: number; e1rm: number }[] };
 export type Estancado = { e: Pick<Bloque, 'id' | 'ejercicio'>; ultima: MarcaDeAscent; sinMarca: number; musculo: Musculo; antes: SemanaDeEntreno[]; ahora: SemanaDeEntreno[]; r: RazonesDeEstancamiento };
-export type DiaDelAnio = { fecha: ClaveDia; grupo: GrupoDelAnio | null; marca: boolean };
+/**
+ * Un día de «Tu año» con lo que entrenaste: el grupo de lo que más trabajaste, los ejercicios con marca ese día (de
+ * cualquier ejercicio, marcasPorDia) y lo hecho, con la mejor serie de cada ejercicio, para tocarlo.
+ */
+export type DiaDelAnio = { fecha: ClaveDia; grupo: GrupoDelAnio | null; marca: boolean; marcas?: Pick<Bloque, 'id' | 'ejercicio'>[]; hecho?: HechoDelDia[] };
+export type HechoDelDia = { e: Pick<Bloque, 'id' | 'ejercicio'>; kilos: number; reps: number | null; carga?: Carga };
+/** «Tus números», debajo de tu año: los días que entrenaste, las marcas y el sueño promedio desde `desde`. */
+export type NumerosDelAnio = { entrenamientos: number; marcas: number; sueno: number | null };
 /**
  * Lo que le falta a un ejercicio para que se estime cuándo llegas: sesiones, o semanas de la primera a la última; o, si
  * tus sesiones no cuentan para estimar (porQueNoCuenta), anotar las repeticiones (`sinReps`), hacer series de 10 o menos
@@ -235,7 +243,13 @@ export type Falta = { que: 'sesiones' | 'semanas'; n: number } | { que: NoCuenta
  * no se sabe, lo que falta. `alcanzada`: ya la hiciste en una serie de verdad (metaAlcanzada). `carga`: cómo anotaste el
  * ejercicio la última vez y, si nunca lo anotaste, la de fábrica de Ascent (los kilos de la meta van en total).
  */
-export type MetaConProyeccion = { meta: MetaDeFuerza; e: Pick<Bloque, 'id' | 'ejercicio'>; nivel: number | null; objetivo: number; proyeccion: ProyeccionDeMeta; falta: Falta | null; alcanzada: boolean; carga?: Carga };
+export type MetaConProyeccion = {
+  meta: MetaDeFuerza; e: Pick<Bloque, 'id' | 'ejercicio'>; nivel: number | null; objetivo: number; proyeccion: ProyeccionDeMeta; falta: Falta | null; alcanzada: boolean; carga?: Carga;
+  /** Lo de la última vez, para el plan (planDeLaMeta): el peso más alto, en total, y las repeticiones que hiciste con él en todas las series. */
+  ultima: { kilos: number; reps: number } | null;
+  /** Las repeticiones del objetivo en tu rutina de Ascent; sin ellas, null. */
+  tope: number | null;
+};
 /**
  * Un ejercicio para elegir en una meta. `hecho`: la última vez, si fue en las 12 semanas que mira la tendencia. `reps`:
  * las que sueles hacer (repsDeSiempre); null si nunca las anotaste. `carga`, como en MetaConProyeccion.
@@ -252,7 +266,7 @@ export type Todo = {
    * Las últimas marcas: la última de cada ejercicio; primero las de pecho, piernas y espalda (las del DOTS), destacadas.
    * `grupo` es el color de «Tu año» (los hombros van con el pecho) y `de`, el grupo del ejercicio, que da el nombre.
    */
-  anio: { dias: DiaDelAnio[]; ultimas: (MarcaDeAscent & { grupo: GrupoDelAnio | null; de: GrupoDeAscent | null; destacada: boolean })[]; datos: TuAnio };
+  anio: { desde: ClaveDia | null; dias: DiaDelAnio[]; ultimas: (MarcaDeAscent & { grupo: GrupoDelAnio | null; de: GrupoDeAscent | null; destacada: boolean })[]; datos: NumerosDelAnio };
   metas: MetaConProyeccion[];
   alejan: Aleja[];
   /** La proteína del día para llegar: la de tu meta de hoy, la de Inicio; sin meta, 1,6 g por kilo, y sin peso, null. */
@@ -278,6 +292,10 @@ export function faltaParaEstimar(t: Pick<TendenciaDeFuerza, 'sesiones' | 'semana
 export const REPS_DE_UNA_META = 10;
 /** Las metas de una cuenta, como mucho: el tope del servidor (0016_metas_de_fuerza.sql). */
 export const METAS_TOPE = 20;
+/** Las que se pueden poner desde Moss (lo pediste el 2/12/2026: casi nadie pasa de 3, y 10 da lugar). */
+export const METAS_EN_MOSS = 10;
+/** «Tu año» empieza en tu primera sesión, como mucho hace un año. */
+const SEMANAS_DEL_ANIO = 53;
 
 export type NoCuenta = 'sinReps' | 'muchasReps' | 'sinPeso';
 /**
@@ -394,19 +412,53 @@ export function calcularTodo(h: Hoy, { e, d, sueno, persona }: Entradas): Todo {
     return [{ e: x, ultima, sinMarca, musculo, antes, ahora: ahoraS, r }];
   });
 
-  // Tu año: cada día del año con el grupo de lo que más trabajaste y sus marcas; la última marca de cada grupo.
-  const anio = Number(hoy.slice(0, 4));
+  // Tu año (rehecho el 2/12/2026): desde tu primera sesión de las que llegan (las de este año; en enero, las de 12
+  // semanas), cada día que entrenaste con el grupo de lo que más trabajaste, lo que hiciste y las marcas de cualquier
+  // ejercicio, sacadas de tus sesiones (las de Ascent son solo de algunos). Dos sesiones del mismo día van juntas.
+  const conBloques = new Map<ClaveDia, Bloque[]>();
+  for (const s of h.sesiones) conBloques.set(s.fecha, [...(conBloques.get(s.fecha) ?? []), ...s.bloques]);
+  const primera = d.sesiones.reduce<ClaveDia | null>((a, s) => (!a || s.fecha < a ? s.fecha : a), null);
+  const haceUnAnio = sumarDias(hoy, -7 * SEMANAS_DEL_ANIO);
+  const desdeDelAnio = primera ? (primera > haceUnAnio ? primera : haceUnAnio) : null;
+  // Las marcas de Ascent cuentan como lo mejor de antes: las sesiones de hace más de 18 semanas llegan sin series.
+  const deLasSesiones = marcasPorDia(
+    h.sesiones.map((s) => ({ fecha: s.fecha, bloques: s.bloques.map((b) => ({ clave: claveDelEjercicio(b), copiada: b.copiada, series: b.series })) })),
+    d.marcas.map((m) => ({ clave: claveDelEjercicio(m), fecha: m.fecha, kilos: m.kilos, reps: m.reps })),
+  );
+  /** La mejor serie de cada ejercicio de un día, en su orden; si el mismo va en dos bloques, una vez. */
+  const hechoEl = (fecha: ClaveDia): HechoDelDia[] => {
+    const porClave = new Map<string, HechoDelDia>();
+    for (const b of conBloques.get(fecha) ?? []) {
+      const mejor = b.series.reduce<Serie | null>((a, x) => (!a || x.peso > a.peso || (x.peso === a.peso && (x.reps ?? 0) > (a.reps ?? 0)) ? x : a), null);
+      const k = claveDelEjercicio(b);
+      const antes = porClave.get(k);
+      if (mejor && (!antes || mejor.peso > antes.kilos)) porClave.set(k, { e: { id: b.id, ejercicio: b.ejercicio }, kilos: mejor.peso, reps: mejor.reps, carga: b.carga });
+    }
+    return [...porClave.values()];
+  };
+  const ejercicioDe = new Map(h.sesiones.flatMap((s) => s.bloques.map((b) => [claveDelEjercicio(b), { id: b.id, ejercicio: b.ejercicio }] as const)));
   const grupoDelDia = new Map<ClaveDia, GrupoDelAnio | null>();
-  for (const s of d.sesiones) if (s.fecha.startsWith(`${anio}-`)) grupoDelDia.set(s.fecha, grupoDelDia.get(s.fecha) ?? grupoDelAnio(gruposDeLaSesion(s)));
-  const dias: DiaDelAnio[] = [...grupoDelDia].map(([fecha, grupo]) => ({ fecha, grupo, marca: delAnio.has(fecha) }));
-  // La última marca de cada ejercicio, de todos los que entrenas (lo pidió el dueño el 23/11/2026): primero las de
-  // piernas, pecho y espalda, que son las del DOTS, y después las demás, de la más nueva a la más vieja.
+  for (const s of d.sesiones) if (desdeDelAnio && s.fecha >= desdeDelAnio) grupoDelDia.set(s.fecha, grupoDelDia.get(s.fecha) ?? grupoDelAnio(gruposDeLaSesion(s)));
+  const dias: DiaDelAnio[] = [...grupoDelDia].map(([fecha, grupo]) => {
+    const marcas = deLasSesiones.get(fecha) ?? [];
+    return { fecha, grupo, marca: marcas.length > 0 || delAnio.has(fecha), marcas: marcas.map((m) => ejercicioDe.get(m.clave) ?? { ejercicio: m.clave }), hecho: hechoEl(fecha) };
+  });
+  // La última marca de cada ejercicio, de todos los que entrenas (lo pidió el dueño el 23/11/2026), de Ascent y de tus
+  // sesiones: primero las de piernas, pecho y espalda, que son las del DOTS, y después las demás, de la más nueva a la
+  // más vieja.
   const DESTACADOS = ['piernas', 'pecho', 'espalda'] as const;
   const porEjercicio = new Map<string, MarcaDeAscent>();
-  for (const m of d.marcas) {
-    const clave = m.id ?? m.ejercicio;
+  const poner = (clave: string, m: MarcaDeAscent) => {
     const antes = porEjercicio.get(clave);
     if (!antes || antes.fecha < m.fecha) porEjercicio.set(clave, m);
+  };
+  for (const m of d.marcas) poner(claveDelEjercicio(m), m);
+  // Con la serie que hizo la marca, que no siempre es la más pesada (100 × 3 contra 90 × 10).
+  for (const [fecha, marcas] of deLasSesiones) {
+    for (const m of marcas) {
+      const e: Pick<Bloque, 'id' | 'ejercicio'> = ejercicioDe.get(m.clave) ?? { ejercicio: m.clave };
+      poner(m.clave, { id: e.id, ejercicio: e.ejercicio, fecha, kilos: m.kilos, reps: m.reps });
+    }
   }
   const ultimas = [...porEjercicio.values()].map((m) => {
     const de = grupoDelEjercicio({ id: m.id }) ?? null;
@@ -415,9 +467,13 @@ export function calcularTodo(h: Hoy, { e, d, sueno, persona }: Entradas): Todo {
     const lugar = (x: { de: GrupoDeAscent | null; destacada: boolean }) => (x.destacada ? DESTACADOS.indexOf(x.de as (typeof DESTACADOS)[number]) : DESTACADOS.length);
     return lugar(a) - lugar(b) || (a.fecha < b.fecha ? 1 : -1);
   });
-  const comidas = new Set<ClaveDia>();
-  for (const r of vigentes(e.registros.values())) if (!r.planificado) comidas.add(r.dia);
-  const datos = tuAnio({ anio, sesiones: d.sesiones, marcas: d.marcas, dias: e.dias.values(), noches, diasConComida: comidas });
+  const enElAnio = [...noches].filter(([f]) => desdeDelAnio !== null && f >= desdeDelAnio).map(([, m]) => m);
+  const datos: NumerosDelAnio = {
+    entrenamientos: dias.length,
+    // Las mismas que los puntos: un día con marca de Ascent y ninguna de las sesiones cuenta una.
+    marcas: dias.reduce((s, x) => s + Math.max(x.marcas?.length ?? 0, x.marca ? 1 : 0), 0),
+    sueno: enElAnio.length ? enElAnio.reduce((s, m) => s + m, 0) / enElAnio.length : null,
+  };
 
   // Las metas: cada una con la tendencia de su ejercicio. Lo que la puede alejar es de la persona: el sueño y la
   // proteína de la última semana, con los mismos cortes que las razones de estancamiento.
@@ -452,6 +508,14 @@ export function calcularTodo(h: Hoy, { e, d, sueno, persona }: Entradas): Todo {
     return ultima ? porQueNoCuenta(ultima.flatMap((b) => b.series)) : null;
   };
   for (const y of h.rutina?.dias.flatMap((x) => x.ejercicios) ?? []) if (!CATALOGO[y.id] && !propios.has(y.id)) propios.set(y.id, { ejercicio: y.nombre, grupo: grupoDe(y) });
+  /** Lo de la última sesión de verdad con el ejercicio: el peso más alto y las repeticiones que llegaste con él en todas sus series. */
+  const ultimaVez = (id: string): MetaConProyeccion['ultima'] => {
+    const bloques = [...h.sesiones].reverse().map((s) => s.bloques.filter((b) => b.id === id && !b.copiada)).find((bs) => bs.length) ?? [];
+    const series = bloques.flatMap((b) => b.series).filter((x) => x.peso > 0 && x.reps !== null);
+    if (!series.length) return null;
+    const kilos = Math.max(...series.map((x) => x.peso));
+    return { kilos, reps: Math.min(...series.filter((x) => x.peso === kilos).map((x) => x.reps!)) };
+  };
   const metas = d.metas.map((meta): MetaConProyeccion => {
     const x = { id: meta.ejercicio, ejercicio: nombreDe(meta.ejercicio) };
     const { t } = tendenciaDe(x);
@@ -460,7 +524,8 @@ export function calcularTodo(h: Hoy, { e, d, sueno, persona }: Entradas): Todo {
     const porQue = proyeccion.estado === 'noSeSabe' ? noCuenta(x) : null;
     return {
       meta, e: x, nivel: t.nivel, objetivo, proyeccion, falta: proyeccion.estado !== 'noSeSabe' ? null : porQue ? { que: porQue } : faltaParaEstimar(t),
-      alcanzada: metaAlcanzada(meta, h.sesiones), carga: cargaDe(meta.ejercicio),
+      alcanzada: metaAlcanzada(meta, h.sesiones), carga: cargaDe(meta.ejercicio), ultima: ultimaVez(meta.ejercicio),
+      tope: h.rutina?.dias.flatMap((y) => y.ejercicios).find((y) => y.id === meta.ejercicio)?.reps ?? null,
     };
   });
   const semana = Array.from({ length: 7 }, (_, i) => sumarDias(hoy, -1 - i));
@@ -486,7 +551,7 @@ export function calcularTodo(h: Hoy, { e, d, sueno, persona }: Entradas): Todo {
     ? metaConAscentDe(metaRepartida({ kcal: vigente.kcal, proteina: vigente.proteina, carbohidratos: vigente.carbohidratos, grasas: vigente.grasas }, e.perfil, diaDeLaSemana(hoy)), e, hoy, gimnasio)
     : null;
   return {
-    umbral, estancados, anio: { dias, ultimas, datos }, metas, alejan, paraMetas,
+    umbral, estancados, anio: { desde: desdeDelAnio, dias, ultimas, datos }, metas, alejan, paraMetas,
     // Lo que dice Moss de la proteína es su meta de hoy: 1,6 g por kilo solo si todavía no hay una.
     proteina: deHoy ? Math.round(deHoy.proteina) : pesoKg ? Math.round(PROTEINA_POR_KG * pesoKg) : null,
   };

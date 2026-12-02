@@ -103,13 +103,13 @@ export function BalanceSkia({ dias, hasta, gasto, ancho, alto }: PropsDeBalance)
   );
 }
 
-export type PropsDeBarras = { valores: (number | null)[]; ancho: number; alto: number };
+export type PropsDeBarras = { valores: (number | null)[]; ancho: number; alto: number; color?: string };
 
 /**
  * Barras desde el cero: lo negativo baja y lo positivo sube (el cambio de cada semana). Si todo va
  * para el mismo lado, el cero queda en el borde y las barras usan todo el alto.
  */
-export function BarrasSkia({ valores, ancho, alto }: PropsDeBarras) {
+export function BarrasSkia({ valores, ancho, alto, color = 'rgba(232, 196, 106, 0.6)' }: PropsDeBarras) {
   const m = 3;
   const hay = valores.filter((v): v is number => v !== null);
   const max = Math.max(0.1, ...hay.map((v) => Math.abs(v)));
@@ -122,7 +122,7 @@ export function BarrasSkia({ valores, ancho, alto }: PropsDeBarras) {
       {valores.map((v, i) => {
         if (v === null) return null;
         const h = Math.max(1.5, (Math.abs(v) / max) * lugar);
-        return <RoundedRect key={i} x={m + i * paso + paso * 0.24} y={v < 0 ? cero : cero - h} width={paso * 0.52} height={h} r={2} color={v < 0 ? 'rgba(166, 191, 148, 0.75)' : 'rgba(232, 196, 106, 0.6)'} />;
+        return <RoundedRect key={i} x={m + i * paso + paso * 0.24} y={v < 0 ? cero : cero - h} width={paso * 0.52} height={h} r={2} color={v < 0 ? 'rgba(166, 191, 148, 0.75)' : color} />;
       })}
     </Canvas>
   );

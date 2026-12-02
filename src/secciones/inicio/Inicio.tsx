@@ -32,7 +32,7 @@ import { alTocarDeNuevo, useEsLaActual } from '../arriba';
 import { InvitacionDeAscent } from '../ascent/Invitacion';
 import { PESTANAS, type Pestana } from '../Barra';
 import { comidaEnHoy } from '../comida/Comida';
-import { COLOR_DE_MACRO, Icono, MACROS, PuntoDeMacro } from '../comida/comunes';
+import { COLOR_DE_MACRO, fondoDeMacro, Icono, MACROS, PuntoDeMacro } from '../comida/comunes';
 import { cifraDePeso, comidasDelDia, conSigno, duracion, fechaCorta, fechaDiaMes, horaDelDia, metaDelDia, numero, sistemaDe, textoDePeso, totalDe, useEstado } from '../comida/datos';
 import { avisar } from '../comida/registro';
 import { DEBAJO_DE_LA_HORA, FranjaBajoLaHora, LADOS } from '../franja';
@@ -347,8 +347,8 @@ function CaloriasConMeta({ numeros, comido, meta, ancho }: { numeros: boolean; c
                 <Text style={estilos.macroNombreTexto} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{t(`comida.${m}`)}</Text>
               </View>
               {numeros && <Text style={estilos.macroValor} {...EN_SU_COLUMNA}>{valor}</Text>}
-              <View style={estilos.barra}>
-                <Relleno fraccion={deLaMeta(comido[m], meta[m])} style={[estilos.barraLlena, { backgroundColor: COLOR_DE_MACRO[m], opacity: estado === 'falta' ? 0.75 : 1 }]} />
+              <View style={[estilos.barra, { backgroundColor: fondoDeMacro(m) }]}>
+                <Relleno fraccion={deLaMeta(comido[m], meta[m])} style={[estilos.barraLlena, { backgroundColor: COLOR_DE_MACRO[m], opacity: estado === 'falta' ? 0.9 : 1 }]} />
               </View>
               {/* Lo comido y la meta siempre a la vista: también al pasarse (lo pediste el 30/10/2026). */}
               {numeros && <Text style={estilos.macroDe} {...EN_SU_COLUMNA}>{t('comida.gramosDe', { n: numero(Math.round(comido[m])), meta: numero(meta[m]) })}</Text>}
@@ -767,10 +767,10 @@ const estilos = StyleSheet.create({
   macros: { marginTop: 12, paddingTop: 13, flexDirection: 'row', gap: 12, borderTopWidth: 1, borderColor: 'rgba(239, 230, 207, 0.07)' },
   macro: { flex: 1, gap: 5, minWidth: 0 },
   macroNombre: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  macroNombreTexto: { flexShrink: 1, fontFamily: letras.texto, fontSize: 9.5, letterSpacing: 1.2, textTransform: 'uppercase', color: 'rgba(239, 230, 207, 0.62)', ...justo('texto', 9.5) },
+  macroNombreTexto: { flexShrink: 1, fontFamily: letras.texto, fontSize: 9.5, letterSpacing: 1.2, textTransform: 'uppercase', color: 'rgba(239, 230, 207, 0.78)', ...justo('texto', 9.5) },
   macroValor: { fontFamily: letras.numero, fontSize: 20, color: colores.pergamino, fontVariant: ['tabular-nums'], ...justo('numero', 20) },
   macroDe: { fontFamily: letras.texto, fontSize: 11, color: 'rgba(239, 230, 207, 0.5)', fontVariant: ['tabular-nums'], ...justo('texto', 11) },
-  barra: { height: 3, marginTop: 3, borderRadius: 3, backgroundColor: 'rgba(239, 230, 207, 0.08)', overflow: 'hidden' },
+  barra: { height: 5, marginTop: 3, borderRadius: 3, overflow: 'hidden' },
   barraLlena: { height: '100%', borderRadius: 3 },
   objFila: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', gap: 9 },
   objCifra: { fontFamily: letras.numero, fontSize: 26, letterSpacing: -0.2, color: colores.cifra, fontVariant: ['tabular-nums'], ...justo('numero', 26) },
