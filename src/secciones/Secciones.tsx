@@ -16,7 +16,9 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { almacenListo, elAlmacen } from '@/almacen';
 import { reglasDeCuidados, soloLosDeEjemplo } from '@/almacen/almacen';
 import PantallaDelCielo from '@/cielo/PantallaDelCielo';
+import { algoSeAbrio } from '@/lib/actualizaciones';
 import { CON_ASCENT } from '@/lib/banderas';
+import { contestoApple } from '@/lib/premium';
 import { t } from '@/textos';
 import { colores } from '@/tema';
 import { useAlTocarUnAviso } from '@/recordatorios/programar';
@@ -79,7 +81,10 @@ function useEnlaces(listas: boolean, alEnlace: (e: Enlace) => void) {
     if (!listas) return;
     const atender = (url: string | null | undefined) => {
       const e = url ? leerEnlace(url) : null;
-      if (e) ultimo.current(e);
+      if (!e) return;
+      algoSeAbrio();
+      // En frío, si va la pantalla de pago se sabe cuando contesta Apple: antes, lo abierto quedaría detrás.
+      contestoApple().catch(() => {}).then(() => ultimo.current(e));
     };
     if (!inicialAtendido) {
       inicialAtendido = true;

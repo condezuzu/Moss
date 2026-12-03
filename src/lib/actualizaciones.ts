@@ -14,6 +14,12 @@ const ARRANQUE = 6_000;
 /** De fábrica, la recarga es blanca con una ruedita azul: con el fondo de Moss, sin ruedita y yéndose con un fundido. */
 const PANTALLA_DE_RECARGA = { reloadScreenOptions: { backgroundColor: colores.noche0, spinner: { enabled: false }, fade: true } };
 
+// Lo que abrió un widget o una acción rápida: recargarse al arrancar lo cerraría, y la acción rápida se entrega una sola vez.
+let seAbrioAlgo = false;
+export const algoSeAbrio = () => {
+  seAbrioAlgo = true;
+};
+
 /**
  * Si recargar al irse al fondo no corta nada: no en la entrada (el cuestionario, la cuenta y el pago del final), ni con
  * la pantalla de pago o una hoja abierta. Lo bajado espera a la próxima vez que Moss se vaya al fondo.
@@ -46,7 +52,7 @@ export function useActualizaciones() {
         const hay = await Updates.checkForUpdateAsync();
         if (hay.isAvailable) {
           lista = (await Updates.fetchUpdateAsync()).isNew;
-          if (lista && Date.now() - abierta < ARRANQUE) await Updates.reloadAsync(PANTALLA_DE_RECARGA);
+          if (lista && Date.now() - abierta < ARRANQUE && !seAbrioAlgo) await Updates.reloadAsync(PANTALLA_DE_RECARGA);
         }
       } catch {
         // Sin conexión o con el servidor caído: se prueba la próxima vez.

@@ -74,8 +74,10 @@ cielo de la app**: un degradé con la figura chica.
   que `patches/expo-widgets+58.0.31.patch` suma a `WidgetUserInteraction` que, con un target
   «comida|<día>|<comida>», saque los avisos pendientes y entregados de ese día que ya no dicen nada, con la regla
   de Moss al anotarla y los datos de cada aviso: los de esa comida o de una de antes (también los de entrenar y la
-  última comida) y «¿Desayunas hoy?». Al deshacer el toque no vuelven hasta abrir Moss. Al actualizar
-  `expo-widgets`, rehacer el parche (`npx patch-package expo-widgets`).
+  última comida), «¿Desayunas hoy?» y, con el desayuno, pesarse. Los de lo que falta (proteína, calorías) siguen
+  hasta que Moss, que sabe cuánto anotaste, los vuelve a programar. Al deshacer el toque no vuelven hasta abrir Moss.
+  Las versiones de los dos paquetes parchados van fijas en `package.json`: al actualizar `expo-widgets`, rehacer el
+  parche (`npx patch-package expo-widgets`).
 
 - **El toque se guarda solo en su entrada.** `WidgetUserInteraction` (`ios/Widgets/AppIntent.swift`)
   mezcla lo que devuelve el botón en la entrada que se veía y nada más. Con una entrada por comida, lo

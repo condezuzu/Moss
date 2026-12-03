@@ -15,7 +15,7 @@ pedía build ya estaba en la build 8, la 1.1.0 de tu iPhone (los widgets Hoy, An
 - **Las acciones rápidas del ícono:** mantener apretado Moss → Anotar comida, Escanear un código, Agua y Registrar peso
   (este no aparece con el cuidado de trastornos de la alimentación).
 - **Tocar una comida en el widget Hoy saca sus avisos de ese día** sin abrir Moss («¿Desayunas hoy?», la hora de esa
-  comida y las de antes, y los de entrenar).
+  comida y las de antes, los de entrenar y, con el desayuno, pesarse).
 - **La suscripción:** un código de oferta gratis cuenta como prueba (avisa antes del primer cobro) y canjear con dos
   toques abre la hoja una vez.
 - **Con la letra más grande:** el precio de cada plan no se corta, «¡Felicidades!» no se parte y la bienvenida del

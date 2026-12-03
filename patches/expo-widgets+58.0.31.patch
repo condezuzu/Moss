@@ -1,5 +1,5 @@
 diff --git a/node_modules/expo-widgets/ios/Widgets/AppIntent.swift b/node_modules/expo-widgets/ios/Widgets/AppIntent.swift
-index 1730fff..d8b450d 100644
+index 1730fff..17aae62 100644
 --- a/node_modules/expo-widgets/ios/Widgets/AppIntent.swift
 +++ b/node_modules/expo-widgets/ios/Widgets/AppIntent.swift
 @@ -1,4 +1,5 @@
@@ -8,15 +8,16 @@ index 1730fff..d8b450d 100644
  import WidgetKit
  
  struct WidgetReload: AppIntent {
-@@ -89,6 +90,32 @@ struct WidgetUserInteraction: AppIntent {
+@@ -89,6 +90,34 @@ struct WidgetUserInteraction: AppIntent {
        WidgetsStorage.set(newTimeline, forKey: "__expo_widgets_\(source)_timeline")
      }
  
 +    // Moss (patches/, spec/widgets.md): tocar una comida en el widget Hoy («comida|<día>|<comida>») la anota sin abrir
 +    // Moss, y los avisos de ese día que ya no dicen nada se van, con la regla de Moss al anotarla (yLasDeDespues en
 +    // src/dominio/avisos.ts y sacarLosQueYaNoDicenNada en src/recordatorios/programar.ts, con los datos de cada aviso):
-+    // los de esa comida o de una de antes, y «¿Desayunas hoy?». Al deshacer el toque no vuelven: los programa Moss la
-+    // próxima vez que se abre.
++    // los de esa comida o de una de antes, «¿Desayunas hoy?» y, con el desayuno, pesarse. Al deshacer el toque no
++    // vuelven: los programa Moss la próxima vez que se abre. Los de lo que falta (proteína, calorías) esperan a Moss, que
++    // sabe cuánto anotaste.
 +    if let target, target.hasPrefix("comida|") {
 +      let partes = target.split(separator: "|").map(String.init)
 +      if partes.count == 3 {
@@ -25,6 +26,7 @@ index 1730fff..d8b450d 100644
 +        let sobra = { (datos: [AnyHashable: Any]) -> Bool in
 +          guard datos["dia"] as? String == partes[1] else { return false }
 +          if datos["tipo"] as? String == "desayuno" { return true }
++          if datos["tipo"] as? String == "pesarse" { return tocada == "desayuno" }
 +          guard let comida = datos["comida"] as? String else { return false }
 +          if comida == tocada { return true }
 +          guard let i = orden.firstIndex(of: comida), let j = orden.firstIndex(of: tocada) else { return false }
