@@ -214,6 +214,9 @@ function LineaDePrueba({ dias, precio }: { dias: number; precio: string }) {
   );
 }
 
+/** Cada plan es media pantalla: más grande que esto, el precio no entra ni achicado y se cortaría («USD…»). */
+const LETRA_DEL_PLAN = 1.6;
+
 function OpcionDePlan({ plan, precio, debajo, elegido, alElegir, atenuado }: { plan: Plan; precio: string; debajo: string[]; elegido: boolean; alElegir: () => void; atenuado: boolean }) {
   // El borde pasa al otro plan de a poco, y el plan se enciende de a poco cuando llega su precio.
   const caja = useAnimatedStyle(() => ({
@@ -224,14 +227,14 @@ function OpcionDePlan({ plan, precio, debajo, elegido, alElegir, atenuado }: { p
   return (
     <Pressable onPress={alElegir} style={st.planCaja} accessibilityRole="radio" accessibilityState={{ checked: elegido }}>
       <Animated.View layout={ACOMODA} style={[st.plan, caja]}>
-        <Text style={st.planNombre}>{t(`suscripcion.${plan}.nombre`)}</Text>
+        <Text style={st.planNombre} maxFontSizeMultiplier={LETRA_DEL_PLAN}>{t(`suscripcion.${plan}.nombre`)}</Text>
         {/* Lo que se cobra es lo más grande; lo que equivale, abajo y en chico (lo pide Apple). Cuando llega el
             precio de Apple, el de respaldo se va y el nuevo entra con un fundido, y el ahorro que deja de valer se va igual. */}
-        <Animated.Text key={precio} entering={ENTRA_FUNDIDO} exiting={SALE_FUNDIDO} style={st.planPrecio} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{precio}</Animated.Text>
-        <Text style={st.planPor}>{t(`suscripcion.${plan}.por`)}</Text>
-        {debajo.map((d, i) => <Animated.Text key={d} entering={ENTRA_FUNDIDO} exiting={SALE_FUNDIDO} style={[st.planDetalle, plan === 'anual' && i === 1 && st.planAhorro]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{d}</Animated.Text>)}
+        <Animated.Text key={precio} entering={ENTRA_FUNDIDO} exiting={SALE_FUNDIDO} style={st.planPrecio} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} maxFontSizeMultiplier={LETRA_DEL_PLAN}>{precio}</Animated.Text>
+        <Text style={st.planPor} maxFontSizeMultiplier={LETRA_DEL_PLAN}>{t(`suscripcion.${plan}.por`)}</Text>
+        {debajo.map((d, i) => <Animated.Text key={d} entering={ENTRA_FUNDIDO} exiting={SALE_FUNDIDO} style={[st.planDetalle, plan === 'anual' && i === 1 && st.planAhorro]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} maxFontSizeMultiplier={LETRA_DEL_PLAN}>{d}</Animated.Text>)}
       </Animated.View>
-      {plan === 'anual' && <View style={st.reco}><Text style={st.recoTexto}>{t('suscripcion.anual.recomendado')}</Text></View>}
+      {plan === 'anual' && <View style={st.reco}><Text style={st.recoTexto} maxFontSizeMultiplier={LETRA_DEL_PLAN}>{t('suscripcion.anual.recomendado')}</Text></View>}
     </Pressable>
   );
 }
@@ -562,35 +565,38 @@ function Bienvenida({ fin }: { fin: ClaveDia }) {
   const entra = (ms: number) => (reducido ? FadeIn.delay(Math.min(ms, 300)).duration(250) : FadeInUp.delay(ms).duration(600)).reduceMotion(ReduceMotion.Never);
   return (
     // Al tocar «Mira lo nuevo» se va con un fundido mientras el pase entra con el suyo.
-    <Animated.View exiting={SALE_FUNDIDO} style={[st.bv, { paddingTop: insets.top + 6, paddingBottom: insets.bottom + 18 }]}>
+    <Animated.View exiting={SALE_FUNDIDO} style={st.bv}>
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         {ESTRELLAS_DEL_REGALO.map(([x, y, d]) => <Titila key={`${x}-${y}`} x={x} y={y} demora={d} reducido={reducido} />)}
       </View>
-      <EstrellaQueNace reducido={reducido} />
-      <Animated.Text entering={entra(500)} style={st.bvTitulo} accessibilityRole="header">{t('suscripcion.bienvenida.titulo')}</Animated.Text>
-      <Animated.Text entering={entra(750)} style={st.bvTexto}>
-        {t('suscripcion.bienvenida.antes')}
-        <Text style={st.bvResaltado}>{t('suscripcion.bienvenida.meses', { n: MESES_DE_REGALO })}</Text>
-        {t('suscripcion.bienvenida.despuesDeMeses')}
-      </Animated.Text>
-      <Animated.View entering={entra(950)} style={st.bvMeses}>
-        <View style={st.bvLinea}>{[1100, 1450, 1800].map((d) => <MesQueSeLlena key={d} demora={d} reducido={reducido} />)}</View>
-        <View style={st.bvExtremos}>
-          <Text style={st.bvExtremo}>{t('suscripcion.bienvenida.hoy')}</Text>
-          <Text style={[st.bvExtremo, st.bvResaltado]}>{diaYMes(fin)}</Text>
-        </View>
-      </Animated.View>
-      <Animated.Text entering={entra(1500)} style={st.bvChico}>{t('suscripcion.bienvenida.despues')}</Animated.Text>
-      <Animated.View entering={entra(1700)} style={st.bvBoton}>
-        <Pressable onPress={() => cambiar({ vista: 'novedades' })} style={({ pressed }) => [st.principal, pressed && st.principalApretado]} accessibilityRole="button">
-          <Text style={st.principalTexto}>{t('suscripcion.bienvenida.verLoNuevo')}</Text>
-        </Pressable>
-      </Animated.View>
-      <Animated.View entering={entra(1800)}>
-        <Pressable onPress={cerrar} style={st.bvNo} accessibilityRole="button" hitSlop={6}>
-          <Text style={st.bvNoTexto}>{t('suscripcion.bienvenida.ahoraNo')}</Text>
-        </Pressable>
-      </Animated.View>
+      <ScrollView contentContainerStyle={[st.bvAdentro, { paddingTop: insets.top + 6, paddingBottom: insets.bottom + 18 }]} alwaysBounceVertical={false} showsVerticalScrollIndicator={false}>
+        <EstrellaQueNace reducido={reducido} />
+        {/* Es una sola palabra: más grande, no entra a lo ancho y se partiría. */}
+        <Animated.Text entering={entra(500)} style={st.bvTitulo} accessibilityRole="header" maxFontSizeMultiplier={1.5}>{t('suscripcion.bienvenida.titulo')}</Animated.Text>
+        <Animated.Text entering={entra(750)} style={st.bvTexto}>
+          {t('suscripcion.bienvenida.antes')}
+          <Text style={st.bvResaltado}>{t('suscripcion.bienvenida.meses', { n: MESES_DE_REGALO })}</Text>
+          {t('suscripcion.bienvenida.despuesDeMeses')}
+        </Animated.Text>
+        <Animated.View entering={entra(950)} style={st.bvMeses}>
+          <View style={st.bvLinea}>{[1100, 1450, 1800].map((d) => <MesQueSeLlena key={d} demora={d} reducido={reducido} />)}</View>
+          <View style={st.bvExtremos}>
+            <Text style={st.bvExtremo}>{t('suscripcion.bienvenida.hoy')}</Text>
+            <Text style={[st.bvExtremo, st.bvResaltado]}>{diaYMes(fin)}</Text>
+          </View>
+        </Animated.View>
+        <Animated.Text entering={entra(1500)} style={st.bvChico}>{t('suscripcion.bienvenida.despues')}</Animated.Text>
+        <Animated.View entering={entra(1700)} style={st.bvBoton}>
+          <Pressable onPress={() => cambiar({ vista: 'novedades' })} style={({ pressed }) => [st.principal, pressed && st.principalApretado]} accessibilityRole="button">
+            <Text style={st.principalTexto}>{t('suscripcion.bienvenida.verLoNuevo')}</Text>
+          </Pressable>
+        </Animated.View>
+        <Animated.View entering={entra(1800)}>
+          <Pressable onPress={cerrar} style={st.bvNo} accessibilityRole="button" hitSlop={6}>
+            <Text style={st.bvNoTexto}>{t('suscripcion.bienvenida.ahoraNo')}</Text>
+          </Pressable>
+        </Animated.View>
+      </ScrollView>
     </Animated.View>
   );
 }
@@ -658,10 +664,10 @@ function Pase() {
             <Pressable onPress={(ev) => ir(hoja + (ev.nativeEvent.locationX > (width - 52) / 2 ? 1 : -1))} style={st.paseFoto} accessible={false}>
               <Image source={fotos[clave]} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="top" accessibilityIgnoresInvertColors />
             </Pressable>
-            <View style={st.paseTextos}>
+            <ScrollView style={st.paseTextosVentana} contentContainerStyle={st.paseTextos} alwaysBounceVertical={false} showsVerticalScrollIndicator={false}>
               <Text style={st.paseTitulo} accessibilityRole="header">{t(`suscripcion.novedades.${clave}.titulo`)}</Text>
               <Text style={st.paseTexto}>{t(`suscripcion.novedades.${clave}.texto`)}</Text>
-            </View>
+            </ScrollView>
           </View>
         ))}
       </ScrollView>
@@ -883,7 +889,8 @@ const st = StyleSheet.create({
   hojaTitulo: { fontFamily: letras.texto, fontSize: 14, color: 'rgba(239, 230, 207, 0.6)' },
   hojaValor: { flexShrink: 1, textAlign: 'right', fontFamily: letras.texto, fontSize: 14, color: colores.pergamino },
   hojaBoton: { marginTop: 16 },
-  bv: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 28, overflow: 'hidden' },
+  bv: { flex: 1, overflow: 'hidden' },
+  bvAdentro: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 28 },
   bvPunto: { position: 'absolute', width: 3, height: 3, borderRadius: 1.5, backgroundColor: '#f6e3a6' },
   bvEstrella: { width: 22, height: 22, backgroundColor: colores.oroClaro, shadowColor: colores.oroClaro, shadowOpacity: 0.85, shadowRadius: 18, shadowOffset: { width: 0, height: 0 } },
   bvTitulo: { marginTop: 16, textAlign: 'center', fontFamily: 'CormorantGaramond_500Medium', fontSize: 34, lineHeight: 37, color: '#fbf2d9' },
@@ -908,6 +915,7 @@ const st = StyleSheet.create({
   paseVentana: { flex: 1 },
   paseHoja: { flex: 1, alignItems: 'center', gap: 12, paddingHorizontal: 26 },
   paseFoto: { flex: 1, aspectRatio: 603 / 1311, maxWidth: '100%', borderRadius: 22, borderWidth: 1, borderColor: 'rgba(239, 230, 207, 0.16)', overflow: 'hidden', backgroundColor: '#03050c' },
+  paseTextosVentana: { flexGrow: 0, maxHeight: '45%' },
   paseTextos: { minHeight: 92, gap: 5 },
   paseTitulo: { textAlign: 'center', fontFamily: 'CormorantGaramond_500Medium', fontSize: 23, lineHeight: 26, color: '#fbf2d9' },
   paseTexto: { textAlign: 'center', fontFamily: letras.textoLiviano, fontSize: 14, lineHeight: 19.5, color: 'rgba(239, 230, 207, 0.8)' },
