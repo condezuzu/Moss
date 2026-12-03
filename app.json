@@ -330,7 +330,8 @@
       "expo-background-task",
       "./plugins/con-alarmkit",
       "expo-asset",
-      "expo-web-browser"
+      "expo-web-browser",
+      "expo-quick-actions"
     ],
     "experiments": {
       "typedRoutes": true,

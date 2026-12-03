@@ -8,6 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { registrarTareaDeFondo } from '@/fondo/tarea';
@@ -60,9 +61,12 @@ export default function Raiz() {
   return (
     <GestureHandlerRootView style={estilos.raiz}>
       <SafeAreaProvider>
-        <StatusBar style="light" />
-        <RecibirAnclas />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.noche0 } }} />
+        {/* El teclado cuadro a cuadro, también mientras se lo baja con el dedo (useTeclado). */}
+        <KeyboardProvider>
+          <StatusBar style="light" />
+          <RecibirAnclas />
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.noche0 } }} />
+        </KeyboardProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

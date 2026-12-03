@@ -1478,7 +1478,10 @@
     },
     "vasoQuitado": "Un vaso de agua menos",
     "mantenerParaQuitar": "Mantén presionado para quitar el último vaso",
-    "quitarVaso": "Quitar el último vaso"
+    "quitarVaso": "Quitar el último vaso",
+    "accionAnotar": "Anotar comida",
+    "accionEscanear": "Escanear un código",
+    "accionAgua": "Agua"
   },
   "cuerpo": {
     "sitios": {

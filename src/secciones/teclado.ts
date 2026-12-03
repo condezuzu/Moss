@@ -1,15 +1,14 @@
-// El teclado: su altura como número para React y como valor animado que sube y baja con él, con su
-// misma duración. Así lo que está abajo (una hoja, la bandeja) acompaña al teclado en vez de saltar
-// cuando ya terminó de subir. Y lo que se escribe queda a la vista (useCampoALaVista).
+// El teclado: su altura como número para React y como valor animado que sube y baja con él, cuadro a
+// cuadro (también mientras se lo baja con el dedo, en los scrolls «interactive» de las hojas). Así lo que
+// está abajo (una hoja, la bandeja) acompaña al teclado en vez de saltar cuando ya terminó de subir. Y lo
+// que se escribe queda a la vista (useCampoALaVista).
 
 import { useEffect, useEffectEvent, useState } from 'react';
 import { Keyboard, Platform, TextInput, type KeyboardEvent, type ScrollView } from 'react-native';
-import { Easing, makeMutable, useReducedMotion, useSharedValue, withTiming, type AnimatedRef, type SharedValue } from 'react-native-reanimated';
+import { useKeyboardHandler } from 'react-native-keyboard-controller';
+import { makeMutable, useReducedMotion, useSharedValue, type AnimatedRef, type SharedValue } from 'react-native-reanimated';
 
 import { t } from '@/textos';
-
-// La curva del teclado de iOS, aproximada: arranca rápido y frena largo.
-const CURVA = Easing.bezier(0.2, 0.9, 0.3, 1);
 
 /**
  * Si el teclado está arriba (o subiendo), para los gestos: con el teclado arriba, bajar una hoja con
@@ -39,19 +38,32 @@ export function tecladoDeNumeros(siguiente = false) {
 export function useTeclado(): { alto: number; animado: SharedValue<number> } {
   const [alto, setAlto] = useState(0);
   const animado = useSharedValue(0);
+  useKeyboardHandler(
+    {
+      onMove: (e) => {
+        'worklet';
+        animado.set(e.height);
+      },
+      onInteractive: (e) => {
+        'worklet';
+        animado.set(e.height);
+      },
+      onEnd: (e) => {
+        'worklet';
+        animado.set(e.height);
+      },
+    },
+    [],
+  );
   useEffect(() => {
     const ios = Platform.OS === 'ios';
-    const cambiar = (h: number, ms: number | undefined) => {
-      setAlto(h);
-      animado.set(withTiming(h, { duration: ms || 250, easing: CURVA }));
-    };
-    const mostrar = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', (ev) => cambiar(ev.endCoordinates.height, ev.duration));
-    const ocultar = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', (ev) => cambiar(0, ev.duration));
+    const mostrar = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', (ev) => setAlto(ev.endCoordinates.height));
+    const ocultar = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () => setAlto(0));
     return () => {
       mostrar.remove();
       ocultar.remove();
     };
-  }, [animado]);
+  }, []);
   return { alto, animado };
 }
 

@@ -5,6 +5,7 @@
 // Sin perfil, primero la entrada, sobre el mismo cielo: al terminarla aparece Inicio.
 
 import * as Haptics from 'expo-haptics';
+import * as QuickActions from 'expo-quick-actions';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Keyboard, Linking, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
@@ -13,7 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { almacenListo, elAlmacen } from '@/almacen';
-import { soloLosDeEjemplo } from '@/almacen/almacen';
+import { reglasDeCuidados, soloLosDeEjemplo } from '@/almacen/almacen';
 import PantallaDelCielo from '@/cielo/PantallaDelCielo';
 import { CON_ASCENT } from '@/lib/banderas';
 import { t } from '@/textos';
@@ -29,6 +30,7 @@ import { AvisoFlotante, Icono } from './comida/comunes';
 import { HojaRegistro } from './comida/HojaRegistro';
 import { abrirRegistro, avisar, cerrarRegistro, quitarAviso, useAviso, useRegistro } from './comida/registro';
 import { guardarSenales } from '@/salud/anclas';
+import { enlaceDeLaAccion, ponerAccionesRapidas } from './accionesRapidas';
 import { leerEnlace, type Enlace } from './enlaces';
 import { Entrada } from './entrada/Entrada';
 import { Anoche } from './habitos/Anoche';
@@ -67,7 +69,7 @@ const MARCO = 16;
 // El enlace con el que se abrió Moss se atiende una sola vez: volver a la entrada y salir no lo repite.
 let inicialAtendido = false;
 
-/** Lo que abre un widget, en frío o con Moss abierta. Espera a que estén las secciones. */
+/** Lo que abre un widget o una acción rápida del ícono, en frío o con Moss abierta. Espera a que estén las secciones. */
 function useEnlaces(listas: boolean, alEnlace: (e: Enlace) => void) {
   const ultimo = useRef(alEnlace);
   useEffect(() => {
@@ -82,9 +84,14 @@ function useEnlaces(listas: boolean, alEnlace: (e: Enlace) => void) {
     if (!inicialAtendido) {
       inicialAtendido = true;
       Linking.getInitialURL().then(atender).catch(() => {});
+      atender(enlaceDeLaAccion(QuickActions.initial));
     }
     const suscripcion = Linking.addEventListener('url', ({ url }) => atender(url));
-    return () => suscripcion.remove();
+    const acciones = QuickActions.addListener((a) => atender(enlaceDeLaAccion(a)));
+    return () => {
+      suscripcion.remove();
+      acciones.remove();
+    };
   }, [listas]);
 }
 
@@ -162,6 +169,11 @@ export default function Secciones() {
   });
   const enEntrada = fase === 'entrada';
   const conSecciones = fase === 'secciones';
+  // Las acciones rápidas del ícono, sin «Registrar peso» si un cuidado apaga pesarse. Solo con los cuidados, como fase.
+  const cuidados = useSyncExternalStore(elAlmacen().suscribir, () => elAlmacen().estado().cuidados);
+  useEffect(() => {
+    if (conSecciones) ponerAccionesRapidas(!reglasDeCuidados(elAlmacen().estado())?.apagar.includes('pesarse'));
+  }, [conSecciones, cuidados]);
   // Si los primeros hábitos se cerraron sin elegir (un aviso llevó a otro lado, o iOS cerró Moss), vuelven al llegar a Hábitos.
   useVolverAOfrecer(conSecciones && actual === HABITOS, () => setSugeridos(true));
   const camaraDeLaEntrada = useSharedValue(0);
@@ -394,6 +406,11 @@ export default function Secciones() {
     if ('seccion' in e) {
       cerrarCapas(false);
       ir(PESTANAS.indexOf(e.seccion), false);
+      return;
+    }
+    if ('hoja' in e) {
+      cerrarCapas(false);
+      abrirHoja(e.hoja === 'peso' ? 'peso' : 'menu', false);
       return;
     }
     cerrarCapas(true);

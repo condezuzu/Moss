@@ -959,7 +959,7 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
             style={estilos.cuerpo}
             contentContainerStyle={[estilos.cuerpoAdentro, { paddingBottom: 14 + (conBandeja ? altoBandeja : 0) }]}
             keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
+            keyboardDismissMode="interactive"
             // Con un panel o la ventana encima, el toque en la hora sube el de ellos.
             scrollsToTop={!panel && !ventana}
           >

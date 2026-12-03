@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { redirectSystemPath } from '../app/+native-intent';
-import { enlaceASeccion, enlaceDeAnotar, leerEnlace } from './enlaces';
+import { enlaceAHoja, enlaceASeccion, enlaceDeAnotar, leerEnlace } from './enlaces';
 
 describe('los enlaces de los widgets', () => {
   it('llevan a su sección, con la URL o con el camino', () => {
@@ -16,6 +16,12 @@ describe('los enlaces de los widgets', () => {
     expect(leerEnlace(enlaceDeAnotar())).toEqual({ anotar: {} });
     expect(leerEnlace(enlaceDeAnotar({ comida: 'cena', via: 'decir' }))).toEqual({ anotar: { comida: 'cena', via: 'decir' } });
     expect(leerEnlace('moss://anotar?comida=pizza&via=magia')).toEqual({ anotar: {} });
+  });
+
+  it('el peso y el agua (las acciones rápidas del ícono) abren su hoja', () => {
+    expect(leerEnlace(enlaceAHoja('peso'))).toEqual({ hoja: 'peso' });
+    expect(leerEnlace(enlaceAHoja('agua'))).toEqual({ hoja: 'agua' });
+    expect(redirectSystemPath({ path: 'moss://agua', initial: true })).toBe('/');
   });
 
   it('lo demás no es de estos: la raíz y lo compartido siguen como siempre', () => {

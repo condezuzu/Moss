@@ -151,7 +151,7 @@ export function Panel({ titulo, alAtras, children, pie, abajo, vista, haciaAtras
             style={estilos.cuerpo}
             contentContainerStyle={estilos.cuerpoAdentro}
             keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
+            keyboardDismissMode="interactive"
             scrollEventThrottle={16}
             showsVerticalScrollIndicator={false}
           >

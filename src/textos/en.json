@@ -1478,7 +1478,10 @@
     },
     "vasoQuitado": "One less glass of water",
     "mantenerParaQuitar": "Touch and hold to remove the last glass",
-    "quitarVaso": "Remove the last glass"
+    "quitarVaso": "Remove the last glass",
+    "accionAnotar": "Log food",
+    "accionEscanear": "Scan a barcode",
+    "accionAgua": "Water"
   },
   "cuerpo": {
     "sitios": {
