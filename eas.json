@@ -7,6 +7,7 @@
   "build": {
     "dev": {
       "developmentClient": true,
+      "node": "24.19.0",
       "distribution": "internal",
       "ios": {
         "simulator": false,
@@ -16,6 +17,7 @@
       "channel": "development"
     },
     "telefono": {
+      "node": "24.19.0",
       "distribution": "internal",
       "ios": {
         "simulator": false,
@@ -25,6 +27,7 @@
       "channel": "preview"
     },
     "simulador": {
+      "node": "24.19.0",
       "distribution": "internal",
       "ios": {
         "simulator": true,
@@ -34,6 +37,7 @@
       "channel": "preview"
     },
     "store": {
+      "node": "24.19.0",
       "distribution": "store",
       "autoIncrement": true,
       "ios": {
