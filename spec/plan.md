@@ -587,6 +587,13 @@ Recuperación, y en Moss en Sueño y en la sección de Ascent; sin vincular,
 bloqueado con el botón para vincular. Las cuentas van en el dominio, con tests, y
 la galería las muestra; los datos llegan con la conexión con Ascent.
 
+## La 1.2 (build nueva, 3/12/2026)
+
+Lo que trae (lo de antes ya estaba en la build 8, la 1.1.0): los parches de Expo (expo 58.1.1), el teclado que
+sigue al dedo en las hojas, las acciones rápidas del ícono, que tocar una comida en el widget Hoy saque sus avisos,
+el código de oferta gratis como prueba y la guarda de canjear, y lo de la letra grande en el pago. Va primero a
+TestFlight; las OTA para la build 8 salen de `ota-build8` (spec/lo-que-te-toca.md).
+
 ## La próxima build (después de la 1.0, build 6)
 
 Lo que necesita una build nueva, no una OTA (lo pediste el 28/10/2026):

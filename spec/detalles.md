@@ -111,10 +111,13 @@ el foco a la fila y corre la tira de las secciones un instante.
 
 ## Para la próxima build (cambian la huella)
 
-- `react-native-keyboard-controller`: el teclado que sigue al dedo en las hojas y la barra de «‹ ›».
-- En `app.json`, `LSApplicationQueriesSchemes` con `mailto` y `x-apple-health`: hoy «Ayuda y contacto» y
-  «Apple Salud: Conectada» abren directo, sin poder preguntar antes si se puede.
-- Las acciones rápidas del ícono (Anotar, Escanear, Agua, Peso: `expo-quick-actions`).
+En la build 1.2 (3/12/2026):
+- `react-native-keyboard-controller`: el teclado que sigue al dedo en las hojas (la barra de «‹ ›» y
+  `KeyboardAwareScrollView`, no: quedan para después).
+- Las acciones rápidas del ícono (Anotar comida, Escanear un código, Agua y Registrar peso, que no aparece si un
+  cuidado apaga pesarse: `expo-quick-actions`, `src/secciones/accionesRapidas.ts`).
+
+Ya en la build 8: `LSApplicationQueriesSchemes` con `mailto` y `x-apple-health`.
 
 ## Lo que hay que probar en un iPhone
 

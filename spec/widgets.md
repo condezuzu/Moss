@@ -70,6 +70,12 @@ cielo de la app**: un degradé con la figura chica.
 
 ### Cómo se hace
 
+- **Tocar una comida saca sus avisos** (build 1.2, 3/12/2026): el toque corre en la extensión, no en Moss, así
+  que `patches/expo-widgets+58.0.31.patch` suma a `WidgetUserInteraction` que, con un target
+  «comida|<día>|<comida>», saque los avisos pendientes y entregados «<día>:horario:<comida>» y
+  «<día>:comida:<comida>» (src/recordatorios/programar.ts). Al deshacer el toque no vuelven hasta abrir Moss. Al
+  actualizar `expo-widgets`, rehacer el parche (`npx patch-package expo-widgets`).
+
 - **El toque se guarda solo en su entrada.** `WidgetUserInteraction` (`ios/Widgets/AppIntent.swift`)
   mezcla lo que devuelve el botón en la entrada que se veía y nada más. Con una entrada por comida, lo
   anotado a las 13:00 desaparecería a las 15:00, hasta abrir Moss. Por eso **Hoy lleva una entrada por

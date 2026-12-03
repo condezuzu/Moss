@@ -274,8 +274,8 @@ para las suscripciones y el derecho a arrepentirse.
 **Lo que hay:**
 
 - `app-intents/Compras.swift`: los precios, comprar, restaurar, lo vigente y la última que se conoce. Y,
-  desde el 27/11/2026, la hoja de Apple para canjear un código (`canjearCodigo`), **sin compilar
-  todavía:** llega con la próxima build (en Windows no se compila; la build `simulador` lo compila antes).
+  desde el 27/11/2026, la hoja de Apple para canjear un código (`canjearCodigo`): llega con la build 1.2 (en
+  Windows no se compila; la build `simulador` lo compila antes).
 - `src/dominio/premium.ts`, con tests: la regla de acceso, el regalo, la prueba y el aviso, el precio por mes
   y el ahorro.
 - `src/lib/premium.ts`: lo que dice Apple. Hasta que contesta no aparece la pantalla de pago.
@@ -315,14 +315,15 @@ para las suscripciones y el derecho a arrepentirse.
 - `lineaDeNocheCorta`, en Comida.
 - En la web, una tienda de mentira: `EXPO_PUBLIC_PREMIUM_SALE=2026-12-01 npx expo export --platform web`.
 
-**Lo pendiente para la próxima build** (de la revisión del 27/11/2026):
+**Lo pendiente para la próxima build** (de la revisión del 27/11/2026; los dos primeros, arreglados el 3/12 para la 1.2):
 
-- **Un período gratis por código no cuenta como prueba.** `Compras.swift` marca `prueba` solo con la oferta
+- ~~**Un período gratis por código no cuenta como prueba.**~~ Ahora cuenta: en iOS 17.2 o más, la oferta `.code` con
+  `paymentMode` gratis; antes, toda oferta de código (la transacción no dice si era gratis, y las de Moss lo son). `Compras.swift` marca `prueba` solo con la oferta
   `.introductory`, y la de un código es `.code`: quien canjee dos semanas gratis no tendría el aviso del
   día 5 antes del primer cobro (`avisoDePrueba`), y Perfil y Tu suscripción dirían que está activa y «Se
   renueva» en lugar de la prueba y «Primer cobro». Hay que contar también la oferta de código cuando es
   gratis.
-- **`canjearCodigo` no tiene guarda de doble toque:** dos toques seguidos abrirían la hoja (o la página)
+- ~~**`canjearCodigo` no tiene guarda de doble toque:**~~ Ahora el segundo espera al primero. dos toques seguidos abrirían la hoja (o la página)
   dos veces. Cuando tenga botón, que el segundo espere al primero, como en `restaurar`.
 - **`AppStore.presentOfferCodeRedeemSheet(in:)` queda obsoleta en iOS 27:** antes de compilar con ese
   SDK, pasar a la que Apple indique en su lugar.

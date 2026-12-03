@@ -229,7 +229,7 @@ fallaba); ahora lo pendiente después de la vuelta avisa, como sin sesión.
   de cada muestra.
 - **Dejar fuera una noche cortada:** pide una marca en la noche, con migración.
 - **El agua en onzas, el embarazo y pesarse antes y después de entrenar en libras**, con el sistema imperial.
-- **Lo que se toca en un widget** (próxima build): que el AppIntent saque el aviso de esa comida sin abrir Moss.
+- ~~**Lo que se toca en un widget**~~: arreglado el 3/12 para la build 1.2, con un parche de `expo-widgets` (spec/widgets.md).
 - **Lo anotado en otro teléfono con Moss cerrada:** que la tarea de fondo baje la cuenta antes de programar.
 - **Los atajos con valores viejos, en lo que falta:** «Copiar de ayer» y lo de la base (que cambia solo con una base
   nueva) siguen con lo que valían al anotarlo; corregir algo que espera en la comida que se arma, si la receta cambió.
