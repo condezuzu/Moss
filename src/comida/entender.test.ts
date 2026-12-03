@@ -329,7 +329,9 @@ describe('los platos dichos sin cantidad (D36)', () => {
     // Los guisos se parecen: el tamaño. Y lo que ya se comió no pregunta cuál.
     expect((await decir('guiso'))[0].pregunta).toBe('tamano');
     expect((await decir('ensalada', { conocido: () => true }))[0].pregunta).toBe('tamano');
-    expect((await enIngles('a plate of rice'))[0].pregunta).toBe('cual');
+    expect((await enIngles('a plate of noodles'))[0].pregunta).toBe('cual');
+    // El arroz solo es el blanco, como «un plato de arroz»: el tamaño.
+    expect((await enIngles('a plate of rice'))[0].pregunta).toBe('tamano');
     // «A plate of spaghetti» no es la salsa para los spaghetti.
     expect(nombre((await enIngles('a plate of spaghetti'))[0])).toBe('Spaghetti and meatballs');
   });

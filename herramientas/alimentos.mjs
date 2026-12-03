@@ -368,8 +368,10 @@ function leerCurados() {
           return { es, en, gramos: Number(gramos) };
         }),
         alias: alias.split(' · ').filter(Boolean).map((x) => {
+          // «en:rice»: un nombre más para buscar en inglés, sin región ni asterisco (no se muestra: se muestra el nombre).
+          if (x.startsWith('en:')) return { texto: x.slice(3).trim(), principal: false, regiones: [null], idioma: 'en' };
           const m = x.match(/^(.+?)(\*)?(?: \(([A-Z ]+)\))?$/);
-          return { texto: m[1].trim(), principal: Boolean(m[2]), regiones: m[3] ? m[3].split(' ') : [null] };
+          return { texto: m[1].trim(), principal: Boolean(m[2]), regiones: m[3] ? m[3].split(' ') : [null], idioma: 'es' };
         }),
         detalles: leerDetalles(detalles, donde),
       });
@@ -593,7 +595,7 @@ for (const g of curados) {
   }
   usados.set(alimento.id, g.donde);
   Object.assign(alimento, { es: g.es, en: g.en, categoria: g.categoria, propias: g.porciones, detalles: g.detalles, donde: g.donde, paises: g.paises ?? null, variante: g.variante });
-  for (const a of g.alias) for (const region of a.regiones) alias.push({ alimento: alimento.id, texto: a.texto, region, principal: a.principal && region !== null });
+  for (const a of g.alias) for (const region of a.regiones) alias.push({ alimento: alimento.id, texto: a.texto, region, principal: a.principal && region !== null, idioma: a.idioma });
 }
 
 // Los platos: los valores por 100 g de lo terminado salen de los ingredientes. De lo secundario, lo
@@ -635,7 +637,7 @@ for (const g of recetas) {
   usados.set(id, g.donde);
   for (const i of lista) ingredientes.push([id, porEspanol.get(i.nombre).id, i.gramos]);
   pesosFinales.push([id, peso]);
-  for (const a of g.alias) for (const region of a.regiones) alias.push({ alimento: id, texto: a.texto, region, principal: a.principal && region !== null });
+  for (const a of g.alias) for (const region of a.regiones) alias.push({ alimento: id, texto: a.texto, region, principal: a.principal && region !== null, idioma: a.idioma });
 }
 
 // Los detalles de cómo se mide (spec/nutricion.md, «Cómo se miden los alimentos»).
@@ -884,7 +886,17 @@ for (const a of [...alimentos.values()].sort((x, y) => x.id - y.id)) {
     }
   }
 }
+// Los de inglés solo se buscan: la tabla de alias es la de los nombres de cada región, en español. Un mismo alias en
+// inglés en dos alimentos no sabría cuál poner primero.
+const aliasEnIngles = new Map();
 for (const a of alias) {
+  if (a.idioma === 'en') {
+    const clave = a.texto.toLowerCase();
+    if (aliasEnIngles.has(clave) && aliasEnIngles.get(clave) !== a.alimento) throw new Error(`el alias en inglés «${a.texto}» está en dos alimentos`);
+    aliasEnIngles.set(clave, a.alimento);
+    ponerTexto.run(a.alimento, 'en', null, 0, a.texto);
+    continue;
+  }
   ponerAlias.run(a.alimento, a.texto, a.region, a.principal ? 1 : 0);
   ponerTexto.run(a.alimento, 'es', a.region, a.principal ? 1 : 0, a.texto);
 }

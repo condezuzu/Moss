@@ -12,6 +12,8 @@
 // - Porciones: «1 mediana / 1 medium=118», separadas con « · ». La primera es la de siempre.
 // - Alias: «palta* (AR UY)». Las regiones son códigos de país; con asterisco, es el nombre que se
 //   muestra en esas regiones. Sin alias y con detalles, el campo va vacío: «… | 1 vaso=206 |  | ml».
+//   «en:rice» es un nombre más para buscar en inglés (lo básico, para que salga primero: «rice», «milk»);
+//   no se muestra, y no puede estar en dos alimentos.
 // - Detalles (spec/nutricion.md, «Cómo se miden los alimentos»), separados con « · »:
 //   «crudo=Arroz blanco crudo» en lo cocido, su versión cruda (el nombre en español, tal cual);
 //   «desecho» si tiene parte que no se come (el porcentaje sale de USDA SR28) o «desecho=12 cáscara»
@@ -225,7 +227,7 @@ Malanga cocida | Cooked taro | sr:Taro, cooked, without salt | 1 taza / 1 cup=13
 
 # legumbres
 Frijoles negros crudos | Dry black beans | sr:Beans, black, mature seeds, raw | ¼ taza / ¼ cup=49 · 1 taza / 1 cup=194 | porotos negros crudos* (AR UY CL PY BO) · caraotas negras crudas* (VE) · habichuelas negras crudas* (PR DO) · judías negras crudas* (ES) · frijoles negros secos
-Frijoles negros | Black beans | sr:Beans, black, mature seeds, cooked, boiled, without salt | 1 taza / 1 cup=172 | porotos negros* (AR UY CL PY BO) · caraotas negras* (VE) · habichuelas negras* (PR DO) · judías negras* (ES) · frijol negro · frijoles negros cocidos · porotos negros cocidos | crudo=Frijoles negros crudos
+Frijoles negros | Black beans | sr:Beans, black, mature seeds, cooked, boiled, without salt | 1 taza / 1 cup=172 | porotos negros* (AR UY CL PY BO) · caraotas negras* (VE) · habichuelas negras* (PR DO) · judías negras* (ES) · frijol negro · frijoles negros cocidos · porotos negros cocidos · en:beans | crudo=Frijoles negros crudos
 Frijoles negros en lata | Canned black beans | fndds:Black beans, from canned, no added fat | 1 taza / 1 cup=180 | porotos negros en lata* (AR UY CL) · caraotas negras de lata* (VE) · frijoles negros de lata
 Frijoles rojos crudos | Dry red kidney beans | sr:Beans, kidney, red, mature seeds, raw | ¼ taza / ¼ cup=46 · 1 taza / 1 cup=184 | porotos rojos crudos* (AR UY CL PY BO) · caraotas rojas crudas* (VE) · habichuelas rojas crudas* (PR DO) · alubias rojas crudas* (ES) · frijoles rojos secos
 Frijoles rojos | Red kidney beans | sr:Beans, kidney, red, mature seeds, cooked, boiled, without salt | 1 taza / 1 cup=177 | porotos rojos* (AR UY CL PY BO) · caraotas rojas* (VE) · habichuelas rojas* (PR DO) · alubias rojas* (ES) · frijol rojo · frijoles rojos cocidos | crudo=Frijoles rojos crudos
@@ -263,7 +265,7 @@ Hamburguesa vegetal | Veggie burger | fndds:Veggie burger patty, no bun | 1 unid
 
 # cereales
 Arroz blanco crudo | Uncooked white rice | sr:Rice, white, long-grain, regular, raw, enriched | ¼ taza / ¼ cup=46 · 1 taza / 1 cup=185 | arroz crudo · arroz blanco seco
-Arroz blanco cocido | Cooked white rice | fndds:Rice, white, cooked, no added fat | 1 taza / 1 cup=158 | arroz · arroz blanco · arroz hervido | crudo=Arroz blanco crudo
+Arroz blanco cocido | Cooked white rice | fndds:Rice, white, cooked, no added fat | 1 taza / 1 cup=158 | arroz · arroz blanco · arroz hervido · en:rice · en:white rice | crudo=Arroz blanco crudo
 Arroz integral crudo | Uncooked brown rice | sr:Rice, brown, long-grain, raw | ¼ taza / ¼ cup=46 · 1 taza / 1 cup=185 | arroz integral seco
 Arroz integral cocido | Cooked brown rice | sr:Rice, brown, long-grain, cooked | 1 taza / 1 cup=202 | arroz integral | crudo=Arroz integral crudo
 Arroz parbolizado crudo | Uncooked parboiled rice | sr:Rice, white, long-grain, parboiled, enriched, dry | ¼ taza / ¼ cup=46 · 1 taza / 1 cup=185 | arroz parboil crudo (AR UY) · arroz vaporizado crudo (ES)
@@ -309,7 +311,7 @@ Sémola | Semolina | sr:Semolina, enriched | ¼ taza / ¼ cup=42 |
 Sémola cocida | Cooked semolina | fndds:Cream of wheat, regular or quick, made with water, no added fat | 1 taza / 1 cup=240 | crema de trigo · cream of wheat | crudo=Sémola
 
 # panes
-Pan blanco | White bread | sr:Bread, white, commercially prepared (includes soft bread crumbs) | 1 rebanada / 1 slice=25 | pan de molde* (ES UY) · pan lactal* (AR) · pan de caja* (MX) · pan tajado* (CO) · pan de sándwich
+Pan blanco | White bread | sr:Bread, white, commercially prepared (includes soft bread crumbs) | 1 rebanada / 1 slice=25 | pan de molde* (ES UY) · pan lactal* (AR) · pan de caja* (MX) · pan tajado* (CO) · pan de sándwich · en:bread
 Pan integral | Whole wheat bread | sr:Bread, whole-wheat, commercially prepared | 1 rebanada / 1 slice=32 | pan de molde integral · pan lactal integral
 Pan multicereal | Multigrain bread | sr:Bread, multi-grain (includes whole-grain) | 1 rebanada / 1 slice=26 | pan multigrano · pan de cereales
 Pan de centeno | Rye bread | sr:Bread, rye | 1 rebanada / 1 slice=32 |
@@ -353,7 +355,7 @@ Panettone | Panettone | fndds:Pannetone | 1 porción / 1 slice=80 | pan dulce* (
 
 # pastas
 Pasta seca | Dry pasta | sr:Pasta, dry, enriched | 80 g / 80 g=80 · 1 taza de espaguetis / 1 cup spaghetti=91 | fideos secos* (AR UY CL) · pasta cruda
-Pasta cocida | Cooked pasta | sr:Pasta, cooked, enriched, without added salt | 1 taza / 1 cup=124 | fideos* (AR UY CL PE BO PY VE) · espaguetis · spaghetti · macarrones · tallarines · fideos cocidos | crudo=Pasta seca
+Pasta cocida | Cooked pasta | sr:Pasta, cooked, enriched, without added salt | 1 taza / 1 cup=124 | fideos* (AR UY CL PE BO PY VE) · espaguetis · spaghetti · macarrones · tallarines · fideos cocidos · pasta · en:pasta | crudo=Pasta seca
 Pasta integral cruda | Dry whole wheat pasta | sr:Pasta, whole-wheat, dry | 80 g / 80 g=80 | fideos integrales secos* (AR UY) · pasta integral seca
 Pasta integral cocida | Cooked whole wheat pasta | sr:Pasta, whole-wheat, cooked | 1 taza / 1 cup=140 | fideos integrales* (AR UY) · pasta integral | crudo=Pasta integral cruda
 Pasta fresca cruda | Fresh pasta | sr:Pasta, fresh-refrigerated, plain, as purchased | 100 g / 100 g=100 | pasta fresca · fideos frescos* (AR UY) · tallarines frescos
@@ -398,7 +400,7 @@ Carne para guiso | Beef stew meat | fndds:Beef, stew meat | 100 g / 100 g=100 | 
 Pecho de res crudo | Raw beef brisket | sr:Beef, brisket, flat half, boneless, separable lean and fat, trimmed to 0" fat, all grades, raw | 100 g / 100 g=100 | pecho crudo (AR UY) · brisket crudo
 Pecho de res | Beef brisket | fndds:Beef, brisket | 100 g / 100 g=100 | pecho* (AR UY) · brisket | crudo=Pecho de res crudo
 Carne molida cruda | Raw ground beef | fndds:Beef, ground, raw | 100 g / 100 g=100 | carne picada cruda* (AR UY ES PY)
-Carne molida | Ground beef | fndds:Beef, ground | 100 g / 100 g=100 | carne picada* (AR UY ES PY) · carne molida cocida | crudo=Carne molida cruda · aceite
+Carne molida | Ground beef | fndds:Beef, ground | 100 g / 100 g=100 | carne picada* (AR UY ES PY) · carne molida cocida · en:beef | crudo=Carne molida cruda · aceite
 Hamburguesa de carne | Beef patty | fndds:Beef, ground, patty | 1 unidad / 1 patty=90 · 1 grande / 1 large patty=120 | medallón de carne* (AR UY) · carne de hamburguesa | crudo=Carne molida cruda · aceite
 Hígado de res crudo | Raw beef liver | sr:Beef, variety meats and by-products, liver, raw | 100 g / 100 g=100 | hígado crudo
 Hígado de res | Beef liver | fndds:Liver, beef | 100 g / 100 g=100 · 1 filete / 1 slice=85 | hígado · hígado encebollado | crudo=Hígado de res crudo · aceite
@@ -434,7 +436,7 @@ Cabrito crudo | Raw goat | sr:Game meat, goat, raw | 100 g / 100 g=100 | chivo c
 Cabrito | Goat | fndds:Goat | 100 g / 100 g=100 | chivo | crudo=Cabrito crudo
 Conejo crudo | Raw rabbit | sr:Game meat, rabbit, domesticated, composite of cuts, raw | 100 g / 100 g=100 |
 Conejo | Rabbit | fndds:Rabbit | 100 g / 100 g=100 |  | crudo=Conejo crudo
-Jamón cocido | Deli ham | fndds:Ham, prepackaged or deli, luncheon meat | 1 rebanada / 1 slice=28 | jamón york* (ES) · jamón · jamón de sándwich · fiambre
+Jamón cocido | Deli ham | fndds:Ham, prepackaged or deli, luncheon meat | 1 rebanada / 1 slice=28 | jamón york* (ES) · jamón · jamón de sándwich · fiambre · en:ham
 Jamón crudo | Prosciutto | fndds:Ham, prosciutto | 30 g / 30 g=30 · 1 rebanada fina / 1 thin slice=9.2 | jamón serrano* (ES) · prosciutto
 Salame | Salami | fndds:Salami, NFS | 30 g / 30 g=30 | salami · salamín (AR UY)
 Mortadela | Mortadella | fndds:Mortadella | 30 g / 30 g=30 | mortadella
@@ -454,7 +456,7 @@ Salchicha de pavo | Turkey sausage | fndds:Turkey or chicken sausage | 100 g / 1
 # aves
 Pechuga de pollo cruda | Raw chicken breast | sr:Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw | 100 g / 100 g=100 · 1 pechuga / 1 breast=272 | pechuga cruda · filete de pollo crudo
 // Pechuga de pollo a la plancha: la de FNDDS ya trae un 2 % de aceite; la app pregunta igual por el que se usó.
-Pechuga de pollo a la plancha | Grilled chicken breast | fndds:Chicken breast, grilled without sauce, skin not eaten | 100 g / 100 g=100 · 1 pechuga mediana / 1 medium breast=120 | pechuga de pollo · pollo a la plancha · pechuga asada · filete de pollo | crudo=Pechuga de pollo cruda · aceite
+Pechuga de pollo a la plancha | Grilled chicken breast | fndds:Chicken breast, grilled without sauce, skin not eaten | 100 g / 100 g=100 · 1 pechuga mediana / 1 medium breast=120 | pechuga de pollo · pollo a la plancha · pechuga asada · filete de pollo · en:chicken · en:chicken breast | crudo=Pechuga de pollo cruda · aceite
 Pechuga de pollo al horno | Baked chicken breast | fndds:Chicken breast, baked, broiled, or roasted, skin not eaten, from raw | 100 g / 100 g=100 | pechuga al horno | crudo=Pechuga de pollo cruda
 Pollo crudo | Raw chicken | sr:Chicken, broilers or fryers, meat and skin, raw | 100 g / 100 g=100 · ½ pollo sin hueso / ½ chicken, boneless=460 | pollo entero crudo · pollo con piel crudo | desecho
 // Pollo asado: el hueso es el de las presas de pollo al spiedo de SR28, en las proporciones de FNDDS (pechuga, pata y muslo).
@@ -488,7 +490,7 @@ Mollejas de pollo crudas | Raw chicken gizzards | sr:Chicken, gizzard, all class
 Mollejas de pollo | Chicken gizzards | fndds:Gizzard | 100 g / 100 g=100 | molleja de pollo | crudo=Mollejas de pollo crudas
 
 # pescados
-Atún en agua | Tuna in water | sr:Fish, tuna, light, canned in water, drained solids | 100 g / 100 g=100 · 1 lata / 1 can=165 | atún en lata · atún al natural* (ES)
+Atún en agua | Tuna in water | sr:Fish, tuna, light, canned in water, drained solids | 100 g / 100 g=100 · 1 lata / 1 can=165 | atún en lata · atún al natural* (ES) · en:tuna
 Atún en aceite | Tuna in oil | sr:Fish, tuna, light, canned in oil, drained solids | 100 g / 100 g=100 · 1 lata / 1 can=171 | atún en lata con aceite
 Atún crudo | Raw tuna | sr:Fish, tuna, fresh, yellowfin, raw | 100 g / 100 g=100 | atún fresco crudo · atún para sushi
 // Los pescados cocidos de FNDDS van con un 4 % de grasa: el aceite ya está.
@@ -520,7 +522,7 @@ Anchoas | Anchovies | sr:Fish, anchovy, european, canned in oil, drained solids 
 Pez espada crudo | Raw swordfish | sr:Fish, swordfish, raw | 100 g / 100 g=100 | albacora cruda* (CL)
 Pez espada | Swordfish | sr:Fish, swordfish, cooked, dry heat | 100 g / 100 g=100 · 1 porción / 1 piece=106 | albacora* (CL) | crudo=Pez espada crudo
 Pescado crudo | Raw fish | fndds:Fish, raw | 100 g / 100 g=100 | pescado blanco crudo
-Pescado al horno | Baked fish | fndds:Fish, NS as to type, baked or broiled | 100 g / 100 g=100 · 1 filete / 1 fillet=90 | pescado cocido · pescado asado | crudo=Pescado crudo · aceite=incluido
+Pescado al horno | Baked fish | fndds:Fish, NS as to type, baked or broiled | 100 g / 100 g=100 · 1 filete / 1 fillet=90 | pescado cocido · pescado asado · en:fish | crudo=Pescado crudo · aceite=incluido
 Bastones de pescado | Fish sticks | fndds:Fish, stick | 4 unidades / 4 sticks=80 | palitos de pescado* (ES MX) · dedos de pescado | crudo=Pescado crudo · aceite=incluido
 // Camarones crudos: el desecho es el de «Crustaceans, shrimp, raw (not previously frozen)» en SR28 (cola y cáscara).
 Camarones crudos | Raw shrimp | sr:Crustaceans, shrimp, mixed species, raw (may contain additives to retain moisture) | 100 g / 100 g=100 · 4 grandes / 4 large=28 | gambas crudas* (ES) · langostinos crudos · camarón crudo | desecho=13 cáscara/shell
@@ -545,7 +547,7 @@ Langosta | Lobster | fndds:Lobster | 100 g / 100 g=100 |  | crudo=Langosta cruda
 
 # huevos
 // Huevo y huevo duro: la cáscara es la de «Egg, whole, raw, fresh» en SR28.
-Huevo | Egg | fndds:Egg, whole, raw | 1 unidad / 1 large egg=50 · 1 mediano / 1 medium egg=44 · 1 extra grande / 1 extra large egg=56 | huevos · huevo crudo | desecho=12 cáscara/shell
+Huevo | Egg | fndds:Egg, whole, raw | 1 unidad / 1 large egg=50 · 1 mediano / 1 medium egg=44 · 1 extra grande / 1 extra large egg=56 | huevos · huevo crudo · en:eggs | desecho=12 cáscara/shell
 Huevo duro | Hard-boiled egg | fndds:Egg, whole, boiled or poached | 1 unidad / 1 egg=50 | huevo cocido* (ES MX) · huevo sancochado* (PE) · huevo hervido · huevo pochado · huevo poché | crudo=Huevo · desecho=12 cáscara/shell
 Huevo frito | Fried egg | fndds:Egg, whole, fried with oil | 1 unidad / 1 egg=46 | huevo estrellado* (MX) · huevo frito con aceite | crudo=Huevo · aceite=incluido
 Huevo a la plancha | Griddled egg | fndds:Egg, whole, fried no added fat | 1 unidad / 1 egg=46 | huevo frito sin aceite · huevo a la sartén | crudo=Huevo · aceite
@@ -559,7 +561,7 @@ Huevo de pato | Duck egg | sr:Egg, duck, whole, fresh, raw | 1 unidad / 1 egg=70
 
 # lacteos
 // Lo que se toma lleva «ml»: la densidad sale de la taza de USDA (la leche, 244 g). El vaso es de 200 ml.
-Leche entera | Whole milk | fndds:Milk, whole | 1 vaso (200 ml) / 1 glass (200 ml)=206 · 1 taza (240 ml) / 1 cup (240 ml)=248 | leche | ml
+Leche entera | Whole milk | fndds:Milk, whole | 1 vaso (200 ml) / 1 glass (200 ml)=206 · 1 taza (240 ml) / 1 cup (240 ml)=248 | leche · en:milk | ml
 Leche semidescremada | Reduced fat milk | fndds:Milk, reduced fat (2%) | 1 vaso (200 ml) / 1 glass (200 ml)=206 · 1 taza (240 ml) / 1 cup (240 ml)=248 | leche semidesnatada* (ES) · leche parcialmente descremada (AR) · leche 2% | ml
 Leche descremada | Skim milk | fndds:Milk, fat free (skim) | 1 vaso (200 ml) / 1 glass (200 ml)=206 · 1 taza (240 ml) / 1 cup (240 ml)=248 | leche desnatada* (ES) · leche light | ml
 Leche deslactosada | Lactose-free milk | fndds:Milk, lactose free, reduced fat (2%) | 1 vaso (200 ml) / 1 glass (200 ml)=206 · 1 taza (240 ml) / 1 cup (240 ml)=248 | leche sin lactosa · leche deslactosada semidescremada | ml
@@ -597,7 +599,7 @@ Leche de coco para cocinar | Canned coconut milk | fndds:Coconut milk, used in c
 Queso fresco | Fresh cheese | fndds:Queso Fresco | 30 g / 30 g=30 · 1 rebanada / 1 slice=21 | queso de vaca
 Queso mozzarella | Mozzarella | fndds:Cheese, Mozzarella, NFS | 30 g / 30 g=30 · 1 rebanada / 1 slice=21 · 1 taza rallado / 1 cup shredded=113 | muzzarella* (AR UY) · mozarela · mozzarella
 Queso mozzarella light | Part-skim mozzarella | sr:Cheese, mozzarella, part skim milk | 30 g / 30 g=30 | muzzarella light* (AR UY) · mozzarella semidescremada · mozzarella baja en grasa
-Queso cheddar | Cheddar | fndds:Cheese, Cheddar | 30 g / 30 g=30 · 1 rebanada / 1 slice=21 | cheddar
+Queso cheddar | Cheddar | fndds:Cheese, Cheddar | 30 g / 30 g=30 · 1 rebanada / 1 slice=21 | cheddar · en:cheese
 Queso parmesano | Parmesan | sr:Cheese, parmesan, hard | 30 g / 30 g=30 | parmesano · reggianito (AR UY)
 Queso rallado | Grated parmesan | fndds:Cheese, Parmesan, dry grated | 1 cucharada / 1 tbsp=5 | parmesano rallado
 Queso romano | Romano cheese | sr:Cheese, romano | 30 g / 30 g=30 | pecorino · pecorino romano
@@ -704,7 +706,7 @@ Fruta confitada | Candied fruit | sr:Candied fruit | 30 g / 30 g=30 | fruta abri
 Crema de avellanas | Chocolate hazelnut spread | fndds:Chocolate hazelnut spread | 1 cucharada / 1 tbsp=19 | nutella
 Cacao en polvo | Cocoa powder | sr:Cocoa, dry powder, unsweetened | 1 cucharada / 1 tbsp=5.4 | cocoa* (MX CO VE) · cacao amargo
 Chocolate amargo | Dark chocolate | fndds:Dark chocolate candy | 20 g / 20 g=20 | chocolate negro* (ES) · chocolate oscuro
-Chocolate con leche | Milk chocolate | fndds:Chocolate candy | 20 g / 20 g=20 | chocolate
+Chocolate con leche | Milk chocolate | fndds:Chocolate candy | 20 g / 20 g=20 | chocolate · en:chocolate
 Chocolate blanco | White chocolate | fndds:White chocolate candy | 20 g / 20 g=20 |
 Chispas de chocolate | Chocolate chips | sr:Candies, semisweet chocolate | ¼ taza / ¼ cup=42 · 1 porción / 1 serving=14.5 | chips de chocolate · gotas de chocolate · chocolate semiamargo
 Maní con chocolate | Chocolate-covered peanuts | fndds:Peanuts, chocolate covered candy | 1 paquete / 1 pouch=55 · 10 unidades / 10 pieces=40 | cacahuates con chocolate* (MX) · cacahuetes con chocolate* (ES) · confites de maní
@@ -714,7 +716,7 @@ Malvaviscos | Marshmallows | fndds:Candy, marshmallow | 1 unidad / 1 marshmallow
 Algodón de azúcar | Cotton candy | fndds:Candy, cotton | 1 paquete / 1 package=30 | algodón dulce
 Chicle | Chewing gum | sr:Chewing gum | 1 unidad / 1 stick=3 | goma de mascar
 Chicle sin azúcar | Sugar-free gum | sr:Chewing gum, sugarless | 1 unidad / 1 piece=2 | goma de mascar sin azúcar
-Helado de vainilla | Vanilla ice cream | fndds:Ice cream, vanilla | 1 bola / 1 scoop=66 | helado de crema · helado
+Helado de vainilla | Vanilla ice cream | fndds:Ice cream, vanilla | 1 bola / 1 scoop=66 | helado de crema · helado · en:ice cream
 Helado de chocolate | Chocolate ice cream | fndds:Ice cream, chocolate | 1 bola / 1 scoop=66 |
 Helado de fresa | Strawberry ice cream | sr:Ice creams, strawberry | 1 bola / 1 scoop=66 | helado de frutilla* (AR UY CL PY BO EC)
 Helado light | Light ice cream | sr:Ice creams, vanilla, light | ½ taza / ½ cup=76 | helado bajo en grasa · helado dietético
@@ -771,7 +773,7 @@ Café latte | Latte | fndds:Coffee, Latte | 1 taza (240 ml) / 1 cup (240 ml)=243
 Café moca | Mocha | fndds:Coffee, Cafe Mocha | 1 taza (240 ml) / 1 cup (240 ml)=252 | mocha · mocaccino | ml
 Café helado | Iced coffee | fndds:Iced Coffee, brewed | 1 vaso (200 ml) / 1 glass (200 ml)=203 | café frío · cold brew | ml
 Latte helado | Iced latte | fndds:Coffee, Iced Latte | 1 vaso (200 ml) / 1 glass (200 ml)=203 · 1 vaso grande (350 ml) / 1 large (350 ml)=355 | café con leche helado · iced latte | ml
-Té negro | Black tea | fndds:Tea, hot, leaf, black | 1 taza (240 ml) / 1 cup (240 ml)=243 | té | ml
+Té negro | Black tea | fndds:Tea, hot, leaf, black | 1 taza (240 ml) / 1 cup (240 ml)=243 | té · en:tea | ml
 Té verde | Green tea | fndds:Tea, hot, leaf, green | 1 taza (240 ml) / 1 cup (240 ml)=243 |  | ml
 Té de hierbas | Herbal tea | fndds:Tea, hot, herbal | 1 taza (240 ml) / 1 cup (240 ml)=243 | infusión · tisana · aromática* (CO) | ml
 Manzanilla | Chamomile tea | fndds:Tea, hot, chamomile | 1 taza (240 ml) / 1 cup (240 ml)=243 | té de manzanilla · camomila | ml
@@ -980,16 +982,16 @@ Levadura seca | Active dry yeast | sr:Leavening agents, yeast, baker's, active d
 Gelatina sin sabor | Unflavored gelatin | sr:Gelatins, dry powder, unsweetened | 1 sobre / 1 envelope=7 | grenetina* (MX) · colapez
 
 # platos
-Pizza de queso | Cheese pizza | fndds:Pizza, cheese, from restaurant or fast food, medium crust | 1 porción / 1 slice=86 · 1 trozo / 1 piece=119 | pizza de muzzarella* (AR UY) · pizza margarita · pizza
+Pizza de queso | Cheese pizza | fndds:Pizza, cheese, from restaurant or fast food, medium crust | 1 porción / 1 slice=86 · 1 trozo / 1 piece=119 | pizza de muzzarella* (AR UY) · pizza margarita · pizza · en:pizza
 Pizza de pepperoni | Pepperoni pizza | fndds:Pizza with pepperoni, from restaurant or fast food,  medium crust | 1 porción / 1 slice=95 |
 Hamburguesa | Hamburger | fndds:Hamburger, NFS | 1 unidad / 1 hamburger=145 | hamburguesa con pan
 Hamburguesa con queso | Cheeseburger | fndds:Cheeseburger, NFS | 1 unidad / 1 cheeseburger=165 | cheeseburger
 Hot dog | Hot dog | fndds:Hot dog sandwich, NFS, on white bun | 1 unidad / 1 hot dog=102 | perro caliente* (CO VE) · completo* (CL) · pancho* (AR UY PY) · perrito caliente (ES)
-Sándwich de jamón y queso | Ham and cheese sandwich | fndds:Ham sandwich on white, with cheese | 1 unidad / 1 sandwich=135 | sándwich mixto* (ES) · sánguche de jamón y queso (PE AR) · emparedado de jamón y queso
+Sándwich de jamón y queso | Ham and cheese sandwich | fndds:Ham sandwich on white, with cheese | 1 unidad / 1 sandwich=135 | sándwich mixto* (ES) · sánguche de jamón y queso (PE AR) · emparedado de jamón y queso · en:sandwich
 Sándwich de queso a la plancha | Grilled cheese sandwich | fndds:Grilled cheese sandwich, NFS | 1 unidad / 1 sandwich=116 | tostado de queso* (AR UY) · grilled cheese | aceite=incluido
 Papas fritas | French fries | fndds:Potato, french fries, restaurant | 1 porción / 1 serving=110 | patatas fritas* (ES) · papas a la francesa* (MX) · french fries | crudo=Papa · aceite=incluido
 Ensalada de papas | Potato salad | sr:Potato salad with egg | ½ taza / ½ cup=125 | ensalada rusa* (AR UY CL PY) · ensaladilla rusa* (ES)
-Ensalada mixta | Mixed salad | fndds:Lettuce, salad with assorted vegetables including tomatoes and/or carrots, no dressing | 1 taza / 1 cup=73 | ensalada verde · ensalada de lechuga y tomate
+Ensalada mixta | Mixed salad | fndds:Lettuce, salad with assorted vegetables including tomatoes and/or carrots, no dressing | 1 taza / 1 cup=73 | ensalada verde · ensalada de lechuga y tomate · en:salad
 Ensalada César | Caesar salad | fndds:Caesar salad, with romaine, no dressing | 1 taza / 1 cup=79 |
 Sopa de verduras | Vegetable soup | fndds:Soup, vegetable | 1 plato / 1 bowl=300 | sopa de vegetales | ml
 Sopa de pollo con fideos | Chicken noodle soup | fndds:Soup, chicken noodle | 1 plato / 1 bowl=300 | sopa de pollo | ml

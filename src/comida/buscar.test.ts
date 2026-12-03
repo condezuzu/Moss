@@ -144,6 +144,16 @@ describe('buscar alimentos', () => {
     expect((await primero('kohlrabi', { idioma: 'en' })).nombre).toMatch(/^Kohlrabi/);
   });
 
+  it('en inglés, una palabra sola da lo básico, como en español (los alias «en:»)', async () => {
+    const en = { idioma: 'en', region: 'US' } as const;
+    for (const [q, nombre] of [
+      ['rice', 'Arroz blanco cocido'], ['milk', 'Leche entera'], ['eggs', 'Huevo'], ['pasta', 'Pasta cocida'], ['beef', 'Carne molida'],
+      ['tea', 'Té negro'], ['cereal', 'Cereal de desayuno'], ['chocolate', 'Chocolate con leche'], ['ice cream', 'Helado de vainilla'],
+    ]) expect([q, (await primero(q, en)).id]).toEqual([q, idDe(nombre)]);
+    // «pasta» en español tampoco da la de maní.
+    expect((await primero('pasta', { region: 'UY' })).id).toBe(idDe('Pasta cocida'));
+  });
+
   it('lo más usado sube', async () => {
     const pechuga = idDe('Pechuga de pollo a la plancha');
     expect((await primero('pech')).id).not.toBe(pechuga);

@@ -75,7 +75,7 @@ Harina de triticale | Triticale flour | sr:Triticale flour, whole-grain | ¼ taz
 Fécula de arrurruz | Arrowroot flour | sr:Arrowroot flour | 1 cucharada / 1 tbsp=8 · 1 taza / 1 cup=128 | arrurruz · almidón de arrurruz · harina de arrurruz · arrowroot
 
 // Cereales de desayuno, sin marca.
-Cereal de desayuno | Breakfast cereal | fndds:Cereal, ready-to-eat, NFS | 1 taza / 1 cup=35 · 1 porción / 1 serving=30 | cereales de desayuno · cereal · cereales
+Cereal de desayuno | Breakfast cereal | fndds:Cereal, ready-to-eat, NFS | 1 taza / 1 cup=35 · 1 porción / 1 serving=30 | cereales de desayuno · cereal · cereales · en:cereal
 Aritos de avena | Oat O's cereal | fndds:Cereal, O's, plain | 1 taza / 1 cup=30 | aros de avena · cereal de avena en aros
 Aritos de avena con miel | Honey nut O's cereal | fndds:Cereal, O's, honey nut | 1 taza / 1 cup=40 · 1 porción / 1 serving=30 | aros de avena con miel · aritos de miel · cereal de miel y almendras
 Aritos multicereal | Multigrain O's cereal | fndds:Cereal, O's, multigrain | 1 taza / 1 cup=30 | aros multicereal · aritos multigrano
