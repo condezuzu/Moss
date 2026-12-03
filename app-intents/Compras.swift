@@ -154,12 +154,16 @@ final class Compras: Module {
     return await datos(de: transaccion)
   }
 
+  // Un período gratis canjeado con un código de oferta también es una prueba: avisa antes del primer cobro.
+  // Antes de iOS 17.2 la transacción no dice si el código era gratis, y se cuenta como prueba (los de Moss lo son).
   private static func datos(de transaccion: StoreKit.Transaction) async -> [String: Any] {
     var enPrueba = false
     if #available(iOS 17.2, *) {
-      enPrueba = transaccion.offer?.type == .introductory
+      if let oferta = transaccion.offer {
+        enPrueba = oferta.type == .introductory || (oferta.type == .code && oferta.paymentMode == .freeTrial)
+      }
     } else {
-      enPrueba = transaccion.offerType == .introductory
+      enPrueba = transaccion.offerType == .introductory || transaccion.offerType == .code
     }
     var renueva: Any = NSNull()
     if let estado = await estadoDeLaSuscripcion(de: transaccion), case .verified(let info) = estado.renewalInfo {

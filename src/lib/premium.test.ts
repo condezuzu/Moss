@@ -1065,6 +1065,19 @@ describe('canjear un código de oferta', () => {
     };
     expect(await premium.canjearCodigo()).toBe('error');
   });
+
+  it('dos toques seguidos abren la hoja una vez', async () => {
+    const { premium } = await abrirSinSuscripcion();
+    let veces = 0;
+    mockTienda.canjearCodigo = async () => {
+      veces++;
+      return true;
+    };
+    expect(await Promise.all([premium.canjearCodigo(), premium.canjearCodigo()])).toEqual(['abierto', 'abierto']);
+    expect(veces).toBe(1);
+    expect(await premium.canjearCodigo()).toBe('abierto');
+    expect(veces).toBe(2);
+  });
 });
 
 describe('la cuenta guardada', () => {

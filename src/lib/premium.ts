@@ -136,6 +136,7 @@ type Pedido = { listo: Promise<void>; salida: number };
 /** El que está en camino, hasta su tope: mientras tanto, los que salen solos esperan a ese. */
 let enCamino: Pedido | null = null;
 let restaurando: Promise<ResultadoDeRestaurar> | null = null;
+let canjeando: Promise<ResultadoDeCanje> | null = null;
 /** Cuándo salió el último, y cuántos le quedan a StoreKit sin contestar. */
 let salioEl = 0;
 let sinContestar = 0;
@@ -542,9 +543,17 @@ export function administrarSuscripcion() {
  * Canjear un código de oferta. Con la build que la trae, la hoja de Apple: el código se escribe ahí, y `codigo`
  * no se usa. Sin ella, la página de canje de la App Store, que pide el código ella (Apple no quiere una pantalla
  * propia para escribirlo); con `codigo`, ya puesto. Lo canjeado no vuelve por acá: lo avisa Apple («alCambiar») y
- * se vuelve a leer al volver a Moss (arrancar).
+ * se vuelve a leer al volver a Moss (arrancar). Con dos toques seguidos, el segundo espera al primero: si no, la
+ * hoja se abría dos veces.
  */
-export async function canjearCodigo(codigo?: string): Promise<ResultadoDeCanje> {
+export function canjearCodigo(codigo?: string): Promise<ResultadoDeCanje> {
+  canjeando ??= canjearAhora(codigo).finally(() => {
+    canjeando = null;
+  });
+  return canjeando;
+}
+
+async function canjearAhora(codigo?: string): Promise<ResultadoDeCanje> {
   if (!tienda) return 'error';
   try {
     if (tienda.canjearCodigo) {
