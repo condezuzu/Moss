@@ -4,9 +4,10 @@ import type { Estado } from '@/almacen/almacen';
 import { deportesDe, NIVELES_DE_PROTEINA, partesRedondas } from '@/dominio/cuestionario';
 import { sumarDias } from '@/dominio/fechas';
 import { KCAL_POR_KG } from '@/dominio/metas';
+import { KG_POR_LIBRA } from '@/dominio/cantidades';
 import {
-  conElPartido, conObjetivo, conSalud, DE_FABRICA, desdeLoGuardado, despuesDe, llegadaDe, lugarDe, metaDeAhora, movimientoUsado, objetivoPosible, paraGuardar, pctDe,
-  plazoElegido, preguntasDe, proteinaDe, sinDeficit, type Contestado,
+  conElPartido, conObjetivo, conSalud, conSexo, DE_FABRICA, desdeLoGuardado, despuesDe, librasEntre, llegadaDe, lugarDe, metaDeAhora, movimientoUsado, objetivoPosible,
+  paraGuardar, pctDe, plazoElegido, preguntasDe, proteinaDe, sinDeficit, type Contestado,
 } from './respuestas';
 
 const HOY = '2026-11-16';
@@ -33,6 +34,18 @@ describe('las preguntas que aparecen', () => {
     expect(sinPeso).toMatchObject({ salud: true, edad: 40, sexo: 'f', pasosDeSalud: 9000 });
     expect(preguntasDe(sinPeso).slice(0, 6)).toEqual(['salud', 'sexo', 'edad', 'altura', 'peso', 'cuidado']);
     expect(preguntasDe(conSalud(el, {}, null))).not.toContain('tu');
+  });
+
+  it('femenino, embarazo, y volver a elegir masculino: el embarazo se desmarca, la grasa vuelve y no se guarda', () => {
+    const ella: Contestado = { ...el, sexo: 'f', cuidados: ['embarazo', 'reflujo'], consentido: true };
+    expect(conSexo(ella, 'f').cuidados).toEqual(['embarazo', 'reflujo']);
+    expect(conSexo(ella, 'm')).toMatchObject({ sexo: 'm', cuidados: ['reflujo'] });
+    const soloEmbarazo = conSexo({ ...ella, cuidados: ['embarazo', 'lactancia'] }, 'm');
+    expect(soloEmbarazo.cuidados).toEqual([]);
+    expect(preguntasDe(soloEmbarazo)).toContain('grasa');
+    expect(paraGuardar(soloEmbarazo, HOY, []).nuevo.cuidados.marcados).toEqual([]);
+    // Salud también dice el sexo.
+    expect(conSalud(ella, { sexo: 'm' }, null).cuidados).toEqual(['reflujo']);
   });
 
   it('con un trastorno de la alimentación no hay peso meta ni plan (D9): ni se pregunta ni se guarda', () => {
@@ -187,6 +200,18 @@ describe('lo que se guarda, y contestarlo otra vez', () => {
     const r: Contestado = { ...conObjetivo(el, 'bajar'), pesoMeta: 70, ritmo: 'rapido', fecha: '2027-03-01' };
     expect(conObjetivo(r, 'bajar')).toMatchObject({ ritmo: 'rapido', pesoMeta: 70, fecha: '2027-03-01' });
     expect(conObjetivo(r, 'subir')).toMatchObject({ ritmo: 'recomendado', fecha: null });
+  });
+});
+
+describe('el peso meta en libras', () => {
+  it('el rango va de la libra entera de arriba del mínimo a la de abajo del máximo', () => {
+    expect(librasEntre(55, 73.5)).toEqual([Math.ceil(55 / KG_POR_LIBRA), Math.floor(73.5 / KG_POR_LIBRA)]);
+  });
+
+  it('sin una libra entera en el medio, un solo valor y no al revés', () => {
+    // 70 kg son 154,3 lb y 70,3 kg, 154,99 lb: antes, de 155 a 154.
+    expect(librasEntre(70, 70.3)).toEqual([155, 155]);
+    expect(librasEntre(70, 70)).toEqual([155, 155]);
   });
 });
 

@@ -19,6 +19,7 @@ import { CON_HORA } from '@/dominio/comidas';
 import { horasPuestasAMano } from '@/dominio/recordatorios';
 import { t } from '@/textos';
 import { colores } from '@/tema';
+import { useCerrarConLasCapas } from '../HojaModal';
 import { ENTRA_FUNDIDO, SALE_FUNDIDO } from '../movimiento';
 import { Cabeza, PantallaDePregunta, Resultado, type DeSalud } from './Preguntas';
 import { desdeLoGuardado, lugarDe, paraGuardar, preguntasDe, type Contestado, type Pregunta } from './respuestas';
@@ -27,6 +28,8 @@ const SIN_NOCHES: never[] = [];
 const NADA_DE_SALUD: DeSalud = new Set();
 
 export function TusRespuestas({ visible, alCerrar, desde }: { visible: boolean; alCerrar: () => void; desde?: Pregunta }) {
+  // Como las hojas: un aviso tocado la cierra, y mientras está abierta una actualización no recarga Moss.
+  useCerrarConLasCapas(visible, alCerrar);
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="fullScreen" onRequestClose={alCerrar}>
       {visible && <Cuestionario alCerrar={alCerrar} empezarEn={desde} />}

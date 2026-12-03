@@ -7,13 +7,13 @@ import { Fragment, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { elAlmacen } from '@/almacen';
-import { ESTILOS_DE_KCAL } from '@/almacen/almacen';
+import { ESTILOS_DE_KCAL, reglasDeCuidados } from '@/almacen/almacen';
 import { piesYPulgadas } from '@/dominio/cantidades';
 import { edadDe, estadoDeMacro, objetivoPermitido } from '@/dominio/metas';
 import { faltaParaEstimar } from '@/dominio/progreso';
 import { idioma, lista, plural, t } from '@/textos';
 import { colores, letras } from '@/tema';
-import { Icono, MACROS } from '../comida/comunes';
+import { Icono, MACROS, NombreDeMacro } from '../comida/comunes';
 import { cifraDePeso, duracion, fechaDiaMes, metaDelDia, numero, sistemaDe, textoDePeso, totalDe, useEstado } from '../comida/datos';
 import { usePersona, useSueno } from '../ganchos';
 import { HojaModal } from '../HojaModal';
@@ -47,6 +47,7 @@ function Contenido({ alVerComida }: { alVerComida: () => void }) {
   const meta = metaDelDia(e, e.hoy);
   const comido = totalDe(e.registros, e.hoy, e.hoy);
   const sistema = sistemaDe(e);
+  const reglas = reglasDeCuidados(e);
   const sinAnotar = useMemo(() => entradaDeParaHoy(e, new Date())?.sinAnotar ?? [], [e]);
 
   // Hoy: lo que falta o se pasó de cada macro, y lo que falta anotar.
@@ -93,7 +94,8 @@ function Contenido({ alVerComida }: { alVerComida: () => void }) {
   // Lo que le falta a Moss para estimar mejor (faltaParaEstimar, la regla de Progreso).
   const sinReloj = s.deEjemplo || s.noches.every((n) => n.fuente.tipo === 'moss');
   const falta = perfil && !p.deEjemplo
-    ? faltaParaEstimar({ control: p.estadoControl, objetivo: perfil.objetivo, pesoMeta: perfil.pesoMeta, conMedidas: !!p.grasa, sinReloj })
+    // Lo que un cuidado no quiere no se pide (reglasDeCuidados): sin peso meta, se pregunta como al mantener; sin grasa, sin medidas.
+    ? faltaParaEstimar({ control: p.estadoControl, objetivo: reglas?.pesoMeta === false ? 'mantener' : perfil.objetivo, pesoMeta: perfil.pesoMeta, conMedidas: !!p.grasa || reglas?.grasa === false, sinReloj })
     : [];
 
   return (
@@ -135,7 +137,7 @@ function Contenido({ alVerComida }: { alVerComida: () => void }) {
             const resto = meta[m] - comido[m];
             return (
               <View key={m} style={[st.fila, st.filaConBorde]}>
-                <Text style={[st.celdaNombre, m === 'kcal' && st.nombreKcal]} numberOfLines={1}>{m === 'kcal' ? t('inicio.todo.calorias') : t(`comida.${m}`)}</Text>
+                {m === 'kcal' ? <Text style={[st.celdaNombre, st.nombreKcal]} numberOfLines={1}>{t('inicio.todo.calorias')}</Text> : <NombreDeMacro macro={m} style={st.nombreTexto} />}
                 <Text style={[st.celda, st.celdaFuerte]}>{cuanto(comido[m])}</Text>
                 <Text style={st.celda}>{cuanto(meta[m])}</Text>
                 <Text style={[st.celda, st.celdaFuerte, estado === 'cumplido' && st.cumplido, estado === 'pasado' && st.pasado]}>
@@ -216,6 +218,7 @@ const st = StyleSheet.create({
   cabeza: { paddingTop: 7, paddingBottom: 5 },
   cabezaTexto: { fontFamily: letras.texto, fontSize: 9.5, letterSpacing: 1, textTransform: 'uppercase', color: 'rgba(239, 230, 207, 0.45)', ...justo('texto', 9.5) },
   celdaNombre: { flex: 1, minWidth: 0, fontFamily: letras.texto, fontSize: 13.5, lineHeight: 16.2, color: colores.pergamino },
+  nombreTexto: { fontFamily: letras.texto, fontSize: 13.5, lineHeight: 16.2, color: colores.pergamino },
   nombreKcal: { fontFamily: letras.textoMedio },
   celda: { width: 62, textAlign: 'right', fontFamily: letras.numero, fontSize: 13, color: tenue, fontVariant: ['tabular-nums'] },
   celdaFuerte: { fontFamily: letras.numeroMedio, color: colores.pergamino },

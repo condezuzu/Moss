@@ -3,7 +3,7 @@
 
 import * as Haptics from 'expo-haptics';
 import { SymbolView, type SFSymbol, type SymbolWeight } from 'expo-symbols';
-import { useEffect, useEffectEvent, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, {
   Easing, FadeIn, FadeInDown, FadeInUp, FadeOut, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming,
@@ -106,6 +106,33 @@ export function PuntoDeMacro({ macro, estado }: { macro: Macro; estado: EstadoDe
   );
 }
 
+/** Lo más que se achica el nombre de un macro antes de abreviarse. */
+const ACHICA = 0.8;
+
+/**
+ * El nombre de un macro en su columna. Si no entra ni achicado (a 320 de ancho o con la letra grande), «Carbohidratos»
+ * se abrevia; VoiceOver lo dice entero. Para saberlo, el nombre entero se mide aparte, sin verse.
+ */
+export function NombreDeMacro({ macro, style }: { macro: Macro; style: StyleProp<TextStyle> }) {
+  const [entero, setEntero] = useState(0);
+  const [lugar, setLugar] = useState(0);
+  const nombre = t(`comida.${macro}`);
+  const seAbrevia = macro === 'carbohidratos';
+  const corto = seAbrevia && lugar > 0 && entero * ACHICA > lugar;
+  return (
+    <View style={estilos.nombreDeMacro} onLayout={seAbrevia ? (ev) => setLugar(ev.nativeEvent.layout.width) : undefined}>
+      <Text style={style} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={ACHICA} accessibilityLabel={nombre}>
+        {corto ? t('comida.carbohidratosCorto') : nombre}
+      </Text>
+      {seAbrevia && (
+        <View style={estilos.medida} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Text style={[style, estilos.medidaTexto]} numberOfLines={1} onLayout={(ev) => setEntero(ev.nativeEvent.layout.width)}>{nombre}</Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
 /** `boton`: lo que dice el botón de `deshacer`; sin él, «Deshacer». */
 export type Aviso = { texto: string; deshacer?: () => void; boton?: string; vez: number };
 
@@ -135,8 +162,9 @@ export function AvisoFlotante({ aviso, alIrse, arriba, abajo = 0 }: { aviso: Avi
       style={[estilos.aviso, desdeArriba ? { top: arriba } : { bottom: abajo }]}
       pointerEvents="box-none"
     >
+      {/* El texto entero, en los renglones que haga falta: cortado, el aviso no se entendía. */}
       <Pressable onPress={alIrse} style={estilos.avisoTextoLugar} accessibilityRole="button" accessibilityHint={t('comida.cerrar')}>
-        <Text style={estilos.avisoTexto} numberOfLines={1}>{aviso.texto}</Text>
+        <Text style={estilos.avisoTexto}>{aviso.texto}</Text>
       </Pressable>
       {aviso.deshacer && (
         <Pressable
@@ -214,10 +242,15 @@ export function Etiqueta({ children, estilo }: { children: ReactNode; estilo?: S
 export const estilos = StyleSheet.create({
   puntoDeMacro: { width: 6, height: 6, borderRadius: 3 },
   puntoCapa: { borderRadius: 3 },
-  // Con fondo opaco: con alfa, iOS calcula la sombra píxel por píxel en cada cuadro.
+  nombreDeMacro: { flex: 1, minWidth: 0 },
+  // Ancha de sobra: el nombre se mide sin cortarse.
+  medida: { position: 'absolute', top: 0, left: 0, width: 1000, flexDirection: 'row', alignItems: 'flex-start', opacity: 0 },
+  medidaTexto: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto' },
+  // Con fondo opaco: con alfa, iOS calcula la sombra píxel por píxel en cada cuadro. En un renglón es una píldora;
+  // con más, las esquinas quedan redondas sin comerse el texto.
   aviso: {
     position: 'absolute', alignSelf: 'center', maxWidth: '92%', flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 42,
-    paddingLeft: 16, paddingRight: 7, paddingVertical: 6, borderRadius: 999, backgroundColor: '#090e1e',
+    paddingLeft: 16, paddingRight: 7, paddingVertical: 6, borderRadius: 21, backgroundColor: '#090e1e',
     borderWidth: 1, borderColor: 'rgba(232, 196, 106, 0.24)', shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 15, shadowOffset: { width: 0, height: 10 },
   },
   avisoTextoLugar: { flexShrink: 1, paddingVertical: 4 },

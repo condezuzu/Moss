@@ -32,8 +32,34 @@ const vibrar = () => {
   Haptics.selectionAsync().catch(() => {});
 };
 
+/** Lo mínimo entre dos nombres de la regla. */
+const ENTRE_NOMBRES = 10;
+
+/**
+ * Cuánto correr el nombre de cada marca para que no pise al de al lado (a 320, «Recomendado» tocaba «Suave» y
+ * «Rápido»): los dos que se pisan se apartan lo mismo, y la muesca queda en su lugar. `anchos`, los de cada nombre.
+ */
+function separar(marcas: Marca[], anchos: Record<string, number>, ancho: number): number[] {
+  const deSuLugar = marcas.map((m) => (m.pos / 100) * ancho - (anchos[m.clave] ?? 0) / 2);
+  if (!ancho || marcas.some((m) => !anchos[m.clave])) return marcas.map(() => 0);
+  const izq = [...deSuLugar];
+  const orden = marcas.map((_, i) => i).sort((a, b) => marcas[a].pos - marcas[b].pos);
+  for (let vuelta = 0; vuelta < 4; vuelta++) {
+    for (let k = 1; k < orden.length; k++) {
+      const [a, b] = [orden[k - 1], orden[k]];
+      const pisa = izq[a] + anchos[marcas[a].clave] + ENTRE_NOMBRES - izq[b];
+      if (pisa > 0) {
+        izq[a] -= pisa / 2;
+        izq[b] += pisa / 2;
+      }
+    }
+  }
+  return izq.map((x, i) => x - deSuLugar[i]);
+}
+
 export function Regla({ valor, min, max, viable, exigente, etiqueta, textoDe, alMover, alSoltar, marcas }: Props) {
   const [ancho, setAncho] = useState(0);
+  const [anchos, setAnchos] = useState<Record<string, number>>({});
   const util = useSharedValue(1);
   const fraccion = Math.min(1, Math.max(0, (valor - min) / (max - min)));
   const x = useSharedValue(fraccion);
@@ -95,6 +121,7 @@ export function Regla({ valor, min, max, viable, exigente, etiqueta, textoDe, al
     anunciar(textoDe(nuevo));
   };
   const enPista = (pct: number) => PERILLA / 2 + (pct / 100) * Math.max(0, ancho - PERILLA);
+  const corridos = separar(marcas, anchos, Math.max(0, ancho - PERILLA));
   return (
     <View style={st.regla}>
       <GestureDetector gesture={arrastre}>
@@ -122,12 +149,16 @@ export function Regla({ valor, min, max, viable, exigente, etiqueta, textoDe, al
         </GestureDetector>
       </GestureDetector>
       <View style={st.marcas}>
-        {marcas.map((m) => (
+        {marcas.map((m, i) => (
           <View key={m.clave} style={[st.marca, { left: `${m.pos}%` }]}>
             <Pressable
               onPress={() => {
                 if (!m.elegida) vibrar();
                 m.alTocar();
+              }}
+              onLayout={(ev) => {
+                const w = ev.nativeEvent.layout.width;
+                setAnchos((antes) => (antes[m.clave] === w ? antes : { ...antes, [m.clave]: w }));
               }}
               style={({ pressed }) => [st.marcaDentro, pressed && { opacity: 0.6 }]}
               hitSlop={{ top: 8, bottom: 10, left: 4, right: 4 }}
@@ -135,7 +166,7 @@ export function Regla({ valor, min, max, viable, exigente, etiqueta, textoDe, al
               accessibilityState={{ selected: m.elegida }}
             >
               <View style={st.muesca} />
-              <Text style={[st.marcaTexto, m.elegida && st.marcaElegida]} maxFontSizeMultiplier={1.2}>{m.texto}</Text>
+              <Text style={[st.marcaTexto, m.elegida && st.marcaElegida, { transform: [{ translateX: corridos[i] }] }]} maxFontSizeMultiplier={1.2}>{m.texto}</Text>
             </Pressable>
           </View>
         ))}

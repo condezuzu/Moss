@@ -981,7 +981,8 @@
       "sello": "Verified by the community",
       "deDonde": "{n} people entered it separately and their values match. Moss hasn't compared it with an official table.",
       "reportar": "If something's wrong, report it: after several reports it stops showing."
-    }
+    },
+    "carbohidratosCorto": "Carbs"
   },
   "inicio": {
     "titulo": "Today",
@@ -1617,6 +1618,7 @@
       "aMano": "Manual",
       "mossTexto": "Moss adjusts them every week from your weight and what you eat.",
       "aManoTexto": "You set them. Moss keeps measuring your expenditure, but doesn't change them.",
+      "aManoSinNumeros": "To type them in, show the numbers in Profile.",
       "reparto": "How they split",
       "tusMacros": "Your macros",
       "estilos": {
@@ -2181,13 +2183,15 @@
       "conReloj": {
         "titulo": "With a watch or ring",
         "texto": "Connect Health and your nights arrive on their own.",
-        "boton": "Connect Health"
+        "boton": "Connect Health",
+        "yaPedida": "Already connected. Check in Health that Moss can read your sleep."
       },
       "sinReloj": {
         "titulo": "Just your iPhone",
         "texto": "Tomorrow Moss estimates your night from your phone and asks if it got it right.",
         "boton": "Use my iPhone",
-        "listo": "Done: it’ll ask you tomorrow."
+        "listo": "Done: it’ll ask you tomorrow.",
+        "sinPermiso": "Without motion, Moss estimates with less data."
       },
       "tira": "Your nights add up here.",
       "tiraPocas": {

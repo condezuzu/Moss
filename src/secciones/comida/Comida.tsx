@@ -36,7 +36,7 @@ import { ACOMODA, Aparece } from '../tarjetas';
 import { Relleno, useCuenta } from '../animados';
 import { Anillo, Arco, Luna, Macros as AnillosDeMacros } from '../kcal/Figuras';
 import { Barra } from '../kcal/Kcal';
-import { Boton, COLOR_DE_MACRO, degradado, Etiqueta, fondoDeMacro, Icono, MACROS, Punto, PuntoDeMacro, type Macro } from './comunes';
+import { Boton, COLOR_DE_MACRO, degradado, Etiqueta, fondoDeMacro, Icono, MACROS, NombreDeMacro, Punto, PuntoDeMacro, type Macro } from './comunes';
 import { alTocarLaPagina, cerrarLaFilaAbierta, FilaQueSeDesliza } from './FilaQueSeDesliza';
 import { useFotos } from './fotos';
 import { HojaDeFoto, MiniaturaDeFoto, TiraDeFotos } from './FotosDelDia';
@@ -372,7 +372,7 @@ export function BarrasDeMacros({ comido, meta, conEstado, promedio }: { comido: 
           <View key={m} style={estilos.macro}>
             <View style={estilos.macroNombre}>
               <PuntoDeMacro macro={m} estado={estado} />
-              <Text style={[estilos.macroNombreTexto, promedio && estilos.macroNombreDePromedio]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{t(`comida.${m}`)}</Text>
+              <NombreDeMacro macro={m} style={[estilos.macroNombreTexto, promedio && estilos.macroNombreDePromedio]} />
             </View>
             {numeros && (
               <Text style={estilos.macroCifra} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
@@ -799,9 +799,11 @@ function Tarjeta({ c, dia, sistema, e, linea, alMenu }: { c: ComidaDelDia; dia: 
 function CabezaDeTarjeta({ c, total, delPlan, numeros }: { c: ComidaDelDia; total: Valores; delPlan: boolean; numeros: boolean }) {
   return (
     <>
-      {/* En inglés, «Afternoon snack» con «Suggested» no entraban: el título se achica y lo demás queda. */}
-      <Text style={[estilos.tarjetaTitulo, estilos.tarjetaTituloEnFila]} numberOfLines={1}>{t(`comida.comidas.${c.comida}`)}</Text>
-      {c.planificada && <Text style={estilos.etiquetaPlan} numberOfLines={1}>{t(delPlan ? 'comida.plan.sugerida' : 'comida.planificado')}</Text>}
+      {/* El nombre entero: si «Te sugerimos» no entra al lado (a 320, o «Afternoon snack» en inglés), baja. */}
+      <View style={estilos.tarjetaNombre}>
+        <Text style={[estilos.tarjetaTitulo, estilos.tarjetaTituloEnFila]}>{t(`comida.comidas.${c.comida}`)}</Text>
+        {c.planificada && <Text style={estilos.etiquetaPlan} numberOfLines={1}>{t(delPlan ? 'comida.plan.sugerida' : 'comida.planificado')}</Text>}
+      </View>
       {numeros && (
         <Text style={estilos.tarjetaKcal} numberOfLines={1}>
           {numero(Math.round(total.kcal))}
@@ -1076,6 +1078,7 @@ const estilos = StyleSheet.create({
   tarjetaCabeza: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginBottom: 7 },
   tarjetaTitulo: { fontFamily: letras.textoMedio, fontSize: 15, color: colores.pergamino },
   tarjetaTituloEnFila: { flexShrink: 1 },
+  tarjetaNombre: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8, rowGap: 5 },
   etiquetaPlan: { alignSelf: 'center', fontFamily: letras.texto, fontSize: 9, letterSpacing: 1.3, textTransform: 'uppercase', color: colores.oro, paddingHorizontal: 7, paddingVertical: 4, borderWidth: 1, borderColor: 'rgba(232, 196, 106, 0.4)', borderRadius: 999 },
   tarjetaKcal: { marginLeft: 'auto', fontFamily: letras.numeroMedio, fontSize: 16, color: colores.oroClaro, fontVariant: ['tabular-nums'] },
   tarjetaKcalUnidad: { fontFamily: letras.texto, fontSize: 10, color: 'rgba(239, 230, 207, 0.5)', letterSpacing: 0.6 },

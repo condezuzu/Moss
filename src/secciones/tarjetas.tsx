@@ -134,7 +134,8 @@ export function Segmento<T extends string | number>({ opciones, elegida, alElegi
           accessibilityRole="radio"
           accessibilityState={{ selected: valor === elegida }}
         >
-          <Text style={[e.segTexto, valor === elegida && e.segTextoElegido]} numberOfLines={1}>{texto}</Text>
+          {/* En dos renglones si no entra («15 min» a 320): cortado no se leía. */}
+          <Text style={[e.segTexto, valor === elegida && e.segTextoElegido]} numberOfLines={2}>{texto}</Text>
         </Pressable>
       ))}
     </View>
@@ -237,12 +238,13 @@ export const e = StyleSheet.create({
   botonChico: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 28, paddingLeft: 8, paddingRight: 11, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(232, 196, 106, 0.36)' },
   botonChicoTexto: { fontFamily: letras.texto, fontSize: 12, color: colores.oroClaro },
   segmento: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(239, 230, 207, 0.1)', backgroundColor: 'rgba(6, 10, 22, 0.55)' },
-  seg: { flex: 1, paddingVertical: 10, paddingHorizontal: 6, borderRadius: 999, alignItems: 'center' },
+  seg: { flex: 1, paddingVertical: 10, paddingHorizontal: 6, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   segElegido: { backgroundColor: 'rgba(239, 230, 207, 0.1)' },
-  segTexto: { fontFamily: letras.texto, fontSize: 14, color: 'rgba(239, 230, 207, 0.6)' },
+  segTexto: { textAlign: 'center', fontFamily: letras.texto, fontSize: 14, color: 'rgba(239, 230, 207, 0.6)' },
   segTextoElegido: { color: colores.pergamino },
   dias: { flexDirection: 'row', justifyContent: 'space-between', gap: 6, marginVertical: 4 },
-  dia: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: 'rgba(239, 230, 207, 0.18)', alignItems: 'center', justifyContent: 'center' },
+  // Se achican juntos si no entran los siete (a 320): el domingo quedaba afuera.
+  dia: { flex: 1, maxWidth: 38, aspectRatio: 1, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(239, 230, 207, 0.18)', alignItems: 'center', justifyContent: 'center' },
   diaElegido: { borderColor: colores.oro, backgroundColor: colores.oro },
   diaTexto: { fontFamily: letras.textoMedio, fontSize: 13, color: 'rgba(239, 230, 207, 0.7)' },
   diaTextoElegido: { color: colores.tinta },

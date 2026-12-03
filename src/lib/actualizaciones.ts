@@ -2,18 +2,33 @@ import * as Updates from 'expo-updates';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
+import { elAlmacen } from '@/almacen';
 import { hayHojasAbiertas } from '@/secciones/HojaModal';
+import { pagoALaVista } from '@/secciones/premium/Premium';
+import { colores } from '@/tema';
 
 /** Al volver a Moss, no se pregunta de nuevo antes de esto. */
 const CADA = 10 * 60_000;
 /** Recién abierta, recargarse todavía parece parte del arranque. */
 const ARRANQUE = 6_000;
+/** De fábrica, la recarga es blanca con una ruedita azul: con el fondo de Moss, sin ruedita y yéndose con un fundido. */
+const PANTALLA_DE_RECARGA = { reloadScreenOptions: { backgroundColor: colores.noche0, spinner: { enabled: false }, fade: true } };
+
+/**
+ * Si recargar al irse al fondo no corta nada: no en la entrada (el cuestionario, la cuenta y el pago del final), ni con
+ * la pantalla de pago o una hoja abierta. Lo bajado espera a la próxima vez que Moss se vaya al fondo.
+ */
+export function sePuedeRecargar(): boolean {
+  const e = elAlmacen().estado();
+  return !!e.perfil && e.entradaHecha && !pagoALaVista() && !hayHojasAbiertas();
+}
 
 /**
  * Las actualizaciones por aire, sin esperar. De fábrica, expo-updates baja la nueva al abrir y la muestra
  * recién en el próximo arranque desde cero, y iOS deja a Moss abierta de fondo durante días: se seguía viendo
  * lo viejo (17/11/2026). Acá se busca al abrir y al volver, y lo bajado entra cuando Moss se va al fondo, sin
- * cortar lo que se está haciendo (con una hoja abierta espera a la próxima), o enseguida si recién abre.
+ * cortar lo que se está haciendo (sePuedeRecargar), o enseguida si recién abre: así quien instala recibe los arreglos
+ * antes de empezar la entrada, que corre con el código de la build.
  */
 export function useActualizaciones() {
   useEffect(() => {
@@ -31,7 +46,7 @@ export function useActualizaciones() {
         const hay = await Updates.checkForUpdateAsync();
         if (hay.isAvailable) {
           lista = (await Updates.fetchUpdateAsync()).isNew;
-          if (lista && Date.now() - abierta < ARRANQUE) await Updates.reloadAsync();
+          if (lista && Date.now() - abierta < ARRANQUE) await Updates.reloadAsync(PANTALLA_DE_RECARGA);
         }
       } catch {
         // Sin conexión o con el servidor caído: se prueba la próxima vez.
@@ -43,7 +58,7 @@ export function useActualizaciones() {
     buscar();
     const escucha = AppState.addEventListener('change', (estado) => {
       if (estado === 'active') buscar();
-      else if (estado === 'background' && lista && !hayHojasAbiertas()) Updates.reloadAsync().catch(() => {});
+      else if (estado === 'background' && lista && sePuedeRecargar()) Updates.reloadAsync(PANTALLA_DE_RECARGA).catch(() => {});
     });
     return () => escucha.remove();
   }, []);

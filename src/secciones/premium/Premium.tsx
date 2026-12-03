@@ -61,6 +61,9 @@ function cambiar(nuevo: Partial<Pedido>) {
 }
 // Mientras dura una compra, lo que Apple va contestando no cambia la pantalla: la cambia el final de la compra.
 let enCompra = false;
+/** Si esta pantalla está a la vista (lo mismo que decide PantallaPremium): mientras, Moss no se recarga sola (lib/actualizaciones.ts). */
+export const pagoALaVista = () => hayCompras() && (pedido.abierta || (seSabeElAcceso() && !tieneAcceso(accesoActual())));
+
 /** Queda abierta aunque Apple conteste que ya hay acceso: la cierra «Seguir». Devuelve cómo estaba. */
 function quedarAbierta() {
   const antes = pedido.abierta;
@@ -294,10 +297,12 @@ function abrirCuenta() {
 // ------------------------------------------------------------------ la pantalla de pago
 /** Lo que pasó con lo último que se tocó (suscripcion.notas). */
 type NotaDelPago = 'cancelada' | 'pendiente' | 'error' | 'nada' | 'errorRestaurar';
+/** Hasta qué parte del alto llega el pie: con la letra normal entra entero, y lo de arriba sigue a la vista. */
+const PIE_MAXIMO = 0.75;
 
 function Pago({ e }: { e: EstadoDePremium }) {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const [elegido, setElegido] = useState<Plan>('anual');
   // Si el plan elegido no tiene precio y el otro sí, queda el otro, y ya no vuelve solo (planQueSePuede).
   const [loEligio, setLoEligio] = useState(false);
@@ -406,53 +411,56 @@ function Pago({ e }: { e: EstadoDePremium }) {
         {conPrueba && !vencida && <Aparece><LineaDePrueba dias={dias} precio={precio} /></Aparece>}
       </ScrollView>
       {/* Cuando entra o sale la nota (o el ahorro), el pie crece o se achica de a poco: sube su borde de arriba y lo
-          de abajo de la nota se queda donde estaba. */}
-      <Animated.View layout={ACOMODA} style={[st.pie, { paddingBottom: insets.bottom + 8 }]}>
-        <View style={st.planes} accessibilityRole="radiogroup">
-          {/* Cada plan queda atenuado hasta que llega su precio de Apple: el de respaldo no se muestra como si fuera el suyo. */}
-          <OpcionDePlan plan="anual" precio={p.anual} debajo={[t('suscripcion.anual.porMes', { mes: p.porMes }), ...(p.ahorro === null ? [] : [t('suscripcion.anual.ahorro', { ahorro: p.ahorro })])]} elegido={plan === 'anual'} alElegir={() => elegir('anual')} atenuado={!e.productos.anual} />
-          <OpcionDePlan plan="mensual" precio={p.mensual} debajo={[t('suscripcion.mensual.detalle')]} elegido={plan === 'mensual'} alElegir={() => elegir('mensual')} atenuado={!e.productos.mensual} />
-        </View>
-        {nota && (
-          <Aparece key={nota}>
-            <Text style={st.nota} accessibilityLiveRegion="polite">{t(`suscripcion.notas.${nota}`)}</Text>
+          de abajo de la nota se queda donde estaba. Con la letra muy grande no entra: llega a un tope y se desliza,
+          para llegar a Restaurar y a los enlaces. */}
+      <Animated.View layout={ACOMODA} style={[st.pie, { maxHeight: height * PIE_MAXIMO }]}>
+        <ScrollView contentContainerStyle={[st.pieAdentro, { paddingBottom: insets.bottom + 8 }]} alwaysBounceVertical={false}>
+          <View style={st.planes} accessibilityRole="radiogroup">
+            {/* Cada plan queda atenuado hasta que llega su precio de Apple: el de respaldo no se muestra como si fuera el suyo. */}
+            <OpcionDePlan plan="anual" precio={p.anual} debajo={[t('suscripcion.anual.porMes', { mes: p.porMes }), ...(p.ahorro === null ? [] : [t('suscripcion.anual.ahorro', { ahorro: p.ahorro })])]} elegido={plan === 'anual'} alElegir={() => elegir('anual')} atenuado={!e.productos.anual} />
+            <OpcionDePlan plan="mensual" precio={p.mensual} debajo={[t('suscripcion.mensual.detalle')]} elegido={plan === 'mensual'} alElegir={() => elegir('mensual')} atenuado={!e.productos.mensual} />
+          </View>
+          {nota && (
+            <Aparece key={nota}>
+              <Text style={st.nota} accessibilityLiveRegion="polite">{t(`suscripcion.notas.${nota}`)}</Text>
+            </Aparece>
+          )}
+          {motivo && (
+            <Aparece key={delPlan}>
+              <Text style={st.nota} accessibilityLiveRegion="polite">{t(delPlan === 'faltaEnLaTienda' ? 'suscripcion.notas.sinPrecios' : 'suscripcion.notas.sinConexion')}</Text>
+            </Aparece>
+          )}
+          <Animated.View layout={ACOMODA} style={boton}>
+            <Pressable
+              onPress={() => { if (sinPrecio) reintentar(); else empezar().catch(() => {}); }}
+              disabled={apagado}
+              style={({ pressed }) => [st.principal, pressed && st.principalApretado]}
+              accessibilityRole="button"
+              accessibilityLabel={enEspera ? t('suscripcion.enCurso') : accion}
+              accessibilityState={{ busy: enEspera || restaurando, disabled: apagado }}
+            >
+              <Animated.Text key={accion} entering={ENTRA_FUNDIDO} exiting={SALE_FUNDIDO} style={st.principalTexto}>{accion}</Animated.Text>
+              {/* Mientras espera, la ruedita y «Un momento…» pasan por encima con un fundido, y se van igual. */}
+              {enEspera && (
+                <Animated.View entering={ENTRA_FUNDIDO} exiting={SALE_FUNDIDO} style={[StyleSheet.absoluteFill, st.principal]}>
+                  <ActivityIndicator color="#0b0f1d" />
+                  <Text style={st.principalTexto}>{t('suscripcion.enCurso')}</Text>
+                </Animated.View>
+              )}
+            </Pressable>
+          </Animated.View>
+          {/* Cambia con el plan y cuando llega el precio de Apple: lo viejo se va y lo nuevo entra con un fundido. */}
+          <Aparece key={legal}>
+            <Text style={st.legal}>{legal}</Text>
           </Aparece>
-        )}
-        {motivo && (
-          <Aparece key={delPlan}>
-            <Text style={st.nota} accessibilityLiveRegion="polite">{t(delPlan === 'faltaEnLaTienda' ? 'suscripcion.notas.sinPrecios' : 'suscripcion.notas.sinConexion')}</Text>
-          </Aparece>
-        )}
-        <Animated.View layout={ACOMODA} style={boton}>
-          <Pressable
-            onPress={() => { if (sinPrecio) reintentar(); else empezar().catch(() => {}); }}
-            disabled={apagado}
-            style={({ pressed }) => [st.principal, pressed && st.principalApretado]}
-            accessibilityRole="button"
-            accessibilityLabel={enEspera ? t('suscripcion.enCurso') : accion}
-            accessibilityState={{ busy: enEspera || restaurando, disabled: apagado }}
-          >
-            <Animated.Text key={accion} entering={ENTRA_FUNDIDO} exiting={SALE_FUNDIDO} style={st.principalTexto}>{accion}</Animated.Text>
-            {/* Mientras espera, la ruedita y «Un momento…» pasan por encima con un fundido, y se van igual. */}
-            {enEspera && (
-              <Animated.View entering={ENTRA_FUNDIDO} exiting={SALE_FUNDIDO} style={[StyleSheet.absoluteFill, st.principal]}>
-                <ActivityIndicator color="#0b0f1d" />
-                <Text style={st.principalTexto}>{t('suscripcion.enCurso')}</Text>
-              </Animated.View>
-            )}
-          </Pressable>
-        </Animated.View>
-        {/* Cambia con el plan y cuando llega el precio de Apple: lo viejo se va y lo nuevo entra con un fundido. */}
-        <Aparece key={legal}>
-          <Text style={st.legal}>{legal}</Text>
-        </Aparece>
-        <Animated.Text layout={ACOMODA} style={st.renovacion}>{t('suscripcion.renovacion')}</Animated.Text>
-        <Animated.View layout={ACOMODA} style={st.enlaces}>
-          <Enlace texto={t('suscripcion.restaurar')} alTocar={() => { alRestaurar().catch(() => {}); }} />
-          <Enlace texto={t('suscripcion.terminos')} alTocar={() => abrirPagina('terminos')} rol="link" />
-          <Enlace texto={t('suscripcion.privacidad')} alTocar={() => abrirPagina('privacidad')} rol="link" />
-          {!vencida && <Enlace texto={t('suscripcion.cuenta.titulo')} alTocar={abrirCuenta} />}
-        </Animated.View>
+          <Animated.Text layout={ACOMODA} style={st.renovacion}>{t('suscripcion.renovacion')}</Animated.Text>
+          <Animated.View layout={ACOMODA} style={st.enlaces}>
+            <Enlace texto={t('suscripcion.restaurar')} alTocar={() => { alRestaurar().catch(() => {}); }} />
+            <Enlace texto={t('suscripcion.terminos')} alTocar={() => abrirPagina('terminos')} rol="link" />
+            <Enlace texto={t('suscripcion.privacidad')} alTocar={() => abrirPagina('privacidad')} rol="link" />
+            {!vencida && <Enlace texto={t('suscripcion.cuenta.titulo')} alTocar={abrirCuenta} />}
+          </Animated.View>
+        </ScrollView>
       </Animated.View>
     </Animated.View>
   );
@@ -462,14 +470,17 @@ function Pago({ e }: { e: EstadoDePremium }) {
 function Listo({ titulo, texto, nota }: { titulo: string; texto: string; nota?: string | null }) {
   const insets = useSafeAreaInsets();
   return (
-    <Animated.View entering={FadeIn.duration(320).reduceMotion(ReduceMotion.Never)} style={[st.listo, { paddingBottom: insets.bottom + 12 }]}>
-      <View style={st.estrella} />
-      <Text style={st.listoTitulo} accessibilityRole="header">{titulo}</Text>
-      <Text style={st.listoTexto}>{texto}</Text>
-      {!!nota && <Aparece><Text style={st.listoNota}>{nota}</Text></Aparece>}
-      <Pressable onPress={cerrar} style={({ pressed }) => [st.principal, st.listoBoton, pressed && st.principalApretado]} accessibilityRole="button">
-        <Text style={st.principalTexto}>{t('suscripcion.listo.seguir')}</Text>
-      </Pressable>
+    <Animated.View entering={FadeIn.duration(320).reduceMotion(ReduceMotion.Never)} style={st.pantalla}>
+      {/* Con la letra muy grande no entra: se desliza hasta «Seguir». */}
+      <ScrollView contentContainerStyle={[st.listo, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12 }]} alwaysBounceVertical={false}>
+        <View style={st.estrella} />
+        <Text style={st.listoTitulo} accessibilityRole="header">{titulo}</Text>
+        <Text style={st.listoTexto}>{texto}</Text>
+        {!!nota && <Aparece><Text style={st.listoNota}>{nota}</Text></Aparece>}
+        <Pressable onPress={cerrar} style={({ pressed }) => [st.principal, st.listoBoton, pressed && st.principalApretado]} accessibilityRole="button">
+          <Text style={st.principalTexto}>{t('suscripcion.listo.seguir')}</Text>
+        </Pressable>
+      </ScrollView>
     </Animated.View>
   );
 }
@@ -840,7 +851,9 @@ const st = StyleSheet.create({
   lineaTexto: { fontFamily: letras.texto, fontSize: 11.5, lineHeight: 15, color: 'rgba(239, 230, 207, 0.62)' },
   cuenta: { gap: 2 },
   cuentaTitulo: { fontFamily: letras.texto, fontSize: 10, letterSpacing: 1.5, textTransform: 'uppercase', color: 'rgba(239, 230, 207, 0.55)' },
-  pie: { gap: 8, paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderColor: 'rgba(239, 230, 207, 0.07)', backgroundColor: 'rgba(9, 12, 26, 0.9)' },
+  pie: { borderTopWidth: 1, borderColor: 'rgba(239, 230, 207, 0.07)', backgroundColor: 'rgba(9, 12, 26, 0.9)' },
+  // El relleno de arriba va adentro: el cartel de «Recomendado» sobresale del plan y el deslizable lo cortaría.
+  pieAdentro: { gap: 8, paddingHorizontal: 20, paddingTop: 12 },
   planes: { flexDirection: 'row', gap: 10, paddingTop: 6 },
   planCaja: { flex: 1 },
   plan: { flex: 1, paddingTop: 13, paddingBottom: 10, paddingHorizontal: 12, borderRadius: 15, borderWidth: 1 },
@@ -860,7 +873,7 @@ const st = StyleSheet.create({
   enlaces: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 14, rowGap: 2, paddingVertical: 4 },
   enlace: { fontFamily: letras.texto, fontSize: 12, color: 'rgba(239, 230, 207, 0.8)', textDecorationLine: 'underline' },
   enlacePeligro: { color: '#f0a58a' },
-  listo: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 28 },
+  listo: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 28 },
   estrella: { width: 16, height: 16, transform: [{ rotate: '45deg' }], backgroundColor: colores.oroClaro, shadowColor: colores.oroClaro, shadowOpacity: 0.8, shadowRadius: 10, shadowOffset: { width: 0, height: 0 } },
   listoTitulo: { marginTop: 14, textAlign: 'center', fontFamily: 'CormorantGaramond_500Medium', fontSize: 28, lineHeight: 32, color: colores.pergamino },
   listoTexto: { textAlign: 'center', fontFamily: letras.textoLiviano, fontSize: 15, lineHeight: 21, color: 'rgba(239, 230, 207, 0.78)' },

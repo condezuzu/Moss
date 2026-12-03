@@ -8,7 +8,7 @@
 import * as Haptics from 'expo-haptics';
 import type { SFSymbol } from 'expo-symbols';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { CM_POR_PULGADA, KG_POR_LIBRA, piesYPulgadas } from '@/dominio/cantidades';
@@ -18,7 +18,7 @@ import {
   rangoDelPesoMeta, ritmoSugerido, VIAJES, type Deporte, type Despues, type Movimiento, type ObjetivoDicho,
 } from '@/dominio/cuestionario';
 import { RANGOS as RANGOS_DEL_CUERPO, rangoDeGrasa } from '@/dominio/cuerpo';
-import { gruposPara, PREGUNTA, sinDeficitDe, type Cuidado } from '@/dominio/cuidados';
+import { estiloConCuidados, gruposPara, PREGUNTA, sinDeficitDe, type Cuidado } from '@/dominio/cuidados';
 import { diasEntre, partesDe, SEMANA, sumarDias, type ClaveDia, type DiaSemana } from '@/dominio/fechas';
 import { EDAD_MINIMA, ESTILOS, macrosConProteina, MAYORIA_DE_EDAD, RANGOS_DEL_CUESTIONARIO, RITMOS, type Sexo } from '@/dominio/metas';
 import { DIETAS } from '@/dominio/plan';
@@ -31,13 +31,14 @@ import { anunciar } from '../anuncio';
 import { COLOR_DE_MACRO, Icono, MACROS } from '../comida/comunes';
 import { horaDelDia, numero, sistemaDe, useEstado } from '../comida/datos';
 import { Luna } from '../comida/Luna';
+import { ENTRA_FUNDIDO } from '../movimiento';
 import { BotonDePaso, margenDeToque } from '../paso';
 import { unidades, type U } from '../progreso/unidades';
 import { Anillos, Figura } from './Lienzos';
 import { ACOMODA, Boton, Deslizador, Dias, Elegible, entra, Etiqueta, Interruptor, Pasito, Plegable, TextoQueCambia } from './piezas';
 import {
-  cambiaPeso, conElPartido, conObjetivo, conPesoMeta, conPlan, despuesDe, entrenoDicho, levantaPesas, llegadaDe, medidasDeCinta, metaDeAhora, objetivoPosible, objetivosQueNo,
-  paraLoQueSigue, pctDe, plazoDeRitmo, plazoElegido, proteinaDe, reglasDeAhora, sexoDe, suenoDeSalud, type Contestado, type Pregunta,
+  cambiaPeso, conElPartido, conObjetivo, conPesoMeta, conPlan, conSexo, despuesDe, entrenoDicho, levantaPesas, librasEntre, llegadaDe, medidasDeCinta, metaDeAhora, objetivoPosible,
+  objetivosQueNo, paraLoQueSigue, pctDe, plazoDeRitmo, plazoElegido, proteinaDe, reglasDeAhora, sexoDe, suenoDeSalud, type Contestado, type Pregunta,
 } from './respuestas';
 
 /** Lo que vino de Salud (y no se cambió a mano). */
@@ -163,7 +164,7 @@ const hasta2 = (x: number) => numero(x, 2);
 /** Un peso para elegir en la unidad de cada uno: en kilos, de a `pasoKg`; en libras, de a una, como el peso meta de Progreso. Se guarda en kg. */
 function pesoParaElegir(u: U, kg: number, min: number, max: number, pasoKg: number) {
   if (u.unidad === 'kg') return { valor: kg, min, max, paso: pasoKg, aKg: (x: number) => x, texto: u.corto };
-  const [desde, hasta] = [Math.ceil(u.enUnidad(min)), Math.floor(u.enUnidad(max))];
+  const [desde, hasta] = librasEntre(min, max);
   const aKg = (lb: number) => Math.round(lb * KG_POR_LIBRA * 10) / 10;
   return { valor: Math.min(hasta, Math.max(desde, Math.round(u.enUnidad(kg)))), min: desde, max: hasta, paso: 1, aKg, texto: (lb: number) => numero(lb) };
 }
@@ -315,7 +316,7 @@ function ElSexo({ r, poner, deSalud, alSeguir }: PropsDePregunta) {
         <Texto>{t('entrada.cuestionario.sexoTexto')}</Texto>
         <View style={[s.opciones, s.fila]} accessibilityRole="radiogroup">
           {(['f', 'm'] as const).map((x, k) => (
-            <Elegible key={x} forma="segmento" alto titulo={t(`entrada.cuestionario.${x === 'f' ? 'femenino' : 'masculino'}`)} elegida={r.sexo === x} alTocar={() => poner((y) => ({ ...y, sexo: x }), 'sexo')} demora={k * 80} />
+            <Elegible key={x} forma="segmento" alto titulo={t(`entrada.cuestionario.${x === 'f' ? 'femenino' : 'masculino'}`)} elegida={r.sexo === x} alTocar={() => poner((y) => conSexo(y, x), 'sexo')} demora={k * 80} />
           ))}
         </View>
         <ChipDeSalud encendido={deSalud.has('sexo')} izquierda />
@@ -344,7 +345,7 @@ function Tu({ r, poner, deSalud, alSeguir }: PropsDePregunta) {
       clave: 'sexo', nombre: t('entrada.cuestionario.sexo'), valor: r.sexo ? t(`entrada.cuestionario.${r.sexo === 'f' ? 'femenino' : 'masculino'}`) : '—',
       editor: (
         <View style={s.fila}>
-          {(['f', 'm'] as const).map((x) => <Elegible key={x} forma="segmento" titulo={t(`entrada.cuestionario.${x === 'f' ? 'femenino' : 'masculino'}`)} elegida={r.sexo === x} alTocar={() => poner((y) => ({ ...y, sexo: x }), 'sexo')} />)}
+          {(['f', 'm'] as const).map((x) => <Elegible key={x} forma="segmento" titulo={t(`entrada.cuestionario.${x === 'f' ? 'femenino' : 'masculino'}`)} elegida={r.sexo === x} alTocar={() => poner((y) => conSexo(y, x), 'sexo')} />)}
         </View>
       ),
     },
@@ -517,7 +518,8 @@ function ElCuidado({ r, poner, hoy, alSeguir }: PropsDePregunta) {
           </View>
         </Plegable>
       </Desliza>
-      <View style={s.pie}>
+      {/* Con la letra muy grande, el consentimiento y sus botones no entraban: el pie se desliza y no pasa de lo que deja arriba. */}
+      <ScrollView style={s.pieQueSeDesliza} contentContainerStyle={s.pie} bounces={false} showsVerticalScrollIndicator={false}>
         <Plegable abierto={pendiente} style={s.consentimiento}>
           <View style={s.consentimientoTexto}>
             <Icono nombre="lock" tam={15} color={colores.salvia} />
@@ -535,7 +537,7 @@ function ElCuidado({ r, poner, hoy, alSeguir }: PropsDePregunta) {
         <Plegable abierto={!pendiente}>
           <Boton texto={t('entrada.seguir')} alTocar={alSeguir} />
         </Plegable>
-      </View>
+      </ScrollView>
     </>
   );
 }
@@ -727,11 +729,11 @@ function Cuando({ r, poner, alSeguir }: PropsDePregunta) {
               ) : <Etiqueta arriba={16}>{t('entrada.cuestionario.entreno.dias')}</Etiqueta>}
               <Dias elegidos={de.dias} alCambiar={(dias) => ponerDe(tipo, { dias })} />
               <View style={s.dosColumnas}>
-                <View style={{ flex: 1 }}>
+                <View style={s.columna}>
                   <Etiqueta>{t('entrada.cuestionario.entreno.hora')}</Etiqueta>
                   <Pasito valor={de.hora} min={5 * 60} max={23 * 60} paso={15} nombre={t('entrada.cuestionario.entreno.hora')} formato={horaDelDia} alCambiar={(x) => ponerDe(tipo, { hora: x })} />
                 </View>
-                <View style={{ flex: 1 }}>
+                <View style={s.columna}>
                   <Etiqueta>{t('entrada.cuestionario.entreno.dura')}</Etiqueta>
                   <Pasito valor={de.minutos} min={15} max={180} paso={15} nombre={t('entrada.cuestionario.entreno.dura')} formato={(x) => t('fecha.minutos', { m: x })} alCambiar={(x) => ponerDe(tipo, { minutos: x })} />
                 </View>
@@ -991,19 +993,22 @@ function ElPlan({ nodos, denso }: { nodos: [string, string][]; denso?: boolean }
 function Comer({ r, poner, hoy, alSeguir }: PropsDePregunta) {
   const kcal = metaDeAhora(r, hoy).metas.kcal;
   const proteina = proteinaDe(r, hoy, r.proteina);
+  const { estilosSin } = reglasDeAhora(r, hoy);
+  const estilos = ESTILOS.filter((x) => !estilosSin.includes(x));
+  const elegido = estiloConCuidados(r.estilo, { estilosSin });
   return (
     <>
       <Desliza>
         <Titulo denso>{t('entrada.cuestionario.comer.titulo')}</Titulo>
         <Etiqueta>{t('entrada.cuestionario.comer.reparto')}</Etiqueta>
-        {[ESTILOS.slice(0, 2), ESTILOS.slice(2)].map((par, j) => (
+        {[estilos.slice(0, 2), estilos.slice(2)].filter((par) => par.length).map((par, j) => (
           <View key={j} style={[s.fila, { gap: 8, marginTop: j ? 8 : 0, alignItems: 'stretch' }]}>
             {par.map((e, k) => {
               const m = macrosConProteina(kcal, r.pesoKg, proteina, e);
               const partes = [m.proteina * 4, m.carbohidratos * 4, m.grasas * 9];
               return (
                 <Elegible
-                  key={e} forma="cuadro" titulo={lista(`progreso.metas.estilos.${e}`)[0]} elegida={r.estilo === e} demora={(j * 2 + k) * 60} alTocar={() => poner((x) => ({ ...x, estilo: e }))}
+                  key={e} forma="cuadro" titulo={lista(`progreso.metas.estilos.${e}`)[0]} elegida={elegido === e} demora={(j * 2 + k) * 60} alTocar={() => poner((x) => ({ ...x, estilo: e }))}
                   abajo={(
                     <View style={s.barraMacros}>
                       {MACROS.map((macro, i) => <Animated.View key={macro} layout={ACOMODA} style={{ flex: Math.max(0.001, partes[i]), backgroundColor: COLOR_DE_MACRO[macro] }} />)}
@@ -1154,7 +1159,11 @@ function lineaDelPlan(r: Contestado, hoy: ClaveDia, objetivo: string, recomponer
  * Tu punto de partida: el plan en una línea, la luna con los macros, la meta que cuenta hasta llegar y de dónde
  * sale el gasto (en reposo, la vida diaria y el entrenamiento). Desde Perfil, la meta nueva al lado de la de antes.
  */
-export function Resultado({ r, hoy, alEmpezar, boton, kcalAntes }: { r: Contestado; hoy: ClaveDia; alEmpezar: () => void; boton: string; kcalAntes?: number | null }) {
+export function Resultado({ r, hoy, alEmpezar, boton, kcalAntes, esperando }: {
+  r: Contestado; hoy: ClaveDia; alEmpezar: () => void; boton: string; kcalAntes?: number | null;
+  /** Al terminar, mientras la cuenta no contesta: el botón lo dice, como «Entrando…» en el de Apple. */
+  esperando?: boolean;
+}) {
   const reducido = useReducedMotion();
   const u = unidades(sistemaDe(useEstado()));
   const meta = metaDeAhora(r, hoy);
@@ -1205,7 +1214,22 @@ export function Resultado({ r, hoy, alEmpezar, boton, kcalAntes }: { r: Contesta
         <Text style={[s.chico, s.centrado]}>{t('entrada.cuestionario.profesional')}</Text>
       </Desliza>
       <Pie>
-        <Boton texto={boton} alTocar={alEmpezar} />
+        <View>
+          <Boton texto={boton} alTocar={alEmpezar} />
+          {esperando && (
+            <Animated.View
+              entering={ENTRA_FUNDIDO}
+              style={[StyleSheet.absoluteFill, s.esperando]}
+              accessible
+              accessibilityRole="button"
+              accessibilityLabel={t('suscripcion.enCurso')}
+              accessibilityState={{ busy: true, disabled: true }}
+            >
+              <ActivityIndicator color={colores.tinta} />
+              <Text style={s.esperandoTexto} maxFontSizeMultiplier={TOPE}>{t('suscripcion.enCurso')}</Text>
+            </Animated.View>
+          )}
+        </View>
       </Pie>
     </>
   );
@@ -1220,6 +1244,7 @@ const s = StyleSheet.create({
   izquierda: { textAlign: 'left' },
   centrado: { textAlign: 'center', alignSelf: 'center' },
   pie: { gap: 10, width: '100%', maxWidth: 340, alignSelf: 'center', paddingTop: 12 },
+  pieQueSeDesliza: { flexGrow: 0, flexShrink: 1, maxHeight: '62%' },
   desliza: { flex: 1, marginHorizontal: -26 },
   deslizaAdentro: { paddingHorizontal: 26, paddingBottom: 14 },
   avance: { height: 2 },
@@ -1285,7 +1310,9 @@ const s = StyleSheet.create({
   sesionOtra: { marginTop: 14, paddingTop: 2, borderTopWidth: 1, borderColor: 'rgba(239, 230, 207, 0.08)' },
   sesionCab: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, marginBottom: 10 },
   sesionNombre: { fontFamily: letras.textoMedio, fontSize: 14, color: colores.pergamino },
-  dosColumnas: { flexDirection: 'row', gap: 12 },
+  // Si las dos no entran (a 320 de ancho o con la letra grande), la duración baja: si no, su «+» quedaba fuera.
+  dosColumnas: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12 },
+  columna: { flexGrow: 1 },
   suma: { marginTop: 14, fontFamily: letras.texto, fontSize: 12.5, lineHeight: 17, color: 'rgba(239, 230, 207, 0.6)' },
   pregunta: { marginTop: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
   preguntaTexto: { flex: 1, fontFamily: letras.texto, fontSize: 14, lineHeight: 18, color: colores.pergamino },
@@ -1302,9 +1329,10 @@ const s = StyleSheet.create({
   ritmoFecha: { fontFamily: letras.numero, fontSize: 14, color: 'rgba(239, 230, 207, 0.88)', fontVariant: ['tabular-nums'] },
   sugerida: { overflow: 'hidden', paddingVertical: 3, paddingHorizontal: 7, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(166, 191, 148, 0.45)', fontFamily: letras.texto, fontSize: 10.5, color: colores.salvia },
   fechaElegida: { marginTop: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  viabilidad: { alignItems: 'flex-end', gap: 4 },
-  viabilidadNombre: { fontFamily: letras.textoMedio, fontSize: 12.5 },
-  viabilidadPct: { fontFamily: letras.numero, fontSize: 12, color: 'rgba(239, 230, 207, 0.62)' },
+  // Lo que deja la fecha, y el ritmo parte la línea: si no, se salía de la pantalla.
+  viabilidad: { flex: 1, alignItems: 'flex-end', gap: 4 },
+  viabilidadNombre: { fontFamily: letras.textoMedio, fontSize: 12.5, textAlign: 'right' },
+  viabilidadPct: { fontFamily: letras.numero, fontSize: 12, color: 'rgba(239, 230, 207, 0.62)', textAlign: 'right' },
   plan: { marginTop: 24, flexDirection: 'row', gap: 6 },
   planHilo: { position: 'absolute', left: '16.67%', right: '16.67%', top: 5, height: 1, backgroundColor: 'rgba(239, 230, 207, 0.18)' },
   planLleno: { height: 1, backgroundColor: colores.oro, shadowColor: colores.oro, shadowOpacity: 0.6, shadowRadius: 4, shadowOffset: { width: 0, height: 0 } },
@@ -1338,4 +1366,6 @@ const s = StyleSheet.create({
   macroNombre: { flex: 1, fontFamily: letras.texto, fontSize: 14, lineHeight: 15, color: 'rgba(239, 230, 207, 0.8)' },
   macroGramos: { fontFamily: letras.numeroMedio, fontSize: 14, lineHeight: 15, color: colores.cifra, fontVariant: ['tabular-nums'] },
   partes: { marginTop: 4, textAlign: 'center', fontFamily: letras.texto, fontSize: 11.5, lineHeight: 16, color: 'rgba(239, 230, 207, 0.5)' },
+  esperando: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 999, backgroundColor: colores.oro },
+  esperandoTexto: { fontFamily: letras.textoMedio, fontSize: 15.5, letterSpacing: 0.15, color: colores.tinta },
 });

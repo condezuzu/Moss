@@ -749,7 +749,7 @@ const s = StyleSheet.create({
   plazo: { gap: 8 },
   plazoRes: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   plazoCifra: { flexShrink: 1 },
-  viab: { overflow: 'hidden', paddingVertical: 6, paddingHorizontal: 9, borderRadius: 999, fontFamily: letras.textoMedio, fontSize: 10, letterSpacing: 0.8, textTransform: 'uppercase' },
+  viab: { flexShrink: 0, overflow: 'hidden', paddingVertical: 6, paddingHorizontal: 9, borderRadius: 999, fontFamily: letras.textoMedio, fontSize: 10, letterSpacing: 0.8, textTransform: 'uppercase' },
   nota: { fontFamily: letras.texto, fontSize: 12.5, lineHeight: 16, color: 'rgba(239, 230, 207, 0.72)', fontVariant: ['tabular-nums'] },
   notaChica: { fontFamily: letras.texto, fontSize: 12.5, lineHeight: 17.5, color: 'rgba(239, 230, 207, 0.55)' },
   aviso: {

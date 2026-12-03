@@ -3,7 +3,7 @@
 // balance, el último control y el próximo, las medidas y la grasa, y las noches. Sin datos propios
 // (antes del cuestionario o sin pesadas), la persona de ejemplo, con un aviso.
 
-import type { Estado } from '@/almacen/almacen';
+import { reglasDeCuidados, type Estado } from '@/almacen/almacen';
 import { cambioDeLaTendencia, controlSemanal, estadoDelControl, tendencia, ultimoDiaDeControl, type ComidaDelDia, type Control, type EstadoDelControl, type Peso } from '@/dominio/control';
 import { rangoDeGrasa, ultimasMedidas, type Medidas, type RangoDeGrasa } from '@/dominio/cuerpo';
 import { diaDeLaSemana, sumarDias, type ClaveDia, type DiaSemana } from '@/dominio/fechas';
@@ -105,7 +105,7 @@ export function plazoDelPlan(e: Pick<Estado, 'hoy' | 'perfil' | 'plazo' | 'respu
   return (fecha ? plazoConFecha(entrada, fecha) : null) ?? plazoConRitmo(entrada, pct);
 }
 
-export function calcularPersona(e: Pick<Estado, 'hoy' | 'perfil' | 'pesos' | 'metas' | 'registros' | 'medidas'> & Partial<Pick<Estado, 'plazo' | 'respuestas' | 'inicioDelObjetivo'>>): Persona {
+export function calcularPersona(e: Pick<Estado, 'hoy' | 'perfil' | 'pesos' | 'metas' | 'registros' | 'medidas'> & Partial<Pick<Estado, 'plazo' | 'respuestas' | 'inicioDelObjetivo' | 'cuidados'>>): Persona {
   const hoy = e.hoy;
   const deEjemplo = !e.perfil || e.pesos.length === 0;
   const ej = deEjemplo ? ejemplo(hoy) : null;
@@ -161,6 +161,10 @@ export function calcularPersona(e: Pick<Estado, 'hoy' | 'perfil' | 'pesos' | 'me
     }
   }
   const ultimas = ultimasMedidas(medidas, hoy);
+  // En pausa (el embarazo) o con las metas del equipo (diálisis, embarazada antes de los 18), el control no corre
+  // (controlConCuidados): no hay próximo control que anunciar.
+  const reglas = ej ? null : reglasDeCuidados({ cuidados: e.cuidados ?? null, perfil, pesos, hoy });
+  const sinControl = !!reglas && (reglas.control === 'pausa' || reglas.manuales);
   return {
     deEjemplo, perfil, pesos, tendencia: t, pesoHoy,
     cambio7: atras(7), cambio30: atras(30), pesoInicial,
@@ -175,10 +179,10 @@ export function calcularPersona(e: Pick<Estado, 'hoy' | 'perfil' | 'pesos' | 'me
     balance: gasto !== null ? balance(comidas, gasto, sumarDias(hoy, -1), 7) : { dias: [], promedio: null },
     control,
     diaDelControl,
-    estadoControl: ultimaMeta ? estadoDelControl({ hoy, dia: diaDelControl, ultimaMeta, pesadas: pesos, comidas }) : null,
+    estadoControl: ultimaMeta && !sinControl ? estadoDelControl({ hoy, dia: diaDelControl, ultimaMeta, pesadas: pesos, comidas }) : null,
     medidas,
     ultimasMedidas: ultimas,
-    grasa: rangoDeGrasa(perfil.sexo, perfil.alturaCm, ultimas),
+    grasa: reglas?.grasa === false ? null : rangoDeGrasa(perfil.sexo, perfil.alturaCm, ultimas),
     meta,
   };
 }

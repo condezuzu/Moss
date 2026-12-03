@@ -32,7 +32,7 @@ import { alTocarDeNuevo, useEsLaActual } from '../arriba';
 import { InvitacionDeAscent } from '../ascent/Invitacion';
 import { PESTANAS, type Pestana } from '../Barra';
 import { comidaEnHoy } from '../comida/Comida';
-import { COLOR_DE_MACRO, fondoDeMacro, Icono, MACROS, PuntoDeMacro } from '../comida/comunes';
+import { COLOR_DE_MACRO, fondoDeMacro, Icono, MACROS, NombreDeMacro, PuntoDeMacro } from '../comida/comunes';
 import { cifraDePeso, comidasDelDia, conSigno, duracion, fechaCorta, fechaDiaMes, horaDelDia, metaDelDia, numero, sistemaDe, textoDePeso, totalDe, useEstado } from '../comida/datos';
 import { avisar } from '../comida/registro';
 import { DEBAJO_DE_LA_HORA, FranjaBajoLaHora, LADOS } from '../franja';
@@ -344,7 +344,7 @@ function CaloriasConMeta({ numeros, comido, meta, ancho }: { numeros: boolean; c
             <View key={m} style={estilos.macro}>
               <View style={estilos.macroNombre}>
                 <PuntoDeMacro macro={m} estado={estado} />
-                <Text style={estilos.macroNombreTexto} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{t(`comida.${m}`)}</Text>
+                <NombreDeMacro macro={m} style={estilos.macroNombreTexto} />
               </View>
               {numeros && <Text style={estilos.macroValor} {...EN_SU_COLUMNA}>{valor}</Text>}
               <View style={[estilos.barra, { backgroundColor: fondoDeMacro(m) }]}>

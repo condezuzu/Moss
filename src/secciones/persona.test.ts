@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import type { RespuestasGuardadas } from '@/dominio/cuestionario';
+import type { CuidadosGuardados } from '@/dominio/cuidados';
 import { sumarDias } from '@/dominio/fechas';
 import type { MetaGuardada, Perfil } from '@/dominio/metas';
 import { plazoConRitmo } from '@/dominio/progreso';
@@ -83,6 +84,17 @@ describe('la persona de Inicio y Progreso', () => {
     const conPlazo = calcularPersona({ hoy: HOY, perfil, pesos, metas, ...vacio, plazo: { pct: 1, fecha: null }, respuestas: null });
     expect(sinPlazo.progreso.ritmoPlan).toBeCloseTo(-0.0025 * sinPlazo.pesoHoy!, 6);
     expect(conPlazo.progreso.ritmoPlan).toBeCloseTo(-0.01 * conPlazo.pesoHoy!, 6);
+  });
+
+  it('con el control en pausa (el embarazo) o las metas del equipo (diálisis), no hay próximo control; con otro cuidado, sí', () => {
+    const perfil: Perfil = { sexo: 'f', nacimiento: 1990, alturaCm: 165, actividad: 'algo', objetivo: 'mantener', ritmo: 'recomendado', actualizado: `${HOY}T08:00:00Z` };
+    const metas: MetaGuardada[] = [{ desde: '2026-10-20', kcal: 2000, proteina: 100, carbohidratos: 250, grasas: 65, gasto: 2000, motivo: 'inicial', momento: '2026-10-20T08:00:00Z' }];
+    const pesos = [{ fecha: '2026-10-20', kg: 60, origen: 'manual' as const, momento: '2026-10-20T08:00:00Z' }];
+    const con = (cuidados: CuidadosGuardados) => calcularPersona({ hoy: HOY, perfil, pesos, metas, ...vacio, cuidados }).estadoControl;
+    expect(con({ marcados: ['embarazo'], datos: { embarazo: { fechaProbable: sumarDias(HOY, 140), pesoAntes: null, mellizos: false } } })).toBeNull();
+    expect(con({ marcados: ['renal'], datos: { renal: { dialisis: true } } })).toBeNull();
+    expect(con({ marcados: ['renal'], datos: { renal: { dialisis: false } } })?.fecha).toBe('2026-10-27');
+    expect(con({ marcados: ['celiaquia'], datos: {} })?.fecha).toBe('2026-10-27');
   });
 
   it('sin déficit, bajar queda en mantener también en el progreso', () => {

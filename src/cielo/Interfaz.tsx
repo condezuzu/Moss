@@ -107,6 +107,8 @@ export function Interfaz(p: Props) {
     conFrase.set(withTiming(p.globito ? 0 : 1, { duration: 400, reduceMotion: ReduceMotion.Never }));
   }, [p.globito, conFrase]);
   const estiloFrase = useAnimatedStyle(() => ({ transform: [{ translateX: escena.value.paginaX }, { translateY: escena.value.cam.y * PARALAJE.lomas[2] * alto }], opacity: (1 - escena.value.velado) * conFrase.get() }));
+  // El globito baja con el musgo, como la frase: en tu universo no tapa nada.
+  const estiloGlobito = useAnimatedStyle(() => ({ transform: [{ translateY: escena.value.cam.y * PARALAJE.lomas[2] * alto }] }));
   // El panel de prueba es de Hábitos: no se ve encima de las otras secciones.
   const estiloPanel = useAnimatedStyle(() => ({ transform: [{ translateX: escena.value.paginaX }], opacity: 1 - escena.value.velado }));
   const estiloUniverso = useAnimatedStyle(() => {
@@ -233,6 +235,7 @@ export function Interfaz(p: Props) {
 
       {/* El aviso y el globito son de Hábitos: se van con su página. Con Reducir movimiento no suben: se funden. */}
       <Animated.View style={[StyleSheet.absoluteFill, estiloPanel]} pointerEvents="box-none">
+      <Animated.View style={[StyleSheet.absoluteFill, estiloGlobito]} pointerEvents="none">
       {p.globito && !p.aviso && (
         <Animated.View
           entering={(reducido ? FadeIn : FadeInDown).duration(320).delay(500).reduceMotion(ReduceMotion.Never)}
@@ -243,6 +246,7 @@ export function Interfaz(p: Props) {
           <Text style={estilos.avisoTexto} numberOfLines={2}>{t('cielo.globito')}</Text>
         </Animated.View>
       )}
+      </Animated.View>
       {p.aviso && (
         <Animated.View
           key={p.aviso.clave}

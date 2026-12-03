@@ -5,7 +5,7 @@
 
 import * as Haptics from 'expo-haptics';
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
+import { AppState, Linking, Platform, Pressable, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInUp, FadeOut, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { actualizarSalud } from '@/almacen';
@@ -13,9 +13,9 @@ import { lista, plural, t } from '@/textos';
 import { sumarDias, type ClaveDia } from '@/dominio/fechas';
 import { margenParaDormirte } from '@/dominio/sinReloj';
 import { pareceIncompleta, type Fuente, type Noche, type NochePropia } from '@/dominio/sueno';
-import { pedirPermisos } from '@/salud/salud';
+import { pedirPermisos, saludPedida } from '@/salud/salud';
 import { colores, letras } from '@/tema';
-import { pedirMovimiento, permisoDeMovimiento } from '../../../modules/movimiento';
+import { pedirMovimiento, permisoDeMovimiento, type PermisoDeMovimiento } from '../../../modules/movimiento';
 import { Icono } from '../comida/comunes';
 import { duracion, numero, useEstado } from '../comida/datos';
 import { ACOMODA, Aparece, e as tarjeta } from '../tarjetas';
@@ -83,7 +83,7 @@ export function ArcoDeLaNoche({ n, lista: noches, rango, centro, ancho, animar, 
       ))}
       <View style={st.centro} pointerEvents="none">
         <Aparece key={grande + (chico ?? '')} style={st.centroDentro}>
-          <Text style={[st.centroGrande, !n && st.centroChico]}>{grande}</Text>
+          <Text style={[st.centroGrande, s < 1 && { fontSize: 33 * s }, !n && st.centroChico]}>{grande}</Text>
           {chico ? <Text style={st.centroTexto}>{chico}</Text> : null}
         </Aparece>
       </View>
@@ -339,7 +339,18 @@ export function SinNoche({ clave, hoy, cama, ancho, aparato }: { clave: ClaveDia
 export function Invitacion({ muestra, ancho }: { muestra: (Noche | null)[]; ancho: number }) {
   const reducido = useReducedMotion();
   const ej = [...muestra].reverse().find((x): x is Noche => !!x) ?? null;
-  const [conIphone, setConIphone] = useState(false);
+  // Con Salud ya pedida (en la entrada), iOS no vuelve a mostrar su hoja: se dice y se abre Salud, como en Perfil.
+  const [saludYa, setSaludYa] = useState(false);
+  // Lo que contestó al pedir el movimiento: negado, no se dice «Listo».
+  const [conIphone, setConIphone] = useState<PermisoDeMovimiento | null>(null);
+  const sinMovimiento = conIphone === 'negado' || conIphone === 'restringido';
+  useEffect(() => {
+    if (!sinMovimiento) return;
+    const escucha = AppState.addEventListener('change', (estado) => {
+      if (estado === 'active') setConIphone(permisoDeMovimiento());
+    });
+    return () => escucha.remove();
+  }, [sinMovimiento]);
   return (
     <CartaDeSueno tipo="heroe" titulo={t('sueno.vacio.arriba')} derecha={<ChipDeEjemplo />}>
       {ej && <ArcoDeLaNoche n={ej} lista={muestra} centro={[duracion(Math.round(ej.dormido)), t('sueno.dormido')]} ancho={ancho} animar={!reducido} />}
@@ -350,9 +361,13 @@ export function Invitacion({ muestra, ancho }: { muestra: (Noche | null)[]; anch
           <Icono nombre="applewatch" tam={21} color="#c6d6fa" />
           <Text style={st.caminoTitulo}>{t('sueno.vacio.conReloj.titulo')}</Text>
           <Text style={st.caminoTexto}>{t('sueno.vacio.conReloj.texto')}</Text>
+          {saludYa && <Aparece><Text style={st.caminoNota}>{t('sueno.vacio.conReloj.yaPedida')}</Text></Aparece>}
           <Pressable
             onPress={async () => {
-              if (await pedirPermisos()) actualizarSalud().catch(() => {});
+              if (await saludPedida()) {
+                setSaludYa(true);
+                Linking.openURL('x-apple-health://').catch(() => {});
+              } else if (await pedirPermisos()) actualizarSalud().catch(() => {});
             }}
             style={({ pressed }) => [st.permitir, pressed && st.permitirApretado]}
             accessibilityRole="button"
@@ -364,17 +379,25 @@ export function Invitacion({ muestra, ancho }: { muestra: (Noche | null)[]; anch
           <Icono nombre="iphone" tam={21} color="#c6d6fa" />
           <Text style={st.caminoTitulo}>{t('sueno.vacio.sinReloj.titulo')}</Text>
           <Text style={st.caminoTexto}>{t('sueno.vacio.sinReloj.texto')}</Text>
-          {conIphone ? (
-            <Aparece style={st.listo}>
+          {/* Cada estado con su clave: el de antes se va con un fundido y el nuevo entra. */}
+          {sinMovimiento ? (
+            <Aparece key="sinMovimiento" style={st.sinMovimiento}>
+              <Text style={st.caminoNota}>{t('sueno.vacio.sinReloj.sinPermiso')}</Text>
+              <Pressable onPress={() => { Linking.openSettings().catch(() => {}); }} hitSlop={8} accessibilityRole="button">
+                <Text style={tarjeta.enlaceTexto}>{t('perfil.abrirAjustes')}</Text>
+              </Pressable>
+            </Aparece>
+          ) : conIphone ? (
+            <Aparece key="listo" style={st.listo}>
               <Icono nombre="checkmark" tam={13} color={SN.verdeClaro} peso="semibold" />
               <Text style={st.listoTexto}>{t('sueno.vacio.sinReloj.listo')}</Text>
             </Aparece>
           ) : (
-            <Aparece>
+            <Aparece key="boton">
               <Pressable
                 onPress={async () => {
-                  if (permisoDeMovimiento() === 'sinPreguntar') await pedirMovimiento();
-                  setConIphone(true);
+                  const antes = permisoDeMovimiento();
+                  setConIphone(antes === 'sinPreguntar' ? await pedirMovimiento() : antes);
                 }}
                 style={({ pressed }) => [st.otra, pressed && st.otraApretada]}
                 accessibilityRole="button"
@@ -489,6 +512,8 @@ const st = StyleSheet.create({
   otraTexto: { fontFamily: letras.textoMedio, fontSize: 13, color: colores.pergamino },
   listo: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 38, marginTop: 4 },
   listoTexto: { flex: 1, fontFamily: letras.texto, fontSize: 12.5, lineHeight: 16, color: SN.verdeClaro },
+  caminoNota: { fontFamily: letras.texto, fontSize: 12.5, lineHeight: 16, color: colores.pergamino },
+  sinMovimiento: { gap: 2, minHeight: 38, marginTop: 4 },
   movimiento: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   movimientoTexto: { flex: 1, gap: 2 },
   movimientoTitulo: { fontFamily: letras.textoMedio, fontSize: 14.5, color: colores.pergamino },

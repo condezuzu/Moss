@@ -44,6 +44,8 @@ export type Guion = {
   juntos?: [number, number];
   /** En lo que cuesta: cuándo llega a cada punto de la prueba. */
   camino?: number[];
+  /** En la introducción: cuánto baja el dibujo (y el camino de la estrella) para quedar debajo del encabezado. */
+  bajada?: number;
 };
 
 export type Anclas = {
@@ -294,11 +296,28 @@ export const BASE = { hastaLasFilas: 50, fila: 64 };
 export const NOCHE = { hastaElGrafico: 50, grafico: 92 };
 /** Lo que mide el ejemplo de los dos juntos, en grande: la noche, el hilo y la luna. */
 export const JUNTOS = { relleno: 15, noche: 52, hilo: 30, margen: 5, luna: 48 };
+/** Lo que deja el dibujo de la introducción debajo de su encabezado (con la luna, también el brillo de la estrella que la rodea). */
+const DEBAJO_DEL_ENCABEZADO = 14;
+const BRILLO_EN_LA_LUNA = 12;
+
+/**
+ * Cuánto baja el dibujo de una pantalla de la introducción para no encimarse con su encabezado, que termina en
+ * `fondo`: el dibujo va a una parte fija del alto, y con poco ancho o la letra más grande el encabezado ocupa más.
+ */
+export function bajadaDe(p: Paso, a: Anclas, fondo: number): number {
+  const arriba = p === 'comida' ? (a.H >= ALTO_PARA_LO_DICHO ? a.H * INTRO.dicho : a.H * INTRO.luna - LUNA.radios[2] - BRILLO_EN_LA_LUNA)
+    : p === 'base' ? a.H * INTRO.busca
+      : p === 'sueno' ? a.H * INTRO.noche
+        : p === 'juntos' ? a.H * INTRO.juntos
+          : p === 'precio' ? a.H * INTRO.camino
+            : null;
+  return arriba === null ? 0 : Math.max(0, Math.ceil(fondo + DEBAJO_DEL_ENCABEZADO - arriba));
+}
 
 // «Tu comida, a tu medida» o «Anota en segundos»: la guía da tres vueltas a la luna, una por macro, y
 // cada vuelta deja su anillo mientras la luna se llena. Con la suscripción, la luna va un poco más arriba.
-function guionDeComida(a: Anclas, desde: Lugar, conPago: boolean): Guion {
-  const c: Punto = conPago ? [a.figura[0], a.H * INTRO.luna] : a.figura;
+function guionDeComida(a: Anclas, desde: Lugar, conPago: boolean, bajada: number): Guion {
+  const c: Punto = conPago ? [a.figura[0], a.H * INTRO.luna + bajada] : a.figura;
   const R = LUNA.radios;
   const arriba = (r: number): Punto => [c[0], c[1] - r];
   const LLEGA = 1100;
@@ -317,12 +336,13 @@ function guionDeComida(a: Anclas, desde: Lugar, conPago: boolean): Guion {
     fin: termina + 900,
     eventos: vueltas.map(([, fin]): [number, Evento] => [fin, 'suave']),
     luna: { centro: c, radios: R, vueltas, llena: [LLEGA, termina] },
+    bajada,
   };
 }
 
 // La base: la guía baja por lo que encontró, y cada resultado se enciende con su fuente.
-function guionDeBase(a: Anclas, desde: Lugar): Guion {
-  const y0 = a.H * INTRO.busca + BASE.hastaLasFilas;
+function guionDeBase(a: Anclas, desde: Lugar, bajada: number): Guion {
+  const y0 = a.H * INTRO.busca + bajada + BASE.hastaLasFilas;
   const x = a.barra.x0 + 24;
   const centro = (k: number): Punto => [x, y0 + k * BASE.fila + 28];
   const LLEGA = 1150;
@@ -333,12 +353,12 @@ function guionDeBase(a: Anclas, desde: Lugar): Guion {
   const tramos: Tramo[] = [{ t0: 150, ms: LLEGA - 150, ...bezier(desde.pos, [a.W * 0.04, a.H * 0.82], [a.W * 0.02, centro(0)[1] + 60], centro(0)), facil: 'suave', estela: true, escala: [desde.escala, 0.8], brillo: [desde.brillo, 1] }];
   [1, 2].forEach((k) => tramos.push({ t0: llegaA[k] - SALTO, ms: SALTO, ...recta(centro(k - 1), centro(k)), facil: 'suave', estela: true }));
   tramos.push({ t0: sale, ms: 850, ...bezier(centro(2), [x + 20, centro(2)[1] + 130], [a.W * 0.3, a.H * 0.9], a.descanso), facil: 'suave', estela: true, escala: [0.8, 1] });
-  return { recorrido: { inicio: desde, tramos, barra: null }, fin: sale + 850, eventos: llegaA.map((t): [number, Evento] => [t, 'suave']), base: llegaA };
+  return { recorrido: { inicio: desde, tramos, barra: null }, fin: sale + 850, eventos: llegaA.map((t): [number, Evento] => [t, 'suave']), base: llegaA, bajada };
 }
 
 // El sueño: la guía cruza la noche y la va dibujando al pasar.
-function guionDeSueno(a: Anclas, desde: Lugar): Guion {
-  const y = a.H * INTRO.noche + NOCHE.hastaElGrafico + NOCHE.grafico / 2;
+function guionDeSueno(a: Anclas, desde: Lugar, bajada: number): Guion {
+  const y = a.H * INTRO.noche + bajada + NOCHE.hastaElGrafico + NOCHE.grafico / 2;
   const izq: Punto = [a.barra.x0 + 16, y];
   const der: Punto = [a.W - a.barra.x0 - 16, y];
   const LLEGA = 1050;
@@ -357,12 +377,13 @@ function guionDeSueno(a: Anclas, desde: Lugar): Guion {
     fin: sale + 900,
     eventos: [[LLEGA + CRUZA, 'suave']],
     noche: [LLEGA, CRUZA],
+    bajada,
   };
 }
 
 // Los dos juntos: la guía sale de la noche, baja por el hilo que deja y llega a la luna de hoy.
-function guionDeJuntos(a: Anclas, desde: Lugar): Guion {
-  const y0 = a.H * INTRO.juntos + JUNTOS.relleno + JUNTOS.noche + JUNTOS.margen;
+function guionDeJuntos(a: Anclas, desde: Lugar, bajada: number): Guion {
+  const y0 = a.H * INTRO.juntos + bajada + JUNTOS.relleno + JUNTOS.noche + JUNTOS.margen;
   const x = a.barra.x0 + JUNTOS.relleno + JUNTOS.luna / 2;
   const arriba: Punto = [x, y0];
   const abajo: Punto = [x, y0 + JUNTOS.hilo + JUNTOS.margen + JUNTOS.luna / 2];
@@ -382,12 +403,13 @@ function guionDeJuntos(a: Anclas, desde: Lugar): Guion {
     fin: sale + 850,
     eventos: [[LLEGA + BAJA, 'toque']],
     juntos: [LLEGA, BAJA],
+    bajada,
   };
 }
 
 // Lo que cuesta: la guía camina la prueba y cada punto se enciende al llegar.
-function guionDePrecio(a: Anclas, desde: Lugar): Guion {
-  const y = a.H * INTRO.camino + 5.5;
+function guionDePrecio(a: Anclas, desde: Lugar, bajada: number): Guion {
+  const y = a.H * INTRO.camino + bajada + 5.5;
   const lados = a.barra.x0;
   const columna = (a.W - 2 * lados - 12) / 3;
   const X = [lados + columna / 2, a.W / 2, a.W - lados - columna / 2];
@@ -409,6 +431,7 @@ function guionDePrecio(a: Anclas, desde: Lugar): Guion {
     fin: sale + 850,
     eventos: cuando.map((t): [number, Evento] => [t, 'suave']),
     camino: cuando,
+    bajada,
   };
 }
 
@@ -489,15 +512,20 @@ export function guionDeSalida(desde: Lugar): Guion {
   };
 }
 
-/** El guion de una pantalla. k: lo que lleva la barra si es una pregunta del cuestionario. conPago: la introducción con la suscripción. */
-export function guionDe(p: Paso, a: Anclas, desde: Lugar, k: number, casiopea: { estrellas: readonly Estrella[]; lineas: readonly (readonly [number, number])[] }, conPago = false): Guion {
+/**
+ * El guion de una pantalla. k: lo que lleva la barra si es una pregunta del cuestionario. conPago: la introducción con
+ * la suscripción. bajada: la de su dibujo (bajadaDe).
+ */
+export function guionDe(
+  p: Paso, a: Anclas, desde: Lugar, k: number, casiopea: { estrellas: readonly Estrella[]; lineas: readonly (readonly [number, number])[] }, conPago = false, bajada = 0,
+): Guion {
   if (p === 'frase') return guionDeFrase(a);
   if (p === 'habitos') return guionDeHabitos(a, desde, casiopea.estrellas, casiopea.lineas);
-  if (p === 'comida') return guionDeComida(a, desde, conPago);
-  if (p === 'base') return guionDeBase(a, desde);
-  if (p === 'sueno') return guionDeSueno(a, desde);
-  if (p === 'juntos') return guionDeJuntos(a, desde);
-  if (p === 'precio') return guionDePrecio(a, desde);
+  if (p === 'comida') return guionDeComida(a, desde, conPago, bajada);
+  if (p === 'base') return guionDeBase(a, desde, bajada);
+  if (p === 'sueno') return guionDeSueno(a, desde, bajada);
+  if (p === 'juntos') return guionDeJuntos(a, desde, bajada);
+  if (p === 'precio') return guionDePrecio(a, desde, bajada);
   if (p === 'datos') return guionDeDatos(a, desde);
   if (p === 'cuenta') return guionDeCuenta(a, desde);
   if (p === 'resultado') return guionDeResultado(a, desde);

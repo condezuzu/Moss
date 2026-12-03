@@ -12,8 +12,9 @@ import {
   type NivelDeProteina, type ObjetivoDicho, type ParaLoQueSigue, type Respuestas, type RespuestasGuardadas,
 } from '@/dominio/cuestionario';
 import { rangoDeGrasa } from '@/dominio/cuerpo';
+import { KG_POR_LIBRA } from '@/dominio/cantidades';
 import {
-  fechaProbableDe, metaDelCuestionarioConCuidados, pisoConCuidados, proteinaConCuidados, reglasDe, ritmoConCuidados, semanaDeEmbarazo, semanasDesdeElParto, sinDeficitDe,
+  fechaProbableDe, gruposPara, metaDelCuestionarioConCuidados, pisoConCuidados, proteinaConCuidados, reglasDe, ritmoConCuidados, semanaDeEmbarazo, semanasDesdeElParto, sinDeficitDe,
   type Cuidado, type CuidadosGuardados, type DatosDelCuidado, type Reglas,
 } from '@/dominio/cuidados';
 import { sumarDias, type ClaveDia, type DiaSemana } from '@/dominio/fechas';
@@ -85,7 +86,23 @@ export const conPlan = (r: Pick<Contestado, 'objetivo' | 'cuidados'>) => cambiaP
 export function conSalud(r: Contestado, d: Partial<Pick<Contestado, 'edad' | 'sexo' | 'alturaCm' | 'pesoKg'>>, pasos: number | null): Contestado {
   const sugerido = movimientoPorPasos(pasos);
   const completa = d.edad !== undefined && d.sexo !== undefined && d.alturaCm !== undefined && d.pesoKg !== undefined;
-  return { ...r, ...d, salud: true, saludIncompleta: !completa, pasosDeSalud: pasos, movimientoSugerido: sugerido, movimiento: sugerido ?? r.movimiento };
+  const x: Contestado = { ...r, ...d, salud: true, saludIncompleta: !completa, pasosDeSalud: pasos, movimientoSugerido: sugerido, movimiento: sugerido ?? r.movimiento };
+  return d.sexo ? conSexo(x, d.sexo) : x;
+}
+
+/**
+ * El sexo elegido. Lo marcado que a ese sexo no se le pregunta (el embarazo y la lactancia) se desmarca: ya no se
+ * ve en los cuidados, y seguía contando (salteaba la grasa y se guardaba).
+ */
+export function conSexo(r: Contestado, sexo: Sexo): Contestado {
+  const marcables = gruposPara(sexo).flatMap((g) => g.cuidados);
+  return { ...r, sexo, cuidados: r.cuidados.filter((c) => marcables.includes(c)) };
+}
+
+/** Un rango en kilos, en libras enteras. Si en el medio no hay ninguna entera, la de arriba del mínimo: si no, quedaba al revés. */
+export function librasEntre(minKg: number, maxKg: number): [number, number] {
+  const desde = Math.ceil(minKg / KG_POR_LIBRA);
+  return [desde, Math.max(desde, Math.floor(maxKg / KG_POR_LIBRA))];
 }
 
 /** Lo que entrena, como lo recibe la regla: los deportes, la sesión de cada uno, el viaje, los partidos y la categoría de peso. */

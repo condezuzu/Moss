@@ -19,6 +19,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { elAlmacen } from '@/almacen';
+import { reglasDeCuidados } from '@/almacen/almacen';
 import { decimal } from '@/comida/porciones';
 import { aCm, largoEn, pesoCorporalEn, pesoParaGuardar } from '@/dominio/cantidades';
 import { tendencia } from '@/dominio/control';
@@ -283,10 +284,12 @@ function Menu({ abierta, arrastre, alCerrar, alIr, avisar }: { abierta: boolean;
     : t('mas.hoy');
   const deEstaComida = useMemo(() => conLoDeAhora(deEstaHora(registros.values(), comida, e.hoy, 6)), [registros, comida, e.hoy, conLoDeAhora]);
   const guardadas = useMemo(() => vigentes(e.recetas.values()).filter((r) => r.tipo === 'comida'), [e.recetas]);
+  // Con cuidados no se habla de la grasa corporal (reglasDeCuidados().grasa), como en Progreso.
+  const conGrasa = reglasDeCuidados(e)?.grasa !== false;
   const grasa = useMemo(() => {
-    if (!e.perfil) return null;
+    if (!e.perfil || !conGrasa) return null;
     return rangoDeGrasa(e.perfil.sexo, e.perfil.alturaCm, ultimasMedidas(e.medidas.values(), e.hoy));
-  }, [e.perfil, e.medidas, e.hoy]);
+  }, [e.perfil, e.medidas, e.hoy, conGrasa]);
 
   // Un toque y queda registrado en la comida de esta hora, con su última cantidad. Otro toque en lo ya
   // marcado no lo anota dos veces: para sacarlo está «Deshacer».
@@ -464,7 +467,7 @@ function Litros({ ml }: { ml: number }) {
   return (
     // Al armarse el menú, lo de siempre: solo lo que cambia después entra con su movimiento.
     <LayoutAnimationConfig skipEntering>
-      <Animated.Text key={ml} entering={reducido ? LITROS_CAMBIAN : sube ? LITROS_SUBEN : LITROS_BAJAN} style={estilos.litros}>
+      <Animated.Text key={ml} entering={reducido ? LITROS_CAMBIAN : sube ? LITROS_SUBEN : LITROS_BAJAN} style={estilos.litros} numberOfLines={1} maxFontSizeMultiplier={1.4}>
         {`${decimal(ml / 1000, idioma())} L`}
       </Animated.Text>
     </LayoutAnimationConfig>
@@ -699,11 +702,13 @@ function VistaDeMedidas({ arrastre, alVolver, alAtras, avisar, alEscribir, alCam
             );
           })}
           {e.perfil && <Text style={estilos.notaIzquierda}>{t(sexo === 'm' ? 'cuerpo.usaHombre' : 'cuerpo.usaMujer')}</Text>}
-          <View style={estilos.grasa}>
-            <Text style={estilos.grasaEtiqueta}>{t('cuerpo.grasaEstimada')}</Text>
-            <Text style={estilos.grasaRango}>{rango ? t('cuerpo.rango', { desde: rango.desde, hasta: rango.hasta }) : '—'}</Text>
-            <Text style={estilos.grasaAviso}>{t('cuerpo.aviso')}</Text>
-          </View>
+          {reglasDeCuidados(e)?.grasa !== false && (
+            <View style={estilos.grasa}>
+              <Text style={estilos.grasaEtiqueta}>{t('cuerpo.grasaEstimada')}</Text>
+              <Text style={estilos.grasaRango}>{rango ? t('cuerpo.rango', { desde: rango.desde, hasta: rango.hasta }) : '—'}</Text>
+              <Text style={estilos.grasaAviso}>{t('cuerpo.aviso')}</Text>
+            </View>
+          )}
         </Animated.View>
       </ScrollQueBaja>
       <View style={estilos.pie}>

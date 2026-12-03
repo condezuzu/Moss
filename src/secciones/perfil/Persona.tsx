@@ -59,7 +59,8 @@ export function Tarjeta({ minis, ...persona }: Parameters<typeof Persona>[0] & {
             accessibilityLabel={`${m.etiqueta}: ${m.valor}${m.unidad ? ` ${m.unidad}` : ''}`}
           >
             <Text style={st.miniEtiqueta} numberOfLines={1}>{m.etiqueta}</Text>
-            <Animated.Text key={m.valor + (m.unidad ?? '')} entering={ENTRA} style={st.miniValor} numberOfLines={1}>
+            {/* Si no entra (a 320, con la letra grande), la unidad baja: el número no se corta. */}
+            <Animated.Text key={m.valor + (m.unidad ?? '')} entering={ENTRA} style={st.miniValor} numberOfLines={2}>
               {m.valor}
               {m.unidad ? <Text style={st.miniUnidad}>{` ${m.unidad}`}</Text> : null}
             </Animated.Text>
@@ -82,7 +83,7 @@ export function Persona({ nombre, correo, foto, alTocar }: { nombre: string; cor
     >
       <Avatar foto={foto} nombre={nombre} tam={54} />
       <View style={st.textos}>
-        <Animated.Text key={nombre} entering={ENTRA} style={nombre ? st.nombre : st.sinNombre} numberOfLines={1}>
+        <Animated.Text key={nombre} entering={ENTRA} style={nombre ? st.nombre : st.sinNombre} numberOfLines={2}>
           {nombre || t('perfil.agregarNombre')}
         </Animated.Text>
         {/* El correo de la cuenta; sin cuenta (la web de prueba), se dice. Llega después de armar Perfil: entra con un fundido. */}

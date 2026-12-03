@@ -517,9 +517,23 @@ function FilaDePerfil({ f, separada }: { f: Fila; separada?: boolean }) {
     >
       {separada && <View style={st.linea} />}
       <Cuadro icono={f.icono} color={f.color} />
-      <View style={st.filaTextos}>
-        <Text style={[st.filaTitulo, f.tipo === 'peligro' && st.peligro]}>{f.titulo}</Text>
-        {f.detalle ? <Aparece><Text style={st.filaDetalle}>{f.detalle}</Text></Aparece> : null}
+      {/* El valor va al lado del nombre; si no entra (a 320, con la letra grande), abajo: el nombre no se parte. */}
+      <View style={st.filaMedio}>
+        <View style={st.filaNombre}>
+          <Text style={[st.filaTitulo, f.tipo === 'peligro' && st.peligro]}>{f.titulo}</Text>
+          {f.detalle ? <Aparece style={st.filaDetalleLugar}><Text style={st.filaDetalle}>{f.detalle}</Text></Aparece> : null}
+        </View>
+        {!llave && !f.esperando && !f.pronto && f.valor ? (
+          // Lo que cambia ahí mismo (las unidades, los números) entra con un fundido.
+          <Animated.Text
+            key={f.valor}
+            entering={ENTRA_VALOR}
+            style={[st.filaValor, f.tipo === 'ok' && { color: colores.salvia }, f.tipo === 'accion' && { color: colores.oroClaro }]}
+            numberOfLines={2}
+          >
+            {f.punto ? '● ' : ''}{f.valor}
+          </Animated.Text>
+        ) : null}
       </View>
       {llave ? (
         // La llave se mira: la mueve el toque de toda la fila, como en Ajustes.
@@ -532,16 +546,6 @@ function FilaDePerfil({ f, separada }: { f: Fila; separada?: boolean }) {
         </Animated.View>
       ) : f.pronto ? (
         <Text style={st.pronto}>{f.pronto}</Text>
-      ) : f.valor ? (
-        // Lo que cambia ahí mismo (las unidades, los números) entra con un fundido.
-        <Animated.Text
-          key={f.valor}
-          entering={ENTRA_VALOR}
-          style={[st.filaValor, f.tipo === 'ok' && { color: colores.salvia }, f.tipo === 'accion' && { color: colores.oroClaro }]}
-          numberOfLines={1}
-        >
-          {f.punto ? '● ' : ''}{f.valor}
-        </Animated.Text>
       ) : null}
       {f.alTocar && f.tipo !== 'peligro' && !llave && f.flecha !== false ? <Icono nombre="chevron.right" tam={12} color="rgba(239, 230, 207, 0.4)" peso="semibold" /> : null}
     </Pressable>
@@ -808,12 +812,14 @@ function TarjetaDeAviso({ icono, color, titulo, texto, prendido, alCambiar, dere
   icono: SFSymbol; color: ColorDeCuadro; titulo: string; texto?: string; prendido?: boolean; alCambiar?: (si: boolean) => void; derecha?: ReactNode; children?: ReactNode;
 }) {
   const conLlave = prendido !== undefined && !!alCambiar;
+  // Lo de la derecha (los «−» y «+» de la hora) es ancho: si no entra al lado del nombre, baja.
+  const baja = !conLlave && !!derecha;
   return (
     <Animated.View layout={ACOMODA} style={st.aviso}>
-      <View style={st.avisoFila}>
-        <View style={st.avisoTitulo}>
+      <View style={[st.avisoFila, baja && st.avisoFilaQueBaja]}>
+        <View style={baja ? st.avisoTituloQueBaja : st.avisoTitulo}>
           <Cuadro icono={icono} color={color} />
-          <Text style={st.llaveTexto}>{titulo}</Text>
+          <Text style={baja ? st.avisoNombre : st.llaveTexto}>{titulo}</Text>
         </View>
         {conLlave ? <Switch value={prendido} onValueChange={alCambiar} trackColor={LLAVE} thumbColor={colores.pergamino} accessibilityLabel={titulo} /> : derecha}
       </View>
@@ -1256,12 +1262,15 @@ const st = StyleSheet.create({
   filaSeparada: { borderTopWidth: 1, borderColor: 'rgba(239, 230, 207, 0.07)' },
   linea: { position: 'absolute', top: 0, left: 54, right: 0, height: 1, backgroundColor: 'rgba(239, 230, 207, 0.07)' },
   filaTextos: { flex: 1, paddingVertical: 10 },
+  filaMedio: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 11, rowGap: 3, paddingVertical: 10 },
+  filaNombre: { flexGrow: 1, flexShrink: 1 },
+  // El detalle no cuenta para el ancho del nombre (lo llena después): así el valor baja solo si el título no entra.
+  filaDetalleLugar: { width: 0, minWidth: '100%' },
   creditos: { gap: 8, paddingLeft: 16, paddingRight: 14, paddingBottom: 14 },
   filaTitulo: { fontFamily: letras.texto, fontSize: 15, color: colores.pergamino },
   filaDetalle: { marginTop: 4, fontFamily: letras.texto, fontSize: 11.5, lineHeight: 15, color: 'rgba(239, 230, 207, 0.5)' },
-  // Con el texto grande, el valor se corta antes que dejar al título sin lugar.
   otraCuenta: { marginTop: 10, paddingHorizontal: 4, fontFamily: letras.texto, fontSize: 12.5, lineHeight: 17, color: 'rgba(239, 230, 207, 0.6)' },
-  filaValor: { flexShrink: 1, maxWidth: '55%', fontFamily: letras.texto, fontSize: 14, color: 'rgba(239, 230, 207, 0.6)' },
+  filaValor: { flexShrink: 1, fontFamily: letras.texto, fontSize: 14, color: 'rgba(239, 230, 207, 0.6)' },
   pronto: { paddingVertical: 6, paddingHorizontal: 9, borderRadius: 999, overflow: 'hidden', backgroundColor: 'rgba(239, 230, 207, 0.06)', fontFamily: letras.textoMedio, fontSize: 10, letterSpacing: 0.8, textTransform: 'uppercase', color: 'rgba(239, 230, 207, 0.55)' },
   peligro: { color: '#f0a58a' },
   // Sin desenfoque (la galería lo tiene): más oscuro, así lo de atrás no distrae.
@@ -1279,6 +1288,10 @@ const st = StyleSheet.create({
   aviso: { marginTop: 10, paddingVertical: 13, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(239, 230, 207, 0.08)', backgroundColor: 'rgba(239, 230, 207, 0.035)' },
   avisoFila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 30 },
   avisoTitulo: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 11 },
+  // Con el ancho de su nombre (sin `flex: 1`), para que la fila sepa cuándo no entra lo de la derecha.
+  avisoFilaQueBaja: { flexWrap: 'wrap', rowGap: 10 },
+  avisoTituloQueBaja: { flexGrow: 1, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 11 },
+  avisoNombre: { flexShrink: 1, fontFamily: letras.texto, fontSize: 15, color: colores.pergamino },
   avisoNota: { marginTop: 9, fontFamily: letras.texto, fontSize: 13, lineHeight: 18, color: 'rgba(239, 230, 207, 0.6)' },
   avisoDebajo: { marginTop: 11 },
   // Los siete días, en un renglón, como en la galería.

@@ -45,12 +45,12 @@ import { ENTRA_FUNDIDO, SALE_FUNDIDO } from '../movimiento';
 import { entrarConApple, hayApple, type ErrorDeCuenta } from './cuenta';
 import { Guia } from './Guia';
 import {
-  ALTO_PARA_LO_DICHO, anclas as medirAnclas, barraEn, BASE, esDiapositiva, estado, guionDe, guionDeSalida, INTRO, JUNTOS, LUNA, NOCHE, PALABRAS, reposo,
+  ALTO_PARA_LO_DICHO, anclas as medirAnclas, bajadaDe, barraEn, BASE, esDiapositiva, estado, guionDe, guionDeSalida, INTRO, JUNTOS, LUNA, NOCHE, PALABRAS, reposo,
   type Anclas, type EscenaDeLuna, type Evento, type Guion, type Lugar, type Paso, type Recorrido,
 } from './guion';
 import { EjemploDeJuntos, ofrecerPremium, usePreciosDeLaEntrada } from '../premium/Premium';
 import { Anillos, Casiopea } from './Lienzos';
-import { Boton } from './piezas';
+import { ACOMODA, Boton } from './piezas';
 import { Cabeza, Desliza, Espacio, PantallaDePregunta, Pie, Resultado, Texto, Titulo, TOPE, type DeSalud } from './Preguntas';
 import { aplica, conSalud, DE_FABRICA, desdeLoGuardado, lugarDe, paraGuardar, PREGUNTAS, reglasDeAhora, type Contestado, type Pregunta } from './respuestas';
 
@@ -113,6 +113,10 @@ const LADOS = 26;
 const CASIOPEA = buscarConstelacion('cassiopeia');
 /** Lo que se contesta se guarda con esta espera: el deslizador cambia muchas veces por segundo. */
 const ESPERA_DEL_AVANCE = 400;
+/** Al cambiar de pantalla, hasta que la nueva empieza a verse no se sigue ni se vuelve: un doble toque salteaba una pregunta. */
+const QUIETA_AL_CAMBIAR = 450;
+/** Si la cuenta tarda más que esto en contestar al terminar, el botón dice que espera. */
+const AVISO_DE_ESPERA = 500;
 /** Un fundido no es movimiento: con Reducir movimiento también se ve (si no, aparecía de golpe). */
 const fundido = (demora: number, ms: number) => FadeIn.delay(demora).duration(ms).reduceMotion(ReduceMotion.Never);
 /** Lo que entra subiendo; con Reducir movimiento, solo con el fundido. */
@@ -186,6 +190,8 @@ export function Entrada({ camara, alTerminar }: { camara: SharedValue<number>; a
   const [r, setR] = useState<Contestado>(inicio.r);
   const [deSalud, setDeSalud] = useState<DeSalud>(inicio.deSalud);
   const [terminando, setTerminando] = useState(false);
+  const apagando = useSharedValue(0);
+  const [esperando, setEsperando] = useState(false);
   // Si a la pantalla de ahora se llegó con «Atrás»: entra desde arriba y la de antes se va para abajo.
   const [volviendo, setVolviendo] = useState(false);
   const haciaAtras = useSharedValue(false);
@@ -299,7 +305,9 @@ export function Entrada({ camara, alTerminar }: { camara: SharedValue<number>; a
     camara.set(paso.camara);
   }, [camara, paso.camara]);
 
+  const quietaHasta = useRef(0);
   const irA = (j: number, atras = false, x?: Contestado) => {
+    quietaHasta.current = Date.now() + QUIETA_AL_CAMBIAR;
     setEspera(false);
     setVolviendo(atras);
     haciaAtras.set(atras);
@@ -309,6 +317,7 @@ export function Entrada({ camara, alTerminar }: { camara: SharedValue<number>; a
   };
   // La que sigue entre las que aparecen con lo contestado; lo de la pantalla de ahora ya está en `r`.
   const siguiente = (x: Contestado = r) => {
+    if (Date.now() < quietaHasta.current) return;
     let j = i + 1;
     while (j < pasos.length - 1 && esPregunta(pasos[j].id) && !aplica(pasos[j].id as Pregunta, x)) j++;
     if (j < pasos.length) irA(j, false, x);
@@ -341,6 +350,7 @@ export function Entrada({ camara, alTerminar }: { camara: SharedValue<number>; a
   // guarda todo; con el perfil guardado, Secciones deja la entrada y aparece Inicio. Con Reducir movimiento,
   // sin viaje: la entrada se apaga y la cámara baja.
   const salir = (guardar: () => void) => {
+    apagando.set(1);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
     const cambiar = () => {
       camara.set(0);
@@ -363,7 +373,8 @@ export function Entrada({ camara, alTerminar }: { camara: SharedValue<number>; a
     const { c, nuevo } = paraGuardar(r, hoy, noches);
     // Con sesión, primero lo que ya tenía la cuenta (con poca red puede no haber llegado): si trae su perfil, quedan
     // el suyo, sus metas y sus hábitos, como cuando llega antes; si no llega a tiempo, el cuestionario no le gana.
-    esperarLaCuenta().then((llego) => salir(() => {
+    const aviso = setTimeout(() => setEsperando(true), AVISO_DE_ESPERA);
+    esperarLaCuenta().finally(() => clearTimeout(aviso)).then((llego) => salir(() => {
       if (elAlmacen().estado().perfil) {
         elAlmacen().terminarEntrada();
         return;
@@ -391,7 +402,7 @@ export function Entrada({ camara, alTerminar }: { camara: SharedValue<number>; a
   // el avance está quieto en 1, y la entrada se desmonta en la mitad: hasta entonces, 1 es «todavía no».
   // Con Reducir movimiento se apaga igual (de fábrica, withTiming lo saltearía) pero sin agrandarse.
   const estiloSalida = useAnimatedStyle(() => {
-    if (reducido) return { opacity: withTiming(saliendo ? 0 : 1, { duration: 700, reduceMotion: ReduceMotion.Never }), transform: [{ scale: 1 }] };
+    if (reducido) return { opacity: withTiming(apagando.get() ? 0 : 1, { duration: 700, reduceMotion: ReduceMotion.Never }), transform: [{ scale: 1 }] };
     const u = avanceDelViaje.get();
     const v = loQueSeVa(saliendo && u < 1 ? u : 0);
     return { opacity: v.opacidad, transform: [{ scale: v.escala }] };
@@ -411,7 +422,7 @@ export function Entrada({ camara, alTerminar }: { camara: SharedValue<number>; a
     }
   }
   const atras = () => {
-    if (anterior < 0 || saliendo) return;
+    if (anterior < 0 || saliendo || Date.now() < quietaHasta.current) return;
     Haptics.selectionAsync().catch(() => {});
     irA(anterior, true);
   };
@@ -420,6 +431,22 @@ export function Entrada({ camara, alTerminar }: { camara: SharedValue<number>; a
   const fija = esDiapositiva(paso.id) || paso.id === 'cuenta';
   const conPago = hayCompras();
   const lugar = pregunta ? lugarDe(pregunta, r) : null;
+  /** Cuándo sale la estrella de cada pantalla (el primer tramo de los guiones arranca a los 150 ms). */
+  const SALE_LA_ESTRELLA = 150;
+  // El dibujo de la introducción va debajo del encabezado, que con poco ancho o la letra más grande ocupa más. Al medirlo,
+  // la estrella rehace su camino: todavía no salió (arranca a los 150 ms). La pantalla que se va ya no cambia nada.
+  const medirEncabezado = (fondo: number) => {
+    if (reloj.get() >= SALE_LA_ESTRELLA) return;
+    const de = guion;
+    setGuion((g) => {
+      if (g !== de) return g;
+      const bajada = bajadaDe(paso.id, a, fondo);
+      return bajada === (g.bajada ?? 0) ? g : guionDe(paso.id, a, g.recorrido.inicio, 0, CASIOPEA, conPago, bajada);
+    });
+  };
+  const bajada = guion.bajada ?? 0;
+  // En un iPhone chico, el encabezado más chico: si no, no quedaba lugar para el dibujo.
+  const cabecera = { denso: a.H < ALTO_PARA_LO_DICHO, alMedir: conPago && INTRODUCCION.includes(paso.id) ? medirEncabezado : undefined };
   return (
     <Animated.View style={[StyleSheet.absoluteFill, estiloSalida]} pointerEvents={saliendo ? 'none' : 'box-none'}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -438,21 +465,21 @@ export function Entrada({ camara, alTerminar }: { camara: SharedValue<number>; a
                 </View>
               )}
               {paso.id === 'comida' && guion.luna && <LunaQueSeLlena luna={guion.luna} reloj={reloj} reducido={reducido} />}
-              {paso.id === 'comida' && conPago && guion.luna && <LoDicho a={a} luna={guion.luna} reducido={reducido} />}
-              {paso.id === 'base' && guion.base && <LaBase a={a} llegaA={guion.base} reducido={reducido} />}
-              {paso.id === 'sueno' && guion.noche && <LaNoche a={a} cruza={guion.noche} reducido={reducido} />}
-              {paso.id === 'juntos' && guion.juntos && <LosDosJuntos a={a} baja={guion.juntos} />}
-              {paso.id === 'precio' && guion.camino && <ElCamino a={a} cuando={guion.camino} reducido={reducido} />}
+              {paso.id === 'comida' && conPago && guion.luna && <LoDicho a={a} luna={guion.luna} bajada={bajada} reducido={reducido} />}
+              {paso.id === 'base' && guion.base && <LaBase a={a} llegaA={guion.base} bajada={bajada} reducido={reducido} />}
+              {paso.id === 'sueno' && guion.noche && <LaNoche a={a} cruza={guion.noche} bajada={bajada} reducido={reducido} />}
+              {paso.id === 'juntos' && guion.juntos && <LosDosJuntos a={a} baja={guion.juntos} bajada={bajada} />}
+              {paso.id === 'precio' && guion.camino && <ElCamino a={a} cuando={guion.camino} bajada={bajada} reducido={reducido} />}
               {paso.id === 'cuenta' && <Marca a={a} letras={guion.letras} reducido={reducido} />}
               <View style={[s.pantalla, s.fija, relleno]} pointerEvents="box-none">
-                {paso.id === 'habitos' && <Encabezado titulo={t('entrada.habitosTitulo')} texto={t('entrada.habitosTexto')} />}
+                {paso.id === 'habitos' && <Encabezado titulo={t('entrada.habitosTitulo')} texto={t('entrada.habitosTexto')} {...cabecera} />}
                 {paso.id === 'comida' && (conPago
-                  ? <Encabezado titulo={t('entrada.intro.comida.titulo')} texto={t('entrada.intro.comida.texto')} />
-                  : <Encabezado titulo={t('entrada.comidaTitulo')} texto={t('entrada.comidaTexto')} />)}
-                {paso.id === 'base' && <Encabezado titulo={t('entrada.intro.base.titulo')} texto={t('entrada.intro.base.texto')} />}
-                {paso.id === 'sueno' && <Encabezado titulo={t('entrada.intro.sueno.titulo')} texto={t('entrada.intro.sueno.texto')} />}
-                {paso.id === 'juntos' && <Encabezado titulo={t('entrada.intro.juntos.titulo')} texto={t('entrada.intro.juntos.texto')} />}
-                {paso.id === 'precio' && <LoQueCuesta />}
+                  ? <Encabezado titulo={t('entrada.intro.comida.titulo')} texto={t('entrada.intro.comida.texto')} {...cabecera} />
+                  : <Encabezado titulo={t('entrada.comidaTitulo')} texto={t('entrada.comidaTexto')} {...cabecera} />)}
+                {paso.id === 'base' && <Encabezado titulo={t('entrada.intro.base.titulo')} texto={t('entrada.intro.base.texto')} {...cabecera} />}
+                {paso.id === 'sueno' && <Encabezado titulo={t('entrada.intro.sueno.titulo')} texto={t('entrada.intro.sueno.texto')} {...cabecera} />}
+                {paso.id === 'juntos' && <Encabezado titulo={t('entrada.intro.juntos.titulo')} texto={t('entrada.intro.juntos.texto')} {...cabecera} />}
+                {paso.id === 'precio' && <LoQueCuesta {...cabecera} />}
                 {paso.id === 'cuenta' && <Cuenta alEntrar={() => siguiente()} />}
               </View>
               {conPago && INTRODUCCION.includes(paso.id) && <ConstelacionDeIntro i={INTRODUCCION.indexOf(paso.id)} arriba={insets.top + 4} />}
@@ -474,7 +501,7 @@ export function Entrada({ camara, alTerminar }: { camara: SharedValue<number>; a
                 />
               )}
               {pregunta && pregunta !== 'salud' && <PantallaDePregunta id={pregunta} r={r} poner={poner} deSalud={deSalud} hoy={hoy} noches={noches} alSeguir={() => siguiente()} />}
-              {paso.id === 'resultado' && <Resultado r={r} hoy={hoy} alEmpezar={empezar} boton={conPago ? t('entrada.seguir') : t('entrada.cuestionario.empezar')} />}
+              {paso.id === 'resultado' && <Resultado r={r} hoy={hoy} alEmpezar={empezar} boton={conPago ? t('entrada.seguir') : t('entrada.cuestionario.empezar')} esperando={esperando} />}
             </View>
           )}
         </Animated.View>
@@ -513,12 +540,15 @@ function Frase({ a }: { a: Anclas }) {
   );
 }
 
-function Encabezado({ titulo, texto }: { titulo: string; texto: string }) {
+type DeLaCabecera = { denso?: boolean; alMedir?: (fondo: number) => void };
+
+/** El título y el texto de una diapositiva. alMedir: dónde termina, desde arriba de la pantalla. */
+function Encabezado({ titulo, texto, denso, alMedir }: { titulo: string; texto: string } & DeLaCabecera) {
   return (
-    <>
-      <Titulo centrado tope>{titulo}</Titulo>
-      <Texto centrado tope>{texto}</Texto>
-    </>
+    <View onLayout={alMedir && ((e) => alMedir(e.nativeEvent.layout.y + e.nativeEvent.layout.height))}>
+      <Titulo centrado tope denso={denso}>{titulo}</Titulo>
+      <Texto centrado tope denso={denso}>{texto}</Texto>
+    </View>
   );
 }
 
@@ -569,7 +599,7 @@ function ConstelacionDeIntro({ i, arriba }: { i: number; arriba: number }) {
 }
 
 /** Lo dicho, arriba de la luna, y lo que anotó: cada vuelta de la estrella deja un alimento. */
-function LoDicho({ a, luna, reducido }: { a: Anclas; luna: EscenaDeLuna; reducido: boolean }) {
+function LoDicho({ a, luna, bajada, reducido }: { a: Anclas; luna: EscenaDeLuna; bajada: number; reducido: boolean }) {
   const lados = { left: a.barra.x0, right: a.barra.x0 };
   const aparece = (ms: number) => subiendo(reducido, ms, 550);
   const porciones = lista('entrada.intro.comida.porciones');
@@ -578,7 +608,7 @@ function LoDicho({ a, luna, reducido }: { a: Anclas; luna: EscenaDeLuna; reducid
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       {a.H >= ALTO_PARA_LO_DICHO && (
-        <Animated.View entering={aparece(500)} style={[s.dicho, lados, { top: a.H * INTRO.dicho }]}>
+        <Animated.View entering={aparece(500)} style={[s.dicho, lados, { top: a.H * INTRO.dicho + bajada }]}>
           <Icono nombre="mic" tam={16} color={colores.oroClaro} />
           <Text style={s.dichoTexto} maxFontSizeMultiplier={TOPE}>{t('entrada.intro.comida.frase')}</Text>
         </Animated.View>
@@ -599,9 +629,9 @@ function LoDicho({ a, luna, reducido }: { a: Anclas; luna: EscenaDeLuna; reducid
 }
 
 /** Lo que se busca y lo que encuentra: cada resultado se enciende con su fuente al pasar la estrella. */
-function LaBase({ a, llegaA, reducido }: { a: Anclas; llegaA: number[]; reducido: boolean }) {
+function LaBase({ a, llegaA, bajada, reducido }: { a: Anclas; llegaA: number[]; bajada: number; reducido: boolean }) {
   const lados = { left: a.barra.x0, right: a.barra.x0 };
-  const y = a.H * INTRO.busca;
+  const y = a.H * INTRO.busca + bajada;
   const porciones = lista('entrada.intro.base.porciones');
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -642,7 +672,7 @@ function LaBase({ a, llegaA, reducido }: { a: Anclas; llegaA: number[]; reducido
 }
 
 /** La noche de anoche, de ejemplo: la estrella la dibuja al cruzarla, y debajo lo que sale de ella. */
-function LaNoche({ a, cruza, reducido }: { a: Anclas; cruza: [number, number]; reducido: boolean }) {
+function LaNoche({ a, cruza, bajada, reducido }: { a: Anclas; cruza: [number, number]; bajada: number; reducido: boolean }) {
   const [hoy] = useState(() => elAlmacen().estado().hoy);
   const noches = ultimasNoches(ejemplo(hoy).noches, hoy, 14);
   const n = noches[noches.length - 1] ?? ejemplo(hoy).noches[0];
@@ -662,49 +692,52 @@ function LaNoche({ a, cruza, reducido }: { a: Anclas; cruza: [number, number]; r
   ];
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Animated.View entering={subiendo(reducido, 250, 550)} style={[s.noche, lados, { top: a.H * INTRO.noche }]}>
-        <View style={[s.nocheCab, { height: NOCHE.hastaElGrafico - 26 }]}>
-          <Text style={s.nocheRotulo} maxFontSizeMultiplier={TOPE}>{t('entrada.intro.sueno.anoche')}</Text>
-          <Text style={s.nocheCifra} maxFontSizeMultiplier={TOPE}>{duracion(n.dormido)}</Text>
-        </View>
-        <Animated.View style={[s.nocheGrafico, estiloDelGrafico]}>
-          <Hipnograma desde={n.dormirse} hasta={n.despertar} tramos={n.tramos} ancho={interior} alto={NOCHE.grafico} guias />
+      {/* Las dos semanas van debajo de la tarjeta: con la letra más grande, la tarjeta crece y antes se le encimaba. */}
+      <View style={[s.nocheYSemanas, lados, { top: a.H * INTRO.noche + bajada }]}>
+        <Animated.View entering={subiendo(reducido, 250, 550)} style={s.noche}>
+          <View style={[s.nocheCab, { height: NOCHE.hastaElGrafico - 26 }]}>
+            <Text style={s.nocheRotulo} maxFontSizeMultiplier={TOPE}>{t('entrada.intro.sueno.anoche')}</Text>
+            <Text style={s.nocheCifra} maxFontSizeMultiplier={TOPE}>{duracion(n.dormido)}</Text>
+          </View>
+          <Animated.View style={[s.nocheGrafico, estiloDelGrafico]}>
+            <Hipnograma desde={n.dormirse} hasta={n.despertar} tramos={n.tramos} ancho={interior} alto={NOCHE.grafico} guias />
+          </Animated.View>
+          <Animated.View entering={fundido(llega + tarda - 100, 450)} style={s.nocheDatos}>
+            {datos.map(([titulo, valor]) => (
+              <View key={titulo} style={s.nocheDato}>
+                <Text style={s.nocheDatoTitulo} maxFontSizeMultiplier={TOPE}>{titulo}</Text>
+                <Text style={s.nocheDatoValor} maxFontSizeMultiplier={TOPE}>{valor}</Text>
+              </View>
+            ))}
+          </Animated.View>
         </Animated.View>
-        <Animated.View entering={fundido(llega + tarda - 100, 450)} style={s.nocheDatos}>
-          {datos.map(([titulo, valor]) => (
-            <View key={titulo} style={s.nocheDato}>
-              <Text style={s.nocheDatoTitulo} maxFontSizeMultiplier={TOPE}>{titulo}</Text>
-              <Text style={s.nocheDatoValor} maxFontSizeMultiplier={TOPE}>{valor}</Text>
-            </View>
-          ))}
+        <Animated.View entering={fundido(llega + tarda, 500)} style={s.nochesCaja}>
+          <Text style={s.nocheRotulo} maxFontSizeMultiplier={TOPE}>{t('entrada.intro.sueno.semanas')}</Text>
+          {/* Las columnas de la galería, contra las 8 h (la línea punteada). */}
+          <Columnas valores={noches.map((x) => (x ? x.dormido : null))} meta={8 * 60} ancho={a.W - 2 * a.barra.x0} alto={60} />
         </Animated.View>
-      </Animated.View>
-      <Animated.View entering={fundido(llega + tarda, 500)} style={[lados, s.nochesCaja, { top: a.H * INTRO.noche + 214 }]}>
-        <Text style={s.nocheRotulo} maxFontSizeMultiplier={TOPE}>{t('entrada.intro.sueno.semanas')}</Text>
-        {/* Las columnas de la galería, contra las 8 h (la línea punteada). */}
-        <Columnas valores={noches.map((x) => (x ? x.dormido : null))} meta={8 * 60} ancho={a.W - 2 * a.barra.x0} alto={60} />
-      </Animated.View>
+      </View>
     </View>
   );
 }
 
-function LosDosJuntos({ a, baja }: { a: Anclas; baja: [number, number] }) {
+function LosDosJuntos({ a, baja, bajada }: { a: Anclas; baja: [number, number]; bajada: number }) {
   return (
-    <View style={[StyleSheet.absoluteFill, { top: a.H * INTRO.juntos, paddingHorizontal: a.barra.x0 }]} pointerEvents="none">
+    <View style={[StyleSheet.absoluteFill, { top: a.H * INTRO.juntos + bajada, paddingHorizontal: a.barra.x0 }]} pointerEvents="none">
       <EjemploDeJuntos ancho={a.W - 2 * a.barra.x0} medidas={JUNTOS} baja={baja} />
     </View>
   );
 }
 
 /** Lo que cuesta, antes de pedir nada: el precio lo da Apple, en la moneda de cada país. */
-function LoQueCuesta() {
+function LoQueCuesta(cabecera: DeLaCabecera) {
   const p = usePreciosDeLaEntrada();
-  if (!p.dias) return <Encabezado titulo={t('entrada.intro.precio.tituloSinPrueba')} texto={t('entrada.intro.precio.textoSinPrueba', { anual: p.anual, mensual: p.mensual })} />;
-  return <Encabezado titulo={t('entrada.intro.precio.titulo', { n: p.dias })} texto={t('entrada.intro.precio.texto', { anual: p.anual, mensual: p.mensual })} />;
+  if (!p.dias) return <Encabezado titulo={t('entrada.intro.precio.tituloSinPrueba')} texto={t('entrada.intro.precio.textoSinPrueba', { anual: p.anual, mensual: p.mensual })} {...cabecera} />;
+  return <Encabezado titulo={t('entrada.intro.precio.titulo', { n: p.dias })} texto={t('entrada.intro.precio.texto', { anual: p.anual, mensual: p.mensual })} {...cabecera} />;
 }
 
 /** La prueba, caminada por la estrella: hoy, el aviso y el cobro, cada uno encendido al llegar. */
-function ElCamino({ a, cuando, reducido }: { a: Anclas; cuando: number[]; reducido: boolean }) {
+function ElCamino({ a, cuando, bajada, reducido }: { a: Anclas; cuando: number[]; bajada: number; reducido: boolean }) {
   const p = usePreciosDeLaEntrada();
   const lados = { left: a.barra.x0, right: a.barra.x0 };
   const columna = (a.W - 2 * a.barra.x0 - 12) / 3;
@@ -722,7 +755,7 @@ function ElCamino({ a, cuando, reducido }: { a: Anclas; cuando: number[]; reduci
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       {p.dias > 0 && (
-        <View style={[s.camino, lados, { top: a.H * INTRO.camino }]}>
+        <View style={[s.camino, lados, { top: a.H * INTRO.camino + bajada }]}>
           <View style={[s.caminoHilo, { left: columna / 2, right: columna / 2 }]}>
             <Animated.View style={[s.caminoLleno, estiloLleno]} />
           </View>
@@ -737,7 +770,7 @@ function ElCamino({ a, cuando, reducido }: { a: Anclas; cuando: number[]; reduci
           ))}
         </View>
       )}
-      <Animated.Text entering={fundido(cuando[2] + 200, 500)} style={[s.caminoNota, lados, { top: a.H * INTRO.nota }]} maxFontSizeMultiplier={TOPE}>{t('entrada.intro.precio.nota')}</Animated.Text>
+      <Animated.Text entering={fundido(cuando[2] + 200, 500)} style={[s.caminoNota, lados, { top: a.H * INTRO.nota + bajada }]} maxFontSizeMultiplier={TOPE}>{t('entrada.intro.precio.nota')}</Animated.Text>
     </View>
   );
 }
@@ -771,11 +804,12 @@ function Cuenta({ alEntrar }: { alEntrar: () => void }) {
     setError(resultado.error);
     if (resultado.error) anunciar(t(`entrada.cuenta.errores.${resultado.error}`));
   };
-  // La marca va arriba (Marca); abajo, Apple y lo que se acepta.
+  // La marca va arriba (Marca); abajo, Apple y lo que se acepta. Con un error, todo sube para hacerle lugar: se
+  // acomoda en vez de saltar, y lo que se acepta queda donde estaba.
   return (
     <>
       <Espacio />
-      <Animated.View entering={subiendo(reducido, 2100, 800)} style={s.botones}>
+      <Animated.View entering={subiendo(reducido, 2100, 800)} layout={ACOMODA} style={s.botones}>
         <View>
           {apple ? (
             <AppleAuthentication.AppleAuthenticationButton
@@ -810,7 +844,9 @@ function Cuenta({ alEntrar }: { alEntrar: () => void }) {
             {t(`entrada.cuenta.errores.${error}`)}
           </Animated.Text>
         )}
-        <Legal />
+        <Animated.View layout={ACOMODA}>
+          <Legal />
+        </Animated.View>
       </Animated.View>
     </>
   );
@@ -844,7 +880,10 @@ function TusDatos({ alSeguir }: { alSeguir: () => void }) {
   return (
     <>
       <Desliza>
-      <Titulo>{t('entrada.datos.titulo')}</Titulo>
+      {/* La estrella acompaña arriba a la derecha (anclas.compania): a 320 de ancho tocaba la última letra. */}
+      <View style={s.lugarDeLaEstrella}>
+        <Titulo>{t('entrada.datos.titulo')}</Titulo>
+      </View>
       <Texto>{t('entrada.datos.texto')}</Texto>
       <View style={s.datos}>
         {lista('entrada.datos.lineas').map((linea, k) => (
@@ -919,6 +958,7 @@ const s = StyleSheet.create({
   legal: { marginTop: 6, fontSize: 10.5, color: 'rgba(239, 230, 207, 0.4)' },
   enlace: { textDecorationLine: 'underline' },
   izquierda: { textAlign: 'left' },
+  lugarDeLaEstrella: { paddingRight: 30 },
   datos: { marginTop: 18, gap: 9, maxWidth: 340 },
   datoFila: { flexDirection: 'row', gap: 12 },
   // Un rombo chico, como una estrella lejana.
@@ -974,7 +1014,8 @@ const s = StyleSheet.create({
   baseKcal: { fontFamily: letras.numero, fontSize: 14, color: 'rgba(239, 230, 207, 0.86)', fontVariant: ['tabular-nums'] },
   baseNota: { position: 'absolute', alignItems: 'center', gap: 7 },
   baseVerificado: { fontFamily: letras.texto, fontSize: 12.5, color: 'rgba(239, 230, 207, 0.7)' },
-  noche: { position: 'absolute', paddingTop: 14, paddingBottom: 12, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(239, 230, 207, 0.1)', backgroundColor: 'rgba(6, 10, 22, 0.58)' },
+  nocheYSemanas: { position: 'absolute' },
+  noche: { paddingTop: 14, paddingBottom: 12, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(239, 230, 207, 0.1)', backgroundColor: 'rgba(6, 10, 22, 0.58)' },
   nocheCab: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 12 },
   nocheRotulo: { fontFamily: letras.texto, fontSize: 10.5, letterSpacing: 1.7, textTransform: 'uppercase', color: 'rgba(239, 230, 207, 0.58)' },
   nocheCifra: { fontFamily: letras.numero, fontSize: 24, color: colores.cifra, fontVariant: ['tabular-nums'] },
@@ -983,7 +1024,7 @@ const s = StyleSheet.create({
   nocheDato: { flex: 1, gap: 3 },
   nocheDatoTitulo: { fontFamily: letras.texto, fontSize: 11.5, color: 'rgba(239, 230, 207, 0.6)' },
   nocheDatoValor: { fontFamily: letras.numero, fontSize: 15, color: colores.pergamino, fontVariant: ['tabular-nums'] },
-  nochesCaja: { position: 'absolute', gap: 8 },
+  nochesCaja: { marginTop: 9, gap: 8 },
   camino: { position: 'absolute', flexDirection: 'row', gap: 6 },
   caminoHilo: { position: 'absolute', top: 5, height: 1, backgroundColor: 'rgba(239, 230, 207, 0.2)' },
   caminoLleno: { height: 1, backgroundColor: colores.oro },

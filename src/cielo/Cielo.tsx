@@ -419,14 +419,16 @@ export default function Cielo({ paginaX, subida, tapado, abajo = 0, entrada, alE
     const camara = antes.cam.arrastrando || antes.cam.v !== 0 || antes.cam.y !== antes.cam.objetivo;
     const interaccion = enViaje || subiendo || llevada || camara || Math.abs(corrida - antes.paginaX) >= 0.5;
     const enMarcha = hayMovimiento(antes);
-    if (!interaccion && !enMarcha && antes.t >= antes.vivoHasta) return quedarQuieto();
+    const hayFondo = fondo.value !== null;
+    // No se duerme hasta marcar el fondo listo: con Reducir movimiento nada lo deja vivo y quedaba negro.
+    const llegaElFondo = hayFondo && !antes.fondoListo;
+    if (!interaccion && !enMarcha && !llegaElFondo && antes.t >= antes.vivoHasta) return quedarQuieto();
     // Sin nada que siga al dedo (el titilar, la aurora, un toque en baja), a 30 cuadros: la mitad del trabajo.
     const aPleno = interaccion || (enMarcha && !enBaja.value);
     if (!aPleno && ultimoCuadro.value > 0 && ahora - ultimoCuadro.value < 30) return true;
     const dt = Math.min(0.05, (ultimoCuadro.value > 0 ? ahora - ultimoCuadro.value : 16.7) / 1000);
     ultimoCuadro.value = ahora;
     reposoAvisado.value = false;
-    const hayFondo = fondo.value !== null;
     // Para saber si el teléfono llega: solo a pleno y en Hábitos (no en la entrada, ni con Ascent, ni
     // con una hoja que sube encima, que también cuesta y bajaría la calidad sin culpa del cielo).
     const muestra = aPleno && !soloCielo && corrida === 0 && ascent === 0 && hoja === 0;

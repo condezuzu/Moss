@@ -32,10 +32,16 @@ const vibrar = () => {
   Haptics.selectionAsync().catch(() => {});
 };
 
+/** Dónde va la perilla, de 0 a 1. Con un solo valor posible, al principio: dividir por cero daba NaN. */
+export function fraccionDe(valor: number, min: number, max: number) {
+  'worklet';
+  return max > min ? Math.min(1, Math.max(0, (valor - min) / (max - min))) : 0;
+}
+
 /** Una pista con su perilla: se arrastra o se toca donde se quiere ir. */
 export function Deslizador({ valor, min, max, paso, alCambiar, etiqueta, textoDe, pasoDeAccesibilidad = paso, style }: PropsDeDeslizador) {
   const ancho = useSharedValue(1);
-  const fraccion = Math.min(1, Math.max(0, (valor - min) / (max - min)));
+  const fraccion = fraccionDe(valor, min, max);
   const x = useSharedValue(fraccion);
   // Lo último que se mandó: mientras el dedo no cambia el valor, JavaScript no se entera.
   const ultimo = useSharedValue(valor);
@@ -60,7 +66,7 @@ export function Deslizador({ valor, min, max, paso, alCambiar, etiqueta, textoDe
   const mover = (px: number) => {
     'worklet';
     const v = aValor(px);
-    x.set((v - min) / (max - min));
+    x.set(fraccionDe(v, min, max));
     const antes = ultimo.get();
     if (v === antes) return;
     ultimo.set(v);
@@ -361,8 +367,9 @@ const st = StyleSheet.create({
   pasito: { flexDirection: 'row', alignItems: 'center', gap: 2, padding: 3, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(239, 230, 207, 0.14)', backgroundColor: 'rgba(6, 10, 22, 0.5)', alignSelf: 'flex-start' },
   pasitoBoton: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(239, 230, 207, 0.07)' },
   pasitoValor: { textAlign: 'center', fontFamily: letras.numeroMedio, fontSize: 16, color: colores.cifra, fontVariant: ['tabular-nums'] },
-  dias: { flexDirection: 'row', justifyContent: 'space-between', gap: 4 },
-  dia: { width: 38, height: 38, borderRadius: 19, borderWidth: 1, borderColor: 'rgba(239, 230, 207, 0.18)', backgroundColor: 'rgba(6, 10, 22, 0.5)', alignItems: 'center', justifyContent: 'center' },
+  dias: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4 },
+  // De 38 o, si los siete no entran (a 320 de ancho), lo que entra: si no, el domingo pasaba el margen.
+  dia: { flex: 1, maxWidth: 38, aspectRatio: 1, borderRadius: 19, borderWidth: 1, borderColor: 'rgba(239, 230, 207, 0.18)', backgroundColor: 'rgba(6, 10, 22, 0.5)', alignItems: 'center', justifyContent: 'center' },
   diaElegido: { backgroundColor: 'rgba(232, 196, 106, 0.16)', borderColor: 'rgba(232, 196, 106, 0.8)', shadowColor: colores.oro, shadowOpacity: 0.25, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
   diaTexto: { fontFamily: letras.textoMedio, fontSize: 13.5, color: 'rgba(239, 230, 207, 0.72)' },
   interruptor: { paddingVertical: 9, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(239, 230, 207, 0.18)', backgroundColor: 'rgba(6, 10, 22, 0.5)' },

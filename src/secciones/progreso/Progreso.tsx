@@ -18,8 +18,10 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { elAlmacen } from '@/almacen';
+import { reglasDeCuidados } from '@/almacen/almacen';
 import { largoEn } from '@/dominio/cantidades';
 import { deportesDePerfil, etapaDelPlan, type EtapaDelPlan } from '@/dominio/cuestionario';
+import { estiloConCuidados } from '@/dominio/cuidados';
 import { rangoDeGrasa, ultimasMedidas } from '@/dominio/cuerpo';
 import { diaDeLaSemana, diasEntre, sumarDias, type ClaveDia, type DiaSemana } from '@/dominio/fechas';
 import { ESTILOS, EXTRAS, pisoDe, repartirSemana, type Macros } from '@/dominio/metas';
@@ -304,7 +306,8 @@ function Principal({ ancho, alAbrirMas, alVerMetas }: { ancho: number; alAbrirMa
       )}
       <ElPeso p={p} hoy={e.hoy} u={u} ancho={interior} alRegistrar={() => alAbrirMas('peso')} />
       <LaCintura p={p} ancho={interior} />
-      <LaGrasa p={p} abierto={abierto === 'grasa'} alAbrir={() => alternar('grasa')} alMedir={() => alAbrirMas('medidas')} />
+      {/* Con un cuidado marcado, sin grasa corporal (cuidados.ts): en el embarazo la fórmula no sirve, y el rastreo se asocia a los TCA. */}
+      {reglasDeCuidados(e)?.grasa !== false && <LaGrasa p={p} abierto={abierto === 'grasa'} alAbrir={() => alternar('grasa')} alMedir={() => alAbrirMas('medidas')} />}
       <MasDatos abierto={masDatos} alTocar={() => setMasDatos((x) => !x)}>
         <Semanas p={p} hoy={e.hoy} comidas={comidas} ancho={interior} u={u} numeros={numeros} />
         <LasMedidas p={p} hoy={e.hoy} sistema={sistema} alMedir={() => alAbrirMas('medidas')} />
@@ -510,12 +513,15 @@ function LaCintura({ p, ancho }: { p: Persona; ancho: number }) {
 function Metas({ alVolver }: { alVolver: () => void }) {
   const e = useEstado();
   const p = usePersona();
+  const numeros = useNumeros();
   const almacen = elAlmacen();
   const ultima = e.metas[e.metas.length - 1];
   const quien = ultima?.motivo === 'manual' ? 'mano' : 'moss';
   const m = p.meta ?? { kcal: 0, proteina: 0, carbohidratos: 0, grasas: 0 };
   const semana = p.perfil.semana;
-  const estilo = p.perfil.estilo ?? 'equilibrada';
+  // Lo que no va con lo marcado (keto) no se ofrece, y la meta ya va con equilibrada (metaConCuidados).
+  const estilosSin = reglasDeCuidados(e)?.estilosSin ?? [];
+  const estilo = estiloConCuidados(p.perfil.estilo ?? 'equilibrada', { estilosSin });
   // A mano, por debajo del piso no se guarda (motivoParaNo): se dice por qué, al terminar de escribir.
   // Mientras se escribe pasa por números que no van («1» camino a «150»): esos no lo dicen.
   const [bajoElPiso, setBajoElPiso] = useState(false);
@@ -540,11 +546,13 @@ function Metas({ alVolver }: { alVolver: () => void }) {
         <Text style={s.metasTitulo}>{t('progreso.metas.titulo')}</Text>
       </View>
       {p.deEjemplo && <AvisoDeEjemplo texto={t('progreso.ejemplo')} />}
-      <View style={s.heroe}>
-        <Text style={s.heroeNumero}>{numero(m.kcal)}</Text>
-        <Text style={s.heroeTexto}>{t('progreso.metas.porDia')}</Text>
-        <MacrosEnLinea meta={m} />
-      </View>
+      {numeros && (
+        <Aparece style={s.heroe}>
+          <Text style={s.heroeNumero}>{numero(m.kcal)}</Text>
+          <Text style={s.heroeTexto}>{t('progreso.metas.porDia')}</Text>
+          <MacrosEnLinea meta={m} />
+        </Aparece>
+      )}
 
       <EtiquetaDeGrupo>{t('progreso.metas.quien')}</EtiquetaDeGrupo>
       <Segmento<'moss' | 'mano'>
@@ -563,7 +571,7 @@ function Metas({ alVolver }: { alVolver: () => void }) {
         <Aparece key="moss">
           <EtiquetaDeGrupo>{t('progreso.metas.reparto')}</EtiquetaDeGrupo>
           <View style={s.estilos}>
-            {ESTILOS.map((x, i) => {
+            {ESTILOS.filter((x) => !estilosSin.includes(x)).map((x, i) => {
               const [nombre, texto] = lista(`progreso.metas.estilos.${x}`);
               const elegido = x === estilo;
               return (
@@ -586,6 +594,11 @@ function Metas({ alVolver }: { alVolver: () => void }) {
               );
             })}
           </View>
+        </Aparece>
+      ) : !numeros ? (
+        // Los gramos a mano son números: con los números ocultos, solo cómo verlos.
+        <Aparece key="aManoSinNumeros">
+          <Parrafo chico>{t('progreso.metas.aManoSinNumeros')}</Parrafo>
         </Aparece>
       ) : (
         <Aparece key="aMano">
@@ -616,8 +629,9 @@ function Metas({ alVolver }: { alVolver: () => void }) {
         {semana && (
           <Aparece>
             <Dias elegidos={semana.altos} alTocar={cambiarAltos} />
-            <Segmento<number> opciones={EXTRAS.map((n) => [n, `+${numero(n)}`] as const)} elegida={semana.extra} alElegir={(extra) => almacen.ponerEstrategia({ semana: { ...semana, extra } })} />
-            <Barras reparto={repartirSemana(m, semana.altos, semana.extra, p.perfil.sexo)} altos={semana.altos} />
+            {/* Con los números ocultos, sin las kcal de más: quedan las barras. */}
+            {numeros && <Segmento<number> opciones={EXTRAS.map((n) => [n, `+${numero(n)}`] as const)} elegida={semana.extra} alElegir={(extra) => almacen.ponerEstrategia({ semana: { ...semana, extra } })} />}
+            <Barras reparto={repartirSemana(m, semana.altos, semana.extra, p.perfil.sexo)} altos={semana.altos} numeros={numeros} />
           </Aparece>
         )}
       </View>
@@ -693,14 +707,14 @@ function CampoDeMacro({ macro, gramos, alCambiar }: { macro: Macro; gramos: numb
 }
 
 /** La semana repartida: cada día con sus kcal; los altos, en oro. */
-function Barras({ reparto, altos }: { reparto: Record<DiaSemana, Macros>; altos: readonly DiaSemana[] }) {
+function Barras({ reparto, altos, numeros }: { reparto: Record<DiaSemana, Macros>; altos: readonly DiaSemana[]; numeros: boolean }) {
   const maximo = Math.max(...SEMANA.map((d) => reparto[d].kcal));
   return (
     <View style={s.barras}>
       {SEMANA.map((d) => (
         <View key={d} style={s.barra}>
           {/* Siete columnas en el ancho de la pantalla: con el texto grande, las kcal crecen poco. */}
-          <Text style={s.barraKcal} maxFontSizeMultiplier={1.2}>{numero(reparto[d].kcal)}</Text>
+          {numeros && <Text style={s.barraKcal} maxFontSizeMultiplier={1.2}>{numero(reparto[d].kcal)}</Text>}
           <View style={s.barraPista}>
             <View style={[s.barraLlena, { height: `${(reparto[d].kcal / maximo) * 100}%` }, altos.includes(d) && s.barraAlta]} />
           </View>

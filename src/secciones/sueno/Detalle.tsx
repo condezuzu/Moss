@@ -156,7 +156,7 @@ export function ElHorario({ noches, fin, elegida, conNoches, primera, animar }: 
       <View style={st.ejeHoras}>
         {guias.map((m) => (
           <View key={m} style={[st.enX, { left: `${X(m)}%` }]}>
-            <Text style={[st.ejeHora, X(m) < 4 && st.pegadaIzq, X(m) > 96 && st.pegadaDer]}>{reloj(m)}</Text>
+            <Text style={[st.ejeHora, X(m) < 4 && st.pegadaIzq, X(m) > 96 && st.pegadaDer]} maxFontSizeMultiplier={1.2}>{reloj(m)}</Text>
           </View>
         ))}
       </View>
@@ -209,8 +209,14 @@ const VITALES: { tipo: TipoDeVital; decimales: number; icono: 'heart' | 'wavefor
 ];
 const ALTO_DE_FILA = 50;
 const ANCHO_DE_CHISPA = 62;
+/** Lo que ocupa una fila además del nombre y la línea: el ícono, el valor y los espacios. */
+const FIJO_DE_FILA = 30 + 78 + 3 * 8;
+/** Lo que necesita «Variabilidad cardíaca»: si la línea no lo deja (a 320), la línea no va. */
+const LUGAR_DEL_NOMBRE = 120;
 
 export function LoDelReloj({ n, s, conNoches }: { n: Noche; s: Sueno; conNoches: boolean }) {
+  const [ancho, setAncho] = useState(0);
+  const conChispa = !ancho || ancho - FIJO_DE_FILA - ANCHO_DE_CHISPA >= LUGAR_DEL_NOMBRE;
   const noches = s.noches;
   const ultimas = (hasta: ClaveDia) => {
     const porClave = new Map(noches.map((x) => [x.clave, x]));
@@ -246,7 +252,7 @@ export function LoDelReloj({ n, s, conNoches }: { n: Noche; s: Sueno; conNoches:
   const tuyas = Math.max(0, ...filas.map((f) => f.previos));
   return (
     <CartaDeSueno tipo="abierta" titulo={t('sueno.vitales')} derecha={conNoches ? undefined : <ChipDeEjemplo />}>
-      <View style={!conNoches && st.muestra}>
+      <View style={!conNoches && st.muestra} onLayout={(ev) => setAncho(ev.nativeEvent.layout.width)}>
         {filas.map((f) => (
           <View key={f.clave} style={st.vital}>
             <View style={st.vitalIcono}><Icono nombre={f.icono} tam={16} color="#bcd2fa" /></View>
@@ -254,14 +260,16 @@ export function LoDelReloj({ n, s, conNoches }: { n: Noche; s: Sueno; conNoches:
               <Text style={st.vitalNombre} numberOfLines={1}>{f.nombre}</Text>
               <Text style={[st.vitalComparado, f.usual && st.vitalUsual]} numberOfLines={1}>{f.comparado}</Text>
             </View>
-            <View style={{ width: ANCHO_DE_CHISPA }} />
+            {conChispa && <View style={{ width: ANCHO_DE_CHISPA }} />}
             <Text style={st.vitalValor} numberOfLines={1}>{f.valor}</Text>
           </View>
         ))}
         {/* Las líneas de todas las filas en un solo lienzo, en su columna. */}
-        <View style={st.chispas} pointerEvents="none">
-          <Chispas ancho={ANCHO_DE_CHISPA} altoDeFila={ALTO_DE_FILA} filas={filas.map((f) => f.chispa)} />
-        </View>
+        {conChispa && (
+          <View style={st.chispas} pointerEvents="none">
+            <Chispas ancho={ANCHO_DE_CHISPA} altoDeFila={ALTO_DE_FILA} filas={filas.map((f) => f.chispa)} />
+          </View>
+        )}
       </View>
       {!conNoches ? <Progreso hay={0} minimo={MINIMOS.loTuyo} texto={t('sueno.vacio.vitales', { minimo: MINIMOS.loTuyo })} /> : (
         <>
@@ -380,8 +388,9 @@ const st = StyleSheet.create({
   ejeHoras: { height: 13, marginTop: 5, marginLeft: 22 },
   enX: { position: 'absolute', top: 0, width: 0, alignItems: 'center' },
   ejeHora: { width: 40, textAlign: 'center', fontFamily: letras.numero, fontSize: 10, lineHeight: 13, color: SN.tenue, fontVariant: ['tabular-nums'] },
-  pegadaIzq: { transform: [{ translateX: 20 }] },
-  pegadaDer: { transform: [{ translateX: -20 }] },
+  // Las de las puntas, contra el borde y no centradas en su hora: a 320, «08:00» se pegaba a «06:00».
+  pegadaIzq: { textAlign: 'left', transform: [{ translateX: 20 }] },
+  pegadaDer: { textAlign: 'right', transform: [{ translateX: -20 }] },
   leyenda: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 8 },
   leyendaBanda: { width: 10, height: 10, borderRadius: 3, backgroundColor: 'rgba(168, 200, 250, 0.3)' },
   leyendaTexto: { fontFamily: letras.texto, fontSize: 11.5, color: SN.texto },
