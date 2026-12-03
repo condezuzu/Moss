@@ -15,8 +15,19 @@ Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va direc
   plan completo), tus músculos con «Para esta semana», los kilos que mueves por semana, tu año por semanas y los
   fatigados abajo; lo demás, en «Más de tu entrenamiento» (`spec/progreso.md`, «Cuerpo y Fuerza»). **Mirá en tu iPhone:**
   tocar un día de tu año, el plan completo de una meta y cómo se ven los colores nuevos.
-- **Tu peso en Ascent:** se lo pedí a la sesión de Ascent (que lea `moss.pesos_compartidos`); te va a mostrar su plan.
-  Preguntó si el ranking de amigos también usa el peso de Moss: eso lo decidís con ella.
+- **Tu peso en Ascent:** en la base ya anda (la migración 105 de Ascent): tu DOTS en Fuerza y el ranking de amigos usan tu
+  último peso de Moss. Lo de la app de Ascent (Stats › Peso, Anotar peso, las medallas) está hecho allá, sin publicar:
+  falta su prueba completa y tu sí en esa sesión.
+- **Usuario nuevo y pago** (grupo a4e1bf2f, 3/12): arreglados 1, 3 a 13 y 15 a 20 de la lista del 30/11
+  (`spec/bugs.md`, «El recorrido de usuario nuevo»), revisados juntos y probados en la web a 320 y 393. **Te toca:**
+  - **2**, qué mostrar al final de la entrada con diálisis (o embarazada antes de los 18): se ven unos números y se
+    guardan otros. Propuesta: sin números, con «pon a mano las metas de tu equipo».
+  - **14**, buscar en inglés («rice», «milk»…) deja lo básico abajo: hay que sumar los nombres en inglés a la base. ¿Lo hago?
+  - **«Carbos»**: a 320 de ancho, o con letra grande, «Carbohidratos» no entra y dice «Carbos» (en inglés, «Carbs»). Si
+    prefieres otra palabra, decime.
+  - **La build nueva**: quien instala hace la entrada con el código de la build. Al abrir, Moss se recarga sola en los
+    primeros 6 segundos si ya bajó la actualización; si tarda más, los arreglos le llegan al terminar la entrada. Una build
+    nueva los trae desde el principio (y los 13 paquetes pendientes). Pide tu sesión de Apple.
 
 ## La deuda, explicada (2/12/2026, galería 70)
 
