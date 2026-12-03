@@ -1,11 +1,26 @@
-# Lo que te toca a vos (al 2/12/2026)
+# Lo que te toca a vos (al 3/12/2026)
 
 Todo lo que no puedo hacer yo: aprobar, decidir, entrar con tus cuentas, tocar el iPhone y lo de Ascent.
 Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar hecho: no lo puedo ver desde acá.
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
 
-## Lo que pediste el 2/12 mirando la app (en production, sin los pasos 3 y 4 del sueño)
+## El sueño: la madrugada y los pasos 3 y 4 (3/12/2026, en production)
+
+Por aire en `production` (grupo d076ba87), con tu sí. Desde esta, lo que se publica sale de `mejoras-1.1`: la rama
+`ota/cuerpo-y-fuerza` ya no hace falta.
+- **Un despertar de madrugada**, en vez de «¿Te volviste a dormir?»: si agarras el teléfono 4 horas o más después de
+  dejarlo y a más de una hora del final, Moss da por hecho que volviste a dormirte y la noche sigue siendo una sola, pero
+  resta lo que lo usaste más tu margen y un cuarto de hora (media hora con el margen de fábrica). A quien vuelve a dormirse
+  lo deja casi exacto; a quien en realidad se levantó le sigue sumando unas 2 horas, y esa mañana Moss pregunta las horas.
+  Las noches de antes no cambian ([spec/sueno.md](sueno.md), «Un despertar de madrugada»).
+- **Pasos 3 y 4:** las primeras noches usan los horarios del cuestionario, que solo pueden adelantar las horas, y quien se
+  duerme antes de las 0:00 ya no pierde sus noches cortas. Dos casos empeoran, y en los dos pregunta.
+
+**Mirá en tu iPhone** (cerrar y abrir Moss dos veces): la mañana después de agarrar el teléfono de madrugada, en Sueño,
+«Dejaste el teléfono a las…» y lo dormido.
+
+## Lo que pediste el 2/12 mirando la app (en production)
 
 - **Hábitos** (grupo c0292f03): en el editor, «Ascent» como forma de cumplirse; con todos los días, el descanso de hasta
   dos días seguidos también cuenta. **Te toca:** abrir tu hábito «Entrenar» (mantener apretada su estrella) y elegir
@@ -30,8 +45,7 @@ Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va direc
 
 ## La deuda, explicada (2/12/2026, galería 70)
 
-**Aprobada, en la app y en production desde el 2/12** (con tu sí; grupo b154eb50-…, desde `ota/cuerpo-y-fuerza`, sin
-los pasos 3 y 4 del sueño). La galería 71 ya muestra Sueño así. La cuenta no cambia: cambia cómo se explica en Sueño. «Cómo se calcula» trae un ejemplo (por qué 7 noches de 1 hora no dan 7 horas), por qué pesan más las
+**Aprobada, en la app y en production desde el 2/12** (con tu sí; grupo b154eb50-…). La galería 71 ya muestra Sueño así. La cuenta no cambia: cambia cómo se explica en Sueño. «Cómo se calcula» trae un ejemplo (por qué 7 noches de 1 hora no dan 7 horas), por qué pesan más las
 noches recientes, cuatro estudios con su enlace (releídos el 2/12) y qué tan precisa es, diciendo que el tope de 1 hora por
 noche larga y los tramos son reglas de Moss y no datos medidos. Debajo del número dice «En tus últimas 2 semanas», y la
 noche elegida en el gráfico dice que es esa noche ([spec/sueno.md](sueno.md), «La deuda, explicada»).
@@ -40,8 +54,8 @@ noche elegida en el gráfico dice que es esa noche ([spec/sueno.md](sueno.md), �
 
 **En `production`** desde el 2/12, con tu sí (grupo `b3d89062-e97c-427b-805b-1c495ca5474f`, huella 27c0c152). Antes estuvo
 solo en `preview`, que tu iPhone no escucha: tienes la build de la tienda, y la única `telefono` es la 1.0.0 del 29/10, con
-otra huella. Va sin los pasos 3 y 4 del sueño, que esperan tu sí a «¿Te volviste a dormir?»: salió de la rama local
-`ota/cuerpo-y-fuerza` (commit `6824be9`, que es `mejoras-1.1` con ese commit revertido). Lo que trae:
+otra huella. Salió de la rama local `ota/cuerpo-y-fuerza`, sin los pasos 3 y 4 del sueño (salieron el 3/12, arriba de
+todo). Lo que trae:
 - **Progreso en dos partes, Cuerpo y Fuerza** (galería 69), con el fondo de tu rango de Ascent en Fuerza y, sin vincular,
   las tres diapositivas. Se desliza de Comida a Cuerpo, a Fuerza (o sus diapositivas) y a Sueño, y al revés. La sección de
   Ascent se queda y se abre desde Fuerza, con «Tus músculos, tus metas y tu año». Cómo quedó:
@@ -127,19 +141,15 @@ Pediste dejar el pasado y que a quien entra ahora le funcione bien. Aprobaste el
 - **Paso 1, por aire en `production` y `preview`** (commit cba05de): si un uso del teléfono a la madrugada puede haber
   sido levantarte, la noche no queda con confianza alta y Moss pregunta. Corrige lo que empeoré el 28/11. Quien va al
   baño con el teléfono pasadas las 4 horas dormidas va a ver la pregunta más seguido.
-- **Paso 2, en la galería 67, sin programar en la app:** «¿Te volviste a dormir?». **Te toca:** aprobarla. Hasta que
-  contestas, la noche sigue entera.
-- **Pasos 3 y 4, programados y revisados, sin publicar:** salen con el paso 2. Las primeras noches usan los horarios
-  del cuestionario, que solo pueden adelantar las horas (a quien se acuesta tarde no le cambian), y quien se duerme
-  antes de las 0:00 ya no pierde sus noches cortas. Dos casos empeoran, y en los dos pregunta (spec/sueno.md).
+- **Paso 2, descartado el 3/12:** no querías «¿Te volviste a dormir?» (galería 67). En su lugar, la madrugada, en
+  production (arriba de todo).
+- **Pasos 3 y 4, en production desde el 3/12** (arriba de todo).
 - **Paso 5, hecho:** la simulación queda como test fijo (`sinReloj.simulacion.test.ts`).
-- **El recorrido de usuario nuevo** (spec/bugs.md, al final): 20 puntos en tres tandas, sin arreglar.
+- **El recorrido de usuario nuevo** (spec/bugs.md, al final): arreglado el 3/12 (arriba de todo).
 
 **Te toca:**
 - **Decidir la build nueva.** Quien instala abre por primera vez el código de la build de la tienda (21/11), sin las
   actualizaciones por aire. La 10 (26/11) tampoco tiene todo: haría falta una nueva, con tu sesión de Apple.
-- Los arreglos del recorrido quedan para el final (lo pediste el 30/11). **No salir con otra OTA antes de aprobar el paso 2 sin avisar:** en la rama ya
-  están los pasos 3 y 4.
 - Decidir: qué mostrar con diálisis (propuesta: sin números), el texto del resultado en el embarazo, los números y el
   peso con un trastorno de la alimentación, y la hora de 12 horas en inglés.
 
