@@ -22,8 +22,8 @@ Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va direc
   (`spec/bugs.md`, «El recorrido de usuario nuevo»), revisados juntos y probados en la web a 320 y 393. **Te toca:**
   - **2**, hecho como elegiste el 3/12: sin números, con dónde ponerlas a mano.
   - **14**, hecho el 3/12 y en production (grupo 6851071d): «rice», «milk», «eggs» y lo básico salen primero en inglés.
-  - **«Carbos»**: a 320 de ancho, o con letra grande, «Carbohidratos» no entra y dice «Carbos» (en inglés, «Carbs»). Si
-    prefieres otra palabra, decime.
+  - **«Carbos»**, decidido el 3/12: queda así. A 320 de ancho, o con letra grande, «Carbohidratos» no entra y dice
+    «Carbos» (en inglés, «Carbs»).
   - **La build nueva**: quien instala hace la entrada con el código de la build. Al abrir, Moss se recarga sola en los
     primeros 6 segundos si ya bajó la actualización; si tarda más, los arreglos le llegan al terminar la entrada. Una build
     nueva los trae desde el principio (y los 13 paquetes pendientes). Pide tu sesión de Apple.
