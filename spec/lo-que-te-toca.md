@@ -5,6 +5,33 @@ Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
 
+## La build 1.2 (3/12/2026, armándose)
+
+La aprobaste el 3/12 («Sí, arrancá»). Va primero a TestFlight, para que la pruebes en tu iPhone, y después a revisión
+con la ficha nueva de la 1.1.1 (el nombre, las palabras clave y las notas sin «sigue gratis»). Lo que trae; lo demás que
+pedía build ya estaba en la build 8, la 1.1.0 de tu iPhone (los widgets Hoy, Anotar y Agua, y abrir Correo y Salud):
+- **Los parches de Expo** (expo 58.1.1 y otros doce).
+- **El teclado que baja siguiendo al dedo** en las hojas, y la hoja lo acompaña cuadro a cuadro.
+- **Las acciones rápidas del ícono:** mantener apretado Moss → Anotar comida, Escanear un código, Agua y Registrar peso
+  (este no aparece con el cuidado de trastornos de la alimentación).
+- **Tocar una comida en el widget Hoy saca sus avisos de ese día** sin abrir Moss («¿Desayunas hoy?», la hora de esa
+  comida y las de antes, y los de entrenar).
+- **La suscripción:** un código de oferta gratis cuenta como prueba (avisa antes del primer cobro) y canjear con dos
+  toques abre la hoja una vez.
+- **Con la letra más grande:** el precio de cada plan no se corta, «¡Felicidades!» no se parte y la bienvenida del
+  regalo se desliza.
+
+**Las OTA, desde ahora:** la 1.2 cambia la huella. Hasta que esté en la tienda, lo que se publique para tu iPhone (la
+build 8) sale de la rama `ota-build8` y no de `mejoras-1.1`.
+
+**Te toca, con la build en TestFlight:** probar en tu iPhone el teclado (escribir en el buscador y en el peso y bajarlo
+deslizando), las acciones rápidas con Moss cerrada del todo y abierta, tocar una comida en el widget Hoy antes de su
+aviso, y Accesibilidad › Texto más grande en la bienvenida y el pago. Después: entrar a Apple
+(`node C:\Users\agusc\asc3\entrar.cjs`); yo subo la build, cargo la ficha y, con tu sí, la mando a revisión.
+
+**En la web, sin arreglar (ya estaba antes):** tocar «Registrar» en el peso de Progreso cierra la app en la web
+(«No handler for tag»: un gesto que ya no está). En el iPhone no pasa, porque ahí se ignora.
+
 ## El sueño: la madrugada y los pasos 3 y 4 (3/12/2026, en production)
 
 Por aire en `production` (grupo d076ba87), con tu sí. Desde esta, lo que se publica sale de `mejoras-1.1`: la rama
@@ -97,7 +124,7 @@ aplicadas con tu sí:
   la animación al abrir (elegí una de tres), decir lo que comí y el pago mientras cargan los precios.
 - Decidir: sumar a la privacidad (docs/ y el sitio) dos líneas sobre lo mínimo de tus noches que queda en el teléfono;
   guardar también la hora en que terminó el entreno de hoy; sumar a la base creatina, colágeno, caseína y matcha.
-- Para la próxima build: expo-doctor pide actualizar 13 paquetes de Expo (expo 58.1 y parches). Cambia la huella.
+- Los parches de Expo que pedía expo-doctor: en la build 1.2 (arriba de todo).
 - En espera, como dijiste: la build 10 (1.1.1) y su ficha, y el código de oferta con el póster (piden tu sesión de
   Apple).
 
@@ -345,8 +372,7 @@ Store en un buen momento (el día completo o el séptimo día con comida; despu�
 **Te toca:** entrar a Apple (`node C:\Users\agusc\asc3\entrar.cjs`); después yo subo la build 10, cargo la ficha
 (`node C:\Users\agusc\asc3\ficha-111.cjs`) y, con tu sí, la mando a revisión.
 
-**Para la próxima build:** `expo-doctor` marca 13 paquetes de Expo con parches nuevos (salieron después de la build 8);
-actualizarlos cambia la huella.
+**La build 10 queda sin subir:** la 1.2 (arriba de todo) la reemplaza, con la reseña adentro y la misma ficha.
 
 ### Aprobar en la galería
 
@@ -556,12 +582,11 @@ revisión) en vez de sacarla: volver a mandarla la pone al final de la fila.
 - Entrar a Apple cuando la build `store` lo pida (la primera, sin `--non-interactive`, por la extensión del filtro de Concentración).
 - La prueba de sandbox en tu iPhone: empezar la prueba y cancelarla, cancelar en Ajustes, dejarla vencer y restaurar (spec/suscripcion.md, paso 7).
 - La captura de la pantalla de pago para la Review Information (paso 5).
-- Probar lo nuevo: el widget Hoy anotando sin abrir Moss, Anotar, Agua, los tamaños nuevos, el filtro de Concentración y el cargador al abrir (spec/widgets.md; spec/sueno-sin-esfuerzo.md).
+- Probar lo nuevo de la 1.2 (arriba de todo). Los widgets Hoy, Anotar y Agua ya están en la build 8.
 - Las capturas de la ficha: hoy van tus cinco, en español, en los tres idiomas, con los textos de arriba de vos
   («Construí», «Dormí», «Seguí», «Comé»), que en España y México se leen como pasado. En la versión siguiente:
   de tú en español y en inglés en `en-US` (con la 1.0 en revisión no se pueden tocar; spec/revision.md «i»).
 - Si Ascent 1.2.0 ya está en la tienda, prender Ascent (sección 5).
-- Lo que pide código nativo de los detalles (spec/detalles.md): `react-native-keyboard-controller` (el teclado que baja siguiendo al dedo en las hojas), `mailto` y `x-apple-health` en `LSApplicationQueriesSchemes` y las acciones rápidas del ícono (Anotar, Escanear, Agua, Peso).
 - Mandarla a revisión con los dos productos (paso 6).
 
 ## 4. App Store Connect y Apple Developer
