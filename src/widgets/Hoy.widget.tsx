@@ -190,7 +190,7 @@ const Hoy = (props: PropsHoy, entorno: WidgetEnvironment) => {
       return (
         <Button
           key={clave}
-          // El parche de expo-widgets (patches/) lee este target y saca los avisos de esa comida.
+          // El parche de expo-widgets (patches/) lee este target y saca los avisos de esa comida y las de antes.
           target={'comida|' + props.dia + '|' + f.c.tipo}
           onPress={alTocar(f.c.tipo, f.estado === 'tocada')}
           modifiers={[buttonStyle('plain'), accessibilityLabel(f.c.nombre)]}>

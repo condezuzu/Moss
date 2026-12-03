@@ -15,6 +15,7 @@ import { registrarTareaDeFondo } from '@/fondo/tarea';
 import { useActualizaciones } from '@/lib/actualizaciones';
 import { useResena } from '@/lib/resena';
 import { RecibirAnclas } from '@/secciones/sueno/RecibirAnclas';
+import { SeguirAlTeclado } from '@/secciones/teclado';
 import { colores } from '@/tema';
 import { useWidgets } from '@/widgets';
 
@@ -61,8 +62,9 @@ export default function Raiz() {
   return (
     <GestureHandlerRootView style={estilos.raiz}>
       <SafeAreaProvider>
-        {/* El teclado cuadro a cuadro, también mientras se lo baja con el dedo (useTeclado). */}
+        {/* El teclado cuadro a cuadro, también mientras se lo baja con el dedo (altoDelTeclado). */}
         <KeyboardProvider>
+          <SeguirAlTeclado />
           <StatusBar style="light" />
           <RecibirAnclas />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.noche0 } }} />

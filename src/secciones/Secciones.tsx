@@ -30,7 +30,7 @@ import { AvisoFlotante, Icono } from './comida/comunes';
 import { HojaRegistro } from './comida/HojaRegistro';
 import { abrirRegistro, avisar, cerrarRegistro, quitarAviso, useAviso, useRegistro } from './comida/registro';
 import { guardarSenales } from '@/salud/anclas';
-import { enlaceDeLaAccion, ponerAccionesRapidas } from './accionesRapidas';
+import { accionPendiente, enlaceDeLaAccion, ponerAccionesRapidas } from './accionesRapidas';
 import { leerEnlace, type Enlace } from './enlaces';
 import { Entrada } from './entrada/Entrada';
 import { Anoche } from './habitos/Anoche';
@@ -39,7 +39,7 @@ import { Mes } from './habitos/Mes';
 import { Sugeridos, useVolverAOfrecer } from './habitos/Sugeridos';
 import { HojaMas, type VistaDelMas } from './HojaMas';
 import { cerrarLasHojas } from './HojaModal';
-import { PantallaPremium } from './premium/Premium';
+import { pagoALaVista, PantallaPremium } from './premium/Premium';
 import { PaginaDeInicio } from './inicio/Inicio';
 import { PaginaDePerfil } from './perfil/Perfil';
 import { FondoDeFuerza } from './progreso/FondoDeFuerza';
@@ -84,10 +84,11 @@ function useEnlaces(listas: boolean, alEnlace: (e: Enlace) => void) {
     if (!inicialAtendido) {
       inicialAtendido = true;
       Linking.getInitialURL().then(atender).catch(() => {});
-      atender(enlaceDeLaAccion(QuickActions.initial));
     }
     const suscripcion = Linking.addEventListener('url', ({ url }) => atender(url));
     const acciones = QuickActions.addListener((a) => atender(enlaceDeLaAccion(a)));
+    // Después de escuchar: la que llegue desde ahora ya no queda pendiente.
+    accionPendiente().then(atender).catch(() => {});
     return () => {
       suscripcion.remove();
       acciones.remove();
@@ -169,11 +170,14 @@ export default function Secciones() {
   });
   const enEntrada = fase === 'entrada';
   const conSecciones = fase === 'secciones';
-  // Las acciones rápidas del ícono, sin «Registrar peso» si un cuidado apaga pesarse. Solo con los cuidados, como fase.
+  // Las acciones rápidas del ícono, sin «Registrar peso» si un cuidado apaga pesarse, y ninguna en la entrada. Solo
+  // con los cuidados, como fase. Lo que se apaga no depende del peso: sin pesadas, uno cualquiera.
   const cuidados = useSyncExternalStore(elAlmacen().suscribir, () => elAlmacen().estado().cuidados);
   useEffect(() => {
-    if (conSecciones) ponerAccionesRapidas(!reglasDeCuidados(elAlmacen().estado())?.apagar.includes('pesarse'));
-  }, [conSecciones, cuidados]);
+    const e = elAlmacen().estado();
+    if (conSecciones) ponerAccionesRapidas(!reglasDeCuidados(e, e.pesos.at(-1)?.kg ?? 70)?.apagar.includes('pesarse'));
+    else if (enEntrada) ponerAccionesRapidas(null);
+  }, [conSecciones, enEntrada, cuidados]);
   // Si los primeros hábitos se cerraron sin elegir (un aviso llevó a otro lado, o iOS cerró Moss), vuelven al llegar a Hábitos.
   useVolverAOfrecer(conSecciones && actual === HABITOS, () => setSugeridos(true));
   const camaraDeLaEntrada = useSharedValue(0);
@@ -394,8 +398,9 @@ export default function Secciones() {
     }
   });
 
-  // Tocar un widget lleva a lo suyo: su sección, o anotar justo ahí.
+  // Tocar un widget lleva a lo suyo: su sección, o anotar justo ahí. Con la pantalla de pago, nada: quedaría detrás.
   useEnlaces(conSecciones, (e) => {
+    if (pagoALaVista()) return;
     if ('vincular' in e) {
       if (!CON_ASCENT) return;
       cerrarCapas(false);

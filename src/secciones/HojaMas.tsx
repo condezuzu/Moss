@@ -10,9 +10,9 @@
 import * as Haptics from 'expo-haptics';
 import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type TextInputInstance } from 'react-native';
+import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type TextInputInstance } from 'react-native';
 import Animated, {
-  Easing, FadeIn, FadeInDown, FadeInUp, LayoutAnimationConfig, ReduceMotion, useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withTiming,
+  FadeIn, FadeInDown, FadeInUp, LayoutAnimationConfig, ReduceMotion, useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withTiming,
   type LayoutAnimationFunction, type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -41,7 +41,7 @@ import { ENTRA_FUNDIDO, ENTRA_PANEL, entre, LLEGA, SALE_FUNDIDO, SALE_PANEL } fr
 import { BotonDePaso, margenDeToque } from './paso';
 import { degradado } from './sueno/comunes';
 import { ACOMODA, Aparece } from './tarjetas';
-import { tecladoDeNumeros, useCampoALaVista } from './teclado';
+import { altoDelTeclado, tecladoDeNumeros, useCampoALaVista } from './teclado';
 
 export type VistaDelMas = 'menu' | 'peso' | 'medidas';
 type Vista = VistaDelMas;
@@ -153,8 +153,7 @@ export function HojaMas({ hoja, abierta, alCerrar, vista, alCambiarVista }: Prop
   // Con el teclado (el peso, las medidas), la hoja sube con él: si no, tapaba lo que se escribe. Y se
   // achica lo mismo, para que lo de arriba (volver, la figura) no se vaya de la pantalla. Del todo
   // cerrada no lo sigue: el teclado de la hoja de registro le cambiaba el alto en cada cuadro.
-  const teclado = useTecladoAnimado();
-  const sube = useDerivedValue(() => (hoja.get() > 0 ? Math.max(0, teclado.get() - insets.bottom) : 0));
+  const sube = useDerivedValue(() => (hoja.get() > 0 ? Math.max(0, altoDelTeclado.get() - insets.bottom) : 0));
   const estiloHoja = useAnimatedStyle(() => {
     const y = reducido ? bajada.get() : (1 - hoja.get()) * (altoHoja.get() + 40);
     return { maxHeight: alto - insets.top - 24 - sube.get(), opacity: reducido ? hoja.get() : 1, transform: [{ translateY: Math.max(0, y) - sube.get() }] };
@@ -225,29 +224,6 @@ export function HojaMas({ hoja, abierta, alCerrar, vista, alCambiarVista }: Prop
       </Animated.View>
     </View>
   );
-}
-
-// La curva del teclado de iOS, la de teclado.ts: arranca rápido y frena largo.
-const CURVA_DEL_TECLADO = Easing.bezier(0.2, 0.9, 0.3, 1);
-
-/**
- * El alto del teclado como valor animado, con su misma duración, como `useTeclado` (teclado.ts) pero
- * sin estado de React: la hoja está siempre armada, y con el estado se volvía a dibujar dos veces con
- * cada teclado de la app, aunque estuviera cerrada.
- */
-function useTecladoAnimado() {
-  const animado = useSharedValue(0);
-  useEffect(() => {
-    const ios = Platform.OS === 'ios';
-    const cambiar = (h: number, ms: number | undefined) => animado.set(withTiming(h, { duration: ms || 250, easing: CURVA_DEL_TECLADO }));
-    const mostrar = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', (ev) => cambiar(ev.endCoordinates.height, ev.duration));
-    const ocultar = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', (ev) => cambiar(0, ev.duration));
-    return () => {
-      mostrar.remove();
-      ocultar.remove();
-    };
-  }, [animado]);
-  return animado;
 }
 
 // ------------------------------------------------------------------ el menú

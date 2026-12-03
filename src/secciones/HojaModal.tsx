@@ -4,8 +4,9 @@
 // La cruz y tocar afuera la bajan igual que el dedo (lo pediste el 27/11/2026: antes se fundía).
 
 import { useEffect, useEffectEvent, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -79,7 +80,8 @@ export function HojaModal({ abierta, titulo, alCerrar, children, pie, cabeza, ac
           accessibilityLabel={t('comida.cerrar')}
         />
         {/* El tope va también afuera: con el teclado, el relleno de abajo achica la hoja en vez de empujarla fuera
-            de la pantalla. El alto del teclado ya incluye el borde de abajo, que la hoja también deja: se descuenta. */}
+            de la pantalla. El alto del teclado ya incluye el borde de abajo, que la hoja también deja: se descuenta.
+            El de keyboard-controller sigue al teclado también mientras se lo baja con el dedo. */}
         <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={-insets.bottom} style={{ maxHeight: tope }}>
           <Animated.View entering={reducido ? ENTRA_FUNDIDO : ENTRA_HOJA} style={st.envoltura}>
             <Animated.View style={[st.hoja, { maxHeight: tope, paddingBottom: pie ? 0 : insets.bottom + 16 }, hoja.estilo]} onLayout={hoja.medir} accessibilityViewIsModal onAccessibilityEscape={intentarCerrar}>

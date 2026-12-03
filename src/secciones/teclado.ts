@@ -6,7 +6,7 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { Keyboard, Platform, TextInput, type KeyboardEvent, type ScrollView } from 'react-native';
 import { useKeyboardHandler } from 'react-native-keyboard-controller';
-import { makeMutable, useReducedMotion, useSharedValue, type AnimatedRef, type SharedValue } from 'react-native-reanimated';
+import { makeMutable, useReducedMotion, type AnimatedRef, type SharedValue } from 'react-native-reanimated';
 
 import { t } from '@/textos';
 
@@ -35,26 +35,36 @@ export function tecladoDeNumeros(siguiente = false) {
     : ({ returnKeyType: 'done', inputAccessoryViewButtonLabel: t('comun.listo'), submitBehavior: 'blurAndSubmit', keyboardAppearance: 'dark' } as const);
 }
 
-export function useTeclado(): { alto: number; animado: SharedValue<number> } {
-  const [alto, setAlto] = useState(0);
-  const animado = useSharedValue(0);
+/**
+ * El alto del teclado, cuadro a cuadro: uno para toda la app (lo escribe SeguirAlTeclado, en la raíz). Así una hoja
+ * que se arma con el teclado ya en camino (la ventana del alimento, al tocar un resultado) arranca donde está él.
+ */
+export const altoDelTeclado = makeMutable(0);
+
+/** Va una vez, adentro del KeyboardProvider de la raíz. */
+export function SeguirAlTeclado() {
   useKeyboardHandler(
     {
       onMove: (e) => {
         'worklet';
-        animado.set(e.height);
+        altoDelTeclado.set(e.height);
       },
       onInteractive: (e) => {
         'worklet';
-        animado.set(e.height);
+        altoDelTeclado.set(e.height);
       },
       onEnd: (e) => {
         'worklet';
-        animado.set(e.height);
+        altoDelTeclado.set(e.height);
       },
     },
     [],
   );
+  return null;
+}
+
+export function useTeclado(): { alto: number; animado: SharedValue<number> } {
+  const [alto, setAlto] = useState(0);
   useEffect(() => {
     const ios = Platform.OS === 'ios';
     const mostrar = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', (ev) => setAlto(ev.endCoordinates.height));
@@ -64,7 +74,7 @@ export function useTeclado(): { alto: number; animado: SharedValue<number> } {
       ocultar.remove();
     };
   }, []);
-  return { alto, animado };
+  return { alto, animado: altoDelTeclado };
 }
 
 /** El aire que queda entre el campo y el teclado (o el borde del scroll). */

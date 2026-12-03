@@ -543,9 +543,10 @@ async function programar(estado: Para, vieja: () => boolean): Promise<void> {
     deLaSemana.push({
       en: fecha.getTime(),
       pedido: {
-        // Fijo, con su día y cuál es: así el widget Hoy saca los de una comida sin abrir Moss (patches/expo-widgets…).
+        // Fijo, con su día y cuál es: así se puede sacar uno sin abrir Moss.
         identifier: `${n.dia}:${aviso.id}`,
-        // Lo que lleva el aviso para abrir lo suyo al tocarlo (useAlTocarUnAviso).
+        // Lo que lleva el aviso para abrir lo suyo al tocarlo (useAlTocarUnAviso). Con `dia`, `tipo` y `comida`, el
+        // widget Hoy saca los de una comida tocada sin abrir Moss (patches/expo-widgets…).
         // Cada uno va con su día: la comida tocada pasada la medianoche o a la mañana se anota en el día del aviso, y
         // sacarLosQueYaNoDicenNada sabe de qué día es sin leer la hora que da el teléfono.
         content: {

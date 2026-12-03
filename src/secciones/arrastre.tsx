@@ -231,8 +231,9 @@ type PropsDelScroll = Omit<ComponentProps<typeof ScrollView>, 'ref' | 'simultane
 
 /**
  * El scroll de una hoja: arriba de todo, bajarlo baja la hoja; si no, es scroll. No rebota: arriba,
- * el dedo que baja ya baja la hoja. Arrastrarlo hasta el teclado lo baja siguiendo al dedo, y el primer
- * toque en un botón con el teclado arriba ya cuenta (no se pierde en bajar el teclado).
+ * el dedo que baja ya baja la hoja (con el teclado arriba, baja el teclado). Con lo de adentro corrido,
+ * arrastrarlo hasta el teclado lo baja siguiendo al dedo, y el primer toque en un botón con el teclado
+ * arriba ya cuenta (no se pierde en bajar el teclado).
  */
 export function ScrollQueBaja({ arrastre: { contenido, scroll: scrollRef }, lugar, children, ...props }: PropsDelScroll) {
   const gesto = usePanGesture(contenido);

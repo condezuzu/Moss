@@ -216,6 +216,8 @@ function LineaDePrueba({ dias, precio }: { dias: number; precio: string }) {
 
 /** Cada plan es media pantalla: más grande que esto, el precio no entra ni achicado y se cortaría («USD…»). */
 const LETRA_DEL_PLAN = 1.6;
+/** «Recomendado» va encima del borde del plan: más grande, tocaría el nombre. */
+const LETRA_DE_LA_ETIQUETA = 1.3;
 
 function OpcionDePlan({ plan, precio, debajo, elegido, alElegir, atenuado }: { plan: Plan; precio: string; debajo: string[]; elegido: boolean; alElegir: () => void; atenuado: boolean }) {
   // El borde pasa al otro plan de a poco, y el plan se enciende de a poco cuando llega su precio.
@@ -234,7 +236,7 @@ function OpcionDePlan({ plan, precio, debajo, elegido, alElegir, atenuado }: { p
         <Text style={st.planPor} maxFontSizeMultiplier={LETRA_DEL_PLAN}>{t(`suscripcion.${plan}.por`)}</Text>
         {debajo.map((d, i) => <Animated.Text key={d} entering={ENTRA_FUNDIDO} exiting={SALE_FUNDIDO} style={[st.planDetalle, plan === 'anual' && i === 1 && st.planAhorro]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} maxFontSizeMultiplier={LETRA_DEL_PLAN}>{d}</Animated.Text>)}
       </Animated.View>
-      {plan === 'anual' && <View style={st.reco}><Text style={st.recoTexto} maxFontSizeMultiplier={LETRA_DEL_PLAN}>{t('suscripcion.anual.recomendado')}</Text></View>}
+      {plan === 'anual' && <View style={st.reco}><Text style={st.recoTexto} maxFontSizeMultiplier={LETRA_DE_LA_ETIQUETA}>{t('suscripcion.anual.recomendado')}</Text></View>}
     </Pressable>
   );
 }
@@ -563,16 +565,22 @@ function Bienvenida({ fin }: { fin: ClaveDia }) {
   const insets = useSafeAreaInsets();
   const reducido = useReducedMotion();
   const entra = (ms: number) => (reducido ? FadeIn.delay(Math.min(ms, 300)).duration(250) : FadeInUp.delay(ms).duration(600)).reduceMotion(ReduceMotion.Never);
+  // Con la letra más grande, «Ahora no» puede quedar abajo: cuando ya entró todo, la barrita avisa que se desliza.
+  const scroll = useRef<ScrollViewInstance>(null);
+  useEffect(() => {
+    const id = setTimeout(() => scroll.current?.flashScrollIndicators(), reducido ? 400 : 2000);
+    return () => clearTimeout(id);
+  }, [reducido]);
   return (
     // Al tocar «Mira lo nuevo» se va con un fundido mientras el pase entra con el suyo.
     <Animated.View exiting={SALE_FUNDIDO} style={st.bv}>
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         {ESTRELLAS_DEL_REGALO.map(([x, y, d]) => <Titila key={`${x}-${y}`} x={x} y={y} demora={d} reducido={reducido} />)}
       </View>
-      <ScrollView contentContainerStyle={[st.bvAdentro, { paddingTop: insets.top + 6, paddingBottom: insets.bottom + 18 }]} alwaysBounceVertical={false} showsVerticalScrollIndicator={false}>
+      <ScrollView ref={scroll} contentContainerStyle={[st.bvAdentro, { paddingTop: insets.top + 6, paddingBottom: insets.bottom + 18 }]} alwaysBounceVertical={false}>
         <EstrellaQueNace reducido={reducido} />
-        {/* Es una sola palabra: más grande, no entra a lo ancho y se partiría. */}
-        <Animated.Text entering={entra(500)} style={st.bvTitulo} accessibilityRole="header" maxFontSizeMultiplier={1.5}>{t('suscripcion.bienvenida.titulo')}</Animated.Text>
+        {/* Es una sola palabra: no se parte, se achica («Congratulations!» no entra a lo ancho con la letra más grande). */}
+        <Animated.Text entering={entra(500)} style={st.bvTitulo} accessibilityRole="header" maxFontSizeMultiplier={1.5} numberOfLines={1} adjustsFontSizeToFit>{t('suscripcion.bienvenida.titulo')}</Animated.Text>
         <Animated.Text entering={entra(750)} style={st.bvTexto}>
           {t('suscripcion.bienvenida.antes')}
           <Text style={st.bvResaltado}>{t('suscripcion.bienvenida.meses', { n: MESES_DE_REGALO })}</Text>
