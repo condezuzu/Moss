@@ -370,7 +370,8 @@
         "antes": "Antes eran {antes} kcal; ahora, {ahora}.",
         "guardar": "Guardar"
       },
-      "recomponerSinPesas": "Sin pesas, el músculo no tiene con qué crecer: recomponer queda casi como mantener."
+      "recomponerSinPesas": "Sin pesas, el músculo no tiene con qué crecer: recomponer queda casi como mantener.",
+      "manualesDonde": "Ponlas en Progreso › Metas, con «A mano». Hasta entonces, Moss usa una meta general."
     },
     "datos": {
       "titulo": "Tus datos son tuyos",

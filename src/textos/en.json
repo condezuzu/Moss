@@ -370,7 +370,8 @@
         "antes": "It was {antes} kcal; now it's {ahora}.",
         "guardar": "Save"
       },
-      "recomponerSinPesas": "Without weights, muscle has nothing to grow from: recomposition ends up close to maintenance."
+      "recomponerSinPesas": "Without weights, muscle has nothing to grow from: recomposition ends up close to maintenance.",
+      "manualesDonde": "Enter them in Progress › Targets, under «Manual». Until then, Moss uses a general target."
     },
     "datos": {
       "titulo": "Your data is yours",

@@ -1168,6 +1168,8 @@ export function Resultado({ r, hoy, alEmpezar, boton, kcalAntes, esperando }: {
   const u = unidades(sistemaDe(useEstado()));
   const meta = metaDeAhora(r, hoy);
   const m = meta.metas;
+  // Con diálisis o embarazada antes de los 18, Moss no calcula: lo que mostraría no es lo que va a usar.
+  const manuales = r.cuidados.length > 0 && reglasDeAhora(r, hoy).manuales;
   const partes = partesRedondas(meta.gasto);
   const kcal = [m.proteina * 4, m.carbohidratos * 4, m.grasas * 9];
   const total = kcal.reduce((a, b) => a + b, 0) || 1;
@@ -1188,6 +1190,18 @@ export function Resultado({ r, hoy, alEmpezar, boton, kcalAntes, esperando }: {
     <>
       <Desliza>
         <Titulo centrado>{t(kcalAntes !== undefined ? 'entrada.cuestionario.revisar.titulo' : 'entrada.cuestionario.resultadoTitulo')}</Titulo>
+        {manuales ? (
+          <>
+            <View style={s.lunaResultado}>
+              <Luna tam={100} fraccion={llena ? 1 : 0.06} ms={reducido ? 0 : 1600} />
+            </View>
+            <Animated.Text entering={entra(reducido, 300)} style={[s.planLinea, s.centrado]}>
+              {t(r.cuidados.includes('renal') && r.datosCuidado.dialisis ? 'cuidados.manuales.dialisis' : 'cuidados.manuales.menor')}
+            </Animated.Text>
+            <Animated.View entering={entra(reducido, 500)}><Texto centrado>{t('entrada.cuestionario.manualesDonde')}</Texto></Animated.View>
+          </>
+        ) : (
+          <>
         <Animated.Text entering={entra(reducido, 300)} style={s.planLinea}>{lineaDelPlan(r, hoy, meta.objetivo, meta.recomponer, u)}</Animated.Text>
         <View style={s.lunaResultado}>
           <Luna tam={100} fraccion={llena ? 1 : 0.06} ms={reducido ? 0 : 1600} />
@@ -1212,6 +1226,8 @@ export function Resultado({ r, hoy, alEmpezar, boton, kcalAntes, esperando }: {
         <Text style={s.partes}>{enPartes}</Text>
         {kcalAntes ? <Texto centrado>{t('entrada.cuestionario.revisar.antes', { antes: numero(kcalAntes), ahora: numero(m.kcal) })}</Texto> : kcalAntes === undefined ? <Texto centrado>{t('entrada.cuestionario.resultadoTexto')}</Texto> : null}
         <Text style={[s.chico, s.centrado]}>{t('entrada.cuestionario.profesional')}</Text>
+          </>
+        )}
       </Desliza>
       <Pie>
         <View>

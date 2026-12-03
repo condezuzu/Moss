@@ -20,8 +20,7 @@ Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va direc
   falta su prueba completa y tu sí en esa sesión.
 - **Usuario nuevo y pago** (grupo a4e1bf2f, 3/12): arreglados 1, 3 a 13 y 15 a 20 de la lista del 30/11
   (`spec/bugs.md`, «El recorrido de usuario nuevo»), revisados juntos y probados en la web a 320 y 393. **Te toca:**
-  - **2**, qué mostrar al final de la entrada con diálisis (o embarazada antes de los 18): se ven unos números y se
-    guardan otros. Propuesta: sin números, con «pon a mano las metas de tu equipo».
+  - **2**, hecho como elegiste el 3/12: sin números, con dónde ponerlas a mano.
   - **14**, buscar en inglés («rice», «milk»…) deja lo básico abajo: hay que sumar los nombres en inglés a la base. ¿Lo hago?
   - **«Carbos»**: a 320 de ancho, o con letra grande, «Carbohidratos» no entra y dice «Carbos» (en inglés, «Carbs»). Si
     prefieres otra palabra, decime.

@@ -268,7 +268,9 @@ web (en el iPhone es seguro por el código, salvo que diga otra cosa); «leído�
 arreglado, espera tu sí.** **Al 3/12/2026 (lo pediste el 2/12: «tengo mucho miedo que se vean bugs cuando entras por primera
 vez y tenés que pagar»): arreglados 1, 3 a 13 y 15 a 20, por cinco agentes con sus archivos, revisados juntos y
 comprobados en la web a 320 y 393 (la letra grande, simulada en el navegador; nada en un iPhone).** Quedan:
-- **2**, qué mostrar con diálisis (y embarazada antes de los 18): es tu decisión, abajo.
+- ~~**2**~~ arreglado el 3/12 (lo decidiste: «sin números»): con diálisis o embarazada antes de los 18, el final de la
+  entrada no muestra calorías ni macros; dice que Moss no calcula tus metas, que las pongas en Progreso › Metas › «A mano»
+  y que hasta entonces usa una meta general.
 - **14**, lo básico que sale abajo al buscar en inglés: pide sumar los nombres en inglés a `genericos.txt` y rearmar la base.
 - **La primera apertura**: con la build de ahora, quien instala hace la entrada con el código de la build. Al abrir, Moss
   igual se recarga en los primeros 6 segundos si ya bajó la actualización (ahora con el fondo de Moss, sin la ruedita
