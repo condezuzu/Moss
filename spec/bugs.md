@@ -271,7 +271,11 @@ comprobados en la web a 320 y 393 (la letra grande, simulada en el navegador; na
 - ~~**2**~~ arreglado el 3/12 (lo decidiste: «sin números»): con diálisis o embarazada antes de los 18, el final de la
   entrada no muestra calorías ni macros; dice que Moss no calcula tus metas, que las pongas en Progreso › Metas › «A mano»
   y que hasta entonces usa una meta general.
-- **14**, lo básico que sale abajo al buscar en inglés: pide sumar los nombres en inglés a `genericos.txt` y rearmar la base.
+- ~~**14**~~ arreglado el 3/12 (lo pediste: «sumalos»): los curados aceptan alias «en:rice», solo para buscar en inglés.
+  «rice», «milk», «eggs», «beef», «tea», «pasta», «cereal», «chocolate», «ice cream», «salad» y «sandwich» dan primero lo
+  básico, como en español; «bread», «cheese», «chicken», «tuna», «beans», «fish» y «ham» ya daban algo básico (pan
+  blanco, cheddar, pechuga…). «Pasta» en español daba la de maní: ahora, los fideos. Quedan «cake» (da «Rice cakes») y
+  «tortilla», que en inglés no tienen un básico claro.
 - **La primera apertura**: con la build de ahora, quien instala hace la entrada con el código de la build. Al abrir, Moss
   igual se recarga en los primeros 6 segundos si ya bajó la actualización (ahora con el fondo de Moss, sin la ruedita
   blanca), pero si tarda más, los arreglos le llegan recién al salir de la entrada. La build nueva los trae de entrada.

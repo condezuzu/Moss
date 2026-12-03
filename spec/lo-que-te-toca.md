@@ -15,13 +15,13 @@ Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va direc
   plan completo), tus músculos con «Para esta semana», los kilos que mueves por semana, tu año por semanas y los
   fatigados abajo; lo demás, en «Más de tu entrenamiento» (`spec/progreso.md`, «Cuerpo y Fuerza»). **Mirá en tu iPhone:**
   tocar un día de tu año, el plan completo de una meta y cómo se ven los colores nuevos.
-- **Tu peso en Ascent:** en la base ya anda (la migración 105 de Ascent): tu DOTS en Fuerza y el ranking de amigos usan tu
-  último peso de Moss. Lo de la app de Ascent (Stats › Peso, Anotar peso, las medallas) está hecho allá, sin publicar:
-  falta su prueba completa y tu sí en esa sesión.
+- **Tu peso en Ascent:** publicado por la sesión de Ascent el 3/12 (su main 29c6778, la web y la OTA a la tienda): con la
+  cuenta vinculada, Stats › Peso, Anotar peso y las medallas usan tu peso de Moss, y un solo DOTS en todos lados (también
+  el ranking de amigos). **Mirá en tu iPhone**, en Ascent, Stats › Peso.
 - **Usuario nuevo y pago** (grupo a4e1bf2f, 3/12): arreglados 1, 3 a 13 y 15 a 20 de la lista del 30/11
   (`spec/bugs.md`, «El recorrido de usuario nuevo»), revisados juntos y probados en la web a 320 y 393. **Te toca:**
   - **2**, hecho como elegiste el 3/12: sin números, con dónde ponerlas a mano.
-  - **14**, buscar en inglés («rice», «milk»…) deja lo básico abajo: hay que sumar los nombres en inglés a la base. ¿Lo hago?
+  - **14**, hecho el 3/12 y en production (grupo 6851071d): «rice», «milk», «eggs» y lo básico salen primero en inglés.
   - **«Carbos»**: a 320 de ancho, o con letra grande, «Carbohidratos» no entra y dice «Carbos» (en inglés, «Carbs»). Si
     prefieres otra palabra, decime.
   - **La build nueva**: quien instala hace la entrada con el código de la build. Al abrir, Moss se recarga sola en los
