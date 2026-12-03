@@ -83,7 +83,7 @@ async function estimar(e: Estado, clave: ClaveDia, ahora: Date, pasos: Pasos): P
   const horas = { dormirse: iso(estimacion.dormirse), despertar: iso(estimacion.despertar) };
   // Al minuto, uno de menos de un minuto (agarrar el teléfono justo antes de «Me desperté») queda sin largo, y la cuenta
   // rechaza la noche entera (0023_noches_despertares.sql).
-  const despertares = estimacion.despertares.map((x) => ({ desde: iso(x.desde), hasta: iso(x.hasta) })).filter((x) => x.desde < x.hasta);
+  const despertares = estimacion.despertares.map((x) => ({ desde: iso(x.desde), hasta: iso(x.hasta), ...(x.madrugada ? { madrugada: true as const } : {}) })).filter((x) => x.desde < x.hasta);
   return {
     estimacion,
     // Con la ventana tranquila, para volver a armarla si cambia tu margen, el margen del rango, para calibrarlo, y los despertares.

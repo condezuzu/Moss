@@ -94,9 +94,11 @@ const filaDe = {
 };
 
 /** Los despertares de una noche (0023_noches_despertares.sql), si llegan con forma. */
-function despertaresDe(x: unknown): { despertares?: { desde: string; hasta: string }[] } {
-  const lista = Array.isArray(x) ? x.flatMap((d: { desde?: unknown; hasta?: unknown } | null) => (
-    typeof d?.desde === 'string' && typeof d.hasta === 'string' && Date.parse(d.desde) < Date.parse(d.hasta) ? [{ desde: hora(d.desde), hasta: hora(d.hasta) }] : []
+function despertaresDe(x: unknown): { despertares?: { desde: string; hasta: string; madrugada?: true }[] } {
+  const lista = Array.isArray(x) ? x.flatMap((d: { desde?: unknown; hasta?: unknown; madrugada?: unknown } | null) => (
+    typeof d?.desde === 'string' && typeof d.hasta === 'string' && Date.parse(d.desde) < Date.parse(d.hasta)
+      ? [{ desde: hora(d.desde), hasta: hora(d.hasta), ...(d.madrugada === true ? { madrugada: true as const } : {}) }]
+      : []
   )) : [];
   return lista.length ? { despertares: lista } : {};
 }

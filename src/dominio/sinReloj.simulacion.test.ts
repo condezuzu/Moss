@@ -77,6 +77,9 @@ const CASOS: Record<string, Arma> = {
   'madruga, usa 25 a 50 min': madruga([250, 330], [25, 50]),
   'madruga con pasos': madruga([250, 330], [4, 8], 'pasos'),
   'madruga a las 3 a 4 h, usa 25 a 50 min': madruga([180, 240], [25, 50]),
+  // Lo mismo, pero vuelve a dormirse: de madrugada se da por hecho (MADRUGADA, 3/12/2026), y se le resta un cuarto de hora más.
+  'despierta a las 4 a 5,5 h, usa 5 a 15 min y vuelve a dormirse': cortada([250, 330], [5, 15], [5, 20]),
+  'despierta a las 4 a 5,5 h, usa 25 a 50 min y vuelve a dormirse': cortada([250, 330], [25, 50], [10, 30]),
   'alarma y 1 h más': (r, T) => {
     const fin = T + r(430, 500), alarma = fin - r(60, 80);
     return { actividad: [...tarde(r, T), act(alarma, alarma + 1), ...dia(r, fin + r(0, 8))], verdad: fin - T - r(3, 10) };
@@ -149,6 +152,8 @@ it('con historia', () => {
     'madruga, usa 25 a 50 min': ['100 0 0 0', '100 0 0 0', '100 0 0 0'],
     'madruga con pasos': ['100 0 0 0', '100 0 0 0', '100 0 0 0'],
     'madruga a las 3 a 4 h, usa 25 a 50 min': ['100 95 95 0', '100 92 92 0', '100 95 95 0'],
+    'despierta a las 4 a 5,5 h, usa 5 a 15 min y vuelve a dormirse': ['0 0 8 0', '0 0 13 0', '0 0 11 0'],
+    'despierta a las 4 a 5,5 h, usa 25 a 50 min y vuelve a dormirse': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
     'alarma y 1 h más': ['0 0 100 0', '0 0 100 0', '0 0 100 0'],
     'tarda 45 a 120 min en agarrarlo': ['83 68 86 0', '82 68 86 0', '84 71 87 0'],
     'usa poco el teléfono': ['0 0 100 0', '0 0 100 0', '0 0 100 0'],
@@ -156,7 +161,7 @@ it('con historia', () => {
     'igual, pero se acuesta 3 h más tarde': ['81 38 42 0', '76 29 35 0', '100 33 33 0'],
     'se acuesta 3 h antes y duerme 4 a 5 h': ['0 0 0 79', '0 0 0 63', '0 0 0 0'],
     'mira la hora a los 70 a 110 min y duerme 4 a 5 h': ['23 0 0 47', '21 0 0 45', '0 0 0 0'],
-    'duerme 5 a 6 h y de mañana usa poco el teléfono': ['26 0 38 0', '30 0 39 0', '28 0 37 0'],
+    'duerme 5 a 6 h y de mañana usa poco el teléfono': ['11 0 38 0', '13 0 39 0', '12 0 37 0'],
   });
 });
 
@@ -177,6 +182,8 @@ it('las primeras noches, con los horarios del cuestionario', () => {
     'madruga, usa 25 a 50 min': ['100 0 0 0', '100 0 0 0', '0 0 0 0'],
     'madruga con pasos': ['100 0 0 0', '100 0 0 0', '100 0 0 0'],
     'madruga a las 3 a 4 h, usa 25 a 50 min': ['100 0 0 0', '100 0 0 0', '53 0 0 0'],
+    'despierta a las 4 a 5,5 h, usa 5 a 15 min y vuelve a dormirse': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
+    'despierta a las 4 a 5,5 h, usa 25 a 50 min y vuelve a dormirse': ['0 0 0 0', '0 0 0 0', '95 0 0 0'],
     'alarma y 1 h más': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
     'tarda 45 a 120 min en agarrarlo': ['83 0 0 0', '82 0 0 0', '84 0 0 0'],
     'usa poco el teléfono': ['0 0 0 0', '0 0 0 0', '37 0 0 0'],
@@ -184,7 +191,7 @@ it('las primeras noches, con los horarios del cuestionario', () => {
     'igual, pero se acuesta 3 h más tarde': ['81 0 0 0', '76 0 0 0', '100 0 0 0'],
     'se acuesta 3 h antes y duerme 4 a 5 h': ['0 0 0 79', '0 0 0 63', '0 0 0 0'],
     'mira la hora a los 70 a 110 min y duerme 4 a 5 h': ['23 0 0 47', '21 0 0 45', '0 0 0 0'],
-    'duerme 5 a 6 h y de mañana usa poco el teléfono': ['26 0 0 0', '21 0 0 0', '0 0 0 0'],
+    'duerme 5 a 6 h y de mañana usa poco el teléfono': ['11 0 0 0', '8 0 0 0', '0 0 0 0'],
   });
 });
 
@@ -203,6 +210,8 @@ it('y con una hora de menos', () => {
     'madruga, usa 25 a 50 min': ['82 0 0 0', '81 0 0 0', '0 0 0 0'],
     'madruga con pasos': ['100 0 0 0', '100 0 0 0', '100 0 0 0'],
     'madruga a las 3 a 4 h, usa 25 a 50 min': ['100 0 0 0', '100 0 0 0', '53 0 0 0'],
+    'despierta a las 4 a 5,5 h, usa 5 a 15 min y vuelve a dormirse': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
+    'despierta a las 4 a 5,5 h, usa 25 a 50 min y vuelve a dormirse': ['19 0 0 0', '15 0 0 0', '95 0 0 0'],
     'alarma y 1 h más': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
     'tarda 45 a 120 min en agarrarlo': ['83 0 0 0', '82 0 0 0', '84 0 0 0'],
     'usa poco el teléfono': ['2 0 0 0', '1 0 0 0', '37 0 0 0'],
@@ -210,7 +219,7 @@ it('y con una hora de menos', () => {
     'igual, pero se acuesta 3 h más tarde': ['96 0 0 0', '95 0 0 0', '100 0 0 0'],
     'se acuesta 3 h antes y duerme 4 a 5 h': ['0 0 0 6', '0 0 0 4', '0 0 0 0'],
     'mira la hora a los 70 a 110 min y duerme 4 a 5 h': ['1 0 0 1', '3 0 0 0', '0 0 0 0'],
-    'duerme 5 a 6 h y de mañana usa poco el teléfono': ['4 0 0 0', '5 0 0 0', '0 0 0 0'],
+    'duerme 5 a 6 h y de mañana usa poco el teléfono': ['1 0 0 0', '1 0 0 0', '0 0 0 0'],
   });
 });
 
@@ -229,6 +238,8 @@ it('y con una hora de más', () => {
     'madruga, usa 25 a 50 min': ['71 0 0 0', '100 0 0 0', '0 0 0 0'],
     'madruga con pasos': ['100 0 0 0', '100 0 0 0', '100 0 0 0'],
     'madruga a las 3 a 4 h, usa 25 a 50 min': ['100 0 0 0', '100 0 0 0', '53 0 0 0'],
+    'despierta a las 4 a 5,5 h, usa 5 a 15 min y vuelve a dormirse': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
+    'despierta a las 4 a 5,5 h, usa 25 a 50 min y vuelve a dormirse': ['33 0 0 0', '1 0 0 0', '95 0 0 0'],
     'alarma y 1 h más': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
     'tarda 45 a 120 min en agarrarlo': ['83 0 0 0', '82 0 0 0', '84 0 0 0'],
     'usa poco el teléfono': ['0 0 0 0', '0 0 0 0', '37 0 0 0'],
@@ -236,7 +247,7 @@ it('y con una hora de más', () => {
     'igual, pero se acuesta 3 h más tarde': ['46 0 0 0', '68 0 0 0', '100 0 0 0'],
     'se acuesta 3 h antes y duerme 4 a 5 h': ['0 0 0 82', '0 0 0 63', '0 0 0 0'],
     'mira la hora a los 70 a 110 min y duerme 4 a 5 h': ['44 0 0 55', '33 0 0 45', '0 0 0 0'],
-    'duerme 5 a 6 h y de mañana usa poco el teléfono': ['39 0 0 0', '21 0 0 0', '0 0 0 0'],
+    'duerme 5 a 6 h y de mañana usa poco el teléfono': ['28 0 0 0', '8 0 0 0', '0 0 0 0'],
   });
 });
 
@@ -255,6 +266,8 @@ it('las primeras noches, sin historia', () => {
     'madruga, usa 25 a 50 min': ['47 0 0 1', '100 0 0 0', '0 0 0 0'],
     'madruga con pasos': ['97 0 0 4', '100 0 0 0', '100 0 0 0'],
     'madruga a las 3 a 4 h, usa 25 a 50 min': ['16 0 0 84', '100 0 0 0', '53 0 0 0'],
+    'despierta a las 4 a 5,5 h, usa 5 a 15 min y vuelve a dormirse': ['1 0 0 0', '0 0 0 0', '0 0 0 0'],
+    'despierta a las 4 a 5,5 h, usa 25 a 50 min y vuelve a dormirse': ['59 0 0 0', '1 0 0 0', '95 0 0 0'],
     'alarma y 1 h más': ['0 0 0 0', '0 0 0 0', '0 0 0 0'],
     'tarda 45 a 120 min en agarrarlo': ['83 0 0 0', '82 0 0 0', '84 0 0 0'],
     'usa poco el teléfono': ['0 0 0 0', '0 0 0 0', '37 0 0 0'],
@@ -262,6 +275,6 @@ it('las primeras noches, sin historia', () => {
     'igual, pero se acuesta 3 h más tarde': ['0 0 0 0', '68 0 0 0', '100 0 0 0'],
     'se acuesta 3 h antes y duerme 4 a 5 h': ['0 0 0 82', '0 0 0 63', '0 0 0 0'],
     'mira la hora a los 70 a 110 min y duerme 4 a 5 h': ['38 0 0 62', '33 0 0 45', '0 0 0 0'],
-    'duerme 5 a 6 h y de mañana usa poco el teléfono': ['40 0 0 0', '21 0 0 0', '0 0 0 0'],
+    'duerme 5 a 6 h y de mañana usa poco el teléfono': ['35 0 0 0', '8 0 0 0', '0 0 0 0'],
   });
 });

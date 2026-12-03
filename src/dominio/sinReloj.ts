@@ -9,8 +9,9 @@
 //   y tu hora de siempre no recorta la noche: una noche larga cuenta entera.
 // - La noche termina con la actividad que sigue. Agarrar el teléfono en medio de la noche y volver a dejarlo no la
 //   termina (lo pediste el 28/11/2026): es un despertar, de que lo agarraste a tu margen después de dejarlo, y ese
-//   rato se resta de lo dormido (DESPERTAR). Levantarte cerca de la mañana (pasos, Moss abierta) sí la termina,
-//   salvo que después quede quieto hora y media.
+//   rato se resta de lo dormido (DESPERTAR). De madrugada se da por hecho que volviste a dormirte, con un cuarto de
+//   hora más (MADRUGADA, 3/12/2026). Levantarte cerca de la mañana (pasos, Moss abierta) sí la termina, salvo que
+//   después quede quieto hora y media.
 // - Si conectaste el cargador y seguiste usando el teléfono, el cargador no cuenta: manda lo último que
 //   hiciste.
 // - Dice qué tan segura está, por qué señales llegó a esa hora y, si no lo está, pregunta a la mañana.
@@ -66,10 +67,11 @@ export type Estimacion = {
   /** Las veces que se tocó el teléfono en medio de la noche: bajan la confianza. El rato despierto va en `despertares`. */
   interrupciones: number;
   /**
-   * Cada despertar (DESPERTAR), en minutos desde las 18: de que agarraste el teléfono a tu margen después de dejarlo,
-   * cuando volviste a dormirte. Se guardan con la noche y se restan de lo dormido (nocheDeMoss).
+   * Cada despertar (DESPERTAR), en minutos desde las 18: de que agarraste el teléfono a tu margen después de dejarlo
+   * (de madrugada, un cuarto de hora más: MADRUGADA), cuando volviste a dormirte. Se guardan con la noche y se restan
+   * de lo dormido (nocheDeMoss).
    */
-  despertares: { desde: number; hasta: number }[];
+  despertares: { desde: number; hasta: number; madrugada?: true }[];
   motivos: Motivo[];
   /** Qué borde sale de un ancla: con el de despertar, a la mañana se pregunta solo la hora de dormirte. */
   anclada: { dormirse: boolean; despertar: boolean };
@@ -110,11 +112,26 @@ const DESPERTAR = { largo: 60, corto: 20, sueno: 30, quietoSiTeLevantaste: 90, a
  */
 const TOQUE = { largo: 5, margen: 5 };
 /**
- * Lo que resta un despertar después de dejar el teléfono: tu margen, o el de un toque corto si no es más largo que eso.
- * Con una milésima de minuto de tolerancia: agarrar el teléfono cuenta 5 minutos justos (actividadDelMovimiento), y
- * pasados a minutos desde las 18 a veces dan 5,0000000000001.
+ * Un despertar de madrugada (lo elegiste el 3/12/2026, en vez de preguntar «¿Te volviste a dormir?»): se da por hecho
+ * que volviste a dormirte, la noche sigue siendo una sola, y se resta lo que usaste el teléfono más tu margen y `mas`
+ * minutos: con el margen de fábrica, media hora. Volver a dormirse de madrugada cuesta más que en medio de la noche, y
+ * quien en realidad se levantó pierde un poco de lo que se le suma (el teléfono no lo distingue). Es de madrugada si
+ * empieza `desde` minutos o más después de que dejaste el teléfono a la noche y `enJuego` o más antes de que termine,
+ * y no es un toque corto. Lleva la marca `madrugada`, que se guarda con la noche: Sueño la necesita para decir cuándo
+ * dejaste el teléfono, y no se puede volver a deducir (las noches de antes no llevan el cuarto de hora, y al minuto el
+ * borde cambia). Los minutos son una convención.
  */
-export const margenDelDespertar = (usado: number, margen: number) => (usado <= TOQUE.largo + 1e-3 ? Math.min(TOQUE.margen, margen) : margen);
+const MADRUGADA = { desde: 240, enJuego: 60, mas: 15 };
+/** Si un despertar que empieza en `desde` es de madrugada (MADRUGADA), con la ventana tranquila de la noche. */
+const esDeMadrugada = (desde: number, quieto: { desde: number; hasta: number }) =>
+  desde - quieto.desde >= MADRUGADA.desde && quieto.hasta - desde >= MADRUGADA.enJuego;
+/**
+ * Lo que resta un despertar después de dejar el teléfono: tu margen (de madrugada, con su cuarto de hora más:
+ * MADRUGADA), o el de un toque corto si no es más largo que eso. Con una milésima de minuto de tolerancia: agarrar el
+ * teléfono cuenta 5 minutos justos (actividadDelMovimiento), y pasados a minutos desde las 18 a veces dan 5,0000000000001.
+ */
+export const margenDelDespertar = (usado: number, margen: number, madrugada = false) =>
+  (usado <= TOQUE.largo + 1e-3 ? Math.min(TOQUE.margen, margen) : margen + (madrugada ? MADRUGADA.mas : 0));
 /**
  * Despertarse del todo muy temprano, usar el teléfono y dejarlo un par de horas se ve igual que un despertar: el teléfono
  * no distingue si volviste a dormirte, y la noche puede quedar unas 2 horas de más. Las horas no cambian, pero no se
@@ -351,7 +368,10 @@ export function estimarNoche(d: {
   // después de dejarlo. Sin ventana también cuenta cada uso, aunque dure más: mientras lo usabas no dormías.
   const adentro = b.filter((x) => x.desde > fin && x.desde < despertar);
   const interrupciones = adentro.length;
-  const despertares = juntar(adentro, volver).map((x) => ({ desde: x.desde, hasta: Math.min(x.hasta + margenDelDespertar(x.hasta - x.desde, margenDeDormirte), despertar) }));
+  const despertares = juntar(adentro, volver).map((x) => {
+    const madrugada = x.hasta - x.desde > TOQUE.largo + 1e-3 && esDeMadrugada(x.desde, { desde: fin, hasta: despertar });
+    return { desde: x.desde, hasta: Math.min(x.hasta + margenDelDespertar(x.hasta - x.desde, margenDeDormirte, madrugada), despertar), ...(madrugada ? { madrugada: true as const } : {}) };
+  });
 
   // Qué tan segura está: una propuesta que se calibra con la prueba contra un reloj (spec/sueno.md).
   const motivos: Motivo[] = [];
@@ -512,11 +532,15 @@ export function sinLasRestas(hora: NochePropia['hora'], margen = MARGEN, aceptad
     const mide = (Date.parse(x.hasta) - Date.parse(x.desde)) / MIN;
     const corto = mide <= TOQUE.largo + Math.min(TOQUE.margen, margenDeAntes);
     const fin = Math.min(Date.parse(x.hasta) + (corto ? (Math.min(TOQUE.margen, Math.max(0, margen)) - Math.min(TOQUE.margen, margenDeAntes)) * MIN : corre), hasta);
-    return fin > Date.parse(x.desde) ? [{ desde: x.desde, hasta: new Date(fin).toISOString() }] : [];
-  }).reduce<{ desde: string; hasta: string }[]>((r, x) => {
+    return fin > Date.parse(x.desde) ? [{ desde: x.desde, hasta: new Date(fin).toISOString(), ...(x.madrugada ? { madrugada: true as const } : {}) }] : [];
+  }).reduce<{ desde: string; hasta: string; madrugada?: true }[]>((r, x) => {
     const ultimo = r[r.length - 1];
-    if (ultimo && Date.parse(x.desde) <= Date.parse(ultimo.hasta)) ultimo.hasta = new Date(Math.max(Date.parse(ultimo.hasta), Date.parse(x.hasta))).toISOString();
-    else r.push(x);
+    if (ultimo && Date.parse(x.desde) <= Date.parse(ultimo.hasta)) {
+      // Juntos valen como uno que empieza con el primero (al estimar, juntar los clasifica así): el cuarto de hora de la
+      // madrugada es del primero, o de ninguno.
+      const mas = (Number(!!ultimo.madrugada) - Number(!!x.madrugada)) * MADRUGADA.mas * MIN;
+      ultimo.hasta = new Date(Math.min(hasta, Math.max(Date.parse(ultimo.hasta), Date.parse(x.hasta) + mas))).toISOString();
+    } else r.push(x);
     return r;
   }, []);
   return {
@@ -590,7 +614,7 @@ export function nocheDeMoss(np: NochePropia, zona: Zona, despierto = 0): Noche |
   const periodo = (hasta - desde) / MIN;
   const despertares = (h.estimada?.despertares ?? []).flatMap((x) => {
     const a = Math.max(Date.parse(x.desde), desde), b = Math.min(Date.parse(x.hasta), hasta);
-    return b > a ? [{ desde: aMin(a), hasta: aMin(b) }] : [];
+    return b > a ? [{ desde: aMin(a), hasta: aMin(b), ...(x.madrugada ? { madrugada: true as const } : {}) }] : [];
   });
   const adentro = Math.min(periodo, Math.max(0, despierto) + despertares.reduce((s, x) => s + x.hasta - x.desde, 0));
   const dormido = periodo - adentro;

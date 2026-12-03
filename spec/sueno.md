@@ -609,6 +609,26 @@ Rise, en [`estudio/rise.md`](estudio/rise.md); y la evidencia, en
     «Me desperté»), no: ahí solo se podría preguntar la hora de dormirte. El costo:
     ir al baño con el teléfono pasadas esas 4 horas también pregunta, y a quien va
     todas las noches a esa hora le pregunta casi todas las mañanas.
+  - **Un despertar de madrugada** (3/12/2026, `MADRUGADA`; lo elegiste en vez de
+    preguntar «¿Te volviste a dormir?», que no se programa): se da por hecho que
+    volviste a dormirte y la noche sigue siendo una sola, pero se resta lo que usaste
+    el teléfono **más tu margen y un cuarto de hora**: media hora con el de fábrica, en
+    vez de los 15 minutos de un despertar en medio de la noche. Es de madrugada si
+    empieza 4 horas o más después de que dejaste el teléfono a la noche y una hora o
+    más antes de que termine, y no es un toque corto (mirar la hora sigue restando lo
+    usado más 5). El despertar lleva la marca `madrugada`, que se guarda con la noche y
+    sube a la cuenta dentro de la lista (sin migración): Sueño la necesita para decir a
+    qué hora dejaste el teléfono. No se vuelve a deducir por la posición, porque las
+    noches de antes no llevan el cuarto de hora y al minuto el borde cambia; al cambiar
+    el margen la marca sigue al despertar, y si dos se juntan vale la del primero, como
+    al estimar. En la simulación: a quien vuelve a
+    dormirse lo deja casi exacto (de +5 y +13 minutos a −8 y −2); a quien en realidad
+    se levantó le sigue sumando unas 2 horas (de +2 h 17 a +2 h 02), porque el teléfono
+    no lo distingue, y esa mañana Moss sigue mostrando las horas para confirmar
+    (`MADRUGAR`). «Duerme 5 a 6 horas y de mañana usa poco el teléfono» pasa de 26–30 a
+    11–13 % de noches mal. Cortar la noche si el uso de madrugada pasaba de 30 minutos
+    arreglaba a quien se levantó (+23 minutos), pero a 7 de cada 10 de los que volvían
+    a dormirse les quitaba más de una hora: descartado.
   - **La simulación** (`src/dominio/sinReloj.simulacion.test.ts`) pasa noches
     inventadas, con un sueño verdadero conocido, por la regla, y deja fijo cuántas
     quedan mal y cuántas quedan mal y con confianza alta. Así un cambio no empeora un

@@ -2310,7 +2310,7 @@
       "corregida": "Corrected",
       "manual": "Written"
     },
-    "estimadaTexto": "Without a watch, Moss counts as sleep the time your phone was still, minus your margin to fall asleep ({margen} min) when you go to bed and each time you put it down at night (less if you just glanced at it). You can change the margin in Fine-tune, further down.",
+    "estimadaTexto": "Without a watch, Moss counts as sleep the time your phone was still, minus your margin to fall asleep ({margen} min) when you go to bed and each time you put it down at night (less if you just glanced at it; 15 minutes more near dawn). You can change the margin in Fine-tune, further down.",
     "rango": "Between {a} and {b} falling asleep, and between {c} and {d} waking up.",
     "seguridad": {
       "alta": "Fairly sure",

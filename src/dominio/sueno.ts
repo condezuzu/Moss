@@ -49,12 +49,13 @@ export type NochePropia = {
    * para calibrarlo: queda en el teléfono (la cuenta no lo guarda), y sin él el rango sale de la confianza.
    * `despertares`, cada vez que agarraste el teléfono en medio de la noche y lo volviste a dejar: de agarrarlo a
    * volver a dormirte (DESPERTAR, en sinReloj.ts). Se restan de lo dormido y suben a la cuenta (0023_noches_despertares.sql).
+   * Con `madrugada`, se restó un cuarto de hora más (MADRUGADA, en sinReloj.ts).
    */
   hora?: {
     dormirse: string; despertar: string; origen: OrigenDeNoche; confianza: Confianza;
     estimada?: {
       dormirse: string; despertar: string; quieto?: { desde: string; hasta: string }; margen?: { dormirse: number; despertar: number };
-      despertares?: { desde: string; hasta: string }[];
+      despertares?: { desde: string; hasta: string; madrugada?: true }[];
     };
   };
   actualizado: string;
@@ -94,9 +95,10 @@ export type Noche = {
   /**
    * Las noches de Moss, sin reloj: de dónde sale la hora, qué tan segura estaba la estimación y, si
    * es una estimación, el rango (en minutos desde las 18, como `dormirse` y `despertar`). `despertares`, los que vio
-   * el teléfono adentro de la noche, en minutos: ya están en `despierto`.
+   * el teléfono adentro de la noche, en minutos: ya están en `despierto`. `madrugada`, si se restó el cuarto de hora más
+   * de un despertar de madrugada (MADRUGADA, en sinReloj.ts).
    */
-  moss?: { origen: OrigenDeNoche; confianza: Confianza; rango: { dormirse: [number, number]; despertar: [number, number] } | null; despertares?: { desde: number; hasta: number }[] };
+  moss?: { origen: OrigenDeNoche; confianza: Confianza; rango: { dormirse: [number, number]; despertar: [number, number] } | null; despertares?: { desde: number; hasta: number; madrugada?: true }[] };
 };
 
 const MIN = 60_000;

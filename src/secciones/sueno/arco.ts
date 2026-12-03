@@ -59,18 +59,19 @@ export function tramoEn(x: number, y: number, e: Escala, n: Noche): number {
   return n.tramos.findIndex((t) => m >= t.desde && m <= t.hasta);
 }
 
-export type Despertar = { desde: number; hasta: number };
+/** `madrugada`: se restó el cuarto de hora más de un despertar de madrugada (nocheDeMoss). */
+export type Despertar = { desde: number; hasta: number; madrugada?: true };
 
 /**
- * Cuándo dejaste el teléfono en un despertar: después se sumó el margen para dormirte o, en un toque corto, el suyo
- * (margenDelDespertar), y se sabe cuál por lo que mide, porque un toque corto mide lo usado más el margen de un toque de
- * nada. El margen es el de la noche (en lo estimado, de la última actividad a dormirte, como en sinLasRestas) y no el de
- * ahora: una noche confirmada o corregida no se vuelve a armar al cambiar el tuyo.
+ * Cuándo dejaste el teléfono en un despertar: después se sumó el margen para dormirte (de madrugada, con su cuarto de
+ * hora más) o, en un toque corto, el suyo (margenDelDespertar), y se sabe cuál por lo que mide, porque un toque corto
+ * mide lo usado más el margen de un toque de nada. El margen es el de la noche (en lo estimado, de la última actividad a
+ * dormirte, como en sinLasRestas) y no el de ahora: una noche confirmada o corregida no se vuelve a armar al cambiar el tuyo.
  */
 export function dejasteElTelefono(d: Despertar, margen: number, estimada?: { dormirse: string; quieto?: { desde: string } }): number {
   const m = estimada?.quieto ? Math.max(0, Math.round((Date.parse(estimada.dormirse) - Date.parse(estimada.quieto.desde)) / 60_000)) : margen;
   const corto = margenDelDespertar(0, m);
-  return Math.max(d.desde, d.hasta - margenDelDespertar(d.hasta - d.desde - corto, m));
+  return Math.max(d.desde, d.hasta - margenDelDespertar(d.hasta - d.desde - corto, m, d.madrugada));
 }
 
 /**

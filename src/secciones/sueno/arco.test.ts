@@ -93,4 +93,14 @@ describe('dejasteElTelefono', () => {
     // Recortado por el final de la noche (corregiste la hora): no antes de «Te despertaste».
     expect(dejasteElTelefono({ desde: h(3, 0), hasta: h(3, 4) }, 15, estimadaCon(15))).toBe(h(3, 0));
   });
+
+  it('de madrugada se restó un cuarto de hora más: sigue siendo la hora en que lo dejaste', () => {
+    for (const margen of [0, 15, 30]) {
+      for (const usado of [1, 6, 20]) {
+        const d = despertar(h(5, 0), usado, margen);
+        const madrugada: Despertar = { ...d, hasta: d.hasta + (usado <= 5 ? 0 : 15), madrugada: true };
+        expect(dejasteElTelefono(madrugada, margen, estimadaCon(margen))).toBe(h(5, 0) + usado);
+      }
+    }
+  });
 });

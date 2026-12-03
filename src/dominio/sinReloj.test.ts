@@ -191,7 +191,7 @@ describe('la noche sin reloj', () => {
     const con = (desde: string, hasta: string, tipo: Actividad['tipo'] = 'movimiento', extra: Parameters<typeof estimar>[2] = {}) =>
       estimar(dia('23:30', '07:30', [uso(`2026-10-22 ${desde}`, `2026-10-22 ${hasta}`, tipo)]), SIEMPRE, extra)!;
     // Te despiertas a las 4:30, usas el teléfono media hora y queda quieto hasta las 7:30: puede que ya no hayas dormido.
-    expect(con('04:30', '05:00')).toMatchObject({ despertar: min('2026-10-22 07:30'), confianza: 'media', probabilidad: 0.6, despertares: [{ desde: min('2026-10-22 04:30'), hasta: min('2026-10-22 05:15') }] });
+    expect(con('04:30', '05:00')).toMatchObject({ despertar: min('2026-10-22 07:30'), confianza: 'media', probabilidad: 0.6, despertares: [{ desde: min('2026-10-22 04:30'), hasta: min('2026-10-22 05:30') }] });
     // Más de un toque, o levantarte, ya alcanza para la duda.
     for (const e of [con('04:30', '04:37'), con('04:30', '04:33', 'pasos'), con('04:30', '04:32', 'moss')]) expect(e.confianza).toBe('media');
     // Mirar la hora, no (dos señales pegadas pasan apenas de los 5 minutos); tampoco a menos de 4 horas de dormirte, ni a
@@ -418,14 +418,42 @@ describe('la noche sin reloj', () => {
     const de = (desde: string, hasta: string) => ({ desde: min(desde), hasta: min(hasta) });
     const mov = (desde: string, hasta: string) => uso(desde, hasta, 'movimiento');
 
-    it('uno de 10 minutos a las 4: la noche sigue, y se restan los 10 minutos y tu margen para volver a dormirte', () => {
-      const e = estimar(dia('23:30', '07:30', [mov('2026-10-22 04:00', '2026-10-22 04:10')]))!;
-      expect(e).toMatchObject({ dormirse: min('2026-10-21 23:45'), despertar: min('2026-10-22 07:30'), interrupciones: 1, despertares: [de('2026-10-22 04:00', '2026-10-22 04:25')] });
+    it('uno de 10 minutos a las 3: la noche sigue, y se restan los 10 minutos y tu margen para volver a dormirte', () => {
+      const e = estimar(dia('23:30', '07:30', [mov('2026-10-22 03:00', '2026-10-22 03:10')]))!;
+      expect(e).toMatchObject({ dormirse: min('2026-10-21 23:45'), despertar: min('2026-10-22 07:30'), interrupciones: 1, despertares: [de('2026-10-22 03:00', '2026-10-22 03:25')] });
       expect(dormido(e)).toBe(7 * 60 + 45 - 25);
       // Con otro margen, otro rato para volver a dormirte.
-      expect(estimar(dia('23:30', '07:30', [mov('2026-10-22 04:00', '2026-10-22 04:10')]), SIEMPRE, { margen: 30 })!.despertares).toEqual([de('2026-10-22 04:00', '2026-10-22 04:40')]);
+      expect(estimar(dia('23:30', '07:30', [mov('2026-10-22 03:00', '2026-10-22 03:10')]), SIEMPRE, { margen: 30 })!.despertares).toEqual([de('2026-10-22 03:00', '2026-10-22 03:40')]);
       // Sin tocar el teléfono, ninguno.
       expect(estimar(dia('23:30', '07:30'))!.despertares).toEqual([]);
+    });
+
+    it('de madrugada (4 horas después de dejar el teléfono): se da por hecho que volviste a dormirte, con un cuarto de hora más', () => {
+      const e = estimar(dia('23:30', '07:30', [mov('2026-10-22 04:00', '2026-10-22 04:10')]))!;
+      expect(e).toMatchObject({ despertar: min('2026-10-22 07:30'), despertares: [de('2026-10-22 04:00', '2026-10-22 04:40')] });
+      expect(dormido(e)).toBe(7 * 60 + 45 - 40);
+      // Con otro margen, ese margen y el cuarto de hora; sin margen, el cuarto de hora solo.
+      const conMargen = (margen: number) => estimar(dia('23:30', '07:30', [mov('2026-10-22 04:00', '2026-10-22 04:10')]), SIEMPRE, { margen })!.despertares;
+      const madrugada = (desde: string, hasta: string) => ({ ...de(desde, hasta), madrugada: true });
+      expect(conMargen(30)).toEqual([madrugada('2026-10-22 04:00', '2026-10-22 04:55')]);
+      expect(conMargen(0)).toEqual([madrugada('2026-10-22 04:00', '2026-10-22 04:25')]);
+      // Desde las 3:30 justas ya es de madrugada; a las 3:29, no.
+      expect(estimar(dia('23:30', '07:30', [mov('2026-10-22 03:30', '2026-10-22 03:40')]))!.despertares).toEqual([madrugada('2026-10-22 03:30', '2026-10-22 04:10')]);
+      expect(estimar(dia('23:30', '07:30', [mov('2026-10-22 03:29', '2026-10-22 03:39')]))!.despertares).toEqual([de('2026-10-22 03:29', '2026-10-22 03:54')]);
+      // Mirar la hora sigue siendo un toque, y a menos de una hora del final se resta lo de siempre.
+      expect(estimar(dia('23:30', '07:30', [mov('2026-10-22 04:00', '2026-10-22 04:03')]))!.despertares).toEqual([de('2026-10-22 04:00', '2026-10-22 04:08')]);
+      expect(estimar(dia('23:30', '07:30', [mov('2026-10-22 06:31', '2026-10-22 06:44')]))!.despertares).toEqual([de('2026-10-22 06:31', '2026-10-22 06:59')]);
+      // La marca va con la noche guardada, para decir cuándo dejaste el teléfono; una de antes, sin la marca, no la toma
+      // aunque esté de madrugada (no llevaba el cuarto de hora).
+      const iso = (m: number) => new Date(instanteDe('2026-10-22', UY, m)).toISOString();
+      const horas = { dormirse: iso(e.dormirse), despertar: iso(e.despertar) };
+      const guardada = (despertares: { desde: string; hasta: string; madrugada?: true }[]): NochePropia => ({
+        fecha: '2026-10-22', actualizado: horas.despertar,
+        hora: { ...horas, origen: 'estimada', confianza: e.confianza, estimada: { ...horas, quieto: { desde: iso(e.quieto.desde), hasta: iso(e.quieto.hasta) }, despertares } },
+      });
+      expect(e.despertares).toEqual([madrugada('2026-10-22 04:00', '2026-10-22 04:40')]);
+      expect(nocheDeMoss(guardada(e.despertares.map((x) => ({ ...x, desde: iso(x.desde), hasta: iso(x.hasta) }))), UY)!.moss!.despertares).toEqual([madrugada('2026-10-22 04:00', '2026-10-22 04:40')]);
+      expect(nocheDeMoss(guardada([{ desde: iso(min('2026-10-22 04:00')), hasta: iso(min('2026-10-22 04:25')) }]), UY)!.moss!.despertares).toEqual([de('2026-10-22 04:00', '2026-10-22 04:25')]);
     });
 
     it('uno de 35 minutos, también; más de una hora con el teléfono ya no es la misma noche, y empieza después', () => {
@@ -448,9 +476,9 @@ describe('la noche sin reloj', () => {
       const e = estimar(dia('23:30', '07:30', [mov('2026-10-22 02:10', '2026-10-22 02:15'), uso('2026-10-22 04:40', '2026-10-22 05:00', 'moss')]))!;
       expect(e).toMatchObject({
         dormirse: min('2026-10-21 23:45'), despertar: min('2026-10-22 07:30'), interrupciones: 2, confianza: 'media',
-        despertares: [de('2026-10-22 02:10', '2026-10-22 02:20'), de('2026-10-22 04:40', '2026-10-22 05:15')],
+        despertares: [de('2026-10-22 02:10', '2026-10-22 02:20'), de('2026-10-22 04:40', '2026-10-22 05:30')],
       });
-      expect(dormido(e)).toBe(7 * 60 + 45 - 10 - 35);
+      expect(dormido(e)).toBe(7 * 60 + 45 - 10 - 50);
     });
 
     // Armado a mano para dar 2 h 04 con la regla de antes: la noche real de ese día no salió de la estimación (30/11).
@@ -659,6 +687,28 @@ describe('las noches estimadas antes del 17/11/2026, con la regla nueva y sin su
     // Con 60 sigue restando 7 minutos; con 0, solo los 2 que lo usaste.
     expect(sinLasRestas(quince, 60)!.estimada!.despertares).toEqual([{ desde: iso('2026-10-22 03:00'), hasta: iso('2026-10-22 03:07') }]);
     expect(sinLasRestas(quince, 0)!.estimada!.despertares).toEqual([{ desde: iso('2026-10-22 03:00'), hasta: iso('2026-10-22 03:02') }]);
+  });
+
+  it('de madrugada, la marca sigue al despertar al cambiar el margen; si se junta con uno de antes, vale la del primero', () => {
+    const noche = (usos: [string, string][], margen?: number) => estimarNoche({
+      clave: '2026-10-22', zona: UY, habitual: SIEMPRE, ...(margen === undefined ? {} : { margen }),
+      actividad: dia('23:30', '07:30', usos.map(([a, b]) => uso(`2026-10-22 ${a}`, `2026-10-22 ${b}`, 'movimiento'))),
+    })!;
+    const aIso = (m: number) => new Date(instanteDe('2026-10-22', UY, m)).toISOString();
+    const guardar = (e: NonNullable<ReturnType<typeof estimarNoche>>): NonNullable<NochePropia['hora']> => {
+      const horas = { dormirse: aIso(e.dormirse), despertar: aIso(e.despertar) };
+      return { ...horas, origen: 'estimada', confianza: e.confianza, estimada: { ...horas, quieto: { desde: aIso(e.quieto.desde), hasta: aIso(e.quieto.hasta) }, despertares: e.despertares.map((x) => ({ ...x, desde: aIso(x.desde), hasta: aIso(x.hasta) })) } };
+    };
+    const sola = guardar(noche([['04:00', '04:10']]));
+    expect(sola.estimada!.despertares).toEqual([{ desde: iso('2026-10-22 04:00'), hasta: iso('2026-10-22 04:40'), madrugada: true }]);
+    // Con 30 o con 0, lo mismo que estimarla de nuevo con ese margen, y sigue marcado.
+    expect(sinLasRestas(sola, 30)!.estimada!.despertares).toEqual([{ desde: iso('2026-10-22 04:00'), hasta: iso('2026-10-22 04:55'), madrugada: true }]);
+    for (const margen of [30, 0]) expect(sinLasRestas(sola, margen)!.estimada!.despertares).toEqual(guardar(noche([['04:00', '04:10']], margen)).estimada!.despertares);
+    // A las 3 todavía no es de madrugada; a las 4, sí. Con 60 se pisan y quedan en uno que empieza a las 3, sin el cuarto de hora.
+    const dos = guardar(noche([['03:00', '03:10'], ['04:00', '04:10']]));
+    expect(dos.estimada!.despertares).toEqual([{ desde: iso('2026-10-22 03:00'), hasta: iso('2026-10-22 03:25') }, { desde: iso('2026-10-22 04:00'), hasta: iso('2026-10-22 04:40'), madrugada: true }]);
+    expect(sinLasRestas(dos, 60)!.estimada!.despertares).toEqual([{ desde: iso('2026-10-22 03:00'), hasta: iso('2026-10-22 05:10') }]);
+    expect(sinLasRestas(dos, 60)!.estimada!.despertares).toEqual(guardar(noche([['03:00', '03:10'], ['04:00', '04:10']], 60)).estimada!.despertares);
   });
 
   it('agarrar el teléfono cuenta 5 minutos justos: es un toque corto a cualquier hora, también cerca de las 2:32 (512 minutos desde las 18)', () => {

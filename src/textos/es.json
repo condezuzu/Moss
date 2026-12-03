@@ -2310,7 +2310,7 @@
       "corregida": "Corregida",
       "manual": "Escrita"
     },
-    "estimadaTexto": "Sin reloj, Moss cuenta como sueño el rato que tu teléfono estuvo quieto, menos tu margen para dormirte ({margen} min) al acostarte y cada vez que lo dejas en la noche (menos si solo lo miraste). El margen se cambia en Afinar, más abajo.",
+    "estimadaTexto": "Sin reloj, Moss cuenta como sueño el rato que tu teléfono estuvo quieto, menos tu margen para dormirte ({margen} min) al acostarte y cada vez que lo dejas en la noche (menos si solo lo miraste; de madrugada, un cuarto de hora más). El margen se cambia en Afinar, más abajo.",
     "rango": "Entre {a} y {b} al dormirte, y entre {c} y {d} al despertarte.",
     "seguridad": {
       "alta": "Bastante segura",

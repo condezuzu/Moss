@@ -792,10 +792,14 @@ await b.sinc.vuelta();
 await a.sinc.vuelta();
 comprobar(a.almacen.estado().registros.get(delAlmuerzo.id)?.planificado === false, 'app: «Comí esto» en un teléfono queda anotado en el otro');
 
-// Sueño: la cara de la mañana y la hora confirmada de una noche sin reloj llegan al otro teléfono, con sus despertares.
+// Sueño: la cara de la mañana y la hora confirmada de una noche sin reloj llegan al otro teléfono, con sus despertares
+// (y la marca del de madrugada, que no lleva migración: va dentro de la lista).
 pasa();
 a.almacen.ponerCara(hoyA, 4);
-const despertaresDeA = [{ desde: new Date(Date.parse(`${hoyA}T06:00:00Z`)).toISOString(), hasta: new Date(Date.parse(`${hoyA}T06:35:00Z`)).toISOString() }];
+const despertaresDeA = [
+  { desde: new Date(Date.parse(`${hoyA}T06:00:00Z`)).toISOString(), hasta: new Date(Date.parse(`${hoyA}T06:35:00Z`)).toISOString() },
+  { desde: new Date(Date.parse(`${hoyA}T08:00:00Z`)).toISOString(), hasta: new Date(Date.parse(`${hoyA}T08:40:00Z`)).toISOString(), madrugada: true },
+];
 a.almacen.ponerHoraDeLaNoche(hoyA, {
   dormirse: new Date(Date.parse(`${hoyA}T03:30:00Z`)).toISOString(), despertar: new Date(Date.parse(`${hoyA}T11:10:00Z`)).toISOString(), origen: 'corregida', confianza: 'media',
   estimada: { dormirse: new Date(Date.parse(`${hoyA}T03:00:00Z`)).toISOString(), despertar: new Date(Date.parse(`${hoyA}T11:10:00Z`)).toISOString(), despertares: despertaresDeA },
