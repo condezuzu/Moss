@@ -1,0 +1,2 @@
+# Los parches de patch-package se aplican sobre archivos con LF: con CRLF (el clon de EAS en Windows) no entrarían.
+patches/*.patch text eol=lf
