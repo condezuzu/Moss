@@ -5,6 +5,21 @@ Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
 
+## Las marcas de todos lados (3/12/2026, para publicar por aire)
+
+Lo pediste («esas cosas tienen que estar»: las Oreo, las galletitas Oreo) y lo aprobaste («Sí, arrancá»). Va por aire a
+la build 8 (desde `ota-build8`) y a la 1.2 (desde `mejoras-1.1`), con tu sí en el momento de publicar
+([spec/nutricion.md](nutricion.md), «Las marcas de todos lados»):
+- **227 productos de marcas globales curados a mano** (Oreo, Coca-Cola, Doritos, Kit Kat, Kellogg's, Nutella, M&M's…).
+- **Unos 6.200 de los mercados grandes de afuera** (Estados Unidos, España, México, Chile y Colombia), de Open Food Facts.
+- **Escribir una marca la pone primero:** «coca cola» es la Coca-Cola, «oreo» las Oreo, «merengadas» las galletitas.
+- **Los nombres que faltaban:** manteca de maní, criollos, merengadas, m&m, las cervezas de cada país.
+- La base pasa de 15,6 a 20,9 MB: el teléfono la copia otra vez al abrir Moss la primera vez después de la OTA.
+
+**Mirá en tu iPhone,** después de la OTA (cerrar y abrir Moss dos veces): buscar «oreo», «coca cola», «pilsen» y
+«merengadas», y escanear algo de marca. Un favorito que nunca anotaste de una Oreo, una Coca-Cola o unas Ruffles de
+antes puede no aparecer más (lo anotado sigue igual): volvé a marcarlo.
+
 ## La build 1.2 (3/12/2026, armándose)
 
 La aprobaste el 3/12 («Sí, arrancá»). Va primero a TestFlight, para que la pruebes en tu iPhone, y después a revisión
