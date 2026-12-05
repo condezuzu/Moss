@@ -23,7 +23,12 @@ Lo que trae ([spec/nutricion.md](nutricion.md), «Las marcas de todos lados»):
 «merengadas», y escanear algo de marca. Un favorito que nunca anotaste de una Oreo, una Coca-Cola o unas Ruffles de
 antes puede no aparecer más (lo anotado sigue igual): volvé a marcarlo.
 
-## La build 1.2 (en TestFlight y lista para revisión desde el 5/12/2026)
+## La build 1.2 (en revisión de Apple desde el 5/12/2026)
+
+**Mandada a revisión el 5/12 a las 12:17 de Uruguay, con tu sí** («Mandala a revisión»): envío `b936fca1`, la 1.2.0 con
+la build 11, esperando revisión. Si Apple la aprueba, queda lista y **sale cuando la publiques** (lanzamiento manual).
+**Cuando salga:** las OTA dejan de salir de `ota-build8` y vuelven a `mejoras-1.1`, y en `herramientas/verificar-huella.mjs`
+la huella pasa a ser la de la build 11 (3c51efd3).
 
 La aprobaste el 3/12 («Sí, arrancá»). Va primero a TestFlight, para que la pruebes en tu iPhone, y después a revisión
 con la ficha nueva de la 1.1.1 (el nombre, las palabras clave y las notas sin «sigue gratis»). Lo que trae; lo demás que
@@ -49,8 +54,8 @@ antes siguen gratis» pasó a ser «tienen sus 3 primeros meses de regalo» ([sp
 
 **Te toca:** instalar la 1.2 desde TestFlight y probar en tu iPhone el teclado (escribir en el buscador y en el peso y
 bajarlo deslizando), las acciones rápidas con Moss cerrada del todo y abierta, tocar una comida en el widget Hoy antes de
-su aviso, Accesibilidad › Texto más grande en la bienvenida y el pago, y las marcas (llegan por aire). Después, tu sí para
-mandarla a revisión.
+su aviso, Accesibilidad › Texto más grande en la bienvenida y el pago, y las marcas (llegan por aire). Si algo falla, se
+arregla por aire si es JavaScript; si es nativo, hay que sacarla de revisión y armar otra build.
 
 **En la web, sin arreglar (ya estaba antes):** tocar «Registrar» en el peso de Progreso cierra la app en la web
 («No handler for tag»: un gesto que ya no está). En el iPhone no pasa, porque ahí se ignora.
