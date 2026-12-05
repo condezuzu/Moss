@@ -132,27 +132,41 @@ function distancia(a: string, b: string): number {
 }
 
 /**
- * Si lo escrito nombra esa marca: entera, con o sin espacios («coca cola», «cocacola», «leche conaprole») o,
- * mientras se escribe, desde la tercera letra («mosta», «kell»).
+ * Si lo escrito nombra esa marca: entera, con o sin espacios («coca cola», «cocacola», «leche conaprole») o sin
+ * la «'s» del final si queda más de una palabra («m&m»); o, mientras se escribe, desde la tercera letra («mosta», «kell»).
+ * Sin la «'s», una palabra sola puede ser otra cosa todavía: «carr» es Carr's, o la zanahoria a medio escribir.
  */
 export function nombraLaMarca(escrito: string, marca: string): 'entera' | 'empieza' | null {
   const q = normalizar(escrito);
   const m = normalizar(marca);
   const junta = m.split(' ').join('');
-  if (` ${q} `.includes(` ${m} `) || q.split(' ').includes(junta)) return 'entera';
+  const sinLaS = m.replace(/ s$/, '');
+  if (` ${q} `.includes(` ${m} `) || (sinLaS.includes(' ') && ` ${q} `.includes(` ${sinLaS} `)) || q.split(' ').includes(junta)) return 'entera';
   const ultima = q.split(' ').at(-1) ?? '';
   return ultima.length >= 3 && (m.startsWith(ultima) || junta.startsWith(ultima)) ? 'empieza' : null;
 }
 
-/** Menos es mejor. Cada parte está pensada para que pese más que la siguiente. */
-export function puntaje(c: Candidato, escrito: string, op: Opciones, curado: boolean): number {
+const marcaNombrada = (c: Candidato, escrito: string, op: Opciones) =>
+  c.marca && seVendeEnTuPais(c, op) && !c.aproximado && c.idioma === op.idioma ? nombraLaMarca(escrito, c.marca) : null;
+
+/**
+ * Menos es mejor. Cada parte está pensada para que pese más que la siguiente. `otraMarca`: lo escrito nombra entera la marca
+ * de otro candidato. `hayExacto`: algo coincide sin errores.
+ */
+export function puntaje(c: Candidato, escrito: string, op: Opciones, curado: boolean, otraMarca = false, hayExacto = false): number {
   const q = normalizar(escrito);
   const t = normalizar(c.texto);
   // Con la marca nombrada, en el orden de la marca: el largo y bm25 pondrían los postres antes que las hamburguesas.
   // La marca entera, antes que otra que empieza igual: «pepsi» es Pepsi, y después PepsiCo.
   const enTuPais = seVendeEnTuPais(c, op);
-  const nombrada = c.marca && enTuPais && !c.aproximado && c.idioma === op.idioma ? nombraLaMarca(escrito, c.marca) : null;
-  if (nombrada) return (nombrada === 'entera' ? 8 : 11) + (c.orden ?? 0) * 0.002 - (op.premio?.(c.alimento) ?? 0);
+  const nombrada = marcaNombrada(c, escrito, op);
+  if (nombrada === 'entera') {
+    // Lo que se escribió además de la marca, primero: «leche conaprole» es antes la leche que el dulce de leche.
+    const m = normalizar(c.marca!).split(' ');
+    const resto = q.split(' ').filter((p) => !m.includes(p) && p !== m.join('')).join(' ');
+    return 8 + (resto && !t.startsWith(resto) ? 1 : 0) + (c.orden ?? 0) * 0.002 - (op.premio?.(c.alimento) ?? 0);
+  }
+  if (nombrada) return 11 + (otraMarca ? 12 : 0) + (c.orden ?? 0) * 0.002 - (op.premio?.(c.alimento) ?? 0);
   const nivel = (x: string): number | null => {
     if (t === x) return 0;
     // «pan» encuentra antes «Pan blanco» (la palabra entera) que «Pancho» (el principio de otra).
@@ -178,15 +192,24 @@ export function puntaje(c: Candidato, escrito: string, op: Opciones, curado: boo
   // «frutila» es antes «Frutillas» que «yogurt de frutilla».
   else {
     const tramo = tramoMasParecido(escrito, c.texto);
-    p = 30 + (1 - tramo.parecido) * 40 + (tramo.palabra > 0 ? 5 : 0);
+    // Con algo que coincide sin errores, lo parecido va después aunque sea de tu país: «nocilla» no es Morcilla.
+    p = 30 + (1 - tramo.parecido) * 40 + (tramo.palabra > 0 ? 5 : 0) + (hayExacto ? FUERA_DE_TU_PAIS : 0);
   }
   // Lo que sigue con «con …» es otro plato: «pechuga de pollo» da antes la pechuga que la pechuga
   // con salsa, y «arroz», el arroz antes que el arroz con leche.
   if (p <= 11 && /^,?\s*(con|with|in|en salsa)\b/.test(t.slice(comparado.length))) p += 6;
+  // Con una marca nombrada, un genérico que solo empieza igual va después: «halls» no es Hallaca.
+  if (otraMarca && !c.marca && encontrado !== null && encontrado >= 10) p += 12;
   if (c.idioma !== op.idioma) p += 100;
   if (!curado) p += 8;
-  // Un producto de marca, después de lo genérico.
-  if (c.marca) p += 7;
+  // Un producto de marca, después de lo genérico. Llamado justo como lo escrito con un nombre de tu región, enseguida:
+  // «merengadas» en Uruguay son las galletitas, no «merengada», la malteada de Venezuela.
+  const asiLeDicenAca = tal === 0 && enTuPais && c.region === op.region && !c.principal;
+  if (c.marca) {
+    // Con otra marca nombrada, lo de esa marca primero: «coca cola» es Coca-Cola, y después la mediana de McDonald's.
+    const deOtraMarca = otraMarca && nombraLaMarca(escrito, c.marca) !== 'entera';
+    p += (asiLeDicenAca ? 1 : 7) + (deOtraMarca ? 12 : 0);
+  }
   if (!enTuPais) p += FUERA_DE_TU_PAIS;
   // Las variantes, después de lo de siempre: «pan» da el blanco y el integral antes que el de cebolla. Escrita entera, no pierde.
   if (c.variante && t !== comparado) p += VARIANTE;
@@ -210,8 +233,10 @@ export const conMayuscula = (texto: string) => texto.charAt(0).toUpperCase() + t
 /** De cada alimento, su mejor coincidencia; y los alimentos, del mejor al peor. */
 export function mejoresPorAlimento(candidatos: Candidato[], texto: string, op: Opciones, esCurado: (id: number) => boolean): Candidato[] {
   const mejores = new Map<number, { c: Candidato; puntos: number }>();
+  const hayMarca = candidatos.some((c) => marcaNombrada(c, texto, op) === 'entera');
+  const hayExacto = candidatos.some((c) => !c.aproximado);
   for (const c of candidatos) {
-    const puntos = puntaje(c, texto, op, esCurado(c.alimento));
+    const puntos = puntaje(c, texto, op, esCurado(c.alimento), hayMarca, hayExacto);
     const antes = mejores.get(c.alimento);
     if (!antes || puntos < antes.puntos) mejores.set(c.alimento, { c, puntos });
   }
@@ -281,7 +306,9 @@ export async function buscarAlimentos(base: BaseDeAlimentos, texto: string, op: 
       trigramas,
       op.idioma,
     );
-    for (const c of porTrigramas) if (parecidoSuficiente(texto, c.texto)) candidatos.push(comoCandidato(c, true));
+    // Sin lo que ya llegó por palabras: la copia aproximada no sabe de la marca nombrada y le ganaría por bm25.
+    const yaLlegaron = new Set(porPalabras.map((c) => `${c.alimento}|${c.texto}`));
+    for (const c of porTrigramas) if (!yaLlegaron.has(`${c.alimento}|${c.texto}`) && parecidoSuficiente(texto, c.texto)) candidatos.push(comoCandidato(c, true));
   }
   if (!candidatos.length) return [];
 

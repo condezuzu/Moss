@@ -1,0 +1,95 @@
+/**
+ * Búsquedas de verdad, de cada país, con lo que tiene que salir primero, contra la base de verdad (assets/alimentos.db).
+ * Lo esperado: un nombre es ese alimento; «[Marca]», cualquiera de esa marca; una expresión, contra «nombre [marca]».
+ * @jest-environment node
+ */
+/// <reference types="node" />
+
+import { describe, expect, it } from '@jest/globals';
+import { DatabaseSync } from 'node:sqlite';
+import { join } from 'node:path';
+
+import { buscarAlimentos, type Opciones } from './buscar';
+
+const db = new DatabaseSync(join(__dirname, '../../assets/alimentos.db'), { readOnly: true });
+const base = { getAllAsync: async <T,>(sql: string, ...parametros: (string | number)[]) => db.prepare(sql).all(...parametros) as T[] };
+
+const BUSQUEDAS: Record<string, [string, string | RegExp][]> = {
+  'UY es': [
+    ['leche', 'Leche entera'], ['arroz', 'Arroz blanco cocido'], ['pan', 'Pan francés'], ['manzana', 'Manzana'], ['banana', 'Banana'],
+    ['huevo', 'Huevo'], ['pollo', /^Pollo/], ['milanesa', 'Milanesa'], ['chivito', 'Chivito'], ['muzzarella', 'Muzzarella'],
+    ['dulce de leche', 'Dulce de leche'], ['bizcochos', /^Bizcocho/], ['criollos', 'Bizcochos de grasa'], ['manteca de maní', 'Pasta de maní'],
+    ['galletitas', /^Galletitas/], ['galletitas oreo', '[Oreo]'], ['oreo', 'Galletitas Oreo'], ['merengadas', 'Galletitas Merengadas'],
+    ['tita', /^Tita/], ['coca', 'Gaseosa cola'], ['coca cola', 'Coca-Cola original'], ['cocacola', 'Coca-Cola original'],
+    ['coca zero', /^(Gaseosa light|Coca-Cola Zero)/], ['pepsi', '[Pepsi]'], ['sprite', '[Sprite]'], ['fanta', '[Fanta]'],
+    ['conaprole', '[Conaprole]'], ['leche conaprole', /^Leche .*\[Conaprole\]$/], ['yogur conaprole', /^Yogur .*\[Conaprole\]$/],
+    ['zucaritas', /Zucaritas.*\[Kellogg's\]$/], ['kelloggs', "[Kellogg's]"], ['corn flakes', 'Copos de maíz'], ['nesquik', '[Nesquik]'],
+    ['lays', "[Lay's]"], ['pringles', '[Pringles]'], ['doritos', '[Doritos]'], ['cheetos', '[Cheetos]'], ['m&m', "[M&M's]"],
+    ['kit kat', '[Kit Kat]'], ['nutella', 'Crema de avellanas Nutella'], ['milka', '[Milka]'], ['snickers', '[Snickers]'],
+    ['bagley', '[Bagley]'], ['club social', '[Club Social]'], ['mcdonalds', "[McDonald's]"], ['big mac', 'Big Mac'], ['whopper', 'Whopper'],
+    ['grido', '[Grido]'], ['la pasiva', '[La Pasiva]'], ['dominos', "[Domino's]"], ['kfc', '[KFC]'], ['burger king', '[Burger King]'],
+    ['subway', '[Subway]'], ['red bull', '[Red Bull]'], ['monster', '[Monster]'], ['gatorade', '[Gatorade]'], ['powerade', '[Powerade]'],
+    ['heinz', '[Heinz]'], ['hellmanns', "[Hellmann's]"], ['quaker', '[Quaker]'], ['avena', 'Avena arrollada'], ['ferrero rocher', /Ferrero Rocher/],
+    ['kinder', '[Kinder]'], ['kinder bueno', 'Kinder Bueno'], ['toblerone', '[Toblerone]'], ['chips ahoy', '[Chips Ahoy!]'], ['pepitos', '[Pepitos]'],
+    ['gaseosa', 'Gaseosa'], ['cerveza', 'Cerveza'], ['pilsen', 'Cerveza'], ['patricia', 'Cerveza'], ['salus', '[Salus]'], ['agua', 'Agua'],
+    ['café', 'Café'], ['mate', 'Mate'], ['alfajor', /^Alfajor/], ['portezuelo', '[Portezuelo]'], ['chocolate', 'Chocolate con leche'],
+    ['helado', /^Helado/], ['tortilla', 'Tortilla de papas'], ['tortilla de maiz', 'Tortilla de maíz'],
+  ],
+  'AR es': [
+    ['leche', 'Leche entera'], ['manteca de maní', 'Pasta de maní'], ['merengadas', 'Galletitas Merengadas'], ['galletitas oreo', '[Oreo]'],
+    ['la serenisima', /La Seren[ií]sima\]$/], ['havanna', '[Havanna]'], ['terrabusi', '[Terrabusi]'], ['quilmes', 'Cerveza'], ['coca', 'Gaseosa cola'],
+    ['chocolinas', /Chocolinas/], ['tita', /^Tita/], ['rhodesia', /^Rhodesia/], ['milka', '[Milka]'], ['mostaza', 'Mostaza'],
+    ['alfajor jorgito', '[Jorgito]'], ['cindor', 'Chocolatada'], ['speed', 'Bebida energética'], ['tortilla', 'Tortilla de papas'],
+  ],
+  'ES es': [
+    ['leche', 'Leche entera'], ['oreo', 'Galletas Oreo'], ['coca cola', 'Coca-Cola original'], ['cola cao', /^Cola ?Cao/i], ['colacao', /^Cola ?Cao/i],
+    ['hacendado', '[Hacendado]'], ['nocilla', /^Nocilla/], ['danone', '[Danone]'], ['actimel', /Actimel/], ['pringles', '[Pringles]'],
+    ['lays', "[Lay's]"], ['patatas fritas', 'Patatas fritas'], ['doritos', '[Doritos]'], ['kit kat', '[Kit Kat]'], ['kinder bueno', 'Kinder Bueno'],
+    ['m&m', "[M&M's]"], ['nutella', 'Crema de avellanas Nutella'], ['fanta', '[Fanta]'], ['aquarius', '[Aquarius]'], ['mahou', 'Cerveza'],
+    ['estrella damm', 'Cerveza'], ['chips ahoy', '[Chips Ahoy!]'], ['principe', 'Galletas Príncipe'], ['donuts', 'Dónuts'], ['bimbo', '[Bimbo]'],
+    ['pan bimbo', 'Pan Bimbo'], ['el pozo', '[Elpozo]'], ['campofrio', '[Campofrio]'], ['central lechera asturiana', '[Central Lechera Asturiana]'],
+    ['caña', 'Caña'], ['zumo de naranja', 'Zumo de naranja'], ['yogur', 'Yogur natural'], ['galletas maria', 'Galletas María'], ['cuetara', '[Cuétara]'],
+    ['red bull', '[Red Bull]'], ['monster', '[Monster]'], ['heinz', '[Heinz]'], ['ketchup', 'Kétchup'], ['chorizo', 'Chorizo'],
+    ['jamon serrano', 'Jamón serrano'], ['tortilla de patatas', 'Tortilla de patatas'], ['tortilla', 'Tortilla de patatas'],
+  ],
+  'MX es': [
+    ['leche', 'Leche entera'], ['bimbo', '[Bimbo]'], ['gansito', /Gansito/], ['takis', /Takis/], ['sabritas', '[Sabritas]'],
+    ['coca cola', 'Coca-Cola original'], ['jumex', '[Jumex]'], ['lala', '[Lala]'], ['maruchan', '[Maruchan]'], ['chips ahoy', '[Chips Ahoy!]'],
+    ['oreo', 'Galletas Oreo'], ['emperador', /emperador/i], ['marinela', '[Marinela]'], ['barcel', '[Barcel]'], ['nescafe', '[Nescafé]'],
+    ['tortilla', 'Tortilla'], ['frijoles', /^Frijoles/], ['doritos', '[Doritos]'], ['cheetos', /Cheetos/], ['sprite', '[Sprite]'],
+    ['yakult', '[Yakult]'], ['danone', '[Danone]'], ['pan bimbo', '[Bimbo]'], ['principe', /Pr[ií]ncipe.*\[Marinela\]$/],
+    ['mantequilla de cacahuate', 'Crema de cacahuate'], ['mazapan', 'Mazapán'], ['chocolate abuelita', /abuelita/i],
+    ['zucaritas', /Zucaritas.*\[Kellogg's\]$/], ['boing', /Boing/],
+  ],
+  'CL es': [
+    ['leche', 'Leche entera'], ['super 8', '[Super 8]'], ['soprole', '[Soprole]'], ['colun', '[Colun]'], ['costa', '[Costa]'],
+    ['coca cola', 'Coca-Cola original'], ['lays', "[Lay's]"], ['marraqueta', 'Marraqueta'], ['palta', 'Palta'], ['mckay', '[McKay]'],
+  ],
+  'CO es': [
+    ['leche', 'Leche entera'], ['alpina', '[Alpina]'], ['postobon', '[Postobón]'], ['colombina', /Colombina/], ['coca cola', 'Coca-Cola original'],
+    ['arepa', 'Arepa'], ['festival', '[Festival]'], ['chocoramo', '[Chocoramo]'], ['gatorade', '[Gatorade]'],
+  ],
+  'US en': [
+    ['milk', 'Whole milk'], ['rice', 'Cooked white rice'], ['bread', 'White bread'], ['apple', 'Apple'], ['banana', 'Banana'], ['egg', 'Egg'],
+    ['chicken breast', /chicken breast/i], ['oreo', 'Oreo cookies'], ['coca cola', 'Coca-Cola original'], ['coke', 'Coca-Cola original'],
+    ['diet coke', 'Diet Coke'], ['pepsi', 'Pepsi'], ['lays', "[Lay's]"], ['doritos', /Doritos/], ['cheerios', 'Cheerios'],
+    ['honey nut cheerios', /^Honey nut cheerios/i], ['kirkland', '[Kirkland Signature]'], ['chips ahoy', '[Chips Ahoy!]'], ['m&m', "[M&M's]"],
+    ['reeses', "[Reese's]"], ['snickers', 'Snickers'], ['pringles', '[Pringles]'], ['cheetos', /Cheetos/], ['gatorade', '[Gatorade]'],
+    ['quest bar', '[Quest]'], ['pop tarts', '[Pop-Tarts]'], ['goldfish', /Goldfish/], ['peanut butter', 'Peanut butter'], ['skippy', '[Skippy]'],
+    ['jif', '[Jif]'], ['twix', '[Twix]'], ['kit kat', '[Kit Kat]'], ['red bull', /Red Bull/], ['monster', '[Monster]'],
+    ['lucky charms', /^Lucky Charms/], ['frosted flakes', /Frosted Flakes/i], ['cinnamon toast crunch', /^Cinnamon Toast Crunch/i],
+    ['mcdonalds', /McDonald/], ['big mac', 'Big Mac'], ['starbucks', '[Starbucks]'], ['greek yogurt', 'Greek yogurt'], ['chobani', '[Chobani]'],
+    ['fairlife', '[Fairlife]'], ['premier protein', '[Premier Protein]'], ['cheez it', /Cheez-It/], ['ritz', /Ritz/], ['heinz ketchup', '[Heinz]'],
+    ['ben & jerrys', "[Ben & Jerry's]"], ['tortilla', 'Corn tortilla'],
+  ],
+};
+
+describe.each(Object.entries(BUSQUEDAS))('en %s', (donde, casos) => {
+  const [region, idioma] = donde.split(' ') as [string, Opciones['idioma']];
+  it.each(casos)('«%s»', async (texto, esperado) => {
+    const [r] = await buscarAlimentos(base, texto, { idioma, region });
+    if (esperado instanceof RegExp) expect(`${r?.nombre} [${r?.marca ?? ''}]`).toMatch(esperado);
+    else if (esperado.startsWith('[')) expect(`[${r?.marca}]`).toBe(esperado);
+    else expect(r?.nombre).toBe(esperado);
+  });
+});

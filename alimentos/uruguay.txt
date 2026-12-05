@@ -273,7 +273,7 @@ Sándwich de jamón curado y queso | Prosciutto and cheese sandwich | receta#326
 // 7); los calabacines rellenos como los pimientos rellenos, 0,79 (tabla 22); el zapallo hervido, 0,92
 // (tabla 19); las croquetas de papa fritas, 0,73 con 6 g de aceite (tablas 21 y de retención 32).
 Revuelto gramajo | Scrambled eggs with ham and shoestring fries | receta#3070 Papas fritas 200 · Huevo 200 · Jamón cocido 100 · Cebolla 100 · Arvejas 50 · Aceite de girasol 15 → 619 | 1 plato / 1 plate=310 | gramajo · revuelto de papas y huevo | aceite=incluido
-Tortilla de papas | Spanish potato omelet (tortilla) | receta#3071 Papa 1000 · Cebolla 200 · Huevo 300 · Aceite de girasol 48 · Sal 8 → 1205 | 1 porción / 1 slice=150 | tortilla de patatas* (ES) · tortilla española · tortilla de papa · tortilla de papas casera | aceite=incluido
+Tortilla de papas | Spanish potato omelet (tortilla) | receta#3071 Papa 1000 · Cebolla 200 · Huevo 300 · Aceite de girasol 48 · Sal 8 → 1205 | 1 porción / 1 slice=150 | tortilla de patatas* (ES) · tortilla española · tortilla de papa · tortilla de papas casera · tortilla (UY AR PY ES) | aceite=incluido
 Tortilla de acelga | Swiss chard omelet | receta#3072 Acelga cocida 400 · Huevo 200 · Cebolla 100 · Queso rallado 30 · Aceite de girasol 20 · Sal 4 → 686 | 1 porción / 1 slice=150 | tortilla de verdura · tortilla de espinaca | aceite=incluido
 Huevos rellenos | Deviled eggs with tuna | receta#3073 Huevo duro 200 · Atún en agua 60 · Mayonesa 40 | 2 mitades / 2 halves=75 | huevos duros rellenos · huevos rellenos con atún
 Albóndigas con salsa de tomate | Meatballs in tomato sauce | receta#3074 Carne molida cruda 500 · Huevo 50 · Pan rallado 50 · Cebolla 100 · Ajo 5 · Perejil 5 · Salsa de tomate 500 · Aceite de girasol 20 → 1138 | 1 plato / 1 plate=300 | albóndigas con tuco* (UY AR) · albóndigas en tuco
@@ -373,7 +373,7 @@ Puré mixto | Mashed potatoes and pumpkin | receta#3296 Puré de papas 500 · Pu
 // El pan: 0,90 (Bognár 2002, tabla 31). Los bizcochos de grasa: la humedad del croissant de USDA (23,2 %).
 // Las galletas de campaña: la de la galleta de campo de ARGENFOODS (24,8 %). Los scones: la del biscuit de
 // USDA hecho en casa (28,9 %).
-Bizcochos de grasa | Flaky beef-fat pastries | receta#3081 Harina de trigo 1000 · Grasa de res 400 · Agua 500 · Levadura fresca 25 · Sal 20 → 1704 | 1 bizcocho / 1 pastry=30 · 1 cuernito / 1 crescent=35 | bizcocho de grasa · bizcochos salados · cuernitos (UY) · cuernito de grasa
+Bizcochos de grasa | Flaky beef-fat pastries | receta#3081 Harina de trigo 1000 · Grasa de res 400 · Agua 500 · Levadura fresca 25 · Sal 20 → 1704 | 1 bizcocho / 1 pastry=30 · 1 cuernito / 1 crescent=35 | bizcocho de grasa · bizcochos salados · cuernitos (UY) · cuernito de grasa · criollos (UY) · bizcochos criollos (UY)
 Pan con grasa | Bread roll made with beef fat | receta#3082 Harina de trigo 1000 · Grasa de res 100 · Agua 550 · Levadura fresca 30 · Sal 20 → 1530 | 1 pancito / 1 roll=50 | pan de grasa · pancitos con grasa
 Pan felipe | Soft white roll (pan felipe) | receta#3083 Harina de trigo 1000 · Agua 550 · Mantequilla 50 · Levadura fresca 30 · Azúcar 20 · Sal 20 → 1503 | 1 unidad / 1 roll=60 | felipe (UY) · felipes · pancito felipe
 Pan de molde casero | Homemade sandwich bread | receta#3084 Harina de trigo 1000 · Leche entera 300 · Agua 250 · Aceite de girasol 50 · Azúcar 30 · Levadura fresca 30 · Sal 20 → 1512 | 1 rebanada / 1 slice=30 | pan casero · pan lactal casero (AR) · pan de caja casero (MX)

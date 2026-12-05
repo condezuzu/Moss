@@ -346,7 +346,7 @@ Grisines | Breadsticks | fndds:Breadsticks, hard, NFS | 5 unidades / 5 sticks=50
 Pancakes | Pancakes | fndds:Pancakes, plain | 1 unidad / 1 pancake=50 | hot cakes* (MX) · tortitas* (ES) · panqueques
 Crepes | Crepes | fndds:Crepe, plain | 1 unidad / 1 crepe=65 | panqueques* (AR UY) · crepas* (MX) · crêpes
 Waffles | Waffles | fndds:Waffle, plain | 1 unidad pequeña / 1 small waffle=40 | wafles · gofres* (ES)
-Tortilla de maíz | Corn tortilla | fndds:Tortilla, corn | 1 mediana / 1 medium=28 |
+Tortilla de maíz | Corn tortilla | fndds:Tortilla, corn | 1 mediana / 1 medium=28 | tortilla* (MX GT HN SV NI)
 Tortilla de harina | Flour tortilla | fndds:Tortilla, flour | 1 mediana / 1 medium=45 · 1 pequeña / 1 small=33 · 1 grande / 1 large=71 | tortilla de trigo
 Tortilla integral | Whole wheat tortilla | fndds:Tortilla, whole wheat | 1 unidad / 1 tortilla=56 |
 Tostadas de maíz | Corn tostadas | sr:Tostada shells, corn | 1 unidad / 1 tostada=12.3 · 3 unidades / 3 tostadas=37 | tostadas* (MX) · tostadas de tortilla
@@ -571,7 +571,7 @@ Leche en polvo | Powdered milk | sr:Milk, dry, whole, with added vitamin D | 2 c
 Leche en polvo descremada | Nonfat dry milk | sr:Milk, dry, nonfat, regular, with added vitamin A and vitamin D | ¼ taza / ¼ cup=30 | leche en polvo desnatada* (ES)
 Leche condensada | Condensed milk | sr:Milk, canned, condensed, sweetened | 1 cucharada / 1 tbsp=19 | leche condensada azucarada
 Leche evaporada | Evaporated milk | fndds:Milk, evaporated, whole | ¼ taza / ¼ cup=63 |  | ml
-Leche chocolatada | Chocolate milk | fndds:Chocolate milk, reduced fat (2%) | 1 vaso (200 ml) / 1 glass (200 ml)=210 · 1 cajita (200 ml) / 1 carton (200 ml)=210 | chocolatada* (AR UY) · leche con chocolate | ml
+Leche chocolatada | Chocolate milk | fndds:Chocolate milk, reduced fat (2%) | 1 vaso (200 ml) / 1 glass (200 ml)=210 · 1 cajita (200 ml) / 1 carton (200 ml)=210 | chocolatada* (AR UY) · leche con chocolate · cindor (AR) | ml
 Chocolate caliente | Hot chocolate | fndds:Hot chocolate / cocoa, made with whole or reduced fat (2%) milk | 1 taza (240 ml) / 1 cup (240 ml)=252 | cocoa* (UY) · submarino (AR UY) · cocoa caliente | ml
 Kéfir | Kefir | fndds:Kefir | 1 vaso (200 ml) / 1 glass (200 ml)=206 |  | ml
 Yogur natural | Plain yogurt | fndds:Yogurt, whole milk, plain | 1 envase / 1 container=170 · 1 envase pequeño / 1 small container=113 · 1 taza / 1 cup=245 | yogur · yogurt · yogurt natural · yoghurt
@@ -635,7 +635,7 @@ Almendras saladas | Salted almonds | fndds:Almonds, salted | 1 puñado / 1 handf
 Nueces | Walnuts | fndds:Walnuts, excluding honey roasted | 1 puñado / 1 handful=28 · 1 unidad / 1 walnut=2 | nuez de Castilla* (MX) · nuez | desecho=55 cáscara/shell
 Maní | Peanuts | fndds:Peanuts, roasted, unsalted | 1 puñado / 1 handful=28 | cacahuate* (MX GT HN SV) · cacahuete* (ES) · maníes · maní tostado · maní con cáscara | desecho=26 cáscara/shell
 Maní salado | Salted peanuts | fndds:Peanuts, roasted, salted | 1 puñado / 1 handful=28 | cacahuates salados* (MX) · cacahuetes salados* (ES) | desecho=26 cáscara/shell
-Mantequilla de maní | Peanut butter | fndds:Peanut butter | 1 cucharada / 1 tbsp=16 | crema de cacahuate* (MX) · crema de cacahuete* (ES) · pasta de maní* (AR UY) · mantequilla de cacahuate · peanut butter
+Mantequilla de maní | Peanut butter | fndds:Peanut butter | 1 cucharada / 1 tbsp=16 | crema de cacahuate* (MX) · crema de cacahuete* (ES) · pasta de maní* (AR UY) · manteca de maní (AR UY) · mantequilla de cacahuate · peanut butter
 Castañas de cajú | Cashews | fndds:Cashews, unsalted | 1 puñado / 1 handful=28 | nuez de la India* (MX) · anacardos* (ES) · marañón* (CO PA CR) · merey* (VE) · cajú
 Castañas de cajú saladas | Salted cashews | fndds:Cashews, salted | 1 puñado / 1 handful=28 | nuez de la India salada* (MX) · anacardos salados* (ES)
 Avellanas | Hazelnuts | fndds:Hazelnuts | 1 puñado / 1 handful=28 | avellana | desecho=59 cáscara/shell
@@ -703,7 +703,7 @@ Dulce de membrillo | Quince paste | propio#2 268 0.3 66 0.1 | 1 porción / 1 pie
 Dulce de guayaba | Guava paste | fndds:Guava paste | 30 g / 30 g=30 | bocadillo* (CO) · guayabate (MX) · pasta de guayaba (PR)
 Dulce de batata | Sweet potato paste | fndds:Sweet potato paste | 30 g / 30 g=30 | dulce de boniato* (UY) · dulce de camote (MX PE)
 Fruta confitada | Candied fruit | sr:Candied fruit | 30 g / 30 g=30 | fruta abrillantada (AR UY) · fruta escarchada · fruta glaseada
-Crema de avellanas | Chocolate hazelnut spread | fndds:Chocolate hazelnut spread | 1 cucharada / 1 tbsp=19 | nutella
+Crema de avellanas | Chocolate hazelnut spread | fndds:Chocolate hazelnut spread | 1 cucharada / 1 tbsp=19 | 
 Cacao en polvo | Cocoa powder | sr:Cocoa, dry powder, unsweetened | 1 cucharada / 1 tbsp=5.4 | cocoa* (MX CO VE) · cacao amargo
 Chocolate amargo | Dark chocolate | fndds:Dark chocolate candy | 20 g / 20 g=20 | chocolate negro* (ES) · chocolate oscuro
 Chocolate con leche | Milk chocolate | fndds:Chocolate candy | 20 g / 20 g=20 | chocolate · en:chocolate
@@ -747,7 +747,7 @@ Galletas con chispas de chocolate | Chocolate chip cookies | fndds:Cookie, choco
 Galletas dulces | Butter cookies | fndds:Cookie, butter or sugar | 2 unidades / 2 cookies=20 | galletitas dulces* (AR UY) · galletas de mantequilla · galletas
 Galletas María | Marie biscuits | fndds:Marie biscuit | 4 unidades / 4 cookies=28 · 1 unidad / 1 cookie=7 | galletitas María* (AR UY) · galletas tipo María
 Galletas Graham | Graham crackers | fndds:Graham crackers | 1 rectángulo / 1 large rectangle=15 | galletas graham
-Galletas rellenas | Sandwich cookies | fndds:Cookie, chocolate sandwich | 2 unidades / 2 cookies=23 | galletitas rellenas* (AR UY) · oreo
+Galletas rellenas | Sandwich cookies | fndds:Cookie, chocolate sandwich | 2 unidades / 2 cookies=23 | galletitas rellenas* (AR UY)
 Galletas de avena | Oatmeal cookies | fndds:Cookie, oatmeal | 1 unidad / 1 cookie=30 | galletitas de avena* (AR UY)
 Donas | Doughnut | fndds:Doughnut, NFS | 1 unidad / 1 doughnut=60 | dónuts* (ES) · rosquilla · donuts | aceite=incluido
 Churros | Churros | fndds:Churros | 1 unidad / 1 churro=45 | churro | aceite=incluido
@@ -804,14 +804,14 @@ Limonada | Lemonade | fndds:Lemonade, fruit juice drink | 1 vaso (200 ml) / 1 gl
 Jugo en polvo preparado | Powdered drink mix, prepared | fndds:Fruit flavored drink, powdered, reconstituted | 1 vaso (200 ml) / 1 glass (200 ml)=210 | jugo de sobre · refresco en polvo (MX) · bebida en polvo | ml
 Jugo en polvo sin azúcar | Sugar-free powdered drink mix, prepared | fndds:Fruit flavored drink, powdered, reconstituted, diet | 1 vaso (200 ml) / 1 glass (200 ml)=203 | jugo de sobre light · refresco en polvo light | ml
 Refresco | Soft drink | fndds:Soft drink, NFS | 1 lata (355 ml) / 1 can (355 ml)=372 · 1 vaso (200 ml) / 1 glass (200 ml)=210 · 1 botella (500 ml) / 1 bottle (500 ml)=524 | gaseosa* (AR UY CO PE BO PY EC) · bebida* (CL) · soda | ml
-Refresco de cola | Cola | fndds:Soft drink, cola | 1 lata (355 ml) / 1 can (355 ml)=372 · 1 vaso (200 ml) / 1 glass (200 ml)=210 · 1 botella (500 ml) / 1 bottle (500 ml)=524 | coca cola · coca · cola · gaseosa cola* (AR UY CO PE) | ml
+Refresco de cola | Cola | fndds:Soft drink, cola | 1 lata (355 ml) / 1 can (355 ml)=372 · 1 vaso (200 ml) / 1 glass (200 ml)=210 · 1 botella (500 ml) / 1 bottle (500 ml)=524 | coca · cola · gaseosa cola* (AR UY CO PE) | ml
 Refresco de cola light | Diet cola | fndds:Soft drink, cola, diet | 1 lata (355 ml) / 1 can (355 ml)=360 · 1 vaso (200 ml) / 1 glass (200 ml)=203 · 1 botella (500 ml) / 1 bottle (500 ml)=507 | coca light · coca zero · cola zero · gaseosa light* (AR UY CO PE) · refresco light | ml
 Refresco sin azúcar | Diet soft drink | fndds:Soft drink, NFS, diet | 1 lata (355 ml) / 1 can (355 ml)=360 · 1 vaso (200 ml) / 1 glass (200 ml)=203 | gaseosa sin azúcar* (AR UY CO PE BO PY EC) · bebida sin azúcar* (CL) · refresco zero | ml
 Ginger ale | Ginger ale | fndds:Soft drink, ginger ale | 1 lata (355 ml) / 1 can (355 ml)=372 · 1 vaso (200 ml) / 1 glass (200 ml)=210 | refresco de jengibre · gaseosa de jengibre | ml
 Agua saborizada | Flavored water | fndds:Water beverage, fruit flavored | 1 vaso (200 ml) / 1 glass (200 ml)=203 · 1 botella (500 ml) / 1 bottle (500 ml)=507 | agua con sabor | ml
-Bebida deportiva | Sports drink | fndds:Sports drink, NFS | 1 botella (500 ml) / 1 bottle (500 ml)=524 · 1 vaso (200 ml) / 1 glass (200 ml)=210 | gatorade · powerade · bebida isotónica* (ES) · bebida hidratante | ml
+Bebida deportiva | Sports drink | fndds:Sports drink, NFS | 1 botella (500 ml) / 1 bottle (500 ml)=524 · 1 vaso (200 ml) / 1 glass (200 ml)=210 | bebida isotónica* (ES) · bebida hidratante | ml
 Bebida deportiva sin azúcar | Low-calorie sports drink | fndds:Sports drink, low calorie | 1 botella (500 ml) / 1 bottle (500 ml)=507 | bebida isotónica sin azúcar* (ES) · bebida hidratante sin azúcar | ml
-Bebida energética | Energy drink | fndds:Energy Drink | 1 lata (250 ml) / 1 can (250 ml)=262 · 1 lata grande (473 ml) / 1 large can (473 ml)=496 | red bull · monster · bebida energizante* (CO) | ml
+Bebida energética | Energy drink | fndds:Energy Drink | 1 lata (250 ml) / 1 can (250 ml)=262 · 1 lata grande (473 ml) / 1 large can (473 ml)=496 | bebida energizante* (CO) · energizante speed (UY AR) | ml
 Bebida energética sin azúcar | Sugar-free energy drink | fndds:Energy drink, sugar free | 1 lata (250 ml) / 1 can (250 ml)=254 · 1 lata grande (473 ml) / 1 large can (473 ml)=480 | bebida energizante sin azúcar* (CO) | ml
 Agua de coco | Coconut water | fndds:Coconut water, unsweetened | 1 vaso (200 ml) / 1 glass (200 ml)=203 · 1 coco / 1 coconut=206 |  | ml
 Horchata | Horchata | fndds:Horchata, made with water | 1 vaso (200 ml) / 1 glass (200 ml)=210 | agua de horchata* (MX) | ml
@@ -825,10 +825,10 @@ Chocolate en polvo | Sweetened cocoa mix | sr:Beverages, Cocoa mix, powder | 1 p
 Kombucha | Kombucha | fndds:Tea, kombucha | 1 vaso (200 ml) / 1 glass (200 ml)=210 · 1 botella (355 ml) / 1 bottle (355 ml)=372 |  | ml
 
 # alcohol
-Cerveza | Beer | fndds:Beer | 1 lata (355 ml) / 1 can (355 ml)=360 · 1 vaso (200 ml) / 1 glass (200 ml)=203 · 1 botella chica (330 ml) / 1 small bottle (330 ml)=335 · 1 botella (1 litro) / 1 bottle (1 liter)=1014 | birra · chela | ml
+Cerveza | Beer | fndds:Beer | 1 lata (355 ml) / 1 can (355 ml)=360 · 1 vaso (200 ml) / 1 glass (200 ml)=203 · 1 botella chica (330 ml) / 1 small bottle (330 ml)=335 · 1 botella (1 litro) / 1 bottle (1 liter)=1014 | birra · chela · pilsen (UY) · patricia (UY) · zillertal (UY) · norteña (UY) · quilmes (AR) · brahma · stella artois · mahou (ES) · cruzcampo (ES) · cerveza estrella damm (ES) · cerveza estrella galicia (ES) · cerveza san miguel (ES) · cerveza modelo (MX) · cerveza indio (MX) · cerveza cristal (CL PE) · cerveza escudo (CL) · cerveza águila (CO) · cerveza club colombia (CO) · cerveza póker (CO) · en:stella artois · en:modelo beer | ml
 // La caña: la cerveza chica de los bares de España.
 Caña | Small beer | receta#16 Cerveza 203 | 1 caña (200 ml) / 1 small beer (200 ml)=203 · 1 caña doble (400 ml) / 1 large beer (400 ml)=406 | caña de cerveza | ml · paises=ES
-Cerveza light | Light beer | fndds:Beer, light | 1 lata (355 ml) / 1 can (355 ml)=360 · 1 botella chica (330 ml) / 1 small bottle (330 ml)=335 |  | ml
+Cerveza light | Light beer | fndds:Beer, light | 1 lata (355 ml) / 1 can (355 ml)=360 · 1 botella chica (330 ml) / 1 small bottle (330 ml)=335 | coors light · miller lite · michelob ultra · en:coors light · en:miller lite · en:michelob ultra | ml
 Cerveza sin alcohol | Non-alcoholic beer | fndds:Beer, nonalcoholic | 1 lata (355 ml) / 1 can (355 ml)=360 · 1 botella chica (330 ml) / 1 small bottle (330 ml)=335 | cerveza 0,0 · cerveza cero | ml
 Cerveza artesanal | Craft beer | fndds:Beer, higher alcohol | 1 pinta (473 ml) / 1 pint (473 ml)=480 · 1 vaso (200 ml) / 1 glass (200 ml)=203 · 1 botella chica (330 ml) / 1 small bottle (330 ml)=335 | cerveza IPA · cerveza fuerte | ml
 Vino tinto | Red wine | fndds:Wine, red | 1 copa (150 ml) / 1 glass (150 ml)=152 · 1 botella (750 ml) / 1 bottle (750 ml)=761 | vino | ml
@@ -879,7 +879,7 @@ Galletas de arroz | Rice cakes | fndds:Rice cake | 1 unidad / 1 cake=9 | tortita
 Tortitas de maíz | Corn cakes | sr:Snacks, corn cakes | 1 unidad / 1 cake=9 | galletas de maíz inflado · tortitas de maíz inflado
 Galletas de queso | Cheese crackers | fndds:Crackers, cheese | 30 g / 30 g=30 | galletitas de queso* (AR UY) · crackers de queso
 Chips de pita | Pita chips | fndds:Pita chips | 1 bolsa pequeña / 1 small bag=28 |
-Snack de maíz con queso | Cheese puffs | fndds:Cheese flavored corn snacks | 30 g / 30 g=30 | chizitos* (AR) · cheetos · gusanitos (ES)
+Snack de maíz con queso | Cheese puffs | fndds:Cheese flavored corn snacks | 30 g / 30 g=30 | chizitos* (AR) · gusanitos (ES)
 Maíz tostado | Corn nuts | fndds:Corn nuts | 1 bolsa pequeña / 1 small bag=28 | cancha* (PE) · tostado* (EC) · maíz cancha · corn nuts | aceite=incluido
 Chips de plátano | Plantain chips | fndds:Plantain chips | 30 g / 30 g=30 | chifles* (PE EC) · platanitos* (CO) · mariquitas* (CU) | crudo=Plátano verde · aceite=incluido
 Chips de banana | Banana chips | fndds:Banana chips | 30 g / 30 g=30 · 1 taza / 1 cup=72 | banana chips · chips de banano | crudo=Banana · aceite=incluido
