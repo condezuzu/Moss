@@ -719,7 +719,7 @@ Moss is a food log (calories and macros) with weight, sleep and habits. It's a p
 SUBSCRIPTION
 The paywall appears after onboarding (intro, data consent, Sign in with Apple, questionnaire, goal) and when a subscription ends. The intro states the price and the trial before the questionnaire; "Skip" leads to that screen. The whole app is behind the subscription; nothing is locked piece by piece. On the paywall, with no payment: Restore purchases, Terms, Privacy, and Your account (export data, sign out, delete account).
 To test: finish onboarding, tap "Start 7 days free" and confirm with a sandbox account; then the whole app opens. Profile > Your subscription shows the status and opens Apple's Manage Subscriptions. Purchases and restores use StoreKit 2; no server stores them. Moss schedules a local notification two days before the trial ends, if notifications are allowed.
-Accounts created before the subscription launched keep Moss for free, so an older account never sees the paywall: use a new account to see it.
+Accounts created before the subscription launched (November 23, 2026) get their first 3 months free as a thank-you, so an older account does not see the paywall during those months: use a new account to see it.
 
 SIGN IN
 Please sign in with your own Apple Account: Sign in with Apple is the only way to sign in to Moss, so no demo account is needed. The account is required because Moss stores your data in it to sync across devices, restore on a new phone and link with Ascent. A new account goes through a short onboarding: a data consent screen, a questionnaire (users must be 16 or older) and an optional Apple Health request with "Not now". Until there is enough of your own data, Progress and Sleep show sample data labeled as examples.

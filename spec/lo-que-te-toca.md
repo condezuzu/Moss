@@ -23,7 +23,7 @@ Lo que trae ([spec/nutricion.md](nutricion.md), «Las marcas de todos lados»):
 «merengadas», y escanear algo de marca. Un favorito que nunca anotaste de una Oreo, una Coca-Cola o unas Ruffles de
 antes puede no aparecer más (lo anotado sigue igual): volvé a marcarlo.
 
-## La build 1.2 (3/12/2026, armándose)
+## La build 1.2 (en TestFlight y lista para revisión desde el 5/12/2026)
 
 La aprobaste el 3/12 («Sí, arrancá»). Va primero a TestFlight, para que la pruebes en tu iPhone, y después a revisión
 con la ficha nueva de la 1.1.1 (el nombre, las palabras clave y las notas sin «sigue gratis»). Lo que trae; lo demás que
@@ -42,10 +42,15 @@ pedía build ya estaba en la build 8, la 1.1.0 de tu iPhone (los widgets Hoy, An
 **Las OTA, desde ahora:** la 1.2 cambia la huella. Hasta que esté en la tienda, lo que se publique para tu iPhone (la
 build 8) sale de la rama `ota-build8` y no de `mejoras-1.1`.
 
-**Te toca, con la build en TestFlight:** probar en tu iPhone el teclado (escribir en el buscador y en el peso y bajarlo
-deslizando), las acciones rápidas con Moss cerrada del todo y abierta, tocar una comida en el widget Hoy antes de su
-aviso, y Accesibilidad › Texto más grande en la bienvenida y el pago. Después: entrar a Apple
-(`node C:\Users\agusc\asc3\entrar.cjs`); yo subo la build, cargo la ficha y, con tu sí, la mando a revisión.
+**Hecho el 5/12:** la build 11 está en TestFlight para tu grupo interno (Team (Expo)), y la versión 1.2.0 está en App
+Store Connect con la build 11, el nombre, el subtítulo, las palabras clave y las novedades en los tres idiomas, y las seis
+capturas. El lanzamiento es manual: aprobada, sale cuando la publiques. En las notas para quien revisa, «las cuentas de
+antes siguen gratis» pasó a ser «tienen sus 3 primeros meses de regalo» ([spec/revision.md](revision.md), «f»).
+
+**Te toca:** instalar la 1.2 desde TestFlight y probar en tu iPhone el teclado (escribir en el buscador y en el peso y
+bajarlo deslizando), las acciones rápidas con Moss cerrada del todo y abierta, tocar una comida en el widget Hoy antes de
+su aviso, Accesibilidad › Texto más grande en la bienvenida y el pago, y las marcas (llegan por aire). Después, tu sí para
+mandarla a revisión.
 
 **En la web, sin arreglar (ya estaba antes):** tocar «Registrar» en el peso de Progreso cierra la app en la web
 («No handler for tag»: un gesto que ya no está). En el iPhone no pasa, porque ahí se ignora.
