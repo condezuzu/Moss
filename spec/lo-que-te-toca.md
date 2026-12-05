@@ -1,15 +1,18 @@
-# Lo que te toca a vos (al 3/12/2026)
+# Lo que te toca a vos (al 5/12/2026)
 
 Todo lo que no puedo hacer yo: aprobar, decidir, entrar con tus cuentas, tocar el iPhone y lo de Ascent.
 Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar hecho: no lo puedo ver desde acá.
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
 
-## Las marcas de todos lados (3/12/2026, para publicar por aire)
+## Las marcas de todos lados (por aire el 5/12/2026)
 
-Lo pediste («esas cosas tienen que estar»: las Oreo, las galletitas Oreo) y lo aprobaste («Sí, arrancá»). Va por aire a
-la build 8 (desde `ota-build8`) y a la 1.2 (desde `mejoras-1.1`), con tu sí en el momento de publicar
-([spec/nutricion.md](nutricion.md), «Las marcas de todos lados»):
+Lo pediste («esas cosas tienen que estar»: las Oreo, las galletitas Oreo) y lo aprobaste («Sí, arrancá»). **Por aire el
+5/12, con tu sí**, revisado en el paquete que sirve EAS (la base nueva y su versión, `8c6cfcf5ff`):
+- la build 8, desde `ota-build8` (commit 51e1c08, huella 27c0c152): production `7d215c0e`, preview `3e54583a`;
+- la 1.2, desde `mejoras-1.1` (commit bb6e224, huella 3c51efd3): production `6dc9b6bc`, preview `4b9e1631`.
+
+Lo que trae ([spec/nutricion.md](nutricion.md), «Las marcas de todos lados»):
 - **227 productos de marcas globales curados a mano** (Oreo, Coca-Cola, Doritos, Kit Kat, Kellogg's, Nutella, M&M's…).
 - **Unos 6.200 de los mercados grandes de afuera** (Estados Unidos, España, México, Chile y Colombia), de Open Food Facts.
 - **Escribir una marca la pone primero:** «coca cola» es la Coca-Cola, «oreo» las Oreo, «merengadas» las galletitas.
