@@ -80,7 +80,6 @@ Galletas crackers Mazzei 8 semillas | Mazzei eight-seed crackers | producto#54 4
 Grisines de tomate y albahaca | Tomato and basil breadsticks | producto#55 400 10 56.7 14.3 | 30 g / 30 g=30 | palitos de pan de tomate y albahaca | marca=Mía · ean=7730988510378 · off · saturadas=2.7
 
 # pastas
-Láminas de lasaña al huevo | Egg lasagna sheets | producto#56 368 14 68 4 | 3 láminas / 3 sheets=54 | lasaña Barilla · lasagne | marca=Barilla · ean=8076800376999 · off · fibra=3 · azucares=3 · saturadas=1 · sodio=32
 // Las fichas de OFF de los macarrones y los fideos Adria traían los valores de la porción de 80 g
 // como si fueran por 100 g; estos son los de la ficha por 100 g de 7730103300242 (también Adria),
 // que cierran con los de las otras dos por 1,25.
@@ -164,7 +163,6 @@ Mantequilla Conaprole | Conaprole butter | producto#104 756 0 0 84 | 1 cucharada
 // aceite son cero.
 Aceite de girasol Natura | Natura sunflower oil | producto#105 900 0 0 100 | 1 cucharada / 1 tbsp=12 · 1 cucharadita / 1 tsp=4.5 |  | marca=Natura · ean=7790272001029 · off · densidad=0.92 · fibra=0 · sodio=0
 Aceite de canola Óptimo | Óptimo canola oil | producto#106 900 0 0 100 | 1 cucharada / 1 tbsp=12 · 1 cucharadita / 1 tsp=4.5 |  | marca=Óptimo · ean=7730132001592 · off · densidad=0.92 · fibra=0 · saturadas=7.5 · sodio=0
-Aceite de oliva extra virgen Carbonell | Carbonell extra virgin olive oil | producto#107 900 0 0 100 | 1 cucharada / 1 tbsp=12 · 1 cucharadita / 1 tsp=4.5 |  | marca=Carbonell · ean=8410010826699 · off · densidad=0.92 · fibra=0 · saturadas=15.1 · sodio=0
 Aceite de oliva extra virgen Cañuelas | Cañuelas extra virgin olive oil | producto#108 900 0 0 100 | 1 cucharada / 1 tbsp=12 · 1 cucharadita / 1 tsp=4.5 |  | marca=Cañuelas · ean=7792180005182 · off · densidad=0.92 · fibra=0 · saturadas=13.4 · sodio=0
 Aceite de oliva extra virgen Cocinero | Cocinero extra virgin olive oil | producto#109 900 0 0 100 | 1 cucharada / 1 tbsp=12 · 1 cucharadita / 1 tsp=4.5 |  | marca=Cocinero · ean=7790070218216 · off · densidad=0.92 · fibra=0 · saturadas=18.4 · sodio=0
 
@@ -216,9 +214,8 @@ Galletas Cereal Mix de avena y pasas | Cereal Mix oat and raisin cookies | produ
 Galletas Cereal Mix de avena y manzana | Cereal Mix oat and apple cookies | producto#152 446 7.9 68 16 | 2 galletas / 2 cookies=24 | galletitas Cereal Mix de avena y manzana* (AR UY) | marca=Arcor · ean=7790040135796 · off · fibra=3.9 · azucares=22 · saturadas=1.8 · sodio=295
 Galletas Diversión surtidas | Diversión assorted cookies | producto#153 417 6.7 66.7 13.3 | 3 galletas / 3 cookies=30 | galletitas Diversión* (AR UY) | marca=Arcor · ean=7790040711105 · off · fibra=2.5 · azucares=28.3 · saturadas=4.2 · sodio=183
 Galletas Coquitas | Coquitas coconut cookies | producto#154 458 8.3 71 16 | 6 galletas / 6 cookies=34 | galletitas Coquitas* (AR UY) | marca=Bagley · ean=7790040929807,7790040139411 · off · fibra=2 · azucares=21 · saturadas=7.8 · sodio=338
-Galletas Merengadas | Merengadas sandwich cookies | producto#155 415 7.5 70 12 | 2 galletas / 2 cookies=24 | galletitas Merengadas* (AR UY) | marca=Bagley · ean=7790040932708 · off · azucares=32 · saturadas=5.3 · sodio=200
+Galletas Merengadas | Merengadas sandwich cookies | producto#155 415 7.5 70 12 | 2 galletas / 2 cookies=24 | galletitas Merengadas* (AR UY) · merengadas (AR UY) | marca=Bagley · ean=7790040932708,7790040139657 · off · azucares=32 · saturadas=5.3 · sodio=200 · paises=AR UY
 Galletas Toddy con chips de chocolate | Toddy chocolate chip cookies | producto#156 477 5.3 63.3 20.3 | 30 g / 30 g=30 | galletitas Toddy* (AR UY) | marca=Toddy · ean=7790310982846 · off · fibra=2.7 · azucares=33.3 · saturadas=7.7 · sodio=387
-Galletas Oreo | Oreo cookies | producto#157 490 5.5 65 23 | 3 galletas / 3 cookies=30 | galletitas Oreo* (AR UY) | marca=Oreo · ean=7622300864934,7622300864958 · off · fibra=2.8 · azucares=39 · saturadas=8.8 · sodio=338
 Galletas Variedad surtidas | Variedad assorted cookies | producto#158 444 5.9 70 15 | 5 galletas / 5 cookies=30 | galletitas Variedad* (AR UY) | marca=Terrabusi · ean=7622210649225 · off · fibra=0 · azucares=32 · saturadas=6.8 · sodio=172
 Galletas Cerealitas de granola | Cerealitas granola cookies | producto#159 434 8.1 68.8 14.1 | 32 g / 32 g=32 | galletitas Cerealitas de granola* (AR UY) | marca=Cerealitas · ean=7622202241567 · off · fibra=4.1 · azucares=21.9 · saturadas=1.3 · sodio=238
 Galletas Cerealitas de avena y chocolate | Cerealitas oat and chocolate cookies | producto#160 450 8.1 65 17 | 30 g / 30 g=30 | galletitas Cerealitas de avena y chocolate* (AR UY) | marca=Cerealitas · ean=7622300872816 · off · azucares=26 · saturadas=2.9 · sodio=116
@@ -287,7 +284,6 @@ Salsa de chocolate Águila | Águila chocolate sauce | producto#220 300 3.7 55 7
 Chocolate D'Or Choco Trifle | D'Or Choco Trifle chocolate | producto#221 553 6.6 57 33 | 20 g / 20 g=20 |  | marca=Águila · ean=7790580131111 · off · fibra=0 · azucares=41 · saturadas=18 · sodio=141
 Chocolate con leche y maní Arcor | Arcor milk chocolate with peanuts | producto#222 540 8.5 55 32 | 1 tableta / 1 bar=25 |  | marca=Arcor · ean=7790580124960 · off · fibra=2.3 · azucares=53 · saturadas=16 · sodio=83
 Chocolate con leche Arcor | Arcor milk chocolate | producto#223 527 5.9 61 29 | 1 tableta / 1 bar=25 |  | marca=Arcor · ean=7790580607210 · off · fibra=0 · azucares=59 · saturadas=17 · sodio=104
-Chocolate con leche Milka | Milka milk chocolate | producto#224 532 6.8 60 30.4 | 25 g / 25 g=25 |  | marca=Milka · ean=7622300990114 · off · azucares=56 · saturadas=17.6 · sodio=45
 Bombones Privilegio | Privilegio chocolates | producto#225 499 4.8 62 26 | 5 bombones / 5 pieces=30 |  | marca=Arcor · ean=7802225510196 · off · fibra=1.4 · azucares=61 · saturadas=16 · sodio=100
 Confites Rocklets de maní | Rocklets peanut candies | producto#226 492 9.1 57 25 | 10 unidades / 10 pieces=20 |  | marca=Arcor · ean=7802225427579 · off · fibra=3.3 · azucares=56 · saturadas=11 · sodio=34
 Confites Chubi | Chubi chocolate candies | producto#227 481 2.7 70 21 | 30 unidades / 30 pieces=24 |  | marca=Arcor · ean=7802225426336 · off · fibra=2.3 · azucares=69 · saturadas=13 · sodio=29
@@ -325,9 +321,6 @@ Helado Cofler con almendras | Cofler almond ice cream bar | producto#255 332 5.1
 Cono de helado de vainilla y dulce de leche | Vanilla and dulce de leche ice cream cone | producto#256 247 4.2 31 12 | 1 cono / 1 cone=80 | cucurucho de crema americana y dulce de leche* (AR UY) | marca=Arcor · ean=7790580130671 · off · fibra=0.8 · azucares=20 · saturadas=9 · sodio=108
 
 # bebidas
-// Las dos fichas de OFF dan 42 kcal por 100 ml; los carbohidratos son esas kcal (10,5 g, como en la
-// etiqueta de Coca-Cola de México). El sodio no coincide entre ellas y queda afuera.
-Coca-Cola original | Coca-Cola original | producto#257 40 0 10.1 0 | 1 vaso (200 ml) / 1 glass (200 ml)=208 · 1 lata (354 ml) / 1 can (354 ml)=368 · 1 botella (500 ml) / 1 bottle (500 ml)=520 | coca cola · coca | marca=Coca-Cola · ean=7730197232962,7730197301958 · off · densidad=1.04 · fibra=0 · azucares=10.1 · saturadas=0
 // El sodio es el de salus.com.uy (10 mg por litro); el de OFF no coincidía.
 Agua mineral Salus | Salus mineral water | producto#258 0 0 0 0 | 1 vaso (250 ml) / 1 glass (250 ml)=250 · 1 botella (500 ml) / 1 bottle (500 ml)=500 · 1 botella (1,5 litros) / 1 bottle (1.5 liters)=1500 | agua salus sin gas | marca=Salus · ean=7730400001729 · off · densidad=1 · fibra=0 · azucares=0 · saturadas=0 · sodio=1
 // Valores de salus.com.uy (22/10/2026): OFF tenía los de 200 ml como si fueran de 100.
@@ -343,13 +336,9 @@ Café instantáneo Nescafé Tradición | Nescafé Tradición instant coffee | pr
 Chocolate en polvo La Cosechera | La Cosechera cocoa drink mix | producto#268 340 7.5 75 3.5 | 2 cucharadas / 2 tbsp=20 | cocoa La Cosechera* (UY) | marca=La Cosechera · ean=7730993010054 · off · saturadas=2 · sodio=0
 
 # alcohol
-Cerveza Corona Extra | Corona Extra beer | producto#269 42 0.3 4 0 | 1 botella (355 ml) / 1 bottle (355 ml)=359 · 1 vaso (200 ml) / 1 glass (200 ml)=202 | corona | marca=Corona · ean=75032715 · off · densidad=1.01 · azucares=0.2 · saturadas=0 · alcohol=3.5
 Cerveza sin alcohol Stella Artois | Stella Artois non-alcoholic beer | producto#270 15 0.57 3.3 0 | 1 botella (330 ml) / 1 bottle (330 ml)=333 · 1 vaso (200 ml) / 1 glass (200 ml)=202 | stella artois 0,0 | marca=Stella Artois · ean=7792798010059 · off · densidad=1.01 · fibra=0 · saturadas=0 · sodio=4.5
 
 # snacks
-Papas Pringles de crema y cebolla | Pringles sour cream and onion | producto#271 544 4.8 60 32 | 12 papas / 12 crisps=25 · 1 tubo / 1 can=124 | papas chips Pringles crema y cebolla* (AR UY) | marca=Pringles · ean=0038000184949 · off · fibra=3.6 · azucares=1.6 · saturadas=8.8 · sodio=404
-Papas Pringles barbacoa | Pringles barbecue | producto#272 518 5 57 30 | 12 papas / 12 crisps=25 · 1 tubo / 1 can=124 | papas chips Pringles barbacoa* (AR UY) | marca=Pringles · ean=0038000185069 · off · fibra=3.8 · azucares=2.3 · saturadas=8.5 · sodio=416
-Papas Pringles de pizza | Pringles pizza | producto#273 516 4.7 54.3 31.1 | 30 g / 30 g=30 · 1 tubo / 1 can=124 | papas chips Pringles pizza* (AR UY) | marca=Pringles · ean=0038000185083 · off · fibra=2.4 · azucares=3.2 · saturadas=8.8 · sodio=648
 Papas fritas María Bonita | María Bonita potato chips | producto#274 480 6.4 64 23.2 | 25 g / 25 g=25 | papas chips María Bonita* (AR UY) | marca=María Bonita · ean=7730303012334 · off · fibra=4.4
 Galletas Rex | Rex crackers | producto#275 478 8.6 62 22 | 15 galletas / 15 crackers=31 · 1 paquete / 1 package=125 | galletitas Rex* (AR UY) | marca=Bagley · ean=7790040719804 · off · fibra=1.9 · azucares=5.1 · saturadas=5.3 · sodio=1038
 Galletas Kesitas | Kesitas cheese crackers | producto#276 473 10 60 22 | 26 galletas / 26 crackers=25 · 1 paquete / 1 package=125 | galletitas Kesitas* (AR UY) | marca=Bagley · ean=7790040173200 · off · fibra=2.2 · azucares=1.2 · saturadas=5.3 · sodio=1124

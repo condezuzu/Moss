@@ -192,21 +192,24 @@ describe('los productos de marca', () => {
     expect(malos.map(nombre)).toEqual([]);
   });
 
-  it('dos de la misma marca no se llaman igual sin la marca: «Pringles Original» y «Original Pringles» son el mismo', () => {
-    const vistos = new Map<string, string>();
+  it('dos de la misma marca no se llaman igual sin la marca: «Pringles Original» y «Original Pringles» son el mismo (salvo en países distintos: la Pepsi de Uruguay y la de Estados Unidos)', () => {
+    const vistos = new Map<string, { nombre: string; paises: string | null }[]>();
     const repetidos: string[] = [];
+    const seCruzan = (a: string | null, b: string | null) => !a || !b || a.split(' ').some((p) => b.split(' ').includes(p));
     for (const a of productos.filter((x) => x.marca)) {
       const clave = `${a.marca}|${sinLaMarca(a)}`;
-      if (vistos.has(clave)) repetidos.push(`${vistos.get(clave)} = ${a.nombre_es}`);
-      else vistos.set(clave, a.nombre_es!);
+      const antes = vistos.get(clave) ?? [];
+      const igual = antes.find((v) => seCruzan(v.paises, a.paises as string | null));
+      if (igual) repetidos.push(`${igual.nombre} = ${a.nombre_es}`);
+      vistos.set(clave, [...antes, { nombre: a.nombre_es!, paises: a.paises as string | null }]);
     }
     expect(repetidos).toEqual([]);
   });
 
-  it('lo de Open Food Facts se llama en español: sin letras ni palabras de otro idioma («goût», «branco», «edition»)', () => {
+  it('lo de Open Food Facts se llama en español, salvo lo que se vende solo en Estados Unidos: sin letras ni palabras de otro idioma («goût», «branco», «edition»)', () => {
     const LETRAS = /[âêîôûàèùœæßë]/i;
     const PALABRAS = /\b(and|the|of|with|without|potato(es)?|crisps|mayonnaise|great|edition|organic|instant|eiscreme|vanille|baunilha|morango|tropicais|molho|ervilha|branco|salgadinho|rosquinhas|tortinhas)\b/;
-    const malos = deOff.filter((a) => LETRAS.test(a.nombre_es!.replace(a.marca ?? '', '')) || PALABRAS.test(sinLaMarca(a)));
+    const malos = deOff.filter((a) => a.paises !== 'US' && (LETRAS.test(a.nombre_es!.replace(a.marca ?? '', '')) || PALABRAS.test(sinLaMarca(a))));
     expect(malos.map(nombre)).toEqual([]);
   });
 

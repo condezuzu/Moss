@@ -345,6 +345,33 @@ conocido, lo que no se vende ahí va después de lo genérico y de lo que sí (`
 su marca no lo sube ni agranda la lista: en México, «mostaza» es la mostaza y no el menú de Mostaza. En Uruguay, o sin
 saber el país, todo como antes.
 
+**Las marcas de todos lados (3/12/2026).** Lo pediste: «esas cosas tienen que estar» (las Oreo, las galletitas Oreo).
+- **Las globales** (`alimentos/globales.txt`, curado a mano): 227 productos de Oreo, Coca-Cola, Doritos, Kit Kat,
+  Kellogg's, Nutella, M&M's y otras, cada uno con la etiqueta más escaneada de su mercado. Si la receta cambia de un país a
+  otro, lleva `paises=`. Lo que no se pudo confirmar quedó afuera, con el motivo en el encabezado. Lo que pasó ahí desde
+  `marcas.txt` o `productos.txt` conserva su número.
+- **Los mercados grandes de afuera** (`alimentos/marcas-afuera.txt`, de `node herramientas/marcas.mjs`): unos 6.100
+  productos de Estados Unidos, España, México, Chile y Colombia. De cada país entra lo que estuvo entre lo más escaneado
+  ahí en 2025 y en 2026 (`popularity_tags` de Open Food Facts). Las marcas que son la misma con otro nombre van juntas
+  (Mercadona es Hacendado). Se descarta lo cargado por porción en vez de por 100 g.
+- **Los alias de marca salieron de los genéricos:** «coca cola» ya no es la gaseosa cola, es la Coca-Cola. Quedan los
+  de lo que no tiene producto: las cervezas de cada país en «Cerveza» (Pilsen, Patricia, Quilmes, Estrella Damm…).
+- **Cómo busca:** con una marca nombrada entera, lo de las otras marcas va después: «coca cola» es la Coca-Cola, y
+  después la mediana de McDonald's. Lo que se escribió además de la marca va primero: «leche conaprole» trae antes la leche
+  que el dulce de leche. Un producto llamado justo como lo escrito sube: «merengadas» son las galletitas. Con una marca
+  nombrada, un genérico que solo empieza igual va después («halls» no es Hallaca), y si algo coincide sin errores, lo que
+  se parece con errores va después aunque sea de tu país («nocilla» no es Morcilla).
+- **El test** (`src/comida/busquedas.test.ts`): 238 búsquedas de Uruguay, Argentina, España, México, Chile, Colombia y
+  Estados Unidos, cada una con lo que tiene que salir primero.
+- La base pasa de 15,6 a 20,9 MB; el tope de `npm run alimentos:verificar` es 24 MB.
+- **Los números no se mueven:** `marcas.mjs` le da a cada producto el número que tuvo alguno de sus códigos (en el último
+  commit o en el archivo de ahora). Correrlo dos veces da lo mismo, y sin la descarga corta con un error. Lo de 1 a 7
+  escaneos puede salir cuando entra algo más escaneado de su marca (el tope); los 23 que pasaron a `globales.txt` con
+  otro número siguen en lo anotado con sus valores, y un favorito que nunca se anotó deja de verse.
+- **Lo que queda para otra vez:** sin conexión, no se encuentran al escanear los códigos de un producto que se descartó
+  por llamarse como uno curado (unos 1.150 escaneos afuera); con conexión llegan de Open Food Facts. Tampoco los UPC-E
+  de Estados Unidos (la Coca-Cola en lata chica): ni `marcas.mjs` ni `formasDelCodigo` los expanden.
+
 **Las variantes (22/11/2026).** Lo pediste: «el máximo de comidas posibles», lo saludable primero y «hasta cualquier
 tipo de pan». De lo de USDA que estaba solo en inglés salieron 2.786 alimentos con su nombre en español, sus porciones y
 los nombres de cada región, en veintidós archivos por familia. Lo saludable primero: `panes.txt`, `granos.txt`,

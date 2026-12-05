@@ -8,7 +8,7 @@ import { describe, expect, it } from '@jest/globals';
 import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 
-import { buscarAlimentos, candidatosEnMemoria, consultaDePalabras, consultaDeTrigramas, mejoresPorAlimento, normalizar, parecido, textoEnMemoria, type Opciones } from './buscar';
+import { buscarAlimentos, candidatosEnMemoria, consultaDePalabras, consultaDeTrigramas, mejoresPorAlimento, nombraLaMarca, normalizar, parecido, textoEnMemoria, type Opciones } from './buscar';
 
 const db = new DatabaseSync(join(__dirname, '../../assets/alimentos.db'), { readOnly: true });
 const base = { getAllAsync: async <T,>(sql: string, ...parametros: (string | number)[]) => db.prepare(sql).all(...parametros) as T[] };
@@ -34,6 +34,17 @@ describe('lo escrito', () => {
     // En la memoria (la web y la galería), igual.
     const corpus = [textoEnMemoria(1, 'es', null, 0, 'Melón'), textoEnMemoria(2, 'es', null, 0, 'Sandía')];
     expect(candidatosEnMemoria(corpus, 'melones', 'es').map((c) => c.alimento)).toEqual([1]);
+  });
+
+  it("la marca se nombra entera, junta o sin la «'s» del final; mientras se escribe, desde la tercera letra", () => {
+    expect(nombraLaMarca('m&m', "M&M's")).toBe('entera');
+    // Una palabra sola sin la «'s» todavía puede ser otra cosa: «carr» es también la zanahoria a medio escribir.
+    expect(nombraLaMarca('kellogg', "Kellogg's")).toBe('empieza');
+    expect(nombraLaMarca('carr', "Carr's")).toBe('empieza');
+    expect(nombraLaMarca('cocacola', 'Coca-Cola')).toBe('entera');
+    expect(nombraLaMarca('galletitas oreo', 'Oreo')).toBe('entera');
+    expect(nombraLaMarca('ore', 'Oreo')).toBe('empieza');
+    expect(nombraLaMarca('m', "M&M's")).toBeNull();
   });
 
   it('los trigramas van en OR, y lo corto no tiene', () => {
