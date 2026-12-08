@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { carbohidratosPrevios, comidasHabituales, corteDeCafeina, horasDeCorte, larga, lineaDeNocheCorta, lineasDelDia, NOCHE_CORTA, proteinaDeComida, sesionesDelDia, type Contexto, type Sesion } from './alrededorDelEntreno';
+import { carbohidratosPrevios, comidasHabituales, corteDeCafeina, horasDeCorte, larga, lineaDeNocheCorta, lineasDelDia, NOCHE_CORTA, proteinaDeComida, sesionesConAscent, sesionesDelDia, terminasteEnAscent, type Contexto, type Entreno, type Sesion } from './alrededorDelEntreno';
 import type { Comida } from './comidas';
 import { entrenoParaGuardar } from './cuestionario';
 import { sumarDias } from './fechas';
@@ -252,5 +252,63 @@ describe('las cantidades', () => {
     expect(larga({ ...PESAS, minutos: 40, seriesPorMusculo: 10 })).toBe(true);
     expect(larga({ inicio: 0, minutos: 60, tipo: 'resistencia' })).toBe(true);
     expect(larga({ inicio: 0, minutos: 59, tipo: 'mixta' })).toBe(false);
+  });
+});
+
+describe('con Ascent vinculada, las pesas salen de lo que haces de verdad', () => {
+  // Martes 8/12/2026. En Perfil, pesas lunes, miércoles y viernes a las 19; en Ascent va los lunes y los miércoles a la mañana.
+  const HOY = '2026-12-08';
+  const PERFIL: Entreno = { dias: [1, 3, 5], hora: h('19:00'), minutos: 60, tipo: 'fuerza' };
+  const a = (fecha: string, hora: string, minutos: number) => {
+    const [anio, mes, dia] = fecha.split('-').map(Number);
+    return { fecha, minutos, inicio: new Date(anio, mes - 1, dia, ...hora.split(':').map(Number)).toISOString() };
+  };
+  const ASCENT = { sesiones: [a('2026-11-23', '7:00', 50), a('2026-11-25', '7:30', 70), a('2026-11-30', '7:10', 60), a('2026-12-02', '7:20', 60), a('2026-12-07', '7:30', 55)] };
+
+  it('sin vínculo, el horario de Perfil', () => {
+    expect(sesionesConAscent(PERFIL, '2026-12-09', null, HOY)).toEqual(sesionesDelDia(PERFIL, '2026-12-09'));
+  });
+
+  it('el día que ya fuiste, la sesión de Ascent con su hora y lo que duró', () => {
+    expect(sesionesConAscent(PERFIL, '2026-12-07', ASCENT, HOY)).toEqual([{ inicio: h('7:30'), minutos: 55, tipo: 'fuerza' }]);
+    expect(terminasteEnAscent(ASCENT, '2026-12-07')).toBe(h('8:25'));
+    expect(terminasteEnAscent(ASCENT, HOY)).toBeNull();
+  });
+
+  it('los días que sueles ir, a la hora y con lo que sueles tardar; el viernes que nunca vas, sin pesas', () => {
+    // Lunes 14: los lunes de antes empezaron 7:00, 7:10 y 7:30 y duraron 50, 60 y 55.
+    expect(sesionesConAscent(PERFIL, '2026-12-14', ASCENT, HOY)).toEqual([{ inicio: h('7:10'), minutos: 55, tipo: 'fuerza' }]);
+    // Miércoles 9: 7:30 y 7:20, 70 y 60.
+    expect(sesionesConAscent(PERFIL, '2026-12-09', ASCENT, HOY)).toEqual([{ inicio: h('7:25'), minutos: 65, tipo: 'fuerza' }]);
+    expect(sesionesConAscent(PERFIL, '2026-12-11', ASCENT, HOY)).toEqual([]);
+  });
+
+  it('con pocas sesiones con hora, el horario de Perfil; las de sin cronómetro no cuentan', () => {
+    const pocas = { sesiones: [a('2026-11-30', '7:10', 60), a('2026-12-02', '7:20', 60), { fecha: '2026-12-04', minutos: 0 }] };
+    expect(sesionesConAscent(PERFIL, '2026-12-09', pocas, HOY)).toEqual(sesionesDelDia(PERFIL, '2026-12-09'));
+  });
+
+  it('los días sin cronómetro también cuentan como que vas; la hora sale de los cronometrados', () => {
+    // Los miércoles sin cronómetro: se va igual, a la hora de siempre de los lunes (la única con hora).
+    const sinCrono = { sesiones: [a('2026-11-23', '7:00', 50), a('2026-11-30', '7:10', 60), a('2026-12-07', '7:30', 55), { fecha: '2026-11-25', minutos: 60 }, { fecha: '2026-12-02', minutos: 60 }] };
+    expect(sesionesConAscent(PERFIL, '2026-12-09', sinCrono, HOY)).toEqual([{ inicio: h('7:10'), minutos: 55, tipo: 'fuerza' }]);
+    // Hoy fuiste sin cronómetro: hay pesas aunque los martes no sueles ir, pero no se sabe cuándo terminaste.
+    const hoySinCrono = { sesiones: [...sinCrono.sesiones, { fecha: HOY, minutos: 45 }] };
+    expect(sesionesConAscent(PERFIL, HOY, hoySinCrono, HOY)).toHaveLength(1);
+    expect(terminasteEnAscent(hoySinCrono, HOY)).toBeNull();
+  });
+
+  it('un cronómetro olvidado no corre la hora ni lo que sueles tardar', () => {
+    const olvidado = { sesiones: [...ASCENT.sesiones, a('2026-11-16', '7:00', 400)] };
+    expect(sesionesConAscent(PERFIL, '2026-12-14', olvidado, HOY)).toEqual([{ inicio: h('7:10'), minutos: 55, tipo: 'fuerza' }]);
+  });
+
+  it('la «mixta» puesta a mano suele ser el gimnasio: con Ascent, no queda aparte', () => {
+    expect(sesionesConAscent({ ...PERFIL, tipo: 'mixta' }, '2026-12-09', ASCENT, HOY)).toEqual([{ inicio: h('7:25'), minutos: 65, tipo: 'fuerza' }]);
+  });
+
+  it('los otros deportes del horario siguen', () => {
+    const conBici: Entreno = { ...PERFIL, tipo: 'resistencia' };
+    expect(sesionesConAscent(conBici, '2026-12-09', ASCENT, HOY)).toEqual([{ inicio: h('7:25'), minutos: 65, tipo: 'fuerza' }, { inicio: h('19:00'), minutos: 60, tipo: 'resistencia' }]);
   });
 });

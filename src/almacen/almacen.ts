@@ -124,6 +124,11 @@ export type Estado = MapasDeComida & {
   kcal: EstiloDeKcal;
   /** Cuándo entrenás, del cuestionario o puesto a mano (Perfil › Entrenamiento); queda en el teléfono. */
   entreno: Entreno | null;
+  /**
+   * Con Ascent vinculada, sus sesiones (las pone ascent.ts; sin vínculo, null): los avisos y qué comer antes y después las
+   * usan en lugar del horario de Perfil (sesionesConAscent). En memoria, como la variable de la meta.
+   */
+  gimnasio: GimnasioDeAscent | null;
   /** Lo del cuestionario nuevo que no va con el perfil (cuestionario.ts, RespuestasGuardadas). Queda en el teléfono. */
   respuestas: RespuestasGuardadas | null;
   /** Los cuidados de salud marcados (cuidados.ts): son datos de salud y quedan solo en el teléfono; a la cuenta va «sin déficit». */
@@ -510,7 +515,7 @@ export function crearAlmacen(op: Opciones) {
   const vacio = (): Omit<Estado, 'version' | 'forma'> => ({
     listo: false, hoy: diaLogico(ahora(), CORTE_DE_FABRICA, zona()), habitos: [], periodos: [], dias: new Map(), marcas: new Map(), logros: [],
     perfil: null, nombre: null, metas: [], pesos: [], ...mapasDe({ registros: [], recetas: [], propios: [], favoritos: [], agua: [], medidas: [], noches: [] }), sistema: null, inicio: null,
-    recordatorios: null, avisos: {}, horasDeComer: {}, calidad: null, uso: [], despertares: {}, desayunos: {}, objetivos: {}, fuenteDelSueno: null, numeros: true, kcal: 'luna', entreno: null, respuestas: null, cuidados: null, verEntreno: true, alias: {}, mandarBusquedas: false, entradaHecha: false, avanceDeEntrada: null, salud: null, nochesDeSalud: null, corte: CORTE_DE_FABRICA, latencia: null, suenoRehecho: false, suenoConDespertares: false, necesidad: null, pendientes: [], plazo: null, inicioDelObjetivo: null, llegada: null, paisDeAlimentos: null, semilla: '',
+    recordatorios: null, avisos: {}, horasDeComer: {}, calidad: null, uso: [], despertares: {}, desayunos: {}, objetivos: {}, fuenteDelSueno: null, numeros: true, kcal: 'luna', entreno: null, gimnasio: null, respuestas: null, cuidados: null, verEntreno: true, alias: {}, mandarBusquedas: false, entradaHecha: false, avanceDeEntrada: null, salud: null, nochesDeSalud: null, corte: CORTE_DE_FABRICA, latencia: null, suenoRehecho: false, suenoConDespertares: false, necesidad: null, pendientes: [], plazo: null, inicioDelObjetivo: null, llegada: null, paisDeAlimentos: null, semilla: '',
   });
   let estado: Estado = { ...vacio(), version: 0, forma: 0 };
   const oyentes = new Set<() => void>();
@@ -686,7 +691,7 @@ export function crearAlmacen(op: Opciones) {
     cambiarLaCanasta(leerCanasta(g.ajustes[CANASTA]));
     // Lo de la memoria es otra vez lo guardado.
     nubeSinGuardar = false;
-    cambiar({ ...nuevo, semilla, perfil: g.perfil, nombre: nombreDeAjuste(g.ajustes[NOMBRE]), metas: g.metas, pesos: g.pesos, ...comida, sistema, inicio: leerInicio(g.ajustes[INICIO]), recordatorios: leerRecordatorios(g.ajustes[RECORDATORIOS]), avisos, horasDeComer: horas.horas, calidad: CALIDADES.find((c) => c === g.ajustes[CALIDAD]) ?? null, uso: leerUso(g.ajustes[USO]), despertares: porDia(g.ajustes[DESPERTARES], esDespertar), desayunos: porDia(g.ajustes[DESAYUNOS], esRespuesta), fuenteDelSueno: g.ajustes[FUENTE_DEL_SUENO] || null, numeros: g.ajustes[NUMEROS] !== 'no', kcal: ESTILOS_DE_KCAL.find((k) => k === g.ajustes[KCAL]) ?? 'luna', entreno: leerEntreno(g.ajustes[ENTRENO]), respuestas, cuidados: cuidadosDe(leerAvance(g.ajustes[CUIDADOS])), verEntreno: g.ajustes[VER_ENTRENO] !== 'no', alias: leerAlias(g.ajustes[ALIAS]), mandarBusquedas: g.ajustes[BUSQUEDAS] === 'si', entradaHecha: g.ajustes[ENTRADA] === 'hecha', nochesDeSalud: g.nochesDeSalud, avanceDeEntrada: leerAvance(g.ajustes[AVANCE]), corte, latencia: latenciaDe(g.ajustes[LATENCIA]), suenoRehecho: g.ajustes[SUENO_REHECHO] === 'si', suenoConDespertares: g.ajustes[SUENO_CON_DESPERTARES] === 'si', necesidad: necesidadDe(g.ajustes[NECESIDAD]), pendientes: pendientesVigentes(pendientesDe(leerAvance(g.ajustes[PENDIENTES])), hoy), plazo: plazoElegidoDe(leerAvance(g.ajustes[PLAZO])), inicioDelObjetivo: /^\d{4}-\d{2}-\d{2}$/.test(g.ajustes[INICIO_DEL_OBJETIVO] ?? '') ? g.ajustes[INICIO_DEL_OBJETIVO] : null, llegada: llegadaDe(leerAvance(g.ajustes[LLEGADA])), paisDeAlimentos: /^[A-Z]{2}$/.test(g.ajustes[PAIS] ?? '') ? g.ajustes[PAIS] : null, listo: true }, true);
+    cambiar({ ...nuevo, semilla, perfil: g.perfil, nombre: nombreDeAjuste(g.ajustes[NOMBRE]), metas: g.metas, pesos: g.pesos, ...comida, sistema, inicio: leerInicio(g.ajustes[INICIO]), recordatorios: leerRecordatorios(g.ajustes[RECORDATORIOS]), avisos, horasDeComer: horas.horas, calidad: CALIDADES.find((c) => c === g.ajustes[CALIDAD]) ?? null, uso: leerUso(g.ajustes[USO]), despertares: porDia(g.ajustes[DESPERTARES], esDespertar), desayunos: porDia(g.ajustes[DESAYUNOS], esRespuesta), fuenteDelSueno: g.ajustes[FUENTE_DEL_SUENO] || null, numeros: g.ajustes[NUMEROS] !== 'no', kcal: ESTILOS_DE_KCAL.find((k) => k === g.ajustes[KCAL]) ?? 'luna', entreno: leerEntreno(g.ajustes[ENTRENO]), gimnasio: gimnasioDeAscent, respuestas, cuidados: cuidadosDe(leerAvance(g.ajustes[CUIDADOS])), verEntreno: g.ajustes[VER_ENTRENO] !== 'no', alias: leerAlias(g.ajustes[ALIAS]), mandarBusquedas: g.ajustes[BUSQUEDAS] === 'si', entradaHecha: g.ajustes[ENTRADA] === 'hecha', nochesDeSalud: g.nochesDeSalud, avanceDeEntrada: leerAvance(g.ajustes[AVANCE]), corte, latencia: latenciaDe(g.ajustes[LATENCIA]), suenoRehecho: g.ajustes[SUENO_REHECHO] === 'si', suenoConDespertares: g.ajustes[SUENO_CON_DESPERTARES] === 'si', necesidad: necesidadDe(g.ajustes[NECESIDAD]), pendientes: pendientesVigentes(pendientesDe(leerAvance(g.ajustes[PENDIENTES])), hoy), plazo: plazoElegidoDe(leerAvance(g.ajustes[PLAZO])), inicioDelObjetivo: /^\d{4}-\d{2}-\d{2}$/.test(g.ajustes[INICIO_DEL_OBJETIVO] ?? '') ? g.ajustes[INICIO_DEL_OBJETIVO] : null, llegada: llegadaDe(leerAvance(g.ajustes[LLEGADA])), paisDeAlimentos: /^[A-Z]{2}$/.test(g.ajustes[PAIS] ?? '') ? g.ajustes[PAIS] : null, listo: true }, true);
     revisarControl();
     revisarEtapa();
   }
@@ -1482,8 +1487,10 @@ export function crearAlmacen(op: Opciones) {
      * ella sus estrellas de la comida.
      */
     ponerGimnasioDeAscent(gimnasio: GimnasioDeAscent | null) {
+      // Llega igual en cada vuelta a Moss: sin cambios, no se rehace el día ni se reprograman los avisos.
+      if (JSON.stringify(gimnasio) === JSON.stringify(gimnasioDeAscent)) return;
       gimnasioDeAscent = gimnasio;
-      cambiar(alDia(estado).estado, false);
+      cambiar({ ...alDia(estado).estado, gimnasio }, false);
     },
     /**
      * Con Ascent vinculada, sus pesos (sin vínculo, ninguno): los pone ascent.ts cuando llegan. Si el control de hoy ya

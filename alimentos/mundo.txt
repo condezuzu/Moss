@@ -23,7 +23,7 @@ T-bone a la parrilla | Grilled T-bone steak | sr:Beef, short loin, t-bone steak,
 Chuletón crudo | Raw bone-in rib steak | sr:Beef, rib, large end (ribs 6-9), separable lean and fat, trimmed to 1/8" fat, all grades, raw | 1 porción / 1 serving=381 · 100 g / 100 g=100 | chuletón de vaca crudo · tomahawk crudo · bife de costilla crudo | desecho
 Chuletón a la parrilla | Grilled bone-in rib steak | sr:Beef, rib, large end (ribs 6-9), separable lean and fat, trimmed to 1/8" fat, all grades, cooked, broiled | 1 porción / 1 serving=267 · 100 g / 100 g=100 | chuletón asado · tomahawk · bife de costilla | crudo=Chuletón crudo · desecho
 Sirloin crudo | Raw top sirloin steak | sr:Beef, top sirloin, steak, separable lean and fat, trimmed to 1/8" fat, all grades, raw | 1 bistec mediano / 1 medium steak=180 · 100 g / 100 g=100 | cadera de res cruda* (ES PE) · cuadril crudo* (AR UY) · aguayón crudo* (MX) · top sirloin crudo
-Sirloin a la plancha | Grilled top sirloin steak | sr:Beef, top sirloin, steak, separable lean and fat, trimmed to 1/8" fat, all grades, cooked, broiled | 1 bistec mediano / 1 medium steak=135 · 100 g / 100 g=100 | cadera de res a la plancha* (ES PE) · cuadril a la plancha* (AR UY) · aguayón asado* (MX) · sirloin asado · top sirloin | crudo=Sirloin crudo · aceite
+Sirloin a la plancha | Grilled top sirloin steak | sr:Beef, top sirloin, steak, separable lean and fat, trimmed to 1/8" fat, all grades, cooked, broiled | 1 bistec mediano / 1 medium steak=135 · 100 g / 100 g=100 | cadera de res a la plancha* (ES PE) · cuadril a la plancha* (AR UY) · aguayón asado* (MX) · sirloin asado · top sirloin · en:sirloin · en:sirloin steak | crudo=Sirloin crudo · aceite
 Redondo de res crudo | Raw eye of round | sr:Beef, round, eye of round roast, boneless, separable lean only, trimmed to 0" fat, all grades, raw | 100 g / 100 g=100 | peceto crudo* (AR UY) · cuete crudo* (MX) · muchacho crudo* (CO VE) · pollo ganso crudo* (CL) · redondo de ternera crudo* (ES)
 Redondo de res al horno | Roast eye of round | sr:Beef, round, eye of round roast, boneless, separable lean only, trimmed to 0" fat, all grades, cooked, roasted | 100 g / 100 g=100 | peceto al horno* (AR UY) · cuete al horno* (MX) · muchacho al horno* (CO VE) · pollo ganso al horno* (CL) · redondo de ternera asado* (ES) · redondo | crudo=Redondo de res crudo
 // Osobuco: una rodaja de una libra (454 g) con hueso deja 272 g crudos y 170 g cocidos que se comen (SR28).
@@ -64,6 +64,8 @@ Costillar de cordero crudo | Raw rack of lamb | sr:Lamb, rib, separable lean and
 Costillar de cordero al horno | Roast rack of lamb | sr:Lamb, rib, separable lean and fat, trimmed to 1/8" fat, choice, cooked, roasted | 100 g / 100 g=100 | carré de cordero · rack de cordero · costillar de borrego al horno (MX) · costillar de cordero asado | crudo=Costillar de cordero crudo · desecho=30 hueso/bone
 Cordero molido crudo | Raw ground lamb | sr:Lamb, ground, raw | 100 g / 100 g=100 | carne picada de cordero cruda* (AR UY ES PY) · borrego molido crudo* (MX) · carne molida de cordero cruda
 Cordero molido cocido | Cooked ground lamb | sr:Lamb, ground, cooked, broiled | 100 g / 100 g=100 | carne picada de cordero* (AR UY ES PY) · borrego molido* (MX) · carne molida de cordero · cordero molido | crudo=Cordero molido crudo
+// La carne de la barbacoa, desmechada y sin salsa: en México, «barbacoa» es esta; en los demás, la salsa.
+Res desmechada | Shredded barbecue beef | fndds:Barbecue beef, no sauce | 1 taza / 1 cup=135 · 1 porción / 1 serving=85 · 1 rebanada / 1 slice=60 | barbacoa* (MX) · barbacoa de res (MX) · res deshebrada · res desmenuzada · en:shredded beef
 
 # aves
 Pechuga de pollo con piel cruda | Raw chicken breast with skin | sr:Chicken, broilers or fryers, breast, meat and skin, raw | 1 pechuga mediana / 1 medium breast half=145 · 100 g / 100 g=100 | pechuga de pollo con hueso y piel cruda · pechuga entera cruda | desecho
@@ -140,7 +142,7 @@ Wrap de pollo | Grilled chicken wrap | fndds:Chicken fillet wrap sandwich, grill
 Sándwich de atún | Tuna salad sandwich | fndds:Tuna salad sandwich on white | 1 unidad / 1 sandwich=180 | emparedado de atún · sánguche de atún
 Sándwich de pollo con mayonesa | Chicken salad sandwich | fndds:Chicken salad sandwich on white | 1 unidad / 1 sandwich=180 | sándwich de ensalada de pollo · sándwich ave mayo (CL)
 Sándwich de tocino, lechuga y tomate | Bacon, lettuce and tomato sandwich | fndds:Bacon, lettuce, tomato sandwich on white | 1 unidad / 1 sandwich=105 | BLT · sándwich BLT · sándwich de panceta, lechuga y tomate (AR UY) · sándwich de beicon, lechuga y tomate (ES)
-Sándwich de mantequilla de maní y mermelada | Peanut butter and jelly sandwich | fndds:Peanut butter and jelly sandwich, NFS | 1 unidad / 1 sandwich=112 · 1 sándwich abierto / 1 open-faced sandwich=56 | sándwich de crema de cacahuete y mermelada* (ES) · sándwich de crema de cacahuate y mermelada* (MX) · PB&J
+Sándwich de mantequilla de maní y mermelada | Peanut butter and jelly sandwich | fndds:Peanut butter and jelly sandwich, NFS | 1 unidad / 1 sandwich=112 · 1 sándwich abierto / 1 open-faced sandwich=56 | sándwich de crema de cacahuete y mermelada* (ES) · sándwich de crema de cacahuate y mermelada* (MX) · PB&J · en:pb&j
 Pizza de carne | Meat pizza | fndds:Pizza with meat other than pepperoni, from restaurant or fast food, medium crust | 1 porción / 1 slice=98 | pizza de jamón · pizza de salchicha · pizza con carne
 Pizza de carne y verduras | Meat and vegetable pizza | fndds:Pizza with meat and vegetables, from restaurant or fast food, medium crust | 1 porción / 1 slice=102 | pizza suprema · pizza especial · pizza completa
 Calzone | Calzone | fndds:Calzone, with meat and cheese | 1 unidad / 1 calzone=424 | calzone de jamón y queso
@@ -167,6 +169,11 @@ Espaguetis con albóndigas | Spaghetti and meatballs | receta#1001 Pasta cocida 
 Ensalada caprese | Caprese salad | receta#1002 Tomate 150 · Queso mozzarella 80 · Aceite de oliva 10 | 1 porción / 1 serving=240 | caprese · tomate con mozzarella
 Pulpo a la gallega | Octopus with paprika and olive oil | receta#1003 Pulpo 200 · Aceite de oliva 15 · Paprika 2 · Sal 2 | 1 porción / 1 serving=219 | pulpo á feira · pulpo con pimentón
 Pan con tomate | Bread with tomato and olive oil | receta#1004 Pan francés 60 · Tomate 40 · Aceite de oliva 7 · Sal 1 | 1 unidad / 1 slice=108 | pa amb tomàquet · pan tumaca · tostada con tomate
+Pan tostado con aceite de oliva | Toast with olive oil | receta#3660 Pan tostado 50 · Aceite de oliva 8 | 1 tostada / 1 toast=58 | tostada con aceite* (ES) · tostada con aceite de oliva · pan con aceite
+Bocadillo de jamón | Cured ham baguette sandwich | receta#3661 Pan francés 100 · Jamón crudo 50 · Aceite de oliva 5 | 1 unidad / 1 sandwich=155 | bocadillo de jamón serrano (ES) · bocata de jamón (ES) · bocadillo (ES)
+Bocadillo de calamares | Fried squid baguette sandwich | receta#3663 Pan francés 100 · Calamares fritos 100 | 1 unidad / 1 sandwich=200 | bocata de calamares (ES)
+Croquetas de jamón | Ham croquettes | fndds:Ham croquette | 1 croqueta / 1 croquette=62 · 1 taza / 1 cup=140 | croqueta de jamón · croquetas (ES) · croquetas de jamón ibérico (ES)
+Churros con chocolate | Churros with hot chocolate | receta#3664 Churros 100 · Chocolate caliente 200 | 1 porción / 1 serving=300 | churros con chocolate a la taza (ES) · chocolate con churros
 Fabada | White bean stew with chorizo and blood sausage | receta#1005 Frijoles blancos 250 · Chorizo 40 · Morcilla 40 · Panceta 40 | 1 plato / 1 bowl=370 | fabada asturiana · fabes · alubias con chorizo y morcilla
 Huevos rotos | Fried eggs over fries with ham | receta#1006 Papas fritas 150 · Huevo frito 92 · Jamón crudo 30 | 1 plato / 1 plate=272 | huevos estrellados (ES) · huevos rotos con jamón
 Lomo saltado | Beef stir-fry with fries and rice | receta#1007 Lomo 150 · Cebolla 80 · Tomate 80 · Papas fritas 100 · Arroz blanco cocido 150 · Salsa de soja 10 · Vinagre 5 · Aceite vegetal 10 | 1 plato / 1 plate=585 | lomo salteado · saltado de carne
@@ -189,12 +196,13 @@ Quesadilla de pollo | Chicken quesadilla | fndds:Quesadilla, chicken | 1 unidad 
 Fajitas de res | Beef fajitas | fndds:Fajita, beef or pork | 1 unidad / 1 fajita=95 | fajitas de carne · fajita de res · fajitas de cerdo
 Nachos con carne | Nachos with meat | fndds:Nachos, beef or pork | 1 porción / 1 order=250 | nachos con carne molida · nachos supremos
 Chilaquiles | Chilaquiles | fndds:Chilaquiles | 1 plato / 1 plate=340 · 1 taza / 1 cup=170 | chilaquiles rojos · chilaquiles verdes
-Huevos rancheros | Huevos rancheros | fndds:Huevos rancheros | 1 porción / 1 serving=236 · 1 huevo / 1 egg=118 | huevos a la ranchera
+Huevos rancheros | Huevos rancheros | fndds:Huevos rancheros | 1 porción / 1 serving=236 · 1 huevo / 1 egg=118 | huevos a la ranchera · huevos divorciados (MX)
+Molletes | Bean and cheese toasted rolls (molletes) | receta#3665 Pan francés 120 · Frijoles refritos 80 · Queso Chihuahua 40 | 1 porción (2 mitades) / 1 serving (2 halves)=240 | mollete · molletes con queso
 Gordita de carne | Meat gordita | fndds:Gordita, meat | 1 unidad / 1 gordita=175 | gorditas · gordita rellena
 Flautas de pollo | Chicken flautas | fndds:Taquito, chicken | 3 unidades / 3 flautas=210 · 1 unidad / 1 flauta=70 | taquitos dorados · tacos dorados de pollo · flautas · taquitos de pollo | aceite=incluido
 Chiles rellenos | Stuffed peppers with cheese | fndds:Chiles rellenos, cheese-filled | 1 unidad / 1 pepper=143 | chile relleno · chile relleno de queso · chiles poblanos rellenos | aceite=incluido
 Sopa de tortilla | Tortilla soup | fndds:Soup, tortilla | 1 plato / 1 bowl=300 | sopa azteca* (MX) · caldo de tortilla | ml
-Arroz rojo | Tomato rice | fndds:Spanish rice, NS as to fat | 1 taza / 1 cup=243 | arroz con tomate · arroz rojo con verduras
+Arroz rojo | Tomato rice | fndds:Spanish rice, NS as to fat | 1 taza / 1 cup=243 | arroz con tomate · arroz rojo con verduras · arroz a la mexicana (MX)
 Picadillo | Picadillo | fndds:Stewed seasoned ground beef, Mexican style | 1 taza / 1 cup=222 | picadillo de res · carne molida guisada · carne picada guisada · carne molida en salsa
 Pollo con mole | Chicken in mole sauce | fndds:Chicken with mole sauce | 1 porción / 1 serving=244 | mole con pollo · mole poblano con pollo · pollo en mole
 Pollo guisado con tomate | Chicken stewed with tomatoes | fndds:Stewed chicken with tomato-based sauce, Mexican style | 1 porción / 1 serving=244 | pollo entomatado* (MX) · pollo en salsa de tomate · pollo en salsa roja · tinga de pollo

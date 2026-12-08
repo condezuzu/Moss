@@ -254,7 +254,7 @@ export function ParteSkia({ musculo, ancho, alto, parte, resto, etiqueta }: Prop
 // ------------------------------------------------------------ el reloj de la recuperación
 export type PropsDelReloj = { tam: number; hecho: number; color: string; etiqueta?: string };
 
-/** Un aro que se llena hasta que el músculo está listo: `hecho` de 0 a 1 (lo que ya pasó de su recuperación). */
+/** Un aro con lo que le falta al músculo para estar listo, como en Ascent (8/12/2026): `hecho` de 0 a 1, lleno recién entrenado y se vacía al recuperarse. */
 export function RelojSkia({ tam, hecho, color, etiqueta }: PropsDelReloj) {
   const r = tam / 2 - 2;
   const arco = Skia.PathBuilder.Make().addArc(Skia.XYWHRect(2, 2, tam - 4, tam - 4), -90, 360 * Math.max(0.04, Math.min(1, hecho))).detach();

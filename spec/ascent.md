@@ -529,6 +529,16 @@ arriba de todo; lo de abajo que los describe es historia.
   sueño y las metas de comida.
 - **Llevan a Fuerza:** la fila de Sueño, la de Perfil y `moss://vincular`, que además abre la hoja de vincular (vinculada,
   solo Fuerza).
+- **`moss://meta?ejercicio=<id>` (8/12/2026, lo pidió Ascent):** abre Progreso › Fuerza con el plan de esa meta
+  (`HojaDelPlan`). La meta recién creada en Ascent llega con el refresco que sigue: el pedido espera hasta 30 s y, si no
+  llega, queda Fuerza. Sin el ejercicio, Fuerza sola.
+- **Las sesiones de verdad mandan (8/12/2026, lo pediste):** vinculada, los avisos y «qué comer antes y después» usan las
+  sesiones de Ascent en lugar del horario de Perfil (`sesionesConAscent`): el día que fuiste, esa sesión, a su hora y con
+  lo que duró; si no, los días de la semana que fuiste al menos 2 de las últimas 4 semanas, a la hora y con la duración
+  de siempre (las medianas, sin los cronómetros olvidados de más de 4 horas). Los otros deportes del horario siguen; la
+  «mixta» puesta a mano, no. Con menos de 3 sesiones en 4 semanas, o ninguna con cronómetro, el horario de Perfil. El
+  «ya entrenaste» de los avisos es la hora en que terminaste en Ascent.
+- **El reloj de la fatiga se llena recién entrenado y se vacía al recuperarse** (8/12/2026, como en Ascent).
 
 **Rehecha otra vez el 19/11/2026, igual en las dos apps** (lo pediste por voz en el chat de Ascent; directo a la app,
 sin galería): la especificación compartida es [`musculos-compartido.md`](musculos-compartido.md), y las cuentas,

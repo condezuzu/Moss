@@ -85,6 +85,8 @@ Cada estudio separa los arreglos claros de las decisiones (con lo que recomienda
   ve; el margen de las etiquetas en «Cómo lo estima»; preguntar el aderezo de las ensaladas.
 - **Metas** ([`metas.md`](estudio/metas.md), §3.2): las 16 decisiones (entre ellas, el control con un ajuste
   según la calidad de los datos y su rango, el factor de «sentado», el piso de kcal, la fibra y el agua).
+- **Social y objetivos** ([`social-y-objetivos.md`](estudio/social-y-objetivos.md), 8/12/2026): las 15 preguntas (el
+  objetivo de hoy como una luz aparte, compartir tu cielo, un compañero, sacar el ranking por constancia).
 
 Las simulaciones de Ascent están en [`estudio/calc/`](estudio/calc/), las cuentas de las metas en
 [`estudio/calc-metas/`](estudio/calc-metas/) y las del peso en [`estudio/sim/`](estudio/sim/) (corren el código

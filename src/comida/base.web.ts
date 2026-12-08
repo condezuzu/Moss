@@ -67,7 +67,7 @@ export type OpcionesDeIdioma = Pick<Opciones, 'idioma' | 'region'>;
 export const baseDeAlimentos = {
   async buscar(texto: string, op: Opciones): Promise<Resultado[]> {
     const { porId, corpus } = await cargar();
-    const candidatos = candidatosEnMemoria(corpus, texto, op.idioma);
+    const candidatos = candidatosEnMemoria(corpus, texto, op.idioma, op.casiTodas);
     return mejoresPorAlimento(candidatos, texto, op, () => true)
       .slice(0, limiteDe(candidatos, texto, op))
       .map((c) => {
@@ -75,7 +75,7 @@ export const baseDeAlimentos = {
         const v = valoresDe(a);
         const porcion = a.p[0];
         return {
-          id: a.id, nombre: nombreDe(a, op), coincide: c.texto, curado: true, verificado: !!a.w, ...(a.m ? { marca: a.m } : {}), ...v,
+          id: a.id, nombre: nombreDe(a, op), coincide: c.texto, curado: true, verificado: !!a.w, ...(a.m ? { marca: a.m } : {}), ...(c.parcial ? { parcial: true } : {}), ...v,
           porcion: porcion ? { nombre: op.idioma === 'es' ? (porcion[0] ?? porcion[1]) : porcion[1], gramos: porcion[2] } : null,
         };
       });

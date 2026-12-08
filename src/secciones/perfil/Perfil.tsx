@@ -29,7 +29,7 @@ import { CORTE_DE_FABRICA, CORTES, diaDeLaSemana, sumarDias, type DiaSemana } fr
 import { edadDe, RANGOS_DEL_CUESTIONARIO, type Actividad, type Perfil as DatosDelPerfil, type Sexo } from '@/dominio/metas';
 import { LARGO_DEL_NOMBRE } from '@/dominio/nombre';
 import { algunAviso, avisosDe, comidasQueAvisan, conLoQueFalta, horaDeReloj, pedirPermisoDeAvisosConMotivo, suenoDelDia } from '@/recordatorios/programar';
-import { duerme, horasDeSueno, MAXIMO_POR_DIA } from '@/dominio/avisos';
+import { duerme, horasDeSueno, MAXIMO_POR_DIA, type AvisoDeHabito } from '@/dominio/avisos';
 import { apagaLoQueConviene } from '@/dominio/cuidados';
 import { delDeporte, QUE_CONVIENE, VIAJE_DE_FABRICA, VIAJES, type QueConviene } from '@/dominio/loQueConviene';
 import { CARRERA_LARGA } from '@/dominio/segunElDeporte';
@@ -63,6 +63,7 @@ import { borrarLaCuenta, borrarMisDatos, correoDeLaCuenta, correoSabido, exporta
 import { borrarFotoDePerfil, elegirFotoDePerfil, fotoDePerfil, guardarFotoDePerfil, hayFotoDePerfil } from './foto';
 import { Avatar, Tarjeta } from './Persona';
 import { TusRespuestas } from '../entrada/TusRespuestas';
+import { EditorDeHabito } from '../habitos/Editor';
 
 /**
  * Una fila, con su cuadrito; `detalle` dice debajo, chico, qué hace. Lo que cambia ahí mismo no lleva la
@@ -834,9 +835,12 @@ function TarjetaDeAviso({ icono, color, titulo, texto, prendido, alCambiar, dere
  * nombres de la galería 50 (el 17/11): en «Tu día» lo que viene prendido, en el orden del día (la deuda, pesarse, el
  * horario, tu periodo de melatonina, bajar las luces, bajar el ritmo y acostarte); en «Más avisos», lo apagado de
  * fábrica, con anotar lo que tienes en la cabeza, que también prende la nota de Sueño y «Lo que hay que hacer hoy».
- * Lo que nunca se tocó muestra lo de fábrica (avisosDe); lo elegido se respeta. Los de cada hábito se eligen en el hábito.
+ * Lo que nunca se tocó muestra lo de fábrica (avisosDe); lo elegido se respeta. Arriba, tus hábitos (8/12/2026): cada uno
+ * con cuándo suena, y al tocarlo se abre su editor, que es donde se elige.
  */
 function Avisos({ e, alCerrar }: { e: Estado; alCerrar: () => void }) {
+  const [habito, setHabito] = useState<string | null>(null);
+  const habitos = e.habitos.filter((h) => !h.hasta || h.hasta >= e.hoy);
   const comidas = comidasQueAvisan(e);
   const a = avisosDe(e);
   const [sinPermiso, setSinPermiso] = useState(false);
@@ -922,8 +926,32 @@ function Avisos({ e, alCerrar }: { e: Estado; alCerrar: () => void }) {
   // Cada tarjeta se acomoda cuando la de arriba crece (las pastillas de dormir, el horario, el permiso).
   return (
     <HojaModal abierta titulo={t('perfil.avisos.titulo')} alCerrar={alCerrar}>
-      <Text style={[st.grupo, st.grupoPrimero]}>{t('perfil.avisos.tuDia')}</Text>
-      <Text style={st.informacion}>{t('perfil.avisos.tuDiaTexto')}</Text>
+      {habitos.length > 0 && (
+        <>
+          <Animated.Text layout={ACOMODA} style={[st.grupo, st.grupoPrimero]}>{t('perfil.avisos.habitos')}</Animated.Text>
+          <Animated.Text layout={ACOMODA} style={st.informacion}>{t('perfil.avisos.habitosTexto')}</Animated.Text>
+          {habitos.map((h) => {
+            const aviso = e.avisos.habitos?.find((x) => x.habito === h.id);
+            // Al archivarlo desde su editor (o volverlo con «Deshacer»), la fila se va o vuelve fundiéndose y lo de abajo se acomoda.
+            return (
+              <Animated.View key={h.id} entering={ENTRA_FUNDIDO} exiting={SALE_FUNDIDO} layout={ACOMODA}>
+              <Pressable onPress={() => setHabito(h.id)} accessibilityRole="button" accessibilityHint={t('perfil.avisos.habitosAbrir')} style={({ pressed }) => [st.aviso, pressed && st.apretado]}>
+                <View style={st.avisoFila}>
+                  <View style={st.avisoTitulo}>
+                    <Cuadro icono={h.icono as SFSymbol} color={aviso ? 'oro' : 'gris'} />
+                    <Text style={st.llaveTexto} numberOfLines={1}>{h.nombre}</Text>
+                  </View>
+                  <Text style={[st.habitoCuando, !aviso && st.habitoSinAviso]} numberOfLines={1}>{cuandoSuena(aviso)}</Text>
+                  <Icono nombre="chevron.right" tam={11} color="rgba(239, 230, 207, 0.4)" peso="semibold" />
+                </View>
+              </Pressable>
+              </Animated.View>
+            );
+          })}
+        </>
+      )}
+      <Animated.Text layout={ACOMODA} style={[st.grupo, !habitos.length && st.grupoPrimero]}>{t('perfil.avisos.tuDia')}</Animated.Text>
+      <Animated.Text layout={ACOMODA} style={st.informacion}>{t('perfil.avisos.tuDiaTexto')}</Animated.Text>
       <TarjetaDeAviso icono="moon" color="azul" titulo={t('perfil.avisos.deuda')} texto={t('perfil.avisos.deudaTexto')} {...suelto('deuda')} />
       {conPesarse && <TarjetaDeAviso icono="scalemass" color="salvia" titulo={t('perfil.avisos.pesarse')} texto={t('perfil.avisos.pesarseTexto')} prendido={prendida('pesarse', !!pesarse?.encendido)} alCambiar={encenderPesarse}>
         <View style={st.comidas}>
@@ -1034,11 +1062,29 @@ function Avisos({ e, alCerrar }: { e: Estado; alCerrar: () => void }) {
       {subioSolo && <Aparece><Text style={[st.informacion, st.maximoSolo]}>{t('perfil.avisos.maximoSolo', { n: maximo })}</Text></Aparece>}
       <Animated.Text layout={ACOMODA} style={[st.informacion, st.maximoTexto]}>{t('perfil.avisos.maximoTextoConviene')}</Animated.Text>
       <TusRespuestas visible={tuDia} desde="dia" alCerrar={() => setTuDia(false)} />
+      {habito && <EditorDeHabito key={habito} id={habito} alCerrar={() => setHabito(null)} />}
     </HojaModal>
   );
 }
 
-const DURACIONES = [30, 45, 60, 90, 120] as const;
+/** Avisos sin Perfil detrás: la campanita de Hábitos abre la misma hoja. */
+export function HojaDeAvisos({ alCerrar }: { alCerrar: () => void }) {
+  return <Avisos e={useEstado()} alCerrar={alCerrar} />;
+}
+
+/** Cuándo suena el aviso de un hábito, en pocas palabras: la hora, o al despertar, antes de dormir o después de comer. */
+function cuandoSuena(aviso: AvisoDeHabito | undefined): string {
+  if (!aviso) return t('habitos.aviso.no');
+  const c = aviso.cuando;
+  if (c.tipo === 'hora') return horaDeReloj(c.minutos);
+  if (c.tipo === 'dormir') return `${t('habitos.aviso.dormir')} · ${t('habitos.aviso.antes', { n: c.antes })}`;
+  const despues = c.despues ? t('habitos.aviso.despues', { n: c.despues }) : t('habitos.aviso.enElMomento');
+  return `${c.tipo === 'despertar' ? t('habitos.aviso.despertar') : (c.evento === 'entrenamiento' ? t('entreno.perfil.titulo') : t(`comida.comidas.${c.evento}`))} · ${despues}`;
+}
+
+const DURACIONES: readonly number[] = [30, 45, 60, 90, 120];
+/** Otra duración, con el «+»: de a 5 minutos (lo pediste el 8/12/2026), entre los topes de Tus respuestas (Preguntas.tsx). */
+const MINUTOS_DE_ENTRENO = { min: 15, max: 180, paso: 5 } as const;
 const DURACIONES_DE_CARRERA = [60, 90, 120, 180, 240] as const;
 /** Lunes primero, como en la galería. */
 const DIAS_DE_LA_SEMANA: readonly DiaSemana[] = [1, 2, 3, 4, 5, 6, 0];
@@ -1084,6 +1130,14 @@ function CuandoEntrenas({ e, alCerrar }: { e: Estado; alCerrar: () => void }) {
   const partido = preguntas.partidos ? entreno.partidos ?? null : null;
   const carrera = tipos.includes('resistencia') ? entreno.carrera ?? null : null;
   const viaje = entreno.viaje ?? VIAJE_DE_FABRICA;
+  // Una que no está entre las de siempre es la tuya: va en el lugar del «+», elegida, con los «−» y «+» abajo.
+  const propia = !DURACIONES.includes(entreno.minutos);
+  const [otra, setOtra] = useState(propia);
+  const moverDuracion = (signo: 1 | -1) => {
+    const m = entreno.minutos + signo * MINUTOS_DE_ENTRENO.paso;
+    if (m < MINUTOS_DE_ENTRENO.min || m > MINUTOS_DE_ENTRENO.max) return false;
+    poner({ minutos: m });
+  };
   const alternarDeporte = (x: Deporte) => {
     const nuevos = tipos.includes(x) ? tipos.filter((d) => d !== x) : [...tipos, x];
     // Al menos uno: el último no se saca.
@@ -1133,8 +1187,20 @@ function CuandoEntrenas({ e, alCerrar }: { e: Estado; alCerrar: () => void }) {
           />
           <TarjetaDeAviso icono="timer" color="violeta" titulo={t('entreno.perfil.duracion')}>
             <View style={st.comidas}>
-              {DURACIONES.map((m) => <Pastilla key={m} texto={t('entreno.perfil.minutos', { n: m })} elegida={entreno.minutos === m} alTocar={() => poner({ minutos: m })} />)}
+              {DURACIONES.map((m) => <Pastilla key={m} texto={t('entreno.perfil.minutos', { n: m })} elegida={entreno.minutos === m} alTocar={() => { setOtra(false); poner({ minutos: m }); }} />)}
+              <Pastilla texto={propia ? t('entreno.perfil.minutos', { n: entreno.minutos }) : '+'} elegida={propia} alTocar={() => setOtra(true)} etiqueta={propia ? undefined : t('entreno.perfil.otraDuracion')} />
             </View>
+            {otra && (
+              <Aparece style={st.duracionPropia}>
+                <Pasos
+                  valor={t('entreno.perfil.minutos', { n: entreno.minutos })}
+                  menos={t('entreno.perfil.menosMinutos', { n: MINUTOS_DE_ENTRENO.paso })}
+                  mas={t('entreno.perfil.masMinutos', { n: MINUTOS_DE_ENTRENO.paso })}
+                  alBajar={() => moverDuracion(-1)}
+                  alSubir={() => moverDuracion(1)}
+                />
+              </Aparece>
+            )}
           </TarjetaDeAviso>
           {/* Los mismos deportes que el cuestionario, varios a la vez. */}
           <TarjetaDeAviso icono="figure.walk" color="salvia" titulo={t('entreno.perfil.tipo')}>
@@ -1292,6 +1358,9 @@ const st = StyleSheet.create({
   avisoFilaQueBaja: { flexWrap: 'wrap', rowGap: 10 },
   avisoTituloQueBaja: { flexGrow: 1, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 11 },
   avisoNombre: { flexShrink: 1, fontFamily: letras.texto, fontSize: 15, color: colores.pergamino },
+  duracionPropia: { marginTop: 10, alignItems: 'flex-start' },
+  habitoCuando: { flexShrink: 0, maxWidth: '45%', fontFamily: letras.texto, fontSize: 13, color: colores.oroClaro },
+  habitoSinAviso: { color: 'rgba(239, 230, 207, 0.45)' },
   avisoNota: { marginTop: 9, fontFamily: letras.texto, fontSize: 13, lineHeight: 18, color: 'rgba(239, 230, 207, 0.6)' },
   avisoDebajo: { marginTop: 11 },
   // Los siete días, en un renglón, como en la galería.

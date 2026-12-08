@@ -652,7 +652,13 @@
       "porcionEjemplo": "1 pack",
       "codigo": "Barcode",
       "guardar": "Save and add",
-      "guardado": "Saved: {nombre}"
+      "guardado": "Saved: {nombre}",
+      "conIngredientes": "Build from ingredients",
+      "conIngredientesTexto": "Add what goes in it and how much of each: Moss does the math and saves it for next time.",
+      "porPorcion": "{kcal} kcal per serving",
+      "sumarPorcion": "Add one serving",
+      "tuAlimento": "your food",
+      "porcion": "1 serving"
     },
     "receta": {
       "titulo": "Recipe",
@@ -3157,6 +3163,9 @@
       "necesitoEdad": "For your age ({h})",
       "necesitoTexto": "Guidelines say 7 to 9 hours, and it varies from person to person. If you wake up tired on your usual amount, try half an hour more: your sleep debt and your sleep quality use it.",
       "necesitoTextoMenor": "At your age 8 to 10 hours are recommended, and it varies from person to person. If you wake up tired on your usual amount, try half an hour more: your sleep debt and your sleep quality use it.",
+      "habitos": "Your habits",
+      "habitosTexto": "Each with its own reminder, which stays quiet once it’s done. Tap one to change it.",
+      "habitosAbrir": "Opens the habit to change its reminder.",
       "tuDia": "Your day",
       "tuDiaTexto": "It follows when you wake up: apart from your sleep debt, nothing from the morning goes off until Moss knows you’re up, and the night is set from that time and your sleep debt.",
       "mas": "More notifications",
@@ -5013,8 +5022,11 @@
       "texto": "With your days and time, Food tells you what to eat before and after training, in the right meal. It never notifies you: you see it when you log.",
       "dias": "Which days",
       "hora": "What time",
-      "duracion": "How long",
+      "duracion": "How long, roughly",
       "minutos": "{n} min",
+      "menosMinutos": "{n} minutes less",
+      "masMinutos": "{n} minutes more",
+      "otraDuracion": "Other length",
       "tipo": "What you do",
       "tipos": {
         "fuerza": "Weights",

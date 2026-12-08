@@ -1,9 +1,43 @@
-# Lo que te toca a vos (al 5/12/2026)
+# Lo que te toca a vos (al 8/12/2026)
 
 Todo lo que no puedo hacer yo: aprobar, decidir, entrar con tus cuentas, tocar el iPhone y lo de Ascent.
 Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar hecho: no lo puedo ver desde acá.
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
+
+## La tanda del 8/12/2026 (en `mejoras-1.1`, todavía no por aire)
+
+Lo pediste el 8/12 y lo aprobaste («Sí, arrancá»). Revisado por agentes en cada parte y en todo junto, con los tests, los
+tipos, el lint, expo-doctor, el export y capturas de la app en la web. **Para que llegue a tu iPhone falta la OTA, con tu
+sí:** a la build 8 desde `ota-build8` y a la 1.2 desde `mejoras-1.1` (nada de esto cambia la huella).
+- **Más comida** ([spec/nutricion.md](nutricion.md), «El barrido del 8/12/2026»): unas 125 búsquedas arregladas, 4
+  genéricos, 10 platos y 21 productos nuevos. **Mirá** las aproximaciones (el fernet, la brótola, el vermut…).
+- **La búsqueda:** «oreo blancas» da las Oreo Golden, «patitas» las patitas de pollo y, con el teléfono en español,
+  «chicken breast» la pechuga.
+- **Un alimento con sus ingredientes:** Crear alimento › «Armar con ingredientes», y «Tus alimentos» al final de la hoja
+  de agregar (lo llamé así, como en Guardadas, y no «Mis alimentos»: la app habla de tú).
+- **Los avisos en Hábitos:** «Avisos», abajo a la derecha, abre la hoja de avisos con tus hábitos arriba; tocar uno abre
+  su editor. La hoja sube desde abajo, como todas, y no crece desde el botón.
+- **Cuánto dura, aprox.:** con un «+» para otra duración, de a 5 minutos (de 15 a 180, como en Tus respuestas).
+- **El vínculo, del lado de Moss** ([spec/ascent.md](ascent.md)): con Ascent vinculada, los avisos y qué comer antes y
+  después siguen tus sesiones de verdad; `moss://meta?ejercicio=` y el reloj de la fatiga como en Ascent. **Avisarle a
+  la sesión de Ascent** cuando salga la OTA.
+- **Lo que encontró la revisión final, ya arreglado:** crear un ingrediente nuevo mientras armabas un alimento borraba
+  lo armado; con resultados que solo se parecen (todas las palabras menos una), «Crear alimento» sigue debajo; una receta
+  vieja de un plato no muestra dos porciones; la campanita no tapa el aviso del cielo.
+
+**Social y objetivos** ([spec/estudio/social-y-objetivos.md](estudio/social-y-objetivos.md)): el estudio está, para que
+decidas. En corto: el objetivo de hoy primero (lo que más evidencia tiene), como una luz aparte junto a la constelación;
+lo social, chico (compartir tu cielo; después, si querés, un compañero que ve tus luces y te manda un destello), sin
+ranking ni comparar comida o cuerpo. Las 15 preguntas están al final de cada parte, en «Lo que decidís vos».
+
+**La alarma de Moss que no suena.** Revisé el código del despertador (AlarmKit, iOS 26) y no encontré un error seguro.
+Lo que más se parece, en los foros de Apple: alarmas que muestran todo solo con el teléfono bloqueado, que no suenan con
+el teléfono en uso o con una app abierta de costado. Una posible causa nuestra (la extensión de widgets no declara la
+Actividad en vivo de la alarma) pide build nueva. Para seguir, contame: qué día y a qué hora falló, si en Sueño › Afinar
+el despertador estaba prendido con esa hora y esos días (de fábrica, de lunes a viernes), si el iPhone estaba bloqueado,
+y qué versión de iOS tienes. Y una prueba: poner el despertador 2 minutos adelante, una vez bloqueado y otra con el
+teléfono en la mano.
 
 ## Las marcas de todos lados (por aire el 5/12/2026)
 

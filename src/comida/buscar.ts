@@ -43,6 +43,8 @@ export type Resultado = {
   alcohol?: number;
   /** La porción de siempre; sin porción, se registra en gramos. */
   porcion: { nombre: string; gramos: number } | null;
+  /** Tiene todas las palabras menos una (`casiTodas`): se parece, pero no es lo buscado. */
+  parcial?: boolean;
 };
 
 export type Opciones = {
@@ -54,6 +56,8 @@ export type Opciones = {
   premio?: (id: number) => number;
   /** Cuántos, si lo escrito nombra una marca: para ver el menú entero. Sin esto, el mismo límite. */
   limiteDeMarca?: number;
+  /** Si con todas las palabras no hay nada, lo que tiene todas menos una: para el buscador, no para entender una frase. */
+  casiTodas?: boolean;
 };
 
 /**
@@ -62,7 +66,7 @@ export type Opciones = {
  */
 export type Candidato = {
   alimento: number; idioma: Idioma; region: string | null; principal: number; texto: string; rango: number; aproximado: boolean;
-  marca?: string | null; orden?: number | null; paises?: string[] | null; variante?: number | null;
+  marca?: string | null; orden?: number | null; paises?: string[] | null; variante?: number | null; parcial?: boolean;
 };
 
 /** Si se vende en tu país. Sin saber tu país, o sin países, sí. */
@@ -163,8 +167,9 @@ export function puntaje(c: Candidato, escrito: string, op: Opciones, curado: boo
   if (nombrada === 'entera') {
     // Lo que se escribió además de la marca, primero: «leche conaprole» es antes la leche que el dulce de leche.
     const m = normalizar(c.marca!).split(' ');
-    const resto = q.split(' ').filter((p) => !m.includes(p) && p !== m.join('')).join(' ');
-    return 8 + (resto && !t.startsWith(resto) ? 1 : 0) + (c.orden ?? 0) * 0.002 - (op.premio?.(c.alimento) ?? 0);
+    const sinMarca = (x: string) => x.split(' ').filter((p) => !m.includes(p) && p !== m.join('')).join(' ');
+    const resto = sinMarca(q);
+    return 8 + (resto && !sinMarca(t).startsWith(resto) ? 1 : 0) + (c.orden ?? 0) * 0.002 - (op.premio?.(c.alimento) ?? 0);
   }
   if (nombrada) return 11 + (otraMarca ? 12 : 0) + (c.orden ?? 0) * 0.002 - (op.premio?.(c.alimento) ?? 0);
   const nivel = (x: string): number | null => {
@@ -200,7 +205,9 @@ export function puntaje(c: Candidato, escrito: string, op: Opciones, curado: boo
   if (p <= 11 && /^,?\s*(con|with|in|en salsa)\b/.test(t.slice(comparado.length))) p += 6;
   // Con una marca nombrada, un genérico que solo empieza igual va después: «halls» no es Hallaca.
   if (otraMarca && !c.marca && encontrado !== null && encontrado >= 10) p += 12;
-  if (c.idioma !== op.idioma) p += 100;
+  // Escrito en el otro idioma, lo genérico que coincide de verdad compite: con la app en español, «chicken breast» es la
+  // pechuga y no una marca de afuera. Lo demás del otro idioma, al final.
+  if (c.idioma !== op.idioma) p += op.idioma === 'es' && curado && !c.marca && !otraMarca && encontrado !== null && encontrado <= 5 ? 2 : 100;
   if (!curado) p += 8;
   // Un producto de marca, después de lo genérico. Llamado justo como lo escrito con un nombre de tu región, enseguida:
   // «merengadas» en Uruguay son las galletitas, no «merengada», la malteada de Venezuela.
@@ -229,7 +236,6 @@ const parecidoSuficiente = (escrito: string, nombre: string) =>
   normalizar(escrito).length >= LARGO_PARA_ERRORES && parecido(escrito, nombre) >= PARECIDO_MINIMO;
 
 export const conMayuscula = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1);
-
 /** De cada alimento, su mejor coincidencia; y los alimentos, del mejor al peor. */
 export function mejoresPorAlimento(candidatos: Candidato[], texto: string, op: Opciones, esCurado: (id: number) => boolean): Candidato[] {
   const mejores = new Map<number, { c: Candidato; puntos: number }>();
@@ -241,6 +247,15 @@ export function mejoresPorAlimento(candidatos: Candidato[], texto: string, op: O
     if (!antes || puntos < antes.puntos) mejores.set(c.alimento, { c, puntos });
   }
   return [...mejores.values()].sort((a, b) => a.puntos - b.puntos).map(({ c }) => c);
+}
+
+/**
+ * Sin nada con todas las palabras ni parecido (los errores de tipeo van antes), lo que tiene todas menos una: «oreo blancas»
+ * da las Oreo. Hasta 5 palabras, y lo que queda tiene que tener una de 3 letras o más: «a» sola trae cualquier cosa.
+ */
+function sinUna(palabras: string[]): string[][] {
+  if (palabras.length < 2 || palabras.length > 5) return [];
+  return palabras.map((_, i) => palabras.filter((__, j) => j !== i)).filter((menos) => menos.some((p) => p.length >= 3));
 }
 
 /** Un texto de búsqueda en la memoria, con sus palabras y trigramas ya armados: hace las veces de los dos índices. */
@@ -265,14 +280,15 @@ export function limiteDe(candidatos: Candidato[], texto: string, op: Opciones): 
  * Los candidatos de buscarAlimentos, sin SQLite: para la web de prueba y la galería, que tienen los
  * alimentos en la memoria. Lo mismo que los dos índices, menos bm25, que acá vale lo mismo para todos.
  */
-export function candidatosEnMemoria(corpus: TextoEnMemoria[], texto: string, idioma: Idioma): Candidato[] {
+export function candidatosEnMemoria(corpus: TextoEnMemoria[], texto: string, idioma: Idioma, casiTodas = false): Candidato[] {
   const normal = normalizar(texto);
   const palabras = normal.split(' ').filter(Boolean);
   if (!palabras.length) return [];
   const comoCandidato = (t: TextoEnMemoria, aproximado: boolean): Candidato => ({
     alimento: t.alimento, idioma: t.idioma, region: t.region, principal: t.principal, texto: t.texto, rango: 0, aproximado, marca: t.marca, orden: t.orden, paises: t.paises, variante: t.variante,
   });
-  const candidatos = corpus.filter((t) => palabras.every((p) => t.palabras.some((w) => empiezaCon(w, p)))).map((t) => comoCandidato(t, false));
+  const tiene = (t: TextoEnMemoria, ps: string[]) => ps.every((p) => t.palabras.some((w) => empiezaCon(w, p)));
+  const candidatos = corpus.filter((t) => tiene(t, palabras)).map((t) => comoCandidato(t, false));
   if (normal.length >= 3 && new Set(candidatos.map((c) => c.alimento)).size < POCOS) {
     const buscados = new Set<string>();
     for (const p of palabras) for (let k = 0; k + 3 <= p.length; k++) buscados.add(p.slice(k, k + 3));
@@ -280,6 +296,9 @@ export function candidatosEnMemoria(corpus: TextoEnMemoria[], texto: string, idi
       if (t.idioma !== idioma || ![...buscados].some((g) => t.trigramas.has(g))) continue;
       if (parecidoSuficiente(texto, t.texto)) candidatos.push(comoCandidato(t, true));
     }
+  }
+  if (casiTodas && !candidatos.length) {
+    for (const menos of sinUna(palabras)) candidatos.push(...corpus.filter((t) => tiene(t, menos)).map((t) => ({ ...comoCandidato(t, false), parcial: true })));
   }
   return candidatos;
 }
@@ -291,11 +310,12 @@ export async function buscarAlimentos(base: BaseDeAlimentos, texto: string, op: 
   // En la base, los países van en un texto: «AR PY UY».
   type FilaDeTexto = Omit<Candidato, 'aproximado' | 'paises'> & { paises: string | null };
   const comoCandidato = ({ paises, ...c }: FilaDeTexto, aproximado: boolean): Candidato => ({ ...c, aproximado, paises: paises ? paises.split(' ') : null });
-  const porPalabras = await base.getAllAsync<FilaDeTexto>(
+  const porLasPalabras = (consulta: string) => base.getAllAsync<FilaDeTexto>(
     `SELECT t.alimento, t.idioma, t.region, t.principal, t.texto, bm25(palabras) AS rango, a.marca, a.orden_marca AS orden, a.paises, a.variante
      FROM palabras JOIN textos t ON t.id = palabras.rowid JOIN alimentos a ON a.id = t.alimento WHERE palabras MATCH ? ORDER BY rango LIMIT 500`,
-    palabras,
+    consulta,
   );
+  const porPalabras = await porLasPalabras(palabras);
   candidatos.push(...porPalabras.map((c) => comoCandidato(c, false)));
   // Los parecidos (errores de tipeo) solo hacen falta si lo que empieza igual es poco, y solo en el idioma de la app.
   const trigramas = normalizar(texto).length >= 3 ? consultaDeTrigramas(texto) : null;
@@ -309,6 +329,9 @@ export async function buscarAlimentos(base: BaseDeAlimentos, texto: string, op: 
     // Sin lo que ya llegó por palabras: la copia aproximada no sabe de la marca nombrada y le ganaría por bm25.
     const yaLlegaron = new Set(porPalabras.map((c) => `${c.alimento}|${c.texto}`));
     for (const c of porTrigramas) if (!yaLlegaron.has(`${c.alimento}|${c.texto}`) && parecidoSuficiente(texto, c.texto)) candidatos.push(comoCandidato(c, true));
+  }
+  if (op.casiTodas && !candidatos.length) {
+    for (const menos of sinUna(normalizar(texto).split(' ').filter(Boolean))) candidatos.push(...(await porLasPalabras(consultaDePalabras(menos.join(' '))!)).map((c) => ({ ...comoCandidato(c, false), parcial: true })));
   }
   if (!candidatos.length) return [];
 
@@ -340,7 +363,7 @@ export async function buscarAlimentos(base: BaseDeAlimentos, texto: string, op: 
       const nombre = op.idioma === 'es' ? (regional ? conMayuscula(regional) : (f.nombre_es ?? f.descripcion)) : (f.nombre_en ?? f.descripcion);
       const nombrePorcion = op.idioma === 'es' ? (f.p_es ?? f.p_en) : f.p_en;
       return {
-        id: f.id, nombre, coincide: c.texto, curado: f.nombre_es != null, verificado: f.verificado != null, ...(f.marca ? { marca: f.marca } : {}),
+        id: f.id, nombre, coincide: c.texto, curado: f.nombre_es != null, verificado: f.verificado != null, ...(f.marca ? { marca: f.marca } : {}), ...(c.parcial ? { parcial: true } : {}),
         kcal: f.kcal, proteina: f.proteina, carbohidratos: f.carbohidratos, grasas: f.grasas, ...secundarios(f),
         porcion: nombrePorcion && f.gramos ? { nombre: nombrePorcion, gramos: f.gramos } : null,
       };

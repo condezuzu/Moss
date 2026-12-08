@@ -2,7 +2,7 @@
 // (src/dominio/alrededorDelEntreno.ts) y dice cada línea en palabras, sin culpa.
 
 import { reglasDeCuidados, type Estado } from '@/almacen/almacen';
-import { comidasHabituales, lineaDeNocheCorta, lineasDelDia, sesionesDelDia, type Contexto, type Linea, type Principal, type Sesion } from '@/dominio/alrededorDelEntreno';
+import { comidasHabituales, lineaDeNocheCorta, lineasDelDia, sesionesConAscent, type Contexto, type Linea, type Principal, type Sesion } from '@/dominio/alrededorDelEntreno';
 import { horasDeSueno } from '@/dominio/avisos';
 import type { Comida } from '@/dominio/comidas';
 import { apagaLinea } from '@/dominio/cuidados';
@@ -38,7 +38,8 @@ function conLasDeSalud(previstas: Sesion[], deSalud: EntrenoDeSalud[], hoy: Clav
 
 /** El contexto de hoy para la regla; sin perfil, sin meta o sin sesiones hoy, null. */
 export function contextoDeHoy(e: Estado, ahora: Date): Contexto | null {
-  const sesiones = conLasDeSalud(sesionesDelDia(e.entreno, e.hoy), entrenosDelDia(e.salud?.entrenamientos, e.hoy), e.hoy);
+  // Con Ascent vinculada, la sesión de hoy (o la de siempre) sale de Ascent y no del horario de Perfil.
+  const sesiones = conLasDeSalud(sesionesConAscent(e.entreno, e.hoy, e.gimnasio, e.hoy), entrenosDelDia(e.salud?.entrenamientos, e.hoy), e.hoy);
   const meta = metaDelDia(e, e.hoy);
   if (!sesiones.length || !e.perfil || !meta) return null;
   const tuyas = horasDeComida(e);

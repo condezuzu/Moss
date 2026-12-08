@@ -28,7 +28,7 @@ import { duracion, hora, metaDelDia, numero, sistemaDe, useEstado } from '../com
 import { avisar, cerrarRegistro } from '../comida/registro';
 import { usePersona, useSueno } from '../ganchos';
 import { cerrarLasHojas } from '../HojaModal';
-import { alReabrirLaMeta, reabrirLaMeta } from './abrir';
+import { alReabrirLaMeta, alVerElPlan, PLAN_PEDIDO_VALE, reabrirLaMeta } from './abrir';
 import { C, GRUPOS_DEL_ANIO, useAcento } from './colores';
 import { Anillo, Cuerpo, Parte as ParteDeCerca, Reloj, type EstadoDibujado } from './Dibujos';
 import { HojaDelPlan, planDe, textoDelPaso } from './HojaDelPlan';
@@ -351,7 +351,7 @@ function DetalleDelMusculo({ m, tm, alCerrar }: { m: MusculoDeLaSemana; tm: DeTu
       <Text style={[st.detAccion, m.estado === 'mucho' && { color: C.ambar }]}>{m.estado === 'sinEntrenar' ? t('ascent.tus.acciones.sinEntrenar') : `${tx(`ascent.tus.estados.${m.estado}`)}: ${tx(`ascent.tus.acciones.${m.estado}`)}`}</Text>
       {fatigado && (
         <View style={st.detFatiga}>
-          <Reloj tam={22} hecho={1 - fatigado.dias / fatigado.total} color={C.lejos} etiqueta={cuandoVuelve(fatigado)} />
+          <Reloj tam={22} hecho={fatigado.dias / fatigado.total} color={C.lejos} etiqueta={cuandoVuelve(fatigado)} />
           <Text style={st.detFatigaTexto}>{`${t('ascent.tus.estados.fatigado')} · ${cuandoVuelve(fatigado)}`}<Text style={st.estimado}>{` · ${t('ascent.fatigados.estimado')}`}</Text></Text>
         </View>
       )}
@@ -436,7 +436,7 @@ export function Fatigados({ tm, estilo }: { tm: DeTusMusculos; estilo?: StylePro
   const [todos, setTodos] = useState(false);
   const fila = (m: DeTusMusculos['fatigados'][number], i: number) => (
     <View key={m.musculo} style={[st.fatigado, i === 0 && st.sinBorde]}>
-      <Reloj tam={24} hecho={1 - m.dias / m.total} color={C.lejos} />
+      <Reloj tam={24} hecho={m.dias / m.total} color={C.lejos} />
       <Text style={st.fatigadoNombre}>{nombreDelMusculo(m.musculo)}</Text>
       <Text style={st.fatigadoCuando}>{cuandoVuelve(m)}</Text>
     </View>
@@ -656,6 +656,20 @@ export function Metas({ todo, tm, hoy, estilo }: { todo: Todo; tm: DeTusMusculos
   const abrir = (meta: MetaConProyeccion | null, borrador: Borrador | null = null) => setHoja((x) => ({ abierta: true, meta, borrador, vez: x.vez + 1 }));
   // «Reintentar» llega también con la sección cerrada (este componente ya no estaba): lo pedido espera en abrir.ts.
   useEffect(() => alReabrirLaMeta((b) => abrir(null, b)));
+  // El plan pedido desde Ascent (moss://meta): espera a que llegue esa meta (recién creada en Ascent, llega con el refresco
+  // que sigue), y si no llega en un rato, no va.
+  const [planPedido, setPlanPedido] = useState<string | null>(null);
+  useEffect(() => alVerElPlan(setPlanPedido), []);
+  useEffect(() => {
+    if (!planPedido) return;
+    const t = setTimeout(() => setPlanPedido(null), PLAN_PEDIDO_VALE);
+    return () => clearTimeout(t);
+  }, [planPedido]);
+  const pedida = planPedido ? todo.metas.find((m) => m.meta.ejercicio === planPedido || m.e.id === planPedido) : undefined;
+  if (pedida) {
+    setPlanPedido(null);
+    setPlan(pedida);
+  }
   const guardar = (m: MetaPedida, borrador: Borrador) => {
     deAscent().guardarMeta(m).catch((e: unknown) => {
       const porQue = falloDeMeta(e);

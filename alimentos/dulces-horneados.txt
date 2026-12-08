@@ -115,7 +115,7 @@ Danesa de queso | Cheese danish | fndds:Danish pastry, with cheese | 1 unidad / 
 Danesa de fruta | Fruit danish | fndds:Danish pastry, with fruit | 1 unidad / 1 pastry=70 · 1 pequeña / 1 small=56 · 1 mediana / 1 medium=113 · 1 mini / 1 miniature=28 | pastelito danés de fruta
 
 // Donas. Las de siempre, la bañada en chocolate y las rellenas de crema y de dulce de leche ya están.
-Dona glaseada | Glazed doughnut | sr:Doughnuts, yeast-leavened, glazed, enriched (includes honey buns) | 1 unidad / 1 doughnut=75 · 1 extra grande / 1 extra large=122 · 1 bastón / 1 doughnut stick=56 · 1 bolita / 1 doughnut hole=13 | dónut glaseado* (ES) · rosquilla glaseada | aceite=incluido
+Dona glaseada | Glazed doughnut | sr:Doughnuts, yeast-leavened, glazed, enriched (includes honey buns) | 1 unidad / 1 doughnut=75 · 1 extra grande / 1 extra large=122 · 1 bastón / 1 doughnut stick=56 · 1 bolita / 1 doughnut hole=13 | dónut glaseado* (ES) · rosquilla glaseada · en:donut · en:doughnut · en:glazed donut | aceite=incluido
 Dona de chocolate glaseada | Glazed chocolate doughnut | sr:Doughnuts, cake-type, chocolate, sugared or glazed | 1 unidad / 1 doughnut=60 · 1 pequeña / 1 small=42 | dónut de chocolate glaseado* (ES) | aceite=incluido
 Dona rellena de mermelada | Jelly-filled doughnut | fndds:Doughnut, jelly | 1 unidad / 1 doughnut=80 | bola de fraile de mermelada* (UY AR) · berlín de mermelada* (CL) · berlinesa de mermelada · dona de mermelada | aceite=incluido
 Dona con azúcar en polvo | Powdered sugar doughnut | fndds:Doughnut, cake type, powdered sugar | 1 unidad / 1 doughnut=65 · 1 mini / 1 miniature=15 | dona con azúcar impalpable* (AR UY) · dónut con azúcar glas* (ES) · dona con azúcar flor* (CL) | aceite=incluido

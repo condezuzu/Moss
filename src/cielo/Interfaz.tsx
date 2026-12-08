@@ -101,11 +101,12 @@ export function Interfaz(p: Props) {
     const momento = e.completo ? suave(0.6, 1.4, dc) * (1 - suave(7.5, 9.0, dc)) : 0;
     return { transform: [{ translateX: e.paginaX }, { translateY: e.cam.y * alto }], opacity: (1 - suave(0.15, 0.6, e.cam.y)) * (1 - 0.55 * momento) * (1 - e.velado) };
   });
-  // Mientras está el globito, la frase se aparta: van en el mismo lugar. Es un fundido: con Reducir movimiento también.
-  const conFrase = useSharedValue(p.globito ? 0 : 1);
+  // Mientras está el globito o el aviso, la frase se aparta: van en el mismo lugar. Es un fundido: con Reducir movimiento también.
+  const tapada = !!p.globito || !!p.aviso;
+  const conFrase = useSharedValue(tapada ? 0 : 1);
   useEffect(() => {
-    conFrase.set(withTiming(p.globito ? 0 : 1, { duration: 400, reduceMotion: ReduceMotion.Never }));
-  }, [p.globito, conFrase]);
+    conFrase.set(withTiming(tapada ? 0 : 1, { duration: 400, reduceMotion: ReduceMotion.Never }));
+  }, [tapada, conFrase]);
   const estiloFrase = useAnimatedStyle(() => ({ transform: [{ translateX: escena.value.paginaX }, { translateY: escena.value.cam.y * PARALAJE.lomas[2] * alto }], opacity: (1 - escena.value.velado) * conFrase.get() }));
   // El globito baja con el musgo, como la frase: en tu universo no tapa nada.
   const estiloGlobito = useAnimatedStyle(() => ({ transform: [{ translateY: escena.value.cam.y * PARALAJE.lomas[2] * alto }] }));
@@ -252,7 +253,7 @@ export function Interfaz(p: Props) {
           key={p.aviso.clave}
           entering={(reducido ? FadeIn : FadeInDown).duration(220).reduceMotion(ReduceMotion.Never)}
           exiting={FadeOut.duration(200).reduceMotion(ReduceMotion.Never)}
-          style={[estilos.aviso, { bottom: p.abajo ? p.abajo + 24 : insets.bottom + 96 }]}
+          style={[estilos.aviso, { bottom: p.abajo ? p.abajo + 40 : insets.bottom + 96 }]}
           onAccessibilityEscape={p.alCerrarAviso}
         >
           <Text style={estilos.avisoTexto} numberOfLines={2}>{p.aviso.texto}</Text>
