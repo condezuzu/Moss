@@ -8,6 +8,11 @@ describe('los enlaces de los widgets', () => {
     expect(leerEnlace('moss://habitos')).toEqual({ seccion: 'habitos' });
     expect(leerEnlace('moss:///sueno')).toEqual({ seccion: 'sueno' });
     expect(leerEnlace('moss://vincular')).toEqual({ vincular: true });
+    expect(leerEnlace('moss://meta?ejercicio=press-banca')).toEqual({ meta: { ejercicio: 'press-banca' } });
+    expect(leerEnlace('moss://meta?ejercicio=sentadilla%20b%C3%BAlgara')).toEqual({ meta: { ejercicio: 'sentadilla búlgara' } });
+    expect(leerEnlace('moss://meta')).toEqual({ meta: {} });
+    expect(leerEnlace('moss://meta?ejercicio=%E0%A4%A')).toEqual({ meta: {} });
+    expect(leerEnlace('moss://meta?ejercicio=peso+muerto')).toEqual({ meta: { ejercicio: 'peso muerto' } });
     expect(leerEnlace('/comida')).toEqual({ seccion: 'comida' });
     expect(leerEnlace(enlaceASeccion('inicio'))).toEqual({ seccion: 'inicio' });
   });

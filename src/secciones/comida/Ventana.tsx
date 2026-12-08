@@ -79,6 +79,9 @@ function medicionInicial(c: Cantidad | undefined, porciones: PorcionAbierta[], s
   if (c && 'porcion' in c) {
     const i = porciones.findIndex((p) => p.nombre === c.porcion);
     if (i >= 0) return { medicion: { tipo: 'porcion', indice: i, veces: c.veces }, porciones, conDesecho: false };
+    // La misma porción con su nombre de antes (una receta de un plato pasó a «1 porción»): sin repetirla.
+    const igual = porciones.findIndex((p) => Math.abs(p.gramos - c.gramosPorcion) < 0.5);
+    if (igual >= 0) return { medicion: { tipo: 'porcion', indice: igual, veces: c.veces }, porciones, conDesecho: false };
     return { medicion: { tipo: 'porcion', indice: 0, veces: c.veces }, porciones: [{ nombre: c.porcion, gramos: c.gramosPorcion }, ...porciones], conDesecho: false };
   }
   if (c && c.ml != null) {

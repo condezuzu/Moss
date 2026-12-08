@@ -24,6 +24,7 @@ import type { ClaveDia } from '@/dominio/fechas';
 import { escalar, gramosDe, itemDeAlimento, itemRapido, sumarValores, valoresDeCantidad, valoresDeReceta, type AlimentoPropio, type Item, type Receta, type Valores } from '@/dominio/registros';
 import { plural, t } from '@/textos';
 import { colores, letras } from '@/tema';
+import { confirmarDescartar } from '../descartar';
 import { anunciar, conLector } from '../anuncio';
 import { ENTRA_FUNDIDO, ENTRA_PANEL, LLEGA, SALE_FUNDIDO, SALE_PANEL } from '../movimiento';
 import { margenDeToque } from '../paso';
@@ -525,8 +526,10 @@ export function PanelGuardadas(p: {
       {/* Sin los números, de la receta queda lo que suma el «+»: un plato. */}
       {vistas.recetas.map((r) => fila(
         { tipo: 'receta', x: r },
-        numeros ? t('comida.receta.porPlato', { kcal: numero(Math.round(valoresDeReceta(r).porcion.kcal)) }) : t('comida.receta.plato'),
-        t('comida.receta.sumarPlato'),
+        r.porciones === 1
+          ? (numeros ? t('comida.crear.porPorcion', { kcal: numero(Math.round(valoresDeReceta(r).porcion.kcal)) }) : t('comida.crear.porcion'))
+          : (numeros ? t('comida.receta.porPlato', { kcal: numero(Math.round(valoresDeReceta(r).porcion.kcal)) }) : t('comida.receta.plato')),
+        r.porciones === 1 ? t('comida.crear.sumarPorcion') : t('comida.receta.sumarPlato'),
       ))}
       {vistas.propios.length > 0 && (
         <Animated.View entering={ENTRA_FUNDIDO} exiting={SALE_FUNDIDO} layout={ACOMODA}>
@@ -611,7 +614,8 @@ function EdicionDeGuardada({ g, e, sistema, numeros, alCambiar, alQuitar }: {
   );
 }
 
-export type Borrador = { id?: string; nombre: string; porciones: string; pesoFinal: string; items: Item[] };
+/** `alimento`: un alimento tuyo armado con ingredientes (Crear alimento): una sola porción, sin lo que rinde ni pegar. */
+export type Borrador = { id?: string; nombre: string; porciones: string; pesoFinal: string; items: Item[]; alimento?: true };
 
 export function PanelReceta(p: {
   borrador: Borrador; sistema: Sistema; alCambiar: (b: Borrador) => void; alQuitar: (i: number) => void; alAgregarIngrediente: () => void; alPegar: () => void; alGuardar: () => void; alAtras: () => void; abajo: number;
@@ -622,11 +626,20 @@ export function PanelReceta(p: {
   const porciones = leerNumero(b.porciones) ?? 0;
   const listo = !!b.nombre.trim() && b.items.length > 0 && porciones > 0;
   return (
-    <Panel titulo={b.nombre.trim() || t('comida.receta.nueva')} alAtras={p.alAtras} abajo={p.abajo} pie={<Boton tipo="grande" texto={t('comida.receta.guardar')} desactivado={!listo} alTocar={p.alGuardar} />}>
-      <Text style={estilos.texto}>{t('comida.receta.texto')}</Text>
-      <Campo etiqueta={t('comida.nombre')} valor={b.nombre} alCambiar={(nombre) => p.alCambiar({ ...b, nombre })} texto ejemplo={t('comida.receta.nombreEjemplo')} enfocado={!b.nombre && !b.items.length} />
-      <Campo etiqueta={t('comida.receta.porciones')} valor={b.porciones} alCambiar={(x) => p.alCambiar({ ...b, porciones: x })} unidad={t('comida.receta.porcionesUnidad')} />
-      <Campo etiqueta={t('comida.receta.pesoFinal')} valor={b.pesoFinal} alCambiar={(x) => p.alCambiar({ ...b, pesoFinal: x })} unidad="g" ejemplo={t('comida.opcional')} ultimo />
+    <Panel
+      titulo={b.nombre.trim() || (b.alimento ? t('comida.crear.titulo') : t('comida.receta.nueva'))}
+      alAtras={p.alAtras}
+      abajo={p.abajo}
+      pie={<Boton tipo="grande" texto={b.alimento ? t('comida.crear.guardar') : t('comida.receta.guardar')} desactivado={!listo} alTocar={p.alGuardar} />}
+    >
+      <Text style={estilos.texto}>{b.alimento ? t('comida.crear.conIngredientesTexto') : t('comida.receta.texto')}</Text>
+      <Campo etiqueta={t('comida.nombre')} valor={b.nombre} alCambiar={(nombre) => p.alCambiar({ ...b, nombre })} texto ejemplo={b.alimento ? t('comida.etiquetaRevision.nombreEjemplo') : t('comida.receta.nombreEjemplo')} enfocado={!b.nombre && !b.items.length} ultimo={b.alimento} />
+      {!b.alimento && (
+        <>
+          <Campo etiqueta={t('comida.receta.porciones')} valor={b.porciones} alCambiar={(x) => p.alCambiar({ ...b, porciones: x })} unidad={t('comida.receta.porcionesUnidad')} />
+          <Campo etiqueta={t('comida.receta.pesoFinal')} valor={b.pesoFinal} alCambiar={(x) => p.alCambiar({ ...b, pesoFinal: x })} unidad="g" ejemplo={t('comida.opcional')} ultimo />
+        </>
+      )}
       <Etiqueta estilo={estilos.separador}>{t('comida.receta.ingredientes')}</Etiqueta>
       {b.items.map((item, i) => (
         <Animated.View key={claveDe(item)} entering={ENTRA_FUNDIDO} exiting={SALE_FUNDIDO} layout={ACOMODA} style={estilos.fila}>
@@ -648,7 +661,7 @@ export function PanelReceta(p: {
       {!b.items.length && <Animated.Text entering={ENTRA_FUNDIDO} exiting={SALE_FUNDIDO} layout={ACOMODA} style={estilos.nota}>{t('comida.receta.sinIngredientes')}</Animated.Text>}
       <Animated.View layout={ACOMODA} style={estilos.agregarIngrediente}>
         <Boton texto={t('comida.receta.agregarIngrediente')} icono="plus" tipo="secundario" alTocar={p.alAgregarIngrediente} />
-        {!b.items.length && (
+        {!b.items.length && !b.alimento && (
           <Animated.View entering={ENTRA_FUNDIDO} exiting={SALE_FUNDIDO}>
             <Boton texto={t('comida.receta.pegar')} icono="doc.on.doc" tipo="contorno" alTocar={p.alPegar} />
           </Animated.View>
@@ -660,7 +673,7 @@ export function PanelReceta(p: {
             {numero(Math.round(total.kcal / porciones))}
             <Text style={estilos.kcalUnidad}>{`  ${t('comida.kcal').toUpperCase()}`}</Text>
           </Text>
-          <Text style={estilos.queda}>{t('comida.receta.porPlato', { kcal: numero(Math.round(total.kcal / porciones)) })}</Text>
+          {!b.alimento && <Text style={estilos.queda}>{t('comida.receta.porPlato', { kcal: numero(Math.round(total.kcal / porciones)) })}</Text>}
           <ChipsDeMacros v={escalar(total, 1 / porciones)} />
         </Animated.View>
       )}
@@ -791,7 +804,9 @@ const CAMPOS_DE_ETIQUETA = [['kcal', 'kcal'], ['carbohidratos', 'g'], ['proteina
 
 const completa = (x: Leidos) => (['kcal', 'proteina', 'carbohidratos', 'grasas'] as const).every((k) => x[k] != null);
 
-export function PanelCrear({ inicial, alGuardar, alAtras, abajo }: { inicial: DatosDeEtiqueta; alGuardar: (propio: Omit<AlimentoPropio, 'id' | 'actualizado' | 'borrado'>) => void; alAtras: () => void; abajo: number }) {
+export function PanelCrear({ inicial, alGuardar, alConIngredientes, alAtras, abajo }: {
+  inicial: DatosDeEtiqueta; alGuardar: (propio: Omit<AlimentoPropio, 'id' | 'actualizado' | 'borrado'>) => void; alConIngredientes?: (nombre: string) => void; alAtras: () => void; abajo: number;
+}) {
   const [c, setC] = useState<Record<string, string>>(() => {
     const leida = inicial.leida;
     // Una etiqueta con solo la columna por 100 g (las de Europa) llena los campos con esa columna,
@@ -834,6 +849,17 @@ export function PanelCrear({ inicial, alGuardar, alAtras, abajo }: { inicial: Da
       <Text style={estilos.texto}>{inicial.leida ? t('comida.etiquetaRevision.leida') : t('comida.crear.texto')}</Text>
       {avisos.map((a) => <Text key={a} style={estilos.aviso}>{t(`comida.etiquetaRevision.${a}`)}</Text>)}
       <Campo etiqueta={t('comida.nombre')} valor={c.nombre} alCambiar={poner('nombre')} texto ejemplo={t('comida.etiquetaRevision.nombreEjemplo')} enfocado={!inicial.nombre && !inicial.leida} />
+      {/* Sin etiqueta a mano: lo que lleva, con cuánto de cada cosa, y Moss hace la cuenta (por dentro, una receta de un plato). */}
+      {alConIngredientes && !inicial.leida && !inicial.codigo && (
+        <View style={estilos.conIngredientes}>
+          {/* Lo escrito además del nombre no pasa a los ingredientes: se pregunta antes de perderlo. */}
+          <Boton texto={t('comida.crear.conIngredientes')} icono="list.bullet" tipo="contorno" alTocar={() => {
+            const ir = () => alConIngredientes(c.nombre.trim());
+            if (Object.entries(c).some(([k, x]) => k !== 'nombre' && !!x.trim())) confirmarDescartar(ir);
+            else ir();
+          }} />
+        </View>
+      )}
       <Campo etiqueta={t('comida.etiquetaRevision.marca')} valor={c.marca} alCambiar={poner('marca')} texto largo={60} mayusculas="words" corrector={false} />
       <Campo etiqueta={t('comida.crear.porcionNombre')} valor={c.porcionNombre} alCambiar={poner('porcionNombre')} texto largo={40} mayusculas="none" ejemplo={t('comida.crear.porcionEjemplo')} />
       <Campo etiqueta={t('comida.etiquetaRevision.porcion')} valor={c.porcionGramos} alCambiar={poner('porcionGramos')} unidad="g" mal={avisos.includes('sinPorcion')} />
@@ -920,6 +946,7 @@ const estilos = StyleSheet.create({
   pegadaGramos: { fontFamily: letras.textoMedio, fontSize: 13.5, color: colores.pergamino, fontVariant: ['tabular-nums'] },
   pegadaKcal: { fontFamily: letras.texto, fontSize: 12, color: 'rgba(239, 230, 207, 0.5)', fontVariant: ['tabular-nums'] },
   totalPegado: { marginTop: 12, textAlign: 'right', fontFamily: letras.textoMedio, fontSize: 14, color: colores.oroClaro },
+  conIngredientes: { alignItems: 'flex-start', marginTop: 2, marginBottom: 14 },
   agregarIngrediente: { marginTop: 12, alignItems: 'flex-start', gap: 8 },
   borrar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', minHeight: 44, paddingHorizontal: 13, paddingVertical: 4, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(240, 165, 138, 0.28)' },
   borrarApretado: { opacity: 0.75, transform: [{ scale: 0.97 }] },

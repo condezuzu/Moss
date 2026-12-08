@@ -63,7 +63,7 @@ Bebida de uva | Grape drink | sr:Beverages, grape drink, canned | 1 vaso (200 ml
 Jugo de arándano light | Light cranberry juice cocktail | fndds:Cranberry juice drink, with high vitamin C, light | 1 vaso (200 ml) / 1 glass (200 ml)=203 · 1 porción / 1 serving=240 | zumo de arándanos light (ES) · jugo de arándano bajo en calorías | ml
 Limonada light | Light lemonade | fndds:Lemonade, fruit juice drink, light | 1 vaso (200 ml) / 1 glass (200 ml)=210 · 1 porción / 1 serving=248 | limonada reducida en azúcar · limonada baja en calorías | ml
 Ponche de frutas | Fruit punch | fndds:Fruit punch, made with fruit juice and soda | 1 vaso (200 ml) / 1 glass (200 ml)=210 · 1 porción / 1 serving=248 | punch de frutas | ml
-Granizado | Slush | fndds:Slush frozen drink | 1 vaso (240 ml) / 1 cup (240 ml)=240 · 1 pequeño (355 ml) / 1 small (355 ml)=360 · 1 mediano (650 ml) / 1 medium (650 ml)=660 | slush · granizada | ml
+Granizado | Slush | fndds:Slush frozen drink | 1 vaso (240 ml) / 1 cup (240 ml)=240 · 1 pequeño (355 ml) / 1 small (355 ml)=360 · 1 mediano (650 ml) / 1 medium (650 ml)=660 | slush · granizada · granizado de limón · granizado de café | ml
 Jugo de caña | Sugarcane juice | fndds:Sugar cane beverage | 1 vaso (200 ml) / 1 glass (200 ml)=210 · 1 porción / 1 serving=248 | guarapo · jugo de caña de azúcar | ml
 Bebida de aloe vera | Aloe vera drink | fndds:Aloe vera juice drink | 1 vaso (200 ml) / 1 glass (200 ml)=210 · 1 botella (500 ml) / 1 bottle (500 ml)=524 | jugo de aloe · bebida de sábila | ml
 Jugo de tomate con almeja | Clam and tomato juice | sr:Beverages, Clam and tomato juice, canned | 1 vaso (200 ml) / 1 glass (200 ml)=204 · 1 lata pequeña / 1 small can=166 | jugo de almeja y tomate | ml

@@ -6,7 +6,7 @@
 
 import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { Keyboard, Linking, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Keyboard, Linking, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { Easing, FadeIn, FadeOut, interpolate, Keyframe, ReduceMotion, useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -17,12 +17,12 @@ import { soloLosDeEjemplo } from '@/almacen/almacen';
 import PantallaDelCielo from '@/cielo/PantallaDelCielo';
 import { CON_ASCENT } from '@/lib/banderas';
 import { t } from '@/textos';
-import { colores } from '@/tema';
+import { colores, letras } from '@/tema';
 import { useAlTocarUnAviso } from '@/recordatorios/programar';
 import { ponerSeccionActual, tocarDeNuevo } from './arriba';
 import { Ascent, pedirLaHojaDeVincular } from './Ascent';
 import { SeccionVisible } from './animados';
-import { alAbrirAscent, alIrAFuerza } from './ascent/abrir';
+import { alAbrirAscent, alIrAFuerza, pedirElPlan } from './ascent/abrir';
 import { ALTO_BARRA, Barra, HABITOS, PESTANAS, VELO } from './Barra';
 import { PaginaDeComida } from './comida/Comida';
 import { AvisoFlotante, Icono } from './comida/comunes';
@@ -39,7 +39,7 @@ import { HojaMas, type VistaDelMas } from './HojaMas';
 import { cerrarLasHojas } from './HojaModal';
 import { PantallaPremium } from './premium/Premium';
 import { PaginaDeInicio } from './inicio/Inicio';
-import { PaginaDePerfil } from './perfil/Perfil';
+import { HojaDeAvisos, PaginaDePerfil } from './perfil/Perfil';
 import { FondoDeFuerza } from './progreso/FondoDeFuerza';
 import { aQuienLeToca, CUERPO, FUERZA, limitesDe, parteAlAsomar, type AQuien, type Parte, type PartesDeProgreso } from './progreso/partes';
 import { PaginaDeProgreso } from './progreso/Progreso';
@@ -107,6 +107,7 @@ export default function Secciones() {
   // Hábitos: el editor (un id, o null para uno nuevo), «Tu mes» y los primeros hábitos al terminar la entrada.
   const [editando, setEditando] = useState<string | null | undefined>(undefined);
   const [verMes, setVerMes] = useState(false);
+  const [verAvisos, setVerAvisos] = useState(false);
   const [sugeridos, setSugeridos] = useState(false);
   // La pestaña, con decimales mientras se desliza; Ascent (que baja desde arriba de Progreso) y la hoja del «+», de 0 a 1.
   const posicion = useSharedValue(0);
@@ -191,6 +192,7 @@ export default function Secciones() {
       setHojaAbierta(false);
       setEditando(undefined);
       setVerMes(false);
+      setVerAvisos(false);
     }
   }
   useEffect(() => {
@@ -391,6 +393,14 @@ export default function Secciones() {
       pedirLaHojaDeVincular();
       return;
     }
+    // Desde una meta de Ascent: Fuerza, con el plan de esa meta.
+    if ('meta' in e) {
+      if (!CON_ASCENT) return;
+      cerrarCapas(false);
+      irAFuerza(false);
+      if (e.meta.ejercicio) pedirElPlan(e.meta.ejercicio);
+      return;
+    }
     if ('seccion' in e) {
       cerrarCapas(false);
       ir(PESTANAS.indexOf(e.seccion), false);
@@ -534,7 +544,7 @@ export default function Secciones() {
                       <SeccionVisible.Provider value={i === actual}>
                         {i === HABITOS ? (
                           <>
-                            <BotonesDeHabitos ancho={ancho} arriba={insets.top} alNuevo={() => setEditando(null)} alMes={() => setVerMes(true)} />
+                            <BotonesDeHabitos ancho={ancho} arriba={insets.top} abajo={abajo} alNuevo={() => setEditando(null)} alMes={() => setVerMes(true)} alAvisos={() => setVerAvisos(true)} />
                             <Anoche ancho={ancho} arriba={insets.top} />
                           </>
                         ) : !armada(i) ? (
@@ -581,6 +591,7 @@ export default function Secciones() {
           )}
           {editando !== undefined && <EditorDeHabito key={editando ?? 'nuevo'} id={editando} alCerrar={() => setEditando(undefined)} />}
           {verMes && <Mes alCerrar={() => setVerMes(false)} />}
+          {verAvisos && <HojaDeAvisos alCerrar={() => setVerAvisos(false)} />}
           {sugeridos && <Sugeridos alCerrar={() => setSugeridos(false)} />}
         </View>
       </GestureDetector>
@@ -590,8 +601,12 @@ export default function Secciones() {
   );
 }
 
-/** Arriba a la derecha de Hábitos, debajo de la luz de hoy: un hábito nuevo y «Tu mes». El cielo queda limpio. */
-function BotonesDeHabitos({ ancho, arriba, alNuevo, alMes }: { ancho: number; arriba: number; alNuevo: () => void; alMes: () => void }) {
+/**
+ * Arriba a la derecha de Hábitos, debajo de la luz de hoy: un hábito nuevo y «Tu mes». Abajo a la derecha, debajo de la
+ * frase, la campanita (lo pediste el 8/12/2026: no encontrabas los avisos): abre Avisos, con los de cada hábito arriba.
+ * El cielo queda limpio.
+ */
+function BotonesDeHabitos({ ancho, arriba, abajo, alNuevo, alMes, alAvisos }: { ancho: number; arriba: number; abajo: number; alNuevo: () => void; alMes: () => void; alAvisos: () => void }) {
   return (
     <View style={{ width: ancho }} pointerEvents="box-none">
       <View style={[estilos.botonesDeHabitos, { top: arriba + 62 }]}>
@@ -602,6 +617,16 @@ function BotonesDeHabitos({ ancho, arriba, alNuevo, alMes }: { ancho: number; ar
           <Icono nombre="plus" tam={16} color={colores.oroClaro} peso="semibold" />
         </Pressable>
       </View>
+      {/* Abajo a la derecha, entre la barra y la frase del día: con la letra grande, la frase crece para arriba y no la tapa. */}
+      <Pressable
+        onPress={alAvisos}
+        style={({ pressed }) => [estilos.campanita, { bottom: abajo + 2 }, pressed && estilos.campanitaApretada]}
+        accessibilityRole="button"
+        hitSlop={4}
+      >
+        <Icono nombre="bell" tam={13} color={colores.oroClaro} />
+        <Text style={estilos.campanitaTexto} maxFontSizeMultiplier={1.15}>{t('perfil.avisos.titulo')}</Text>
+      </Pressable>
     </View>
   );
 }
@@ -619,5 +644,11 @@ const estilos = StyleSheet.create({
   // En fila, como en la tira: la sección se estira a todo el alto.
   pagina: { flexDirection: 'row' },
   botonesDeHabitos: { position: 'absolute', right: 16, flexDirection: 'row', gap: 8 },
+  campanita: {
+    position: 'absolute', right: 16, flexDirection: 'row', alignItems: 'center', gap: 6, height: 32, paddingHorizontal: 12, borderRadius: 16,
+    borderWidth: 1, borderColor: 'rgba(239, 230, 207, 0.14)', backgroundColor: 'rgba(6, 10, 22, 0.55)',
+  },
+  campanitaApretada: { opacity: 0.7, transform: [{ scale: 0.96 }] },
+  campanitaTexto: { fontFamily: letras.texto, fontSize: 13, color: colores.pergamino },
   botonDeHabitos: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(239, 230, 207, 0.14)', backgroundColor: 'rgba(6, 10, 22, 0.45)' },
 });

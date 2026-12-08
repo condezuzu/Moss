@@ -249,7 +249,7 @@ const BANCO: Caso[] = [
   { f: 'de cena una tortilla de patatas y una caña', region: 'ES', tipos: ['compuesto'], items: [['cena', /tortilla/i, 1], ['cena', /^ca[ñn]a$/i, 1]] },
   { f: 'a media mañana un plátano', region: 'ES', tipos: ['varias'], hora: 'almuerzo', items: [['snack', /pl[aá]tano|banana/i, 1]] },
   { f: 'he desayunado un zumo de naranja y dos magdalenas', region: 'ES', tipos: ['lista'], hora: 'almuerzo', items: [['desayuno', /zumo|jugo/i, 1], ['desayuno', /magdalena|muffin|bizcocho/i, 2]] },
-  { f: 'de merienda un bocadillo de jamón', region: 'ES', tipos: ['compuesto'], items: [['merienda', /bocadillo|s[aá]ndwich/i, 1]], falla: 'la base no tiene el bocadillo de España: «bocadillo» es el dulce de guayaba' },
+  { f: 'de merienda un bocadillo de jamón', region: 'ES', tipos: ['compuesto'], items: [['merienda', /bocadillo|s[aá]ndwich/i, 1]] },
   { f: 'anoche cené una ensalada y un yogur', region: 'ES', tipos: ['ayer'], hora: 'desayuno', items: [['cena ayer', /ensalada/i, 1], ['cena ayer', /yog/i, 1]] },
   {
     f: 'en el desayuno un café y dos tostadas en la comida macarrones con tomate y en la cena una sopa',

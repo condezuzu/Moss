@@ -34,7 +34,7 @@ import type { ParaQuien } from '@/dominio/micronutrientes';
 import { SITIO } from '@/lib/sitio';
 import {
   alDia, claveDeAlimento, delDia, deSiempre, escalar, gramosDe, itemDeAlimento, itemsParaRegistrar, premios, recientes, sueles, sumarValores, ultimaCantidad,
-  valoresDeCantidad, valoresDeReceta, vigentes, type AlimentoPropio, type Cantidad, type Item, type Receta, type Registro, type Valores,
+  valoresDeCantidad, valoresDeReceta, vigentes, type AlimentoPropio, type Cantidad, type Fuente, type Item, type Receta, type Registro, type Valores,
 } from '@/dominio/registros';
 import { idioma, plural, t } from '@/textos';
 import { colores, letras } from '@/tema';
@@ -85,13 +85,19 @@ function por100gDe(item: Pick<Item, 'cantidad' | 'valores'>): Valores | null {
   return g ? escalar(sinAceite(item.valores, item.cantidad?.aceite), 100 / g) : null;
 }
 
+/** Un borrador con algo escrito: perderlo hace la pregunta de descartar. */
+const aMedias = (b: Borrador | null) => !!b && (!!b.nombre.trim() || b.items.length > 0 || !!b.pesoFinal.trim());
+
+/** La de un solo plato es un alimento armado con ingredientes: «1 porción», no «1 plato». */
+const porcionDeReceta = (r: Receta) => (r.porciones === 1 ? t('comida.crear.porcion') : t('comida.receta.plato'));
+
 /** Una receta propia, para la ventana: un plato es lo que pesa terminada (o sus ingredientes) dividido por lo que rinde. */
 function alimentoDeReceta(r: Receta): AlimentoAbierto {
   const { total } = valoresDeReceta(r);
   const peso = r.pesoFinal ?? r.items.reduce((s, i) => s + (gramosDe(i.cantidad) ?? 0), 0);
   return {
     fuente: 'receta', ref: r.id, nombre: r.nombre, origen: t('comida.receta.titulo'),
-    por100g: escalar(total, peso ? 100 / peso : 0), porciones: peso ? [{ nombre: t('comida.receta.plato'), gramos: peso / r.porciones }] : [],
+    por100g: escalar(total, peso ? 100 / peso : 0), porciones: peso ? [{ nombre: porcionDeReceta(r), gramos: peso / r.porciones }] : [],
   };
 }
 
@@ -342,10 +348,22 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
     return () => clearTimeout(espera);
   }, [recienSumado]);
   const [borrador, setBorrador] = useState<Borrador | null>(null);
+  // El borrador del otro (una receta mientras armas un alimento con ingredientes, o al revés): queda aparte, sin perderse.
+  const [apartado, setApartado] = useState<Borrador | null>(null);
+  /** Sigue con el borrador de una receta o de un alimento; el del otro queda aparte y vuelve cuando se lo retoma. */
+  const usarBorrador = (alimento: boolean, nuevo: Borrador): Borrador => {
+    const deEse = (b: Borrador | null): b is Borrador => !!b && !!b.alimento === alimento;
+    if (deEse(borrador)) return borrador;
+    const siguiente = deEse(apartado) ? apartado : nuevo;
+    setApartado(aMedias(borrador) ? borrador : deEse(apartado) ? null : apartado);
+    setBorrador(siguiente);
+    return siguiente;
+  };
   const [eligiendo, setEligiendo] = useState(false);
   // De dónde se abrió «Pegar una receta»: «‹» vuelve ahí.
   const [pegarDesde, setPegarDesde] = useState<'receta' | 'guardadas'>('guardadas');
-  const [crear, setCrear] = useState<DatosDeEtiqueta | null>(null);
+  // `delBorrador`: se volvió con «‹» desde lo armado con ingredientes para este mismo alimento.
+  const [crear, setCrear] = useState<(DatosDeEtiqueta & { delBorrador?: boolean }) | null>(null);
   const [escaner, setEscaner] = useState<EstadoDelEscaner | null>(pedido.panel === 'codigo' || pedido.panel === 'etiqueta' ? { modo: pedido.panel, mensaje: null, ocupado: false } : null);
   const soloEditar = !!pedido.editar;
   // Abierta para otro día, lo dice arriba, chico: «Ayer», «Mañana» o «Vie 16». Corrigiendo algo de la línea del
@@ -394,7 +412,7 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
     if (!q) return;
     let vigente = true;
     const espera = setTimeout(() => {
-      baseDeAlimentos.buscar(q, { ...opcionesDeIdioma(), limite: 30, limiteDeMarca: 200, premio: (id) => premio.get(id) ?? 0 })
+      baseDeAlimentos.buscar(q, { ...opcionesDeIdioma(), limite: 30, limiteDeMarca: 200, casiTodas: true, premio: (id) => premio.get(id) ?? 0 })
         .then((lista) => vigente && setHallado({ texto: q, lista }))
         .catch(() => vigente && setHallado({ texto: q, lista: [] }));
     }, 90);
@@ -417,7 +435,7 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
   // Lo escrito sin guardar: lo de un panel (crear un alimento, la etiqueta, la carga rápida, decir, pegar
   // o cambiar una guardada; cada uno avisa) y la receta a medio armar, que vive acá.
   const [escritoEnPanel, setEscritoEnPanel] = useState(false);
-  const recetaAMedias = !!borrador && (!!borrador.nombre.trim() || borrador.items.length > 0 || !!borrador.pesoFinal.trim());
+  const recetaAMedias = aMedias(borrador) || aMedias(apartado);
   const sinGuardar = escritoEnPanel || recetaAMedias;
   // Bajarla con el dedo, tocar afuera o la cruz la cierran; con algo escrito sin guardar, antes pregunta
   // («Descartar» o «Seguir editando»). Un aviso o un widget que la cierran desde afuera, no.
@@ -446,7 +464,7 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
   // Lo que no encontró nada, sin decir de quién (src/almacen/buzon.ts): así se sabe qué le falta a la
   // base. Cuenta cuando se dejó de escribir, no letra por letra.
   useEffect(() => {
-    if (!e.mandarBusquedas || !hallado || hallado.lista.length || hallado.texto !== texto.trim()) return;
+    if (!e.mandarBusquedas || !hallado || hallado.lista.some((r) => !r.parcial) || hallado.texto !== texto.trim()) return;
     const buscado = textoDeBusqueda(hallado.texto);
     if (!buscado) return;
     const espera = setTimeout(() => {
@@ -728,27 +746,35 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
       }
       return filas.length ? [{ titulo, filas }] : [];
     };
-    const favoritos: Item[] = [];
-    for (const f of e.favoritos.values()) {
-      if (!f.favorito) continue;
-      const ultimo = ultimos.get(claveDeAlimento(f.fuente, f.ref));
-      if (ultimo) {
-        favoritos.push(ultimo);
-        continue;
-      }
-      // Sin anotarlo nunca: con su primera porción, o 100 g.
-      const propio = f.fuente === 'propio' ? e.propios.get(f.ref) : undefined;
-      const receta = f.fuente === 'receta' ? e.recetas.get(f.ref) : undefined;
-      const detalle = f.fuente === 'base' ? deLaBase.get(f.ref) : undefined;
+    /** Como se anotó la última vez; sin anotarlo nunca, con su primera porción, o 100 g. */
+    const itemDe = (fuente: Fuente, ref: string): Item | null => {
+      const ultimo = ultimos.get(claveDeAlimento(fuente, ref));
+      if (ultimo) return ultimo;
+      const propio = fuente === 'propio' ? e.propios.get(ref) : undefined;
+      const receta = fuente === 'receta' ? e.recetas.get(ref) : undefined;
+      const detalle = fuente === 'base' ? deLaBase.get(ref) : undefined;
       const alimento = propio && !propio.borrado ? alimentoDePropio(propio) : receta && !receta.borrado ? alimentoDeReceta(receta) : detalle ? { nombre: detalle.nombre, por100g: detalle.por100g, porciones: detalle.porciones } : null;
-      if (!alimento) continue;
+      if (!alimento) return null;
       const porcion = alimento.porciones[0];
-      favoritos.push(itemDeAlimento(f.fuente, f.ref, alimento.nombre, alimento.por100g, porcion ? { porcion: porcion.nombre, gramosPorcion: porcion.gramos, veces: 1 } : { gramos: 100 }));
-    }
+      return itemDeAlimento(fuente, ref, alimento.nombre, alimento.por100g, porcion ? { porcion: porcion.nombre, gramosPorcion: porcion.gramos, veces: 1 } : { gramos: 100 });
+    };
+    const favoritos = [...e.favoritos.values()].filter((f) => f.favorito).map((f) => itemDe(f.fuente, f.ref)).filter((i) => i !== null);
+    // Lo que creaste, todo junto y a un toque (lo último que usaste, primero). Es tu lista: puede repetir lo de arriba.
+    const cuando = (fuente: Fuente, x: { id: string; actualizado: string }) => ultimos.get(claveDeAlimento(fuente, x.id))?.momento ?? x.actualizado;
+    const tuyos = [
+      // Lo que se guardó solo al escanear un producto no es tuyo, como en Guardadas.
+      ...vigentes(e.propios.values()).filter((x) => x.origen !== 'off').map((x) => ({ fuente: 'propio' as const, x })),
+      ...vigentes(e.recetas.values()).filter((x) => x.tipo === 'receta').map((x) => ({ fuente: 'receta' as const, x })),
+    ]
+      .sort((p, q) => (cuando(q.fuente, q.x) > cuando(p.fuente, p.x) ? 1 : -1))
+      .slice(0, 8)
+      .map((p) => itemDe(p.fuente, p.x.id))
+      .filter((i) => i !== null);
     return [
       ...seccion(t(`comida.sueles.${comida}`), sueles(e.registros.values(), comida, e.hoy)),
       ...seccion(t('comida.recientes'), recientes(e.registros.values())),
       ...seccion(t('comida.favoritos'), favoritos),
+      ...(tuyos.length ? [{ titulo: t('comida.guardadasEditar.tusAlimentos'), filas: tuyos }] : []),
     ];
   }, [e.registros, e.favoritos, e.propios, e.recetas, e.hoy, comida, ultimos, deLaBase]);
 
@@ -857,7 +883,7 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
           <CabezaQueBaja arrastre={deslizar}>
           {eligiendo && borrador && (
             <View style={estilos.eligiendo}>
-              <Text style={estilos.eligiendoTexto} numberOfLines={1}>{t('comida.receta.eligeIngrediente', { receta: borrador.nombre.trim() || t('comida.receta.nueva') })}</Text>
+              <Text style={estilos.eligiendoTexto} numberOfLines={1}>{t('comida.receta.eligeIngrediente', { receta: borrador.nombre.trim() || t(borrador.alimento ? 'comida.crear.tuAlimento' : 'comida.receta.nueva') })}</Text>
               <Boton texto={t('comun.cancelar')} tipo="contorno" alTocar={cancelarLaEleccion} />
             </View>
           )}
@@ -1038,7 +1064,8 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
               const extra = r.marca ? (n(r.nombre).includes(n(r.marca)) ? undefined : r.marca) : n(r.coincide) !== n(r.nombre) && !n(r.nombre).includes(n(q)) && r.coincide.length < 28 ? r.coincide.toLowerCase() : undefined;
               return <Fila key={r.id} nombre={r.nombre} extra={extra} detalle={detalleDe(cantidad, kcal)} alAbrir={() => abrirResultado(r)} />;
             })}
-            {q && hallado?.texto === q && !lista.length && !propiosHallados.length && (eligiendo || !pareceUnaComida(q)) && (
+            {/* Con solo lo que se parece (todas las palabras menos una), crear sigue a mano debajo. */}
+            {q && hallado?.texto === q && !lista.some((r) => !r.parcial) && !propiosHallados.length && (eligiendo || !pareceUnaComida(q)) && (
               <Aparece style={estilos.vacio}>
                 <Text style={estilos.vacioTexto}>{t('comida.sinResultados', { texto: q })}</Text>
                 <View style={estilos.vacioAcciones}>
@@ -1176,7 +1203,7 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
               alSumar={(g) => {
                 // De una receta, un plato; de un alimento tuyo, su porción. Se cierra el panel: la bandeja dice «Sumado».
                 if (g.tipo === 'propio') sumar(itemDeAlimento('propio', g.x.id, g.x.nombre, g.x.por100g, porcionDePropio(g.x)));
-                else if (g.tipo === 'receta') sumar(itemsParaRegistrar(g.x, t('comida.receta.plato'))[0]);
+                else if (g.tipo === 'receta') sumar(itemsParaRegistrar(g.x, porcionDeReceta(g.x))[0]);
                 else sumarVarias(itemsParaRegistrar(g.x, t('comida.receta.plato')).map((i) => alDia(i, e.propios, e.recetas)), g.x.nombre);
                 setPanel(null);
               }}
@@ -1193,8 +1220,8 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
                 avisarAca(t('comida.guardadasEditar.borrada', { nombre: g.x.nombre }), () => guardarDeNuevo(g));
               }}
               alNuevaReceta={() => {
-                // Si había una a medio armar, sigue esa.
-                setBorrador((b) => b ?? { nombre: '', porciones: '4', pesoFinal: '', items: [] });
+                // Si había una a medio armar, sigue esa; un alimento a medio armar queda aparte.
+                usarBorrador(false, { nombre: '', porciones: '4', pesoFinal: '', items: [] });
                 setPanel('receta');
               }}
               alPegarReceta={() => {
@@ -1252,7 +1279,7 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
               alAtras={() => setPanel(pegarDesde === 'receta' && borrador ? 'receta' : 'guardadas')}
               alUsar={(r) => {
                 // Lo leído llena la receta (lo que ya tenía, queda): se revisa y se guarda como siempre.
-                const antes = borrador ?? { nombre: '', porciones: '', pesoFinal: '', items: [] };
+                const antes = usarBorrador(false, { nombre: '', porciones: '', pesoFinal: '', items: [] });
                 setBorrador({
                   ...antes,
                   nombre: antes.nombre || r.nombre,
@@ -1290,14 +1317,27 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
                 const receta = recetaDe(borrador);
                 if (!receta) return;
                 const guardada = a.guardarReceta(receta);
+                setBorrador(null);
+                if (borrador.alimento) {
+                  // Como «Guardar y sumar» de Crear alimento: queda entre lo tuyo y se suma su porción (como el «+» de Guardadas).
+                  setPanel(null);
+                  sumar(itemsParaRegistrar(guardada, porcionDeReceta(guardada))[0], false);
+                  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+                  return;
+                }
                 Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
                 avisarAca(t('comida.receta.guardada', { nombre: guardada.nombre }));
-                setBorrador(null);
                 setPanel('guardadas');
               }}
               alAtras={() => {
                 // La receta a medio armar queda: «Receta nueva» sigue con ella. Sin nada escrito, no hay qué guardar.
                 if (!borrador.nombre.trim() && !borrador.items.length && !borrador.pesoFinal.trim()) setBorrador(null);
+                if (borrador.alimento) {
+                  // Vuelve a Crear alimento con el nombre: «Armar con ingredientes» sigue con lo armado.
+                  setCrear({ nombre: borrador.nombre, delBorrador: true });
+                  setPanel('crear');
+                  return;
+                }
                 setPanel('guardadas');
               }}
             />
@@ -1306,12 +1346,21 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
             <PanelCrear
               inicial={crear}
               abajo={insets.bottom}
+              // Eligiendo el ingrediente de una receta, no: serían dos recetas a medio armar a la vez.
+              alConIngredientes={eligiendo ? undefined : (nombre) => {
+                const b = usarBorrador(true, { nombre, porciones: '1', pesoFinal: '', items: [], alimento: true });
+                setBorrador({ ...b, nombre: nombre || b.nombre });
+                setCrear(null);
+                setPanel('receta');
+              }}
               alAtras={() => {
                 setCrear(null);
                 setPanel(null);
               }}
               alGuardar={(propio) => {
                 const nuevo = a.guardarPropio({ ...propio, origen: crear.leida ? 'etiqueta' : 'mano' });
+                // Se creó con la etiqueta en vez de lo armado con ingredientes: lo armado ya no va.
+                if (crear.delBorrador && borrador?.alimento) setBorrador(null);
                 // Con «Mandar lo que no encuentro», lo creado sale como propuesta a la base de la comunidad.
                 const propuesta = e.mandarBusquedas ? propuestaDe(nuevo, region()) : null;
                 if (propuesta) buzon().echar({ tipo: 'propuesta', propuesta }).catch(() => {});

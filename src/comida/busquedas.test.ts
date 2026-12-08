@@ -21,7 +21,7 @@ const BUSQUEDAS: Record<string, [string, string | RegExp][]> = {
     ['dulce de leche', 'Dulce de leche'], ['bizcochos', /^Bizcocho/], ['criollos', 'Bizcochos de grasa'], ['manteca de maní', 'Pasta de maní'],
     ['galletitas', /^Galletitas/], ['galletitas oreo', '[Oreo]'], ['oreo', 'Galletitas Oreo'], ['merengadas', 'Galletitas Merengadas'],
     ['tita', /^Tita/], ['coca', 'Gaseosa cola'], ['coca cola', 'Coca-Cola original'], ['cocacola', 'Coca-Cola original'],
-    ['coca zero', /^(Gaseosa light|Coca-Cola Zero)/], ['pepsi', '[Pepsi]'], ['sprite', '[Sprite]'], ['fanta', '[Fanta]'],
+    ['coca zero', /^(Gaseosa light|Coca-Cola Zero)/], ['pepsi', 'Pepsi'], ['sprite', 'Sprite'], ['fanta', /^Fanta (?!.*zero)/i],
     ['conaprole', '[Conaprole]'], ['leche conaprole', /^Leche .*\[Conaprole\]$/], ['yogur conaprole', /^Yogur .*\[Conaprole\]$/],
     ['zucaritas', /Zucaritas.*\[Kellogg's\]$/], ['kelloggs', "[Kellogg's]"], ['corn flakes', 'Copos de maíz'], ['nesquik', '[Nesquik]'],
     ['lays', "[Lay's]"], ['pringles', '[Pringles]'], ['doritos', '[Doritos]'], ['cheetos', '[Cheetos]'], ['m&m', "[M&M's]"],
@@ -34,12 +34,26 @@ const BUSQUEDAS: Record<string, [string, string | RegExp][]> = {
     ['gaseosa', 'Gaseosa'], ['cerveza', 'Cerveza'], ['pilsen', 'Cerveza'], ['patricia', 'Cerveza'], ['salus', '[Salus]'], ['agua', 'Agua'],
     ['café', 'Café'], ['mate', 'Mate'], ['alfajor', /^Alfajor/], ['portezuelo', '[Portezuelo]'], ['chocolate', 'Chocolate con leche'],
     ['helado', /^Helado/], ['tortilla', 'Tortilla de papas'], ['tortilla de maiz', 'Tortilla de maíz'],
+    ['oreo blancas', 'Galletitas Oreo Golden'], ['oreo vainilla', '[Oreo]'], ['patitas', 'Patitas de pollo'], ['nuggets', 'Nuggets de pollo'],
+    ['chicken breast', /^Pechuga de pollo/], ['oats', /^Avena/], ['rice', 'Arroz blanco cocido'], ['sweet potato', 'Boniato'],
+    ['milk', 'Leche entera'], ['peanut butter', 'Pasta de maní'], ['ground beef', 'Carne picada'],
+    ['queso', 'Queso fresco'], ['queso cremoso', 'Queso fresco'], ['brótola', 'Merluza'], ['verduras al vapor', 'Verduras mixtas cocidas'],
+    ['empanada criolla', 'Empanada de carne'], ['torta de jamón y queso', 'Torta de fiambre'], ['fernet', 'Destilado'], ['fernet con coca', 'Fernet con cola'],
+    ['galletitas de agua', 'Galletitas de agua'], ['tostado', 'Sándwich caliente'], ['grappa', 'Destilado'], ['tannat', 'Vino tinto'],
+    ['pan de miga', 'Pan de molde'], ['locro', 'Locro'], ['rosca de pascua', 'Rosca de reyes'], ['dulce de leche repostero', 'Dulce de leche'],
+    ['barrita de proteína', 'Barra de proteínas'], ['zanahoria rallada', 'Zanahoria'], ['ñoquis de papa', 'Ñoquis'], ['tallarines con tuco', 'Fideos con tuco'],
+    ['lays al horno', "Papas fritas Lay's horneadas"], ['torta', 'Torta'], ['barbacoa', 'Salsa barbacoa'], ['tortita negra', 'Bizcocho'], ['cake', 'Torta'],
+    ['cupcake', 'Torta'], ['nuts', 'Mix de frutos secos'], ['corn', 'Choclo'], ['burger', 'Hamburguesa'],
   ],
   'AR es': [
     ['leche', 'Leche entera'], ['manteca de maní', 'Pasta de maní'], ['merengadas', 'Galletitas Merengadas'], ['galletitas oreo', '[Oreo]'],
     ['la serenisima', /La Seren[ií]sima\]$/], ['havanna', '[Havanna]'], ['terrabusi', '[Terrabusi]'], ['quilmes', 'Cerveza'], ['coca', 'Gaseosa cola'],
     ['chocolinas', /Chocolinas/], ['tita', /^Tita/], ['rhodesia', /^Rhodesia/], ['milka', '[Milka]'], ['mostaza', 'Mostaza'],
     ['alfajor jorgito', '[Jorgito]'], ['cindor', 'Chocolatada'], ['speed', 'Bebida energética'], ['tortilla', 'Tortilla de papas'],
+    ['queso', 'Queso fresco'], ['queso cremoso', 'Queso fresco'], ['empanada tucumana', 'Empanada de carne'], ['empanada salteña', 'Empanada de carne'],
+    ['malbec', 'Vino tinto'], ['gancia', 'Vino dulce'], ['pan de miga', 'Pan lactal'], ['tostado', 'Tostado de jamón y queso'],
+    ['don satur', '[Don Satur]'], ['alfajor fantoche', '[Fantoche]'], ['rosca de pascua', 'Rosca de reyes'], ['locro', 'Locro'],
+    ['tortita negra', 'Factura'], ['fernet con coca', 'Fernet con cola'],
   ],
   'ES es': [
     ['leche', 'Leche entera'], ['oreo', 'Galletas Oreo'], ['coca cola', 'Coca-Cola original'], ['cola cao', /^Cola ?Cao/i], ['colacao', /^Cola ?Cao/i],
@@ -51,15 +65,31 @@ const BUSQUEDAS: Record<string, [string, string | RegExp][]> = {
     ['caña', 'Caña'], ['zumo de naranja', 'Zumo de naranja'], ['yogur', 'Yogur natural'], ['galletas maria', 'Galletas María'], ['cuetara', '[Cuétara]'],
     ['red bull', '[Red Bull]'], ['monster', '[Monster]'], ['heinz', '[Heinz]'], ['ketchup', 'Kétchup'], ['chorizo', 'Chorizo'],
     ['jamon serrano', 'Jamón serrano'], ['tortilla de patatas', 'Tortilla de patatas'], ['tortilla', 'Tortilla de patatas'],
+    ['paella valenciana', 'Paella'], ['patatas a lo pobre', 'Patatas salteadas con verduras'], ['cocido madrileño', 'Puchero'], ['chopitos', 'Calamares a la romana'],
+    ['atún claro', 'Atún en aceite'], ['chistorra', 'Chorizo'], ['butifarra', 'Salchicha de cerdo'], ['morcilla de burgos', 'Morcilla'],
+    ['empanada gallega', 'Empanada de atún'], ['empanadilla', 'Empanada de atún'], ['pimientos de padrón', 'Pimiento verde salteado'], ['porras', 'Churros'],
+    ['mosto', 'Zumo de uva'], ['granizado de limón', 'Granizado'], ['rioja', 'Vino tinto'], ['vermut', 'Vino dulce'],
+    ['tinto de verano', 'Tinto de verano'], ['calimocho', 'Calimocho'], ['bocadillo', 'Bocadillo de jamón'], ['bocadillo de tortilla', 'Bocadillo de tortilla de patatas'],
+    ['bocadillo de calamares', 'Bocadillo de calamares'], ['croquetas', 'Croquetas de jamón'], ['croquetas de jamón', 'Croquetas de jamón'], ['churros con chocolate', 'Churros con chocolate'],
+    ['roscón de reyes', 'Roscón de reyes'], ['tostada con aceite', 'Tostada con aceite'], ['sobrasada', '[Elpozo]'], ['queso curado', '[Gran Capitán]'],
+    ['queso semicurado', '[García Baquero]'], ['bollycao', '[Bollycao]'], ['phoskitos', '[Phoskitos]'], ['filipinos', '[Filipinos]'],
+    ['lacasitos', '[Lacasa]'], ['conguitos', '[Lacasa]'], ['calippo', '[Calippo]'], ['cornetto', '[Cornetto]'],
+    ['tarta', 'Tarta'],
   ],
   'MX es': [
     ['leche', 'Leche entera'], ['bimbo', '[Bimbo]'], ['gansito', /Gansito/], ['takis', /Takis/], ['sabritas', '[Sabritas]'],
     ['coca cola', 'Coca-Cola original'], ['jumex', '[Jumex]'], ['lala', '[Lala]'], ['maruchan', '[Maruchan]'], ['chips ahoy', '[Chips Ahoy!]'],
     ['oreo', 'Galletas Oreo'], ['emperador', /emperador/i], ['marinela', '[Marinela]'], ['barcel', '[Barcel]'], ['nescafe', '[Nescafé]'],
-    ['tortilla', 'Tortilla'], ['frijoles', /^Frijoles/], ['doritos', '[Doritos]'], ['cheetos', /Cheetos/], ['sprite', '[Sprite]'],
+    ['tortilla', 'Tortilla'], ['frijoles', 'Frijoles pintos'], ['doritos', '[Doritos]'], ['cheetos', /Cheetos/], ['sprite', '[Sprite]'],
     ['yakult', '[Yakult]'], ['danone', '[Danone]'], ['pan bimbo', '[Bimbo]'], ['principe', /Pr[ií]ncipe.*\[Marinela\]$/],
     ['mantequilla de cacahuate', 'Crema de cacahuate'], ['mazapan', 'Mazapán'], ['chocolate abuelita', /abuelita/i],
     ['zucaritas', /Zucaritas.*\[Kellogg's\]$/], ['boing', /Boing/],
+    ['queso', 'Queso fresco'], ['huevos divorciados', 'Huevos rancheros'], ['gringa', 'Quesadilla de carne'], ['sincronizada', 'Quesadilla de carne'],
+    ['sopes', 'Gordita sin relleno'], ['frijoles de la olla', 'Frijoles pintos'], ['arroz a la mexicana', 'Arroz rojo'],
+    ['carne asada', 'Bistec'], ['milanesa de res', 'Bistec empanizado'], ['telera', 'Bolillo'], ['cuernito', 'Cuerno'],
+    ['molletes', 'Molletes'], ['torta de jamón', 'Sándwich de jamón y queso'], ['torta', 'Torta de pierna'], ['barbacoa', 'Barbacoa'],
+    ['rosca de reyes', 'Rosca de reyes'], ['pingüinos', '[Marinela]'], ['bubulubu', '[Ricolino]'], ['paleta payaso', '[Ricolino]'],
+    ['pastel', 'Pastel'],
   ],
   'CL es': [
     ['leche', 'Leche entera'], ['super 8', '[Super 8]'], ['soprole', '[Soprole]'], ['colun', '[Colun]'], ['costa', '[Costa]'],
@@ -81,6 +111,13 @@ const BUSQUEDAS: Record<string, [string, string | RegExp][]> = {
     ['mcdonalds', /McDonald/], ['big mac', 'Big Mac'], ['starbucks', '[Starbucks]'], ['greek yogurt', 'Greek yogurt'], ['chobani', '[Chobani]'],
     ['fairlife', '[Fairlife]'], ['premier protein', '[Premier Protein]'], ['cheez it', /Cheez-It/], ['ritz', /Ritz/], ['heinz ketchup', '[Heinz]'],
     ['ben & jerrys', "[Ben & Jerry's]"], ['tortilla', 'Corn tortilla'],
+    ['cheddar cheese', 'Cheddar'], ['pb&j', 'Peanut butter and jelly sandwich'], ['breakfast sausage', 'Pork sausage'], ['omelette', 'Plain omelet'],
+    ['pizza slice', 'Cheese pizza'], ['tacos', 'Beef taco'], ['garden salad', 'Mixed salad'], ['chili', 'Chili con carne'],
+    ['pulled pork', 'Pulled pork in barbecue sauce'], ['sirloin', 'Grilled top sirloin steak'], ['filet mignon', 'Beef tenderloin'], ['canned tuna', 'Tuna in water'],
+    ['black coffee', 'Coffee'], ['donut', 'Glazed doughnut'], ['chips', 'Potato chips'], ['mayo', 'Mayonnaise'],
+    ['nuts', 'Mixed nuts'], ['corn', 'Sweet corn'], ['burger', 'Hamburger'], ['juice', 'Orange juice'],
+    ['rotisserie chicken', 'Roast chicken'], ['cake', 'Cake'], ['cupcake', 'Cake'], ['casein', '[Optimum Nutrition]'],
+    ['oreo thins', 'Oreo Thins cookies'], ['sprite', 'Sprite'], ['shredded beef', 'Shredded barbecue beef'],
   ],
 };
 
@@ -91,5 +128,29 @@ describe.each(Object.entries(BUSQUEDAS))('en %s', (donde, casos) => {
     if (esperado instanceof RegExp) expect(`${r?.nombre} [${r?.marca ?? ''}]`).toMatch(esperado);
     else if (esperado.startsWith('[')) expect(`[${r?.marca}]`).toBe(esperado);
     else expect(r?.nombre).toBe(esperado);
+  });
+});
+
+// La hoja de agregar pide además lo que tiene todas las palabras menos una, solo si nada coincide ni se parece: los
+// errores de tipeo se corrigen antes.
+describe('en la hoja de agregar, con todas las palabras menos una', () => {
+  const buscar = (texto: string) => buscarAlimentos(base, texto, { idioma: 'es', region: 'UY', casiTodas: true });
+  it.each([
+    ['oreo blancas', '[Oreo]'], ['jugo de naranaj', 'Jugo de naranja'], ['pan integarl', 'Pan integral'],
+    ['dulce de lehce', 'Dulce de leche'], ['de frutilas', 'Torta de frutillas'],
+  ])('«%s»', async (texto, esperado) => {
+    const [r] = await buscar(texto);
+    if (esperado.startsWith('[')) expect(`[${r?.marca}]`).toBe(esperado);
+    else expect(r?.nombre).toBe(esperado);
+  });
+
+  it('lo que solo se parece queda marcado, y lo que coincide entero no', async () => {
+    const [parecido] = await buscar('tortilla de papas con chimichurri');
+    expect(parecido?.parcial).toBe(true);
+    expect((await buscar('tortilla de papas'))[0]?.parcial).toBeUndefined();
+  });
+
+  it('lo que queda de una o dos letras no trae cualquier cosa', async () => {
+    expect(await buscar('a xyzq')).toEqual([]);
   });
 });

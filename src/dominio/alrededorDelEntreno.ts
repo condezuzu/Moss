@@ -6,7 +6,7 @@
 
 import type { Comida } from './comidas';
 import { deportesDe, sesionesDeUnDia, tipoDeSesion, type Deporte, type PartidoDicho, type SesionDicha } from './cuestionario';
-import { diaDeLaSemana, diasEntre, type ClaveDia, type DiaSemana } from './fechas';
+import { diaDeLaSemana, diasEntre, minutosEnElDia, type ClaveDia, type DiaSemana } from './fechas';
 import type { Macros } from './metas';
 import type { Carrera } from './segunElDeporte';
 
@@ -47,6 +47,58 @@ export function sesionesDelDia(entreno: Entreno | null, dia: ClaveDia): Sesion[]
   const deCadaDeporte = sesionesDeUnDia(deportesDe(entreno), diaDeLaSemana(dia));
   if (!deCadaDeporte.length) return [{ inicio: entreno.hora, minutos: entreno.minutos, tipo: entreno.tipo }];
   return deCadaDeporte.map((s) => ({ inicio: s.hora, minutos: s.minutos, tipo: tipoDeSesion([s.tipo]) ?? entreno.tipo }));
+}
+
+/** Una sesión de Ascent como llega: el día, lo que duró y, con cronómetro, cuándo empezó (ISO). */
+export type SesionDeAscentConHora = { fecha: ClaveDia; minutos: number; inicio?: string };
+/** Lo que se mira de Ascent para saber cuándo sueles ir: las últimas 4 semanas, con al menos 3 sesiones. */
+const DIAS_DE_ASCENT = 28;
+const SESIONES_PARA_SABER = 3;
+/** Más que esto es un cronómetro olvidado: no dice a qué hora sueles empezar ni cuánto tardas. */
+const SESION_LARGA = 240;
+const conHora = (s: SesionDeAscentConHora): s is SesionDeAscentConHora & { inicio: string } => !!s.inicio && s.minutos > 0 && s.minutos <= SESION_LARGA;
+
+const mediana = (xs: readonly number[]) => {
+  const o = [...xs].sort((a, b) => a - b);
+  const m = Math.floor(o.length / 2);
+  return o.length % 2 ? o[m] : (o[m - 1] + o[m]) / 2;
+};
+/** La sesión de ese día en Ascent, con su hora (la primera, si hubo dos): ya fuiste. Sin cronómetro, no se sabe la hora. */
+function hechaEnAscent(sesiones: readonly SesionDeAscentConHora[], dia: ClaveDia): Sesion | null {
+  const s = sesiones.find((x) => x.fecha === dia && conHora(x));
+  return s?.inicio ? { inicio: minutosEnElDia(new Date(s.inicio), dia), minutos: s.minutos, tipo: 'fuerza' } : null;
+}
+
+/**
+ * Con Ascent vinculada (lo pediste el 8/12/2026), las pesas de un día salen de lo que haces de verdad y no del horario del
+ * cuestionario: el día que ya fuiste, esa sesión, a su hora y con lo que duró; si no, los días de la semana en que fuiste
+ * al menos 2 de las últimas 4 semanas (y el día que fuiste sin cronómetro), a la hora en que sueles empezar esos días y
+ * con lo que sueles tardar (las medianas; sin cronómetro esos días, las de todos). Los otros deportes del horario siguen,
+ * menos la «mixta» puesta a mano, que no dice qué es y suele ser el gimnasio. Con menos de 3 sesiones en esas semanas, o
+ * ninguna con cronómetro, el horario de Perfil.
+ */
+export function sesionesConAscent(entreno: Entreno | null, dia: ClaveDia, gimnasio: { sesiones: readonly SesionDeAscentConHora[] } | null | undefined, hoy: ClaveDia): Sesion[] {
+  const delHorario = sesionesDelDia(entreno, dia);
+  if (!gimnasio) return delHorario;
+  const aMano = !deportesDe(entreno);
+  const otras = delHorario.filter((s) => s.tipo !== 'fuerza' && !(aMano && s.tipo === 'mixta'));
+  const conPesas = (pesas: Sesion) => [...otras, pesas].sort((a, b) => a.inicio - b.inicio);
+  const hecha = hechaEnAscent(gimnasio.sesiones, dia);
+  if (hecha) return conPesas(hecha);
+  const recientes = gimnasio.sesiones.filter((s) => s.minutos > 0 && s.fecha < hoy && diasEntre(s.fecha, hoy) <= DIAS_DE_ASCENT);
+  const cronometradas = recientes.filter(conHora);
+  if (recientes.length < SESIONES_PARA_SABER || !cronometradas.length) return delHorario;
+  const fuiste = gimnasio.sesiones.some((s) => s.fecha === dia && s.minutos > 0);
+  const eseDia = recientes.filter((s) => diaDeLaSemana(s.fecha) === diaDeLaSemana(dia));
+  if (!fuiste && new Set(eseDia.map((s) => s.fecha)).size < 2) return otras;
+  const deLaHora = eseDia.some(conHora) ? eseDia.filter(conHora) : cronometradas;
+  return conPesas({ inicio: aCinco(mediana(deLaHora.map((s) => minutosEnElDia(new Date(s.inicio), s.fecha)))), minutos: aCinco(mediana(deLaHora.map((s) => s.minutos))), tipo: 'fuerza' });
+}
+
+/** Cuándo terminaste de entrenar ese día según Ascent, en minutos desde la medianoche; sin sesión con hora, null. */
+export function terminasteEnAscent(gimnasio: { sesiones: readonly SesionDeAscentConHora[] } | null | undefined, dia: ClaveDia): number | null {
+  const hecha = gimnasio ? hechaEnAscent(gimnasio.sesiones, dia) : null;
+  return hecha ? hecha.inicio + hecha.minutos : null;
 }
 
 /**

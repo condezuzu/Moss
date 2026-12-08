@@ -72,7 +72,7 @@ Waffles con chispas de chocolate | Chocolate chip waffles | sr:Waffles, chocolat
 
 // De maíz.
 Tortilla de maíz sin sal | Unsalted corn tortilla | sr:Tortillas, ready-to-bake or -fry, corn, without added salt | 1 mediana / 1 medium=26 | tortilla de maíz sin sal agregada · tortilla de nixtamal sin sal
-Gordita sin relleno | Plain gordita (sope shell) | fndds:Gordita/sope shell, plain, no filling | 1 porción / 1 serving=47 · 1 taza en trozos / 1 cup pieces=100 | sope sin relleno · base para sopes · gordita sola · sope
+Gordita sin relleno | Plain gordita (sope shell) | fndds:Gordita/sope shell, plain, no filling | 1 porción / 1 serving=47 · 1 taza en trozos / 1 cup pieces=100 | sope sin relleno · base para sopes · gordita sola · sope · sopes
 Pan de maíz de mezcla | Cornbread from mix | sr:Bread, cornbread, dry mix, prepared with 2% milk, 80% margarine, and eggs | 1 trozo / 1 piece=60 · 1 muffin / 1 muffin=51 | pan de maíz de caja · cornbread de mezcla · pan de maíz de premezcla
 Mezcla para pan de maíz | Cornbread mix | sr:Bread, cornbread, dry mix, enriched (includes corn muffin mix) | 30 g / 30 g=30 · 1 paquete / 1 package (8.5 oz)=241 | mezcla para muffins de maíz · premezcla para pan de maíz · harina preparada para cornbread
 Relleno de pan de maíz | Cornbread stuffing | fndds:Cornbread stuffing | ½ taza / ½ cup=100 · 1 taza / 1 cup=200 | relleno de cornbread · stuffing de pan de maíz

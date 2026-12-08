@@ -54,7 +54,32 @@ export function reabrirLaMeta(b: Borrador): void {
   else metaPedida = b;
 }
 
+/** Lo pedido desde Ascent vale un rato: si las metas no se arman (sin vínculo, por ejemplo), no se abre de sorpresa después. */
+export const PLAN_PEDIDO_VALE = 30_000;
+let planPedido: { ejercicio: string; cuando: number } | null = null;
+let alPedirElPlan: ((ejercicio: string) => void) | null = null;
+
+/** Las metas de la sección, armadas: abren el plan de la meta que se pida (moss://meta) y, si ya había uno pedido, enseguida. */
+export function alVerElPlan(ver: (ejercicio: string) => void): () => void {
+  alPedirElPlan = ver;
+  if (planPedido) {
+    const p = planPedido;
+    planPedido = null;
+    if (Date.now() - p.cuando < PLAN_PEDIDO_VALE) ver(p.ejercicio);
+  }
+  return () => {
+    if (alPedirElPlan === ver) alPedirElPlan = null;
+  };
+}
+
+/** El plan de la meta de ese ejercicio (moss://meta?ejercicio=, desde Ascent): Secciones ya fue a Fuerza. */
+export function pedirElPlan(ejercicio: string): void {
+  if (alPedirElPlan) alPedirElPlan(ejercicio);
+  else planPedido = { ejercicio, cuando: Date.now() };
+}
+
 /** Desvinculada, lo pedido ya no va. */
 export function olvidarLaMetaPedida(): void {
   metaPedida = null;
+  planPedido = null;
 }

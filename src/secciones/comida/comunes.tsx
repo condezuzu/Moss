@@ -212,7 +212,7 @@ export function Boton({ texto, alTocar, icono, tipo = 'contorno', estilo, desact
 }
 
 /** Una pastilla que se elige: las comidas, las porciones, crudo o cocido. Elegir otra vibra apenas, como un selector de iOS. */
-export function Pastilla({ texto, detalle, elegida, alTocar, estilo, estiloTexto }: { texto: string; detalle?: string; elegida: boolean; alTocar: () => void; estilo?: StyleProp<ViewStyle>; estiloTexto?: StyleProp<TextStyle> }) {
+export function Pastilla({ texto, detalle, elegida, alTocar, estilo, estiloTexto, etiqueta }: { texto: string; detalle?: string; elegida: boolean; alTocar: () => void; estilo?: StyleProp<ViewStyle>; estiloTexto?: StyleProp<TextStyle>; etiqueta?: string }) {
   return (
     <Pressable
       onPress={() => {
@@ -220,6 +220,7 @@ export function Pastilla({ texto, detalle, elegida, alTocar, estilo, estiloTexto
         alTocar();
       }}
       accessibilityRole="button"
+      accessibilityLabel={etiqueta}
       accessibilityState={{ selected: elegida }}
       hitSlop={6}
       style={({ pressed }) => [estilos.pastilla, elegida && estilos.pastillaElegida, pressed && estilos.apretado, estilo]}

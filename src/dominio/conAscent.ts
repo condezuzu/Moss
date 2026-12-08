@@ -214,7 +214,8 @@ export function metaDelDiaConAscent(p: { meta: Macros; inicio: ClaveDia; dia: Cl
 }
 
 /** Lo de Ascent que mueve la meta de cada día, con el vínculo: desde qué día llegaron sus sesiones, y ellas. */
-export type GimnasioDeAscent = { desde: ClaveDia; sesiones: readonly Sesion[] };
+/** Con `inicio` (ISO), cuándo empezó: con él, los avisos y qué comer antes y después saben a qué hora fuiste (sesionesConAscent). */
+export type GimnasioDeAscent = { desde: ClaveDia; sesiones: readonly (Sesion & { inicio?: string })[] };
 
 /**
  * La meta de un día con Ascent vinculada (spec/ascent.md, funciones 5 y 8), la que se ve en Inicio y en Comida y contra la

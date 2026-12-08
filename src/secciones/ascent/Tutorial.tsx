@@ -180,7 +180,7 @@ function Recuperandose() {
     <View style={st.centro}>
       <Cuerpo ancho={170} clases={{ cuadriceps: 'enSuPunto', gluteos: 'enSuPunto', isquios: 'poco' }} fatigados={k === 0 ? ['cuadriceps', 'gluteos'] : ['cuadriceps']} etiqueta={tx('ascent.tutorial.pasos.fatigados.titulo')} />
       <View style={st.relojDibujo}>
-        <Reloj tam={34} hecho={k === 0 ? 0.35 : 0.75} color={C.lejos} />
+        <Reloj tam={34} hecho={k === 0 ? 0.75 : 0.35} color={C.lejos} />
         <Text style={st.relojTexto}>{plural('ascent.fatigados.faltan', k === 0 ? 2 : 1)}</Text>
       </View>
     </View>

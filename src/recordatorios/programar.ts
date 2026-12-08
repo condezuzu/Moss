@@ -13,7 +13,7 @@ import { useEffect, useEffectEvent } from 'react';
 import { Platform } from 'react-native';
 
 import { horasDeComerDe, noSueleDe, reglasDeCuidados, type Estado } from '@/almacen/almacen';
-import { comidasHabituales, sesionesDelDia } from '@/dominio/alrededorDelEntreno';
+import { comidasHabituales, sesionesConAscent, terminasteEnAscent } from '@/dominio/alrededorDelEntreno';
 import {
   avisosDeLaSemana, cuandoSuena, deLasNoches, esDeEntrenar, horasDeSueno, horaDeReloj, textoDelAviso, tituloDelAviso, yLasDeDespues, type Aviso, type Avisos, type Evento, type Notificacion,
   type Sueno as SuenoDeAvisos,
@@ -92,6 +92,8 @@ export const LO_QUE_MUEVE_LOS_AVISOS = [
   'entradaHecha',
   // Las noches de Salud guardadas: con ellas se arma todo mientras Salud no se puede leer (D45).
   'nochesDeSalud',
+  // Con Ascent vinculada, sus sesiones: cuándo fuiste y cuándo sueles ir.
+  'gimnasio',
 ] as const;
 
 type Para = Pick<Estado, (typeof LO_QUE_MUEVE_LOS_AVISOS)[number]>;
@@ -478,10 +480,12 @@ async function programar(estado: Para, vieja: () => boolean): Promise<void> {
     // Con cuidados marcados, lo que apagan ya está apagado arriba; con el «sin déficit» de antes, todo lo de comer.
     ...(cuidados ? { sinLoDeEntrenar: cuidados.apagar.includes('antesDeEntrenar'), reflujo: cuidados.cuidados.includes('reflujo') } : { sinDeficit: !!e.perfil?.sinDeficit }),
   };
+  // Con Ascent, cuándo terminaste ahí manda. Sin cronómetro, la marca: la que Ascent pone sola lleva la hora en que Moss la vio.
+  const terminaste = terminasteEnAscent(e.gimnasio, hoy);
   const entrenadoHoy = e.habitos.filter(esDeEntrenar).map((h) => e.marcas.get(claveDeMarca(h.id, hoy))).find((m) => m?.hecho);
   const deHoyParaConviene = {
     anotadas: new Set(deHoy.map((r) => r.comida)), eventos: eventosHoy, comido: totalDelDia(e.registros.values(), hoy, false),
-    desayuno: e.desayunos[hoy] ?? null, entrenado: entrenadoHoy ? minutosEnElDia(new Date(entrenadoHoy.momento), hoy) : null,
+    desayuno: e.desayunos[hoy] ?? null, entrenado: terminaste ?? (entrenadoHoy ? minutosEnElDia(new Date(entrenadoHoy.momento), hoy) : null),
   };
   // La deuda del día anterior a cada día, para decir «ayer era de…»: hoy, la de ayer; mañana, la de hoy. Solo con la
   // noche de ese día: sin ella (el anillo todavía no sincronizó) diría un número que no es. De pasado mañana, no se sabe.
@@ -498,7 +502,7 @@ async function programar(estado: Para, vieja: () => boolean): Promise<void> {
   const convieneDe = (dia: ClaveDia): Aviso[] => {
     const op = {
       ...comun, dia, deudaAntes: deudaDeAntes[dia] ?? null, conLaNoche: hayNoche(dia), despertador,
-      sesiones: sesionesDelDia(e.entreno, dia), meta: metaDelDia(e, dia), pendientes: pendientesPara(e.pendientes, dia),
+      sesiones: sesionesConAscent(e.entreno, dia, e.gimnasio, hoy), meta: metaDelDia(e, dia), pendientes: pendientesPara(e.pendientes, dia),
       ...(dia === hoy ? { ...deHoyParaConviene, ahora: minutos, deudaPendiente } : {}),
     };
     // Sin noches guardadas todavía, lo de ellas es lo que ya estaba programado: guarda su lugar con lo demás del día.
@@ -506,7 +510,7 @@ async function programar(estado: Para, vieja: () => boolean): Promise<void> {
   };
   const lista = avisosDeLaSemana({
     hoy, ahora: minutos, ajustes, habitos: e.habitos, sueno, horaDeComida, corte: e.corte,
-    sesionesDe: (dia) => sesionesDelDia(e.entreno, dia), convieneDe,
+    sesionesDe: (dia) => sesionesConAscent(e.entreno, dia, e.gimnasio, hoy), convieneDe,
     faltasHoy: conFalta ? faltasDeHoy(e, hoy, minutos, horaDeComida, sueno) : [],
     marcas: e.marcas, anotadasHoy: new Set(deHoy.map((r) => r.comida)), cuandoSeAnotoHoy, eventosHoy,
     diaDelControl,

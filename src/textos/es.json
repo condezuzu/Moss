@@ -652,7 +652,13 @@
       "porcionEjemplo": "1 paquete",
       "codigo": "Código de barras",
       "guardar": "Guardar y sumar",
-      "guardado": "Guardado: {nombre}"
+      "guardado": "Guardado: {nombre}",
+      "conIngredientes": "Armar con ingredientes",
+      "conIngredientesTexto": "Agrega lo que lleva y cuánto de cada cosa: Moss hace la cuenta y lo guarda para la próxima.",
+      "porPorcion": "{kcal} kcal por porción",
+      "sumarPorcion": "Sumar una porción",
+      "tuAlimento": "tu alimento",
+      "porcion": "1 porción"
     },
     "receta": {
       "titulo": "Receta",
@@ -3154,6 +3160,9 @@
       "necesitoEdad": "Lo de tu edad ({h})",
       "necesitoTexto": "Las guías dicen de 7 a 9 horas, y cambia de una persona a otra. Si con lo de siempre te levantas cansado, prueba con media hora más: la usan la deuda y la calidad.",
       "necesitoTextoMenor": "A tu edad se recomiendan de 8 a 10 horas, y cambia de una persona a otra. Si con lo de siempre te levantas cansado, prueba con media hora más: la usan la deuda y la calidad.",
+      "habitos": "Tus hábitos",
+      "habitosTexto": "Cada uno con su aviso, que no suena si ya está hecho. Tócalo para cambiarlo.",
+      "habitosAbrir": "Abre el hábito para cambiar su aviso.",
       "tuDia": "Tu día",
       "tuDiaTexto": "Sigue a tu despertar: salvo tu deuda de sueño, nada de la mañana suena hasta que Moss sabe que te despertaste, y la noche se calcula con esa hora y tu deuda.",
       "mas": "Más avisos",
@@ -5010,8 +5019,11 @@
       "texto": "Con tus días y tu hora, Comida te dice qué comer antes y después de entrenar, en la comida que toca. Nunca te avisa: lo ves al anotar.",
       "dias": "Qué días",
       "hora": "A qué hora",
-      "duracion": "Cuánto dura",
+      "duracion": "Cuánto dura, aprox.",
       "minutos": "{n} min",
+      "menosMinutos": "{n} minutos menos",
+      "masMinutos": "{n} minutos más",
+      "otraDuracion": "Otra duración",
       "tipo": "Qué haces",
       "tipos": {
         "fuerza": "Pesas",

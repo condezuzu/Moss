@@ -29,7 +29,7 @@ Chimichanga de frijoles | Bean chimichanga | fndds:Chimichanga, with beans | 1 u
 // Enchiladas, quesadillas y tacos. Las de pollo, la de queso, los de carne, pollo y pescado están en genericos.txt y mundo.txt.
 Enchiladas de carne | Beef enchiladas | fndds:Enchilada, beef | 1 unidad / 1 enchilada=150 · 1 taza / 1 cup=170 | enchiladas de res · enchilada de carne · enchiladas de carne molida
 Enchiladas sin carne | Meatless enchiladas | fndds:Enchilada, no meat | 1 unidad / 1 enchilada=150 · 1 taza / 1 cup=170 | enchiladas de queso · enchiladas vegetarianas · enchilada de queso
-Quesadilla de carne | Beef quesadilla | fndds:Quesadilla, beef or pork | 1 unidad / 1 quesadilla=140 · ½ unidad / ½ quesadilla=70 · 1 triángulo / 1 wedge=35 | quesadilla de res · quesadilla con carne
+Quesadilla de carne | Beef quesadilla | fndds:Quesadilla, beef or pork | 1 unidad / 1 quesadilla=140 · ½ unidad / ½ quesadilla=70 · 1 triángulo / 1 wedge=35 | quesadilla de res · quesadilla con carne · gringa (MX) · sincronizada (MX)
 Quesadilla de pollo con verduras | Chicken and vegetable quesadilla | fndds:Quesadilla, chicken, with vegetables | 1 unidad / 1 quesadilla=160 · ½ unidad / ½ quesadilla=80 · 1 triángulo / 1 wedge=40 | quesadilla de pollo y verduras · quesadilla de pollo con pimientos
 Quesadilla de verduras | Vegetable quesadilla | fndds:Quesadilla, with vegetables | 1 unidad / 1 quesadilla=140 · ½ unidad / ½ quesadilla=70 · 1 triángulo / 1 wedge=35 | quesadilla vegetariana · quesadilla con verduras
 Quesadilla de huevo | Egg quesadilla | fndds:Quesadilla, egg | 1 unidad / 1 quesadilla=140 · ½ unidad / ½ quesadilla=70 · 1 triángulo / 1 wedge=35 | quesadilla con huevo · quesadilla de desayuno

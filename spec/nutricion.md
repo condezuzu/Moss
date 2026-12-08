@@ -165,6 +165,20 @@ con una segunda fuente y con controles automáticos sobre toda la base.
   el teléfono (`src/almacen/buzon.ts`) y salen con sesión por dos funciones de Moss;
   nadie las lee desde la app.
 
+### El barrido del 8/12/2026
+
+Lo pediste el 8/12 («muchísimo más»). Un agente probó 1.625 búsquedas (Uruguay, Argentina, España, México, Estados
+Unidos, inglés con el teléfono en español y marcas) y arregló unas 125 de las 200 que fallaban, con su test cada una:
+unos 100 nombres más en 64 curados; 4 genéricos nuevos de USDA (croquetas de jamón, rosca de reyes, pastel o torta y
+res desmechada); 10 platos como recetas (locro, fernet con cola, tinto de verano, calimocho, los bocadillos de jamón,
+tortilla y calamares, tostada con aceite, churros con chocolate y molletes) y 21 productos de marca curados a mano.
+- **Aproximaciones para mirar:** fernet va al destilado (no hay tabla del fernet), brótola a merluza, vermut y gancia a
+  vino dulce, queso cremoso a queso fresco, tortita negra a la factura, cocido madrileño al puchero y rosca de pascua a
+  rosca de reyes.
+- **Lo que no tiene USDA ni una etiqueta confiable:** sacramento, matambrito de cerdo, achuras, cuajada, fideuá,
+  flamenquín, patatas bravas, tlayuda, birria, chile en nogada, açaí bowl, poke bowl; los suplementos (bcaa, glutamina,
+  pre entreno); Manaos, Campari, Aperol; y las cadenas sin tabla oficial (Telepizza, Taco Bell, Wendy's, Five Guys).
+
 ### La base de la comunidad (9/11/2026)
 
 Lo pediste el 9/11/2026: lo que alguien carga y no estaba se vuelve de todos cuando
@@ -309,6 +323,11 @@ detalles, separados con « · »:
 - **Lo más usado primero:** quien llama pasa un premio por alimento, que sale del historial. Va con el logaritmo de las veces y lo reciente (`premios` en `src/dominio/registros.ts`).
 - **Lo propio arriba:** lo creado desde la etiqueta o a mano sube con un premio propio: si lo buscás, es porque lo cargaste. En la galería, desde el 22/10/2026.
 - **Medido en la base de verdad:** de 1 a 17 ms por búsqueda en una PC; en el teléfono hay que medirlo.
+- **Todas menos una (8/12/2026):** en la hoja de agregar, si nada tiene todas las palabras ni se les parece (los errores
+  de tipeo van antes), sale lo que tiene todas menos una: «oreo blancas» da las Oreo Golden. Hasta 5 palabras, y lo que
+  queda tiene que tener una de 3 letras o más. No corre en «Decir lo que comí» ni al pegar una receta (`casiTodas`).
+- **En inglés con la app en español (8/12/2026):** un genérico curado que coincide de verdad casi no pierde por el idioma
+  («chicken breast» da la pechuga); lo de marca y lo que coincide a medias siguen atrás.
 
 ### Las marcas y las cadenas (2/11/2026)
 
@@ -1098,6 +1117,17 @@ galería, sección 3.
 - **Cuando la meta cambia** (el control de la semana, la estrategia o las metas a
   mano), lo armado de hoy en adelante se escala a la nueva con las mismas comidas,
   sin tocar lo anotado ni lo planificado a mano.
+
+## Un alimento con sus ingredientes (8/12/2026)
+
+Lo pediste el 8/12 («como casi todos los días lo mismo»). En «Crear alimento», «Armar con ingredientes» lleva al mismo
+armado de una receta, pero de una sola porción: sin «Rinde», sin peso final ni pegar. Al guardarlo se suma con «1
+porción» y queda guardado como receta de 1 porción (Guardadas › Recetas, y se puede buscar y marcar favorito).
+- **«Tus alimentos»:** en la hoja de agregar, sin buscar, al final, lo que creaste (a mano, con la etiqueta o con
+  ingredientes; no lo guardado solo al escanear): lo último que usaste primero, hasta 8, a un toque.
+- **Una receta y un alimento a medio armar no se pisan:** el otro queda aparte y vuelve al retomarlo; cerrar la hoja con
+  algo a medias hace la pregunta de descartar. Lo escrito en «Crear alimento» además del nombre también pregunta antes de
+  perderse al pasar a los ingredientes.
 
 ## Pegar una receta (23/10/2026)
 

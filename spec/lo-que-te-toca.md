@@ -1,9 +1,98 @@
-# Lo que te toca a vos (al 3/12/2026)
+# Lo que te toca a vos (al 8/12/2026)
 
 Todo lo que no puedo hacer yo: aprobar, decidir, entrar con tus cuentas, tocar el iPhone y lo de Ascent.
 Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar hecho: no lo puedo ver desde acá.
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
+
+## La tanda del 8/12/2026 (en `mejoras-1.1`, todavía no por aire)
+
+Lo pediste el 8/12 y lo aprobaste («Sí, arrancá»). Revisado por agentes en cada parte y en todo junto, con los tests, los
+tipos, el lint, expo-doctor, el export y capturas de la app en la web. **Para que llegue a tu iPhone falta la OTA, con tu
+sí:** a la build 8 desde `ota-build8` y a la 1.2 desde `mejoras-1.1` (nada de esto cambia la huella).
+- **Más comida** ([spec/nutricion.md](nutricion.md), «El barrido del 8/12/2026»): unas 125 búsquedas arregladas, 4
+  genéricos, 10 platos y 21 productos nuevos. **Mirá** las aproximaciones (el fernet, la brótola, el vermut…).
+- **La búsqueda:** «oreo blancas» da las Oreo Golden, «patitas» las patitas de pollo y, con el teléfono en español,
+  «chicken breast» la pechuga.
+- **Un alimento con sus ingredientes:** Crear alimento › «Armar con ingredientes», y «Tus alimentos» al final de la hoja
+  de agregar (lo llamé así, como en Guardadas, y no «Mis alimentos»: la app habla de tú).
+- **Los avisos en Hábitos:** «Avisos», abajo a la derecha, abre la hoja de avisos con tus hábitos arriba; tocar uno abre
+  su editor. La hoja sube desde abajo, como todas, y no crece desde el botón.
+- **Cuánto dura, aprox.:** con un «+» para otra duración, de a 5 minutos (de 15 a 180, como en Tus respuestas).
+- **El vínculo, del lado de Moss** ([spec/ascent.md](ascent.md)): con Ascent vinculada, los avisos y qué comer antes y
+  después siguen tus sesiones de verdad; `moss://meta?ejercicio=` y el reloj de la fatiga como en Ascent. **Avisarle a
+  la sesión de Ascent** cuando salga la OTA.
+- **Lo que encontró la revisión final, ya arreglado:** crear un ingrediente nuevo mientras armabas un alimento borraba
+  lo armado; con resultados que solo se parecen (todas las palabras menos una), «Crear alimento» sigue debajo; una receta
+  vieja de un plato no muestra dos porciones; la campanita no tapa el aviso del cielo.
+
+**Social y objetivos** ([spec/estudio/social-y-objetivos.md](estudio/social-y-objetivos.md)): el estudio está, para que
+decidas. En corto: el objetivo de hoy primero (lo que más evidencia tiene), como una luz aparte junto a la constelación;
+lo social, chico (compartir tu cielo; después, si querés, un compañero que ve tus luces y te manda un destello), sin
+ranking ni comparar comida o cuerpo. Las 15 preguntas están al final de cada parte, en «Lo que decidís vos».
+
+**La alarma de Moss que no suena.** Revisé el código del despertador (AlarmKit, iOS 26) y no encontré un error seguro.
+Lo que más se parece, en los foros de Apple: alarmas que muestran todo solo con el teléfono bloqueado, que no suenan con
+el teléfono en uso o con una app abierta de costado. Una posible causa nuestra (la extensión de widgets no declara la
+Actividad en vivo de la alarma) pide build nueva. Para seguir, contame: qué día y a qué hora falló, si en Sueño › Afinar
+el despertador estaba prendido con esa hora y esos días (de fábrica, de lunes a viernes), si el iPhone estaba bloqueado,
+y qué versión de iOS tienes. Y una prueba: poner el despertador 2 minutos adelante, una vez bloqueado y otra con el
+teléfono en la mano.
+
+## Las marcas de todos lados (por aire el 5/12/2026)
+
+Lo pediste («esas cosas tienen que estar»: las Oreo, las galletitas Oreo) y lo aprobaste («Sí, arrancá»). **Por aire el
+5/12, con tu sí**, revisado en el paquete que sirve EAS (la base nueva y su versión, `8c6cfcf5ff`):
+- la build 8, desde `ota-build8` (commit 51e1c08, huella 27c0c152): production `7d215c0e`, preview `3e54583a`;
+- la 1.2, desde `mejoras-1.1` (commit bb6e224, huella 3c51efd3): production `6dc9b6bc`, preview `4b9e1631`.
+
+Lo que trae ([spec/nutricion.md](nutricion.md), «Las marcas de todos lados»):
+- **227 productos de marcas globales curados a mano** (Oreo, Coca-Cola, Doritos, Kit Kat, Kellogg's, Nutella, M&M's…).
+- **Unos 6.200 de los mercados grandes de afuera** (Estados Unidos, España, México, Chile y Colombia), de Open Food Facts.
+- **Escribir una marca la pone primero:** «coca cola» es la Coca-Cola, «oreo» las Oreo, «merengadas» las galletitas.
+- **Los nombres que faltaban:** manteca de maní, criollos, merengadas, m&m, las cervezas de cada país.
+- La base pasa de 15,6 a 20,9 MB: el teléfono la copia otra vez al abrir Moss la primera vez después de la OTA.
+
+**Mirá en tu iPhone,** después de la OTA (cerrar y abrir Moss dos veces): buscar «oreo», «coca cola», «pilsen» y
+«merengadas», y escanear algo de marca. Un favorito que nunca anotaste de una Oreo, una Coca-Cola o unas Ruffles de
+antes puede no aparecer más (lo anotado sigue igual): volvé a marcarlo.
+
+## La build 1.2 (en revisión de Apple desde el 5/12/2026)
+
+**Mandada a revisión el 5/12 a las 12:17 de Uruguay, con tu sí** («Mandala a revisión»): envío `b936fca1`, la 1.2.0 con
+la build 11, esperando revisión. Si Apple la aprueba, queda lista y **sale cuando la publiques** (lanzamiento manual).
+**Cuando salga:** las OTA dejan de salir de `ota-build8` y vuelven a `mejoras-1.1`, y en `herramientas/verificar-huella.mjs`
+la huella pasa a ser la de la build 11 (3c51efd3).
+
+La aprobaste el 3/12 («Sí, arrancá»). Va primero a TestFlight, para que la pruebes en tu iPhone, y después a revisión
+con la ficha nueva de la 1.1.1 (el nombre, las palabras clave y las notas sin «sigue gratis»). Lo que trae; lo demás que
+pedía build ya estaba en la build 8, la 1.1.0 de tu iPhone (los widgets Hoy, Anotar y Agua, y abrir Correo y Salud):
+- **Los parches de Expo** (expo 58.1.1 y otros doce).
+- **El teclado que baja siguiendo al dedo** en las hojas, y la hoja lo acompaña cuadro a cuadro.
+- **Las acciones rápidas del ícono:** mantener apretado Moss → Anotar comida, Escanear un código, Agua y Registrar peso
+  (este no aparece con el cuidado de trastornos de la alimentación).
+- **Tocar una comida en el widget Hoy saca sus avisos de ese día** sin abrir Moss («¿Desayunas hoy?», la hora de esa
+  comida y las de antes, los de entrenar y, con el desayuno, pesarse).
+- **La suscripción:** un código de oferta gratis cuenta como prueba (avisa antes del primer cobro) y canjear con dos
+  toques abre la hoja una vez.
+- **Con la letra más grande:** el precio de cada plan no se corta, «¡Felicidades!» no se parte y la bienvenida del
+  regalo se desliza.
+
+**Las OTA, desde ahora:** la 1.2 cambia la huella. Hasta que esté en la tienda, lo que se publique para tu iPhone (la
+build 8) sale de la rama `ota-build8` y no de `mejoras-1.1`.
+
+**Hecho el 5/12:** la build 11 está en TestFlight para tu grupo interno (Team (Expo)), y la versión 1.2.0 está en App
+Store Connect con la build 11, el nombre, el subtítulo, las palabras clave y las novedades en los tres idiomas, y las seis
+capturas. El lanzamiento es manual: aprobada, sale cuando la publiques. En las notas para quien revisa, «las cuentas de
+antes siguen gratis» pasó a ser «tienen sus 3 primeros meses de regalo» ([spec/revision.md](revision.md), «f»).
+
+**Te toca:** instalar la 1.2 desde TestFlight y probar en tu iPhone el teclado (escribir en el buscador y en el peso y
+bajarlo deslizando), las acciones rápidas con Moss cerrada del todo y abierta, tocar una comida en el widget Hoy antes de
+su aviso, Accesibilidad › Texto más grande en la bienvenida y el pago, y las marcas (llegan por aire). Si algo falla, se
+arregla por aire si es JavaScript; si es nativo, hay que sacarla de revisión y armar otra build.
+
+**En la web, sin arreglar (ya estaba antes):** tocar «Registrar» en el peso de Progreso cierra la app en la web
+(«No handler for tag»: un gesto que ya no está). En el iPhone no pasa, porque ahí se ignora.
 
 ## El sueño: la madrugada y los pasos 3 y 4 (3/12/2026, en production)
 
@@ -97,7 +186,7 @@ aplicadas con tu sí:
   la animación al abrir (elegí una de tres), decir lo que comí y el pago mientras cargan los precios.
 - Decidir: sumar a la privacidad (docs/ y el sitio) dos líneas sobre lo mínimo de tus noches que queda en el teléfono;
   guardar también la hora en que terminó el entreno de hoy; sumar a la base creatina, colágeno, caseína y matcha.
-- Para la próxima build: expo-doctor pide actualizar 13 paquetes de Expo (expo 58.1 y parches). Cambia la huella.
+- Los parches de Expo que pedía expo-doctor: en la build 1.2 (arriba de todo).
 - En espera, como dijiste: la build 10 (1.1.1) y su ficha, y el código de oferta con el póster (piden tu sesión de
   Apple).
 
@@ -345,8 +434,7 @@ Store en un buen momento (el día completo o el séptimo día con comida; despu�
 **Te toca:** entrar a Apple (`node C:\Users\agusc\asc3\entrar.cjs`); después yo subo la build 10, cargo la ficha
 (`node C:\Users\agusc\asc3\ficha-111.cjs`) y, con tu sí, la mando a revisión.
 
-**Para la próxima build:** `expo-doctor` marca 13 paquetes de Expo con parches nuevos (salieron después de la build 8);
-actualizarlos cambia la huella.
+**La build 10 queda sin subir:** la 1.2 (arriba de todo) la reemplaza, con la reseña adentro y la misma ficha.
 
 ### Aprobar en la galería
 
@@ -556,12 +644,11 @@ revisión) en vez de sacarla: volver a mandarla la pone al final de la fila.
 - Entrar a Apple cuando la build `store` lo pida (la primera, sin `--non-interactive`, por la extensión del filtro de Concentración).
 - La prueba de sandbox en tu iPhone: empezar la prueba y cancelarla, cancelar en Ajustes, dejarla vencer y restaurar (spec/suscripcion.md, paso 7).
 - La captura de la pantalla de pago para la Review Information (paso 5).
-- Probar lo nuevo: el widget Hoy anotando sin abrir Moss, Anotar, Agua, los tamaños nuevos, el filtro de Concentración y el cargador al abrir (spec/widgets.md; spec/sueno-sin-esfuerzo.md).
+- Probar lo nuevo de la 1.2 (arriba de todo). Los widgets Hoy, Anotar y Agua ya están en la build 8.
 - Las capturas de la ficha: hoy van tus cinco, en español, en los tres idiomas, con los textos de arriba de vos
   («Construí», «Dormí», «Seguí», «Comé»), que en España y México se leen como pasado. En la versión siguiente:
   de tú en español y en inglés en `en-US` (con la 1.0 en revisión no se pueden tocar; spec/revision.md «i»).
 - Si Ascent 1.2.0 ya está en la tienda, prender Ascent (sección 5).
-- Lo que pide código nativo de los detalles (spec/detalles.md): `react-native-keyboard-controller` (el teclado que baja siguiendo al dedo en las hojas), `mailto` y `x-apple-health` en `LSApplicationQueriesSchemes` y las acciones rápidas del ícono (Anotar, Escanear, Agua, Peso).
 - Mandarla a revisión con los dos productos (paso 6).
 
 ## 4. App Store Connect y Apple Developer
