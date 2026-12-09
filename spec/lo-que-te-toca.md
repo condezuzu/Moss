@@ -13,7 +13,8 @@ y la app (`mejoras-1.1` b8176db, `ota-build8` 56b20cb), con dos en un día, toma
 lo de antes y después de entrenar; «terminaste» es el final de la última. Lo de antes sigue igual: la app que no la conoce
 anda como siempre, y la app nueva sin la 0024 también. Con tu «Sí, las dos» del 9/12: la 0024 aplicada en la base real y por aire en la build 8 (production 11c8bf06,
 preview 85bfb345) y en la 1.2 (production 486383c2, preview 68d3e956).
-La fatiga por músculo todavía toma la hora de la primera sesión para todos los ejercicios del día.
+La fatiga por músculo no cambia: cuenta por días y junta las sesiones de un mismo día, igual que Ascent
+(`musculosEnSesiones` en su nucleo/semanaMuscular.ts); separarlas la haría contar un día más que en Ascent.
 
 ## Los grupos finos de Ascent (por aire el 9/12/2026)
 
