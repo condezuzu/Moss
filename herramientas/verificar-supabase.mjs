@@ -1085,6 +1085,12 @@ comprobar(
   resumen(sesiones) === '2026-10-20 7 375 55 21:00, 2026-10-21 6 200 40 11:00, 2026-10-23 0 0 0 -, 2026-10-24 3 0 0 12:00',
   `vínculo: los días de gimnasio de Ascent, juntando las sesiones de cada día (las abandonadas no cuentan; la que todavía corre, sí), con el peso movido como lo cuenta Ascent (${resumen(sesiones)})`,
 );
+const porSesion = sesiones.map((d) => d.sesiones.map((s) => `${new Date(s.inicio).toISOString().slice(11, 16)} ${Number(s.minutos)}`).join(' + ')).join(', ');
+comprobar(
+  // El 21, la de las 11:00 (3 minutos, que no cuentan) y la de las 22:00: juntas parecían una de 40 minutos a las 11:00.
+  porSesion === '21:00 55, 11:00 0 + 22:00 40, , 12:00 0',
+  `vínculo: cada sesión del día con su hora y lo que duró, en orden (0024_cada_sesion_del_dia.sql) (${porSesion})`,
+);
 comprobar(
   ejerciciosDel('2026-10-20') === 'sentadilla:Sentadilla:piernas:100x5 100x5 105x3, press_mancuernas:Press con mancuernas:pecho:60x- -x-, dominadas:Dominadas:espalda:10x8 -x-'
     && ejerciciosDel('2026-10-21') === 'flexiones:Flexiones:pecho:-x- -x-, propio_abc:Mi máquina:espalda:100x10 100x10 -x- -x-'
@@ -1439,7 +1445,9 @@ comprobar(
   estadoEnLaApp.vinculada && estadoEnLaApp.nombre === 'agus' && typeof estadoEnLaApp.desde === 'string'
     && enLaApp.map((d) => `${d.fecha} ${d.series} ${d.kilos} ${d.minutos} ${'inicio' in d}`).join() === '2026-10-20 7 375 55 true,2026-10-21 6 200 40 true,2026-10-23 0 0 0 false,2026-10-24 3 0 0 true'
     && primera?.id === 'sentadilla' && primera.nombre === 'Sentadilla' && primera.musculos.join() === 'piernas' && primera.series[2].kilos === 105 && primera.series[2].reps === 3
-    && enLaApp[0].ejercicios[1].series[1].kilos === null,
+    && enLaApp[0].ejercicios[1].series[1].kilos === null
+    // Cada sesión, solo los días con dos o más (0024_cada_sesion_del_dia.sql).
+    && JSON.stringify(enLaApp.map((d) => d.porSesion?.map((x) => x.minutos) ?? null)) === '[null,[0,40],null,null]',
   'app: el estado del vínculo y los días de gimnasio de Ascent llegan con la forma de src/lib/ascentRemoto.ts',
 );
 const marcasEnLaApp = await ascentRemoto.marcasDeAscent('2026-10-16');

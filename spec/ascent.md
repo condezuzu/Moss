@@ -348,6 +348,10 @@ ajustes, null). La forma, en la app, es la de `src/lib/ascentRemoto.ts`.
   - `minutos`: solo las sesiones terminadas de 5 minutos o más, como en Stats
     (`resumen_sesiones`).
   - `inicio`: cuándo empezó la primera sesión del día; falta sin cronómetro.
+  - `sesiones` (desde la 0024, 9/12/2026): cada sesión del día, en orden, con su
+    `inicio` y sus `minutos` (0 sin terminar o de menos de 5). Con dos o más, la app
+    las toma por separado para los avisos y lo de antes y después de entrenar, y
+    «terminaste» es el final de la última (`sesionesConAscent`, `terminasteEnAscent`).
   - `ejercicios`: en orden, cada uno con su id, su nombre (el del catálogo o el
     que le puso la persona), su grupo de Ascent y sus series, con los kilos de
     cada una (como arriba) y las repeticiones, o null lo que no se anotó.
