@@ -5,6 +5,13 @@ Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
 
+## Los grupos finos de Ascent (8/12/2026, para publicar por aire)
+
+Lo pidió la sesión de Ascent: su tanda B (la aprobaste el 8/12) parte «brazos» en bíceps y tríceps y «piernas» en
+cuádriceps, isquiotibiales, glúteos, aductores y gemelos, y suma 151 ejercicios. Moss ya los entiende (`mejoras-1.1`
+d4bc0c7, `ota-build8` 5f6763f): cada uno cuenta como su grupo de siempre y, para un ejercicio que Moss no tiene, da su
+músculo (gemelos → pantorrillas). **Falta la OTA, con tu sí;** Ascent no migra su base hasta que esté publicada.
+
 ## La tanda del 8/12/2026 (por aire el 8/12/2026)
 
 Lo pediste el 8/12 y lo aprobaste («Sí, arrancá»). Revisado por agentes en cada parte y en todo junto, con los tests, los
