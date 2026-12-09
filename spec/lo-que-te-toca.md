@@ -10,7 +10,8 @@ Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va direc
 Lo pidió la sesión de Ascent: su tanda B (la aprobaste el 8/12) parte «brazos» en bíceps y tríceps y «piernas» en
 cuádriceps, isquiotibiales, glúteos, aductores y gemelos, y suma 151 ejercicios. Moss ya los entiende (`mejoras-1.1`
 d4bc0c7, `ota-build8` 5f6763f): cada uno cuenta como su grupo de siempre y, para un ejercicio que Moss no tiene, da su
-músculo (gemelos → pantorrillas). **Falta la OTA, con tu sí;** Ascent no migra su base hasta que esté publicada.
+músculo (gemelos → pantorrillas). Con su catálogo por músculo (9/12: `mejoras-1.1` 97dfa63, `ota-build8` b02bcd5), los
+135 ejercicios de fuerza nuevos cuentan con sus músculos exactos, los que ayudan y si son multiarticulares. **Falta la OTA, con tu sí;** Ascent no migra su base hasta que esté publicada.
 
 ## La tanda del 8/12/2026 (por aire el 8/12/2026)
 
