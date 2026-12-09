@@ -206,13 +206,20 @@ export async function desvincular(): Promise<void> {
   await llamar('desvincular');
 }
 
-/** Los días de gimnasio de la cuenta de Ascent vinculada desde `desde` (incluido), del más viejo al más nuevo. */
+/**
+ * Los días de gimnasio de la cuenta de Ascent vinculada desde `desde` (incluido), del más viejo al más nuevo. Con dos o más
+ * sesiones en un día, cada una con su hora (`porSesion`); la base sin 0024_cada_sesion_del_dia.sql no las manda.
+ */
 export async function sesionesDeAscent(desde: ClaveDia): Promise<SesionDeAscent[]> {
   return lista(await llamar('ascent_sesiones', { desde })).flatMap((s) => {
     const series = numero(s.series), kilos = numero(s.kilos), minutos = numero(s.minutos);
     if (!esClave(s.fecha) || series === null || kilos === null || minutos === null) return [];
     const inicio = texto(s.inicio);
-    return [{ fecha: s.fecha, series, kilos, minutos, ejercicios: lista(s.ejercicios).flatMap(ejercicioDe), ...(inicio ? { inicio } : {}) }];
+    const porSesion = lista(s.sesiones).flatMap((x) => {
+      const deEsa = texto(x.inicio), suyos = numero(x.minutos);
+      return deEsa && suyos !== null ? [{ inicio: deEsa, minutos: suyos }] : [];
+    });
+    return [{ fecha: s.fecha, series, kilos, minutos, ejercicios: lista(s.ejercicios).flatMap(ejercicioDe), ...(inicio ? { inicio } : {}), ...(porSesion.length > 1 ? { porSesion } : {}) }];
   });
 }
 

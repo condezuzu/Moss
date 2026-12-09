@@ -307,6 +307,17 @@ describe('con Ascent vinculada, las pesas salen de lo que haces de verdad', () =
     expect(sesionesConAscent({ ...PERFIL, tipo: 'mixta' }, '2026-12-09', ASCENT, HOY)).toEqual([{ inicio: h('7:25'), minutos: 65, tipo: 'fuerza' }]);
   });
 
+  it('con dos sesiones el mismo día, cada una a su hora; terminaste, en la última', () => {
+    // A la mañana 50 minutos y a la noche 40; juntas llegaban como una de 90 a las 7:00.
+    const dos = { sesiones: [...ASCENT.sesiones, { ...a(HOY, '7:00', 90), porSesion: [a(HOY, '7:00', 50), a(HOY, '19:30', 40)] }] };
+    expect(sesionesConAscent(PERFIL, HOY, dos, HOY)).toEqual([{ inicio: h('7:00'), minutos: 50, tipo: 'fuerza' }, { inicio: h('19:30'), minutos: 40, tipo: 'fuerza' }]);
+    expect(terminasteEnAscent(dos, HOY)).toBe(h('20:10'));
+    // La que no se terminó, o duró menos de 5 minutos, llega con 0: no cuenta, y la otra sí.
+    const corta = { sesiones: [{ ...a(HOY, '7:00', 40), porSesion: [a(HOY, '7:00', 0), a(HOY, '19:30', 40)] }] };
+    expect(sesionesConAscent(PERFIL, HOY, corta, HOY)).toEqual([{ inicio: h('19:30'), minutos: 40, tipo: 'fuerza' }]);
+    expect(terminasteEnAscent(corta, HOY)).toBe(h('20:10'));
+  });
+
   it('los otros deportes del horario siguen', () => {
     const conBici: Entreno = { ...PERFIL, tipo: 'resistencia' };
     expect(sesionesConAscent(conBici, '2026-12-09', ASCENT, HOY)).toEqual([{ inicio: h('7:25'), minutos: 65, tipo: 'fuerza' }, { inicio: h('19:00'), minutos: 60, tipo: 'resistencia' }]);

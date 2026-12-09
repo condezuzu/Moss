@@ -5,6 +5,7 @@
 // el gimnasio de hoy y tu año. Las formas son las de src/lib/ascentRemoto.ts, sin importarlo: el
 // dominio no sabe de dónde llegan.
 
+import type { CadaSesion } from './alrededorDelEntreno';
 import { ultimoDiaDeControl, type Peso } from './control';
 import {
   caloriasSegunElDia, costoDeSesion, frecuenciaPorDia, metaConEntrenamiento, promedioDeSesiones, proteinaDespuesDeEntrenar, semanaDeMoss,
@@ -20,7 +21,8 @@ export type SerieDeAscent = { kilos: number | null; reps: number | null; rir?: n
 /** `carga`: cómo se anotó ese día; null si el bloque no la trae, y falta mientras la base no la manda (0020). */
 export type EjercicioDeAscent = { nombre: string; musculos: string[]; series: SerieDeAscent[]; id?: string; copiada?: true; carga?: Carga | null };
 /** Un día de gimnasio en Ascent; sin cronómetro llega con 0 series, 0 kilos, 0 minutos y sin ejercicios. */
-export type SesionDeAscent = Sesion & { ejercicios: EjercicioDeAscent[]; inicio?: string };
+/** Con dos o más sesiones ese día, `porSesion`: cada una con su hora y lo que duró (0024_cada_sesion_del_dia.sql). */
+export type SesionDeAscent = Sesion & { ejercicios: EjercicioDeAscent[]; inicio?: string; porSesion?: readonly CadaSesion[] };
 export type MarcaDeAscent = { ejercicio: string; fecha: ClaveDia; kilos: number; reps: number; id?: string };
 export type PesoCompartido = { fecha: ClaveDia; kg: number; de: 'moss' | 'ascent' };
 
@@ -221,7 +223,7 @@ export function metaDelDiaConAscent(p: { meta: Macros; inicio: ClaveDia; dia: Cl
 
 /** Lo de Ascent que mueve la meta de cada día, con el vínculo: desde qué día llegaron sus sesiones, y ellas. */
 /** Con `inicio` (ISO), cuándo empezó: con él, los avisos y qué comer antes y después saben a qué hora fuiste (sesionesConAscent). */
-export type GimnasioDeAscent = { desde: ClaveDia; sesiones: readonly (Sesion & { inicio?: string })[] };
+export type GimnasioDeAscent = { desde: ClaveDia; sesiones: readonly (Sesion & { inicio?: string; porSesion?: readonly CadaSesion[] })[] };
 
 /**
  * La meta de un día con Ascent vinculada (spec/ascent.md, funciones 5 y 8), la que se ve en Inicio y en Comida y contra la
