@@ -9,7 +9,7 @@ import { apagaLinea } from '@/dominio/cuidados';
 import { puntosDelEjercicio } from '@/dominio/estancados';
 import { diasEntre, sumarDias, type ClaveDia } from '@/dominio/fechas';
 import { edadDe, MAYORIA_DE_EDAD, objetivoPermitido } from '@/dominio/metas';
-import { CARGA_DE_FABRICA, CATALOGO, claveDelEjercicio, type Bloque } from '@/dominio/musculos';
+import { CARGA_DE_FABRICA, claveDelEjercicio, esMultiarticular, type Bloque } from '@/dominio/musculos';
 import { viabilidad } from '@/dominio/progreso';
 import { SEMANAS_DE_LA_TENDENCIA, type PuntoDeFuerza } from '@/dominio/progresoCompartido';
 import {
@@ -111,7 +111,7 @@ export function ejerciciosConFuerza(h: Pick<Hoy, 'hoy' | 'sesiones'>): ConPuntos
 
 /** Los que mejor dicen cómo viene la fuerza: los multiarticulares con sesiones que cuentan o, sin ninguno, todos. */
 export function losQueMasDicen(todos: ConPuntos[]): ConPuntos[] {
-  const grandes = todos.filter((x) => x.e.id && CATALOGO[x.e.id]?.multiarticular && x.puntos.length >= SESIONES_POR_EJERCICIO);
+  const grandes = todos.filter((x) => esMultiarticular(x.e.id) && x.puntos.length >= SESIONES_POR_EJERCICIO);
   return grandes.length ? grandes : todos;
 }
 

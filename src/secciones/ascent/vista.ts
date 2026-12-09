@@ -22,7 +22,7 @@ import { diaDeLaSemana, diasEntre, minutosEnElDia, sumarDias, type ClaveDia } fr
 import { metaRepartida } from '@/dominio/metas';
 import { marcasPorDia } from '@/dominio/planDeLaMeta';
 import {
-  CARGA_DE_FABRICA, CATALOGO, claveDelEjercicio, esfuerzoDeSerie, grupoDelEjercicio, mejorE1rm, MUSCULOS, musculosDe, musculosTrabajados, PARTES, peorEstado,
+  CARGA_DE_FABRICA, CATALOGO, claveDelEjercicio, esfuerzoDeSerie, esMultiarticular, grupoDelEjercicio, mejorE1rm, MUSCULOS, musculosDe, musculosTrabajados, PARTES, peorEstado,
   type Bloque, type Carga, type Cuando, type EstadoMuscular, type GrupoDeAscent, type Musculo, type Parte, type Serie, type SesionConBloques, type UnoRMDe,
 } from '@/dominio/musculos';
 import {
@@ -360,9 +360,8 @@ export function calcularTodo(h: Hoy, { e, d, sueno, persona }: Entradas): Todo {
   const vistos = new Set<string>();
   const ejercicios: Pick<Bloque, 'id' | 'ejercicio'>[] = [];
   const seguir = (b: Pick<Bloque, 'id' | 'ejercicio'>) => {
-    const c = b.id ? CATALOGO[b.id] : undefined;
     const k = claveDelEjercicio(b);
-    if (!c?.multiarticular || vistos.has(k) || !marcasDe(b).length) return;
+    if (!esMultiarticular(b.id) || vistos.has(k) || !marcasDe(b).length) return;
     vistos.add(k);
     ejercicios.push({ id: b.id, ejercicio: b.ejercicio });
   };
@@ -637,7 +636,7 @@ function fatigaEnDias(x: { sesiones: readonly SesionConFecha[]; hoy: ClaveDia; a
       const hecho = hechoDe(b);
       if (!m || !hecho || !hecho.series.length) continue;
       const rirs = hecho.series.flatMap((y) => (y.rir != null ? [y.rir] : []));
-      const multi = !!(b.id && CATALOGO[b.id]?.multiarticular);
+      const multi = esMultiarticular(b.id);
       for (const musculo of m.principal) {
         const antes = delDia.get(musculo);
         const rirMinimo = rirs.length ? Math.min(...rirs, ...(antes?.rirMinimo != null ? [antes.rirMinimo] : [])) : (antes?.rirMinimo ?? null);

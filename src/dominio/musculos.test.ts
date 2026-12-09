@@ -4,8 +4,8 @@ import es from '../textos/es.json';
 import en from '../textos/en.json';
 import compartido from './catalogoMuscular.json';
 import {
-  caidaInicial, CARGA_DE_FABRICA, CATALOGO, cuandoListo, dosisDeLaSesion, esfuerzoDeSerie, estadoDe, grupoDelEjercicio, listoEn, mejorE1rm, MUSCULOS, musculosDe, musculosTrabajados, peorEstado,
-  PARTES, porLasSeries, residual, unRmDeAscent, type GrupoDeAscent, type SesionConBloques,
+  caidaInicial, CARGA_DE_FABRICA, CATALOGO, cuandoListo, dosisDeLaSesion, esfuerzoDeSerie, esMultiarticular, estadoDe, grupoDelEjercicio, listoEn, mejorE1rm, MUSCULOS, musculosDe, musculosTrabajados, peorEstado,
+  OTROS_DE_ASCENT, PARTES, porLasSeries, residual, unRmDeAscent, type GrupoDeAscent, type SesionConBloques,
 } from './musculos';
 import { e1rm } from './puntajeMuscular';
 
@@ -45,11 +45,15 @@ const IDS = Object.values(DE_ASCENT).flat();
 
 describe('las mismas listas que Ascent', () => {
   // catalogoMuscular.json es el de Ascent (nucleo/catalogoMuscular.json) copiado tal cual: los dos cuentan igual.
-  it('cada ejercicio de fuerza tiene los músculos y la parte del catálogo compartido', () => {
-    const deFuerza = Object.keys(CATALOGO).filter((id) => CATALOGO[id].grupo !== 'cardio').sort();
-    expect(Object.keys(compartido).sort()).toEqual(deFuerza);
+  it('cada ejercicio de fuerza, los de Moss y los que sumó la tanda B de Ascent, tiene los músculos y la parte del catálogo compartido', () => {
+    const deFuerza = Object.keys(CATALOGO).filter((id) => CATALOGO[id].grupo !== 'cardio');
+    expect(Object.keys(OTROS_DE_ASCENT).filter((id) => CATALOGO[id])).toEqual([]);
+    expect(Object.keys(compartido).sort()).toEqual([...deFuerza, ...Object.keys(OTROS_DE_ASCENT)].sort());
+    expect([deFuerza.length, Object.keys(OTROS_DE_ASCENT).length]).toEqual([103, 135]);
     for (const [id, x] of Object.entries(compartido as Record<string, { principal: string[]; ayuda: string[]; parte?: string; multiarticular: boolean }>)) {
-      expect([id, CATALOGO[id].principal, CATALOGO[id].ayudan, PARTES[id] ?? null, CATALOGO[id].multiarticular]).toEqual([id, x.principal, x.ayuda, x.parte ?? null, x.multiarticular]);
+      const e = CATALOGO[id] ?? OTROS_DE_ASCENT[id];
+      expect([id, e.principal, e.ayudan, PARTES[id] ?? null, e.multiarticular]).toEqual([id, x.principal, x.ayuda, x.parte ?? null, x.multiarticular]);
+      for (const m of [...e.principal, ...e.ayudan]) expect(MUSCULOS).toContain(m);
     }
   });
 
@@ -108,6 +112,10 @@ describe('las mismas listas que Ascent', () => {
     expect(musculosDe({ id: 'propio_3f2a9c1b7d4e', grupo: 'piernas' })!.principal).toEqual(['cuadriceps', 'gluteos', 'isquios']);
     expect(musculosDe({ id: 'propio_3f2a9c1b7d4e', grupo: 'brazos' })!.principal).toEqual(['biceps', 'triceps']);
     expect(musculosDe({ id: 'uno_nuevo_de_ascent', grupo: 'pecho' })!.principal).toEqual(['pecho']);
+    // Uno de la tanda B de Ascent, con sus músculos de verdad y no los de su grupo.
+    expect(musculosDe({ id: 'dominadas_neutras', grupo: 'espalda' })).toEqual({ principal: ['dorsales'], ayudan: ['biceps'], multiarticular: true });
+    expect(musculosDe({ id: 'propio_dominadas_neutras', grupo: 'espalda' })!.ayudan).toEqual([]);
+    expect(['sentadilla', 'dominadas_neutras', 'curl_barra', 'propio_x', 'uno_nuevo_de_ascent', undefined].map(esMultiarticular)).toEqual([true, true, false, false, false, false]);
     expect(musculosDe({ id: 'propio_bici', grupo: 'cardio' })).toBeNull();
     expect(musculosDe({})).toBeNull();
   });
