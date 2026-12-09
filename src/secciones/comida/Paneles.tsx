@@ -15,8 +15,10 @@ import {
 import Animated, { FadeIn, FadeInDown, FadeInLeft, FadeInRight, LayoutAnimationConfig, ReduceMotion, useAnimatedRef, useReducedMotion, useScrollOffset } from 'react-native-reanimated';
 
 import { baseDeAlimentos } from '@/comida/base';
+import { normalizar } from '@/comida/buscar';
 import type { Etiqueta as EtiquetaLeida, Leidos } from '@/comida/etiqueta';
 import { leerNumero } from '@/comida/porciones';
+import { COMO_SE_COCINA } from '@/comida/entender';
 import { gramosDeLinea, leerReceta, type LineaDeReceta } from '@/comida/recetaDeTexto';
 import type { Comida } from '@/dominio/comidas';
 import type { Sistema } from '@/dominio/cantidades';
@@ -692,6 +694,9 @@ function tituloDe(texto: string, lineas: readonly LineaDeReceta[]): string {
   return !primera || lineas.some((l) => l.texto.trim() === primera) || primera.length > 60 ? '' : primera.replace(/^#+\s*/, '');
 }
 
+/** Lo que dice que el ingrediente de una receta ya viene listo, además de cómo se cocinó: de lata o desmenuzado. */
+const YA_PREPARADO = /lata|enlatad|escurrid|desmenuz|deshebr|shred|canned|drained|\bcans?\b/;
+
 /**
  * Pegar una receta: el texto como venga (src/comida/recetaDeTexto.ts), cada ingrediente buscado en
  * la base con sus gramos, y la revisión (un toque saca una línea) antes de pasarla a la receta.
@@ -708,8 +713,13 @@ export function PanelPegarReceta({ sistema, alUsar, alAtras, abajo }: { sistema:
     const receta = leerReceta(texto, op.idioma);
     const lineas = await Promise.all(receta.lineas.map(async (linea): Promise<LineaBuscada> => {
       const [hallado] = await baseDeAlimentos.buscar(linea.buscado, { ...op, limite: 1 }).catch(() => []);
-      const d = hallado ? await baseDeAlimentos.detalle(hallado.id, op).catch(() => null) : null;
-      const gramos = d ? gramosDeLinea(linea, d) : null;
+      const hallada = hallado ? await baseDeAlimentos.detalle(hallado.id, op).catch(() => null) : null;
+      // Una receta pesa en crudo: «500 g de bondiola» es la cruda, salvo que la línea diga cómo viene («pollo asado», «garbanzos
+      // escurridos», «1 lata») o que lo crudo no tenga su medida («2 bifes»). Se mira la línea entera: la búsqueda ya no lo dice.
+      const cruda = hallada?.crudo && !COMO_SE_COCINA.test(normalizar(linea.texto)) && !YA_PREPARADO.test(normalizar(linea.texto)) ? await baseDeAlimentos.detalle(hallada.crudo.id, op).catch(() => null) : null;
+      const enCrudo = cruda ? gramosDeLinea(linea, cruda) : null;
+      const d = enCrudo ? cruda : hallada;
+      const gramos = enCrudo ?? (d ? gramosDeLinea(linea, d) : null);
       // Sin cantidad («sal a gusto») queda en 0 g: se ve qué es, pero no suma.
       return { linea, item: d ? itemDeAlimento('base', String(d.id), d.nombre, d.por100g, { gramos: gramos ? Math.round(gramos) : 0 }) : null, fuera: false };
     }));

@@ -131,6 +131,35 @@ describe.each(Object.entries(BUSQUEDAS))('en %s', (donde, casos) => {
   });
 });
 
+// Lo general da arriba el de siempre (el promedio, lo casero) y abajo los tipos y las marcas (9/12/2026): con el plural
+// cambiado, aunque bm25 prefiera otro texto, y lo crudo después de lo cocido.
+const DE_SIEMPRE: Record<string, [string, string][]> = {
+  'UY es': [
+    ['puré de papa', 'Puré de papas'], ['puré de papas', 'Puré de papas'], ['bife de carne', 'Bife'], ['bife de vaca', 'Bife'], ['carne', 'Bife'],
+    ['papas fritas', 'Papas fritas'], ['matambre', 'Matambre asado'], ['entraña', 'Entraña asada'], ['bondiola', 'Bondiola asada'],
+    ['cerdo', 'Cerdo al horno'], ['pescado', 'Pescado al horno'], ['atún', 'Atún en agua'], ['ensalada', 'Ensalada mixta'],
+    ['guiso', 'Guiso de carne'], ['sopa', 'Sopa de verduras'], ['arroz cocido', 'Arroz blanco cocido'], ['tarta', 'Tarta de jamón y queso'], ['empanadas', 'Empanada de carne'],
+  ],
+  'AR es': [['empanadas', 'Empanada de carne'], ['bife de carne', 'Bife'], ['tarta', 'Tarta de jamón y queso'], ['pure de papas', 'Puré de papas']],
+  'MX es': [['agua de jamaica', 'Agua de jamaica'], ['esquites', 'Esquites'], ['puré de papa', 'Puré de papas'], ['ensalada', 'Ensalada mixta']],
+  'ES es': [
+    ['salmorejo', 'Salmorejo'], ['pollo', 'Pollo asado'], ['ternera', 'Filete de ternera a la plancha'],
+    ['filete de ternera', 'Filete de ternera a la plancha'], ['tarta', 'Tarta'],
+  ],
+  'US en': [
+    ['mashed potato', 'Mashed potatoes'], ['spaghetti', 'Cooked pasta'], ['soup', 'Vegetable soup'], ['chicken soup', 'Chicken noodle soup'],
+    ['omelet', 'Plain omelet'], ['brown rice', 'Cooked brown rice'], ['cooked rice', 'Cooked white rice'], ['pork', 'Roast pork'],
+  ],
+};
+
+describe.each(Object.entries(DE_SIEMPRE))('lo general en %s, con el de siempre primero', (donde, casos) => {
+  const [region, idioma] = donde.split(' ') as [string, Opciones['idioma']];
+  it.each(casos)('«%s»', async (texto, esperado) => {
+    const [r] = await buscarAlimentos(base, texto, { idioma, region });
+    expect(r?.nombre).toBe(esperado);
+  });
+});
+
 // La hoja de agregar pide además lo que tiene todas las palabras menos una, solo si nada coincide ni se parece: los
 // errores de tipeo se corrigen antes.
 describe('en la hoja de agregar, con todas las palabras menos una', () => {

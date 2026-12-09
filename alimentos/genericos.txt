@@ -265,7 +265,7 @@ Hamburguesa vegetal | Veggie burger | fndds:Veggie burger patty, no bun | 1 unid
 
 # cereales
 Arroz blanco crudo | Uncooked white rice | sr:Rice, white, long-grain, regular, raw, enriched | ¼ taza / ¼ cup=46 · 1 taza / 1 cup=185 | arroz crudo · arroz blanco seco
-Arroz blanco cocido | Cooked white rice | fndds:Rice, white, cooked, no added fat | 1 taza / 1 cup=158 | arroz · arroz blanco · arroz hervido · en:rice · en:white rice | crudo=Arroz blanco crudo
+Arroz blanco cocido | Cooked white rice | fndds:Rice, white, cooked, no added fat | 1 taza / 1 cup=158 | arroz · arroz blanco · arroz cocido · en:cooked rice · arroz hervido · en:rice · en:white rice | crudo=Arroz blanco crudo
 Arroz integral crudo | Uncooked brown rice | sr:Rice, brown, long-grain, raw | ¼ taza / ¼ cup=46 · 1 taza / 1 cup=185 | arroz integral seco
 Arroz integral cocido | Cooked brown rice | sr:Rice, brown, long-grain, cooked | 1 taza / 1 cup=202 | arroz integral | crudo=Arroz integral crudo
 Arroz parbolizado crudo | Uncooked parboiled rice | sr:Rice, white, long-grain, parboiled, enriched, dry | ¼ taza / ¼ cup=46 · 1 taza / 1 cup=185 | arroz parboil crudo (AR UY) · arroz vaporizado crudo (ES)
@@ -319,7 +319,7 @@ Pan de avena | Oat bread | fndds:Bread, oatmeal | 1 rebanada / 1 slice=28 |
 Pan de pasas | Raisin bread | fndds:Bread, raisin | 1 rebanada / 1 slice=28 | pan con pasas
 Pan sin gluten | Gluten-free bread | sr:Bread, gluten-free, white, made with rice flour, corn starch, and/or tapioca | 1 rebanada / 1 slice=35 | pan sin TACC (AR UY) · pan para celíacos
 // «Pan» a secas, en el Río de la Plata y Paraguay, es este: sin ese alias, era el pan dulce (el panettone).
-Pan francés | French bread | fndds:Bread, French or Vienna | 1 rebanada / 1 slice=32 | baguette · pan de barra* (ES) · flauta (AR UY) · pan (AR UY PY) · bolillo* (MX) · marraqueta* (CL) · telera (MX)
+Pan francés | French bread | fndds:Bread, French or Vienna | 1 rebanada / 1 slice=32 | baguette · pan de barra* (ES) · flauta (AR UY ES) · pan (AR UY PY) · bolillo* (MX) · marraqueta* (CL) · telera (MX)
 Pan de masa madre | Sourdough bread | fndds:Bread, sour dough | 1 rebanada / 1 slice=31 · 1 rebanada gruesa / 1 thick slice=43 | masa madre · sourdough
 Panecillo | Dinner roll | sr:Rolls, dinner, plain, commercially prepared (includes brown-and-serve) | 1 unidad / 1 roll=28 · 1 grande / 1 large roll=43 | pancito* (AR UY PY CL) · bollo* (ES) · pan de mesa
 Pan tostado | Toast | fndds:Bread, white, toasted | 1 rebanada / 1 slice=25 | tostada* (AR UY ES)
@@ -355,7 +355,7 @@ Panettone | Panettone | fndds:Pannetone | 1 porción / 1 slice=80 | pan dulce* (
 
 # pastas
 Pasta seca | Dry pasta | sr:Pasta, dry, enriched | 80 g / 80 g=80 · 1 taza de espaguetis / 1 cup spaghetti=91 | fideos secos* (AR UY CL) · pasta cruda
-Pasta cocida | Cooked pasta | sr:Pasta, cooked, enriched, without added salt | 1 taza / 1 cup=124 | fideos* (AR UY CL PE BO PY VE) · espaguetis · spaghetti · macarrones · tallarines · fideos cocidos · pasta · en:pasta | crudo=Pasta seca
+Pasta cocida | Cooked pasta | sr:Pasta, cooked, enriched, without added salt | 1 taza / 1 cup=124 | fideos* (AR UY CL PE BO PY VE) · espaguetis · spaghetti · macarrones · tallarines · fideos cocidos · pasta · en:pasta · en:spaghetti | crudo=Pasta seca
 Pasta integral cruda | Dry whole wheat pasta | sr:Pasta, whole-wheat, dry | 80 g / 80 g=80 | fideos integrales secos* (AR UY) · pasta integral seca
 Pasta integral cocida | Cooked whole wheat pasta | sr:Pasta, whole-wheat, cooked | 1 taza / 1 cup=140 | fideos integrales* (AR UY) · pasta integral | crudo=Pasta integral cruda
 Pasta fresca cruda | Fresh pasta | sr:Pasta, fresh-refrigerated, plain, as purchased | 100 g / 100 g=100 | pasta fresca · fideos frescos* (AR UY) · tallarines frescos
@@ -379,7 +379,7 @@ Pasta con salsa de tomate | Pasta with tomato sauce | fndds:Pasta with tomato-ba
 
 # carnes
 Bistec crudo | Raw beef steak | sr:Beef, composite of trimmed retail cuts, separable lean and fat, trimmed to 0" fat, all grades, raw | 100 g / 100 g=100 | bife crudo* (AR UY PY BO) · filete crudo* (ES) · steak crudo
-Bistec | Beef steak | fndds:Beef, steak, NFS | 100 g / 100 g=100 · 1 unidad / 1 steak=200 | bife* (AR UY PY BO) · filete* (ES) · steak · carne de res · carne de vaca · carne asada (MX) | crudo=Bistec crudo · aceite
+Bistec | Beef steak | fndds:Beef, steak, NFS | 100 g / 100 g=100 · 1 unidad / 1 steak=200 | bife* (AR UY PY BO) · filete* (ES) · steak · carne de res · carne de vaca · carne asada (MX) · bife de carne · bife de vaca · carne | crudo=Bistec crudo · aceite
 Lomo crudo | Raw beef tenderloin | sr:Beef, loin, tenderloin steak, boneless, separable lean only, trimmed to 0" fat, all grades, raw | 100 g / 100 g=100 · 1 bife / 1 steak=170 | solomillo crudo* (ES) · filete crudo* (MX) · lomo fino crudo (PE)
 Lomo | Beef tenderloin | fndds:Beef, steak, tenderloin | 100 g / 100 g=100 | solomillo* (ES) · filete* (MX) · solomito (CO) · lomo fino (PE) · filet mignon · en:filet mignon | crudo=Lomo crudo · aceite
 Rib eye crudo | Raw ribeye steak | sr:Beef, rib eye steak/roast, boneless, lip-on, separable lean only, trimmed to 1/8" fat, all grades, raw | 100 g / 100 g=100 · 1 bife / 1 steak=361 | ojo de bife crudo* (AR UY) · entrecot crudo* (ES) · lomo vetado crudo* (CL)
@@ -418,7 +418,7 @@ Chuleta de cerdo | Pork chop | fndds:Pork, chop, lean only eaten | 100 g / 100 g
 Lomo de cerdo crudo | Raw pork tenderloin | sr:Pork, fresh, loin, tenderloin, separable lean only, raw | 100 g / 100 g=100 | solomillo de cerdo crudo* (ES) · lomo de chancho crudo* (CL PE BO) · lomo de puerco crudo (MX) · filete de cerdo crudo
 Lomo de cerdo | Pork tenderloin | fndds:Pork, tenderloin | 100 g / 100 g=100 | solomillo de cerdo* (ES) · lomo de chancho* (CL PE BO) · lomo de puerco (MX) · filete de cerdo | crudo=Lomo de cerdo crudo
 Carne de cerdo cruda | Raw pork | sr:Pork, fresh, loin, top loin (roasts), boneless, separable lean and fat, raw | 100 g / 100 g=100 | cerdo crudo · carne de chancho cruda* (CL PE BO EC) · carne de puerco cruda* (MX) · pernil crudo
-Cerdo al horno | Roast pork | fndds:Pork, roast | 100 g / 100 g=100 | pernil* (VE PR DO CO CL) · cerdo asado | crudo=Carne de cerdo cruda
+Cerdo al horno | Roast pork | fndds:Pork, roast | 100 g / 100 g=100 | pernil* (VE PR DO CO CL) · cerdo asado · cerdo · carne de cerdo · en:pork | crudo=Carne de cerdo cruda
 Costillas de cerdo crudas | Raw pork ribs | sr:Pork, fresh, backribs, separable lean and fat, raw | 100 g / 100 g=100 | costillar de cerdo crudo · costillas de puerco crudas (MX) | desecho
 // Costillas de cerdo: sin salsa (las de FNDDS, «Pork, ribs», traen un 30 % de salsa barbacoa).
 Costillas de cerdo | Pork ribs | sr:Pork, fresh, backribs, separable lean and fat, cooked, roasted | 100 g / 100 g=100 | costillar de cerdo · costillas de puerco (MX) · ribs · costillitas de cerdo | crudo=Costillas de cerdo crudas · desecho
@@ -460,7 +460,7 @@ Pechuga de pollo a la plancha | Grilled chicken breast | fndds:Chicken breast, g
 Pechuga de pollo al horno | Baked chicken breast | fndds:Chicken breast, baked, broiled, or roasted, skin not eaten, from raw | 100 g / 100 g=100 | pechuga al horno | crudo=Pechuga de pollo cruda
 Pollo crudo | Raw chicken | sr:Chicken, broilers or fryers, meat and skin, raw | 100 g / 100 g=100 · ½ pollo sin hueso / ½ chicken, boneless=460 | pollo entero crudo · pollo con piel crudo | desecho
 // Pollo asado: el hueso es el de las presas de pollo al spiedo de SR28, en las proporciones de FNDDS (pechuga, pata y muslo).
-Pollo asado | Roast chicken | fndds:Chicken, NS as to part, rotisserie, skin eaten | 100 g / 100 g=100 | pollo rostizado* (MX) · pollo a la brasa* (PE CO) · pollo al spiedo* (AR UY) · pollo al horno · en:rotisserie chicken | crudo=Pollo crudo · desecho=16 hueso/bone
+Pollo asado | Roast chicken | fndds:Chicken, NS as to part, rotisserie, skin eaten | 100 g / 100 g=100 | pollo rostizado* (MX) · pollo a la brasa* (PE CO) · pollo al spiedo* (AR UY) · pollo al horno · en:rotisserie chicken · pollo | crudo=Pollo crudo · desecho=16 hueso/bone
 Muslo de pollo crudo | Raw chicken thigh | sr:Chicken, broilers or fryers, dark meat, thigh, meat only, raw | 100 g / 100 g=100 · 1 muslo sin piel / 1 thigh without skin=149 | contramuslo crudo* (ES) · muslo sin piel crudo
 Muslo de pollo | Chicken thigh | fndds:Chicken thigh, baked, broiled, or roasted, skin not eaten, from raw | 100 g / 100 g=100 | contramuslo* (ES) · muslo sin piel | crudo=Muslo de pollo crudo
 Muslo de pollo con piel crudo | Raw chicken thigh with skin | sr:Chicken, broilers or fryers, thigh, meat and skin, raw | 100 g / 100 g=100 · 1 muslo / 1 thigh=193 | contramuslo con piel crudo* (ES)
@@ -490,7 +490,7 @@ Mollejas de pollo crudas | Raw chicken gizzards | sr:Chicken, gizzard, all class
 Mollejas de pollo | Chicken gizzards | fndds:Gizzard | 100 g / 100 g=100 | molleja de pollo | crudo=Mollejas de pollo crudas
 
 # pescados
-Atún en agua | Tuna in water | sr:Fish, tuna, light, canned in water, drained solids | 100 g / 100 g=100 · 1 lata / 1 can=165 | atún en lata · atún al natural* (ES) · en:tuna · en:canned tuna
+Atún en agua | Tuna in water | sr:Fish, tuna, light, canned in water, drained solids | 100 g / 100 g=100 · 1 lata / 1 can=165 | atún en lata · atún al natural* (ES) · en:tuna · en:canned tuna · atún
 Atún en aceite | Tuna in oil | sr:Fish, tuna, light, canned in oil, drained solids | 100 g / 100 g=100 · 1 lata / 1 can=171 | atún en lata con aceite · atún claro (ES)
 Atún crudo | Raw tuna | sr:Fish, tuna, fresh, yellowfin, raw | 100 g / 100 g=100 | atún fresco crudo · atún para sushi
 // Los pescados cocidos de FNDDS van con un 4 % de grasa: el aceite ya está.
@@ -522,7 +522,7 @@ Anchoas | Anchovies | sr:Fish, anchovy, european, canned in oil, drained solids 
 Pez espada crudo | Raw swordfish | sr:Fish, swordfish, raw | 100 g / 100 g=100 | albacora cruda* (CL)
 Pez espada | Swordfish | sr:Fish, swordfish, cooked, dry heat | 100 g / 100 g=100 · 1 porción / 1 piece=106 | albacora* (CL) | crudo=Pez espada crudo
 Pescado crudo | Raw fish | fndds:Fish, raw | 100 g / 100 g=100 | pescado blanco crudo
-Pescado al horno | Baked fish | fndds:Fish, NS as to type, baked or broiled | 100 g / 100 g=100 · 1 filete / 1 fillet=90 | pescado cocido · pescado asado · en:fish | crudo=Pescado crudo · aceite=incluido
+Pescado al horno | Baked fish | fndds:Fish, NS as to type, baked or broiled | 100 g / 100 g=100 · 1 filete / 1 fillet=90 | pescado cocido · pescado asado · en:fish · pescado | crudo=Pescado crudo · aceite=incluido
 Bastones de pescado | Fish sticks | fndds:Fish, stick | 4 unidades / 4 sticks=80 | palitos de pescado* (ES MX) · dedos de pescado | crudo=Pescado crudo · aceite=incluido
 // Camarones crudos: el desecho es el de «Crustaceans, shrimp, raw (not previously frozen)» en SR28 (cola y cáscara).
 Camarones crudos | Raw shrimp | sr:Crustaceans, shrimp, mixed species, raw (may contain additives to retain moisture) | 100 g / 100 g=100 · 4 grandes / 4 large=28 | gambas crudas* (ES) · langostinos crudos · camarón crudo | desecho=13 cáscara/shell
@@ -995,10 +995,10 @@ Sándwich de jamón y queso | Ham and cheese sandwich | fndds:Ham sandwich on wh
 Sándwich de queso a la plancha | Grilled cheese sandwich | fndds:Grilled cheese sandwich, NFS | 1 unidad / 1 sandwich=116 | tostado de queso* (AR UY) · grilled cheese | aceite=incluido
 Papas fritas | French fries | fndds:Potato, french fries, restaurant | 1 porción / 1 serving=110 | patatas fritas* (ES) · papas a la francesa* (MX) · french fries | crudo=Papa · aceite=incluido
 Ensalada de papas | Potato salad | sr:Potato salad with egg | ½ taza / ½ cup=125 | ensalada rusa* (AR UY CL PY) · ensaladilla rusa* (ES)
-Ensalada mixta | Mixed salad | fndds:Lettuce, salad with assorted vegetables including tomatoes and/or carrots, no dressing | 1 taza / 1 cup=73 | ensalada verde · ensalada de lechuga y tomate · en:salad · en:garden salad
+Ensalada mixta | Mixed salad | fndds:Lettuce, salad with assorted vegetables including tomatoes and/or carrots, no dressing | 1 taza / 1 cup=73 | ensalada verde · ensalada de lechuga y tomate · en:salad · en:garden salad · ensalada
 Ensalada César | Caesar salad | fndds:Caesar salad, with romaine, no dressing | 1 taza / 1 cup=79 |
-Sopa de verduras | Vegetable soup | fndds:Soup, vegetable | 1 plato / 1 bowl=300 | sopa de vegetales | ml
-Sopa de pollo con fideos | Chicken noodle soup | fndds:Soup, chicken noodle | 1 plato / 1 bowl=300 | sopa de pollo | ml
+Sopa de verduras | Vegetable soup | fndds:Soup, vegetable | 1 plato / 1 bowl=300 | sopa de vegetales · sopa · en:soup | ml
+Sopa de pollo con fideos | Chicken noodle soup | fndds:Soup, chicken noodle | 1 plato / 1 bowl=300 | sopa de pollo · en:chicken soup | ml
 Sopa de lentejas | Lentil soup | fndds:Soup, lentil | 1 plato / 1 bowl=300 | guiso de lentejas · lentejas guisadas | ml
 Arroz con frijoles | Rice and beans | fndds:Beans and white rice | 1 taza / 1 cup=170 | gallo pinto* (CR NI) · moros y cristianos* (CU) · arroz con habichuelas* (PR DO) · casamiento* (SV) · arroz con porotos (AR UY CL)
 Arroz con pollo | Chicken with rice | fndds:Chicken or turkey and rice, no sauce | 1 taza / 1 cup=196 |
@@ -1021,11 +1021,14 @@ Omelet con papa | Potato omelet | fndds:Egg omelet or scrambled egg, with potato
 Empanada de carne | Beef empanada | fndds:Empanada, beef | 1 unidad / 1 regular=130 | empanada · empanada criolla (AR UY) · empanada tucumana (AR) · empanada salteña (AR)
 Empanada de pollo | Chicken empanada | fndds:Empanada, chicken | 1 unidad / 1 regular=130 |
 Empanada de queso | Cheese empanada | fndds:Empanada, no meat | 1 unidad / 1 regular=130 |
-Guiso de carne | Beef stew | fndds:Stew, beef | 1 plato / 1 bowl=300 | estofado* (ES CL PE) · carne guisada* (CO VE PR DO)
+Guiso de carne | Beef stew | fndds:Stew, beef | 1 plato / 1 bowl=300 | estofado* (ES CL PE) · carne guisada* (CO VE PR DO) · guiso
 Pastel de papas | Shepherd's pie | fndds:Shepherd's pie | 1 porción / 1 slice=210 | pastel de papa* (AR UY CL) · pastel de carne
 Chili con carne | Chili con carne | sr:Chili con carne with beans, canned entree | 1 taza / 1 cup=242 | chili · en:chili
 Sushi | Sushi | fndds:Sushi, NFS | 6 piezas / 6 pieces=180 | rolls
 Gazpacho | Gazpacho | fndds:Soup, gazpacho | 1 taza / 1 cup=245 |  | ml
+Salmorejo | Salmorejo | receta#3666 Tomate 1000 · Pan francés 200 · Aceite de oliva 100 · Ajo 5 · Sal 8 | 1 plato / 1 bowl=250 · 1 taza / 1 cup=240 |
+Agua de jamaica | Hibiscus agua fresca | receta#3667 Té de jamaica 1000 · Azúcar 80 | 1 vaso (240 ml) / 1 glass (240 ml)=247 | agua fresca de jamaica | ml
+Esquites | Esquites (Mexican corn cup) | receta#3668 Maíz dulce cocido 150 · Mayonesa 15 · Queso cotija 10 · Jugo de limón 5 · Chile en polvo 1 | 1 vaso / 1 cup=181 | elote en vaso · vasito de elote |
 
 # platos
 // Los platos uruguayos de todos los días, como recetas caseras (primera tanda, 22/10/2026: para

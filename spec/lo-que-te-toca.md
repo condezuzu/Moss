@@ -1,9 +1,19 @@
-# Lo que te toca a vos (al 8/12/2026)
+# Lo que te toca a vos (al 9/12/2026)
 
 Todo lo que no puedo hacer yo: aprobar, decidir, entrar con tus cuentas, tocar el iPhone y lo de Ascent.
 Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar hecho: no lo puedo ver desde acá.
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
+
+## El de siempre, primero al buscar (9/12/2026, falta tu sí para publicarlo por aire)
+
+Lo pediste el 9/12: al buscar algo general («puré de papa», «bife de carne», «papas fritas»), arriba el de siempre y abajo
+los tipos y las marcas. Hecho en `buscar.ts` y en los nombres de la base (spec/nutricion.md, «El de siempre, primero»):
+de unas 350 búsquedas en cinco países, 337 dan el de siempre primero y las otras, algo con sentido. Dos agentes lo
+revisaron; lo que encontraron está arreglado: al pegar una receta los ingredientes van en crudo salvo que la línea diga
+cómo vienen, y en «decir lo que comí» «ensalada», «sopa», «pollo», «carne» y «pescado» siguen preguntando cuál (D36).
+Lo que puede notarse: «matambre» o «pollo» dan primero lo cocido, así que quien pesa en crudo elige el crudo (está segundo
+o tercero, y después Moss lo recuerda).
 
 ## Cada sesión del día por separado (en la base y por aire el 9/12/2026)
 
@@ -23,7 +33,10 @@ cuádriceps, isquiotibiales, glúteos, aductores y gemelos, y suma 151 ejercicio
 d4bc0c7, `ota-build8` 5f6763f): cada uno cuenta como su grupo de siempre y, para un ejercicio que Moss no tiene, da su
 músculo (gemelos → pantorrillas). Con su catálogo por músculo (9/12: `mejoras-1.1` 97dfa63, `ota-build8` b02bcd5), los
 135 ejercicios de fuerza nuevos cuentan con sus músculos exactos, los que ayudan y si son multiarticulares. Por aire el 9/12 con tu «Sí, publicalo»: build 8 (`ota-build8` b02bcd5) production 728492d5, preview 4d793c2f; 1.2 (d542edd)
-production 65dac958, preview 21fd422e. Le avisé a Ascent: ahora sale su OTA y después su migración 109.
+production 65dac958, preview 21fd422e. Ascent ya hizo lo suyo el 9/12: la migración 109 en producción (su
+`test:conexion`, 81 de 81) y su OTA a la build 7 (iOS 09e93955) y a la 10 (iOS 4f667ac4). Desde ahí `ejercicios.grupo`
+devuelve los 12 grupos finos y su catálogo no cambió (`catalogoMuscular.json`, igual al de Moss); en Moss no hay nada
+que cambiar: lo de Ascent se lee solo en `grupoDe` y `finoDe` (`conAscent.ts`), que ya los entienden.
 
 Queda para decidir: el selector de metas de Moss sigue con los 103 de siempre en 7 grupos (los nuevos salen una vez
 hechos, con el nombre en español de su base); igualarlo al de Ascent (263, 12 grupos, nombres en inglés) es otra tanda.

@@ -13,7 +13,7 @@
 Huevo pasado por agua | Soft-boiled egg | sr:Egg, whole, cooked, hard-boiled | 1 unidad / 1 egg=50 | huevo tibio* (MX CO) · huevo a la copa* (CL) · huevos pasados por agua · huevo pasado · huevo blando · huevo mollet | crudo=Huevo · desecho=12 cáscara/shell
 Huevo escalfado | Poached egg | sr:Egg, whole, cooked, poached | 1 unidad / 1 egg=50 | huevos escalfados · huevo pocheado | crudo=Huevo
 Huevo al horno | Baked egg | fndds:Egg, whole, baked, no added fat | 1 unidad / 1 egg=50 · 1 taza / 1 cup=135 | huevos al horno · huevo horneado | crudo=Huevo · aceite
-Omelet simple | Plain omelet | fndds:Egg omelet or scrambled egg, no added fat | 1 huevo / 1 egg=50 · 2 huevos / 2 eggs=100 · 1 taza / 1 cup=135 | omelet natural · omelette simple · huevos revueltos sin aceite · tortilla francesa sin aceite (ES) · en:omelette | crudo=Huevo · aceite
+Omelet simple | Plain omelet | fndds:Egg omelet or scrambled egg, no added fat | 1 huevo / 1 egg=50 · 2 huevos / 2 eggs=100 · 1 taza / 1 cup=135 | omelet natural · omelette simple · huevos revueltos sin aceite · tortilla francesa sin aceite (ES) · en:omelette · en:omelet | crudo=Huevo · aceite
 Yema cocida | Cooked egg yolk | fndds:Egg, yolk only, cooked, no added fat | 1 yema / 1 yolk=17 · 1 taza / 1 cup=135 | yemas cocidas · yema dura · yema de huevo cocida | crudo=Yema de huevo · aceite
 Huevo en escabeche | Pickled egg | fndds:Egg, whole, pickled | 1 unidad / 1 egg=50 | huevos en escabeche · huevo encurtido · huevos encurtidos · huevos en vinagre
 
