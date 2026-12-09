@@ -5,11 +5,19 @@ Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
 
-## La tanda del 8/12/2026 (en `mejoras-1.1`, todavía no por aire)
+## La tanda del 8/12/2026 (por aire el 8/12/2026)
 
 Lo pediste el 8/12 y lo aprobaste («Sí, arrancá»). Revisado por agentes en cada parte y en todo junto, con los tests, los
-tipos, el lint, expo-doctor, el export y capturas de la app en la web. **Para que llegue a tu iPhone falta la OTA, con tu
-sí:** a la build 8 desde `ota-build8` y a la 1.2 desde `mejoras-1.1` (nada de esto cambia la huella).
+tipos, el lint, expo-doctor, el export y capturas de la app en la web. **Por aire el 8/12, con tu sí** (EAS sirve a cada
+build la nueva):
+- la build 8, desde `ota-build8` (commit d6329dd, huella 27c0c152): production `4d56649f`, preview `bb1e85b5`;
+- la 1.2, desde `mejoras-1.1` (commit f9bd3e1, huella 3c51efd3): production `e9d84d1d`, preview `805ea6aa`.
+
+**Mirá en tu iPhone,** después de cerrar y abrir Moss dos veces (la base de alimentos se vuelve a copiar la primera
+vez): buscar «oreo blancas» y «patitas»; Hábitos › «Avisos», abajo a la derecha; Crear alimento › «Armar con
+ingredientes» y después «Tus alimentos» en la hoja de agregar; Perfil › Entrenamiento › «Cuánto dura, aprox.».
+
+Lo que trae:
 - **Más comida** ([spec/nutricion.md](nutricion.md), «El barrido del 8/12/2026»): unas 125 búsquedas arregladas, 4
   genéricos, 10 platos y 21 productos nuevos. **Mirá** las aproximaciones (el fernet, la brótola, el vermut…).
 - **La búsqueda:** «oreo blancas» da las Oreo Golden, «patitas» las patitas de pollo y, con el teléfono en español,
@@ -20,8 +28,8 @@ sí:** a la build 8 desde `ota-build8` y a la 1.2 desde `mejoras-1.1` (nada de e
   su editor. La hoja sube desde abajo, como todas, y no crece desde el botón.
 - **Cuánto dura, aprox.:** con un «+» para otra duración, de a 5 minutos (de 15 a 180, como en Tus respuestas).
 - **El vínculo, del lado de Moss** ([spec/ascent.md](ascent.md)): con Ascent vinculada, los avisos y qué comer antes y
-  después siguen tus sesiones de verdad; `moss://meta?ejercicio=` y el reloj de la fatiga como en Ascent. **Avisarle a
-  la sesión de Ascent** cuando salga la OTA.
+  después siguen tus sesiones de verdad; `moss://meta?ejercicio=` y el reloj de la fatiga como en Ascent. Ya le avisé
+  a la sesión de Ascent.
 - **Lo que encontró la revisión final, ya arreglado:** crear un ingrediente nuevo mientras armabas un alimento borraba
   lo armado; con resultados que solo se parecen (todas las palabras menos una), «Crear alimento» sigue debajo; una receta
   vieja de un plato no muestra dos porciones; la campanita no tapa el aviso del cielo.
