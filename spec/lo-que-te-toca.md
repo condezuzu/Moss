@@ -5,7 +5,7 @@ Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
 
-## El de siempre, primero al buscar (9/12/2026, falta tu sí para publicarlo por aire)
+## El de siempre, primero al buscar (por aire el 9/12/2026)
 
 Lo pediste el 9/12: al buscar algo general («puré de papa», «bife de carne», «papas fritas»), arriba el de siempre y abajo
 los tipos y las marcas. Hecho en `buscar.ts` y en los nombres de la base (spec/nutricion.md, «El de siempre, primero»):
@@ -13,7 +13,8 @@ de unas 350 búsquedas en cinco países, 337 dan el de siempre primero y las otr
 revisaron; lo que encontraron está arreglado: al pegar una receta los ingredientes van en crudo salvo que la línea diga
 cómo vienen, y en «decir lo que comí» «ensalada», «sopa», «pollo», «carne» y «pescado» siguen preguntando cuál (D36).
 Lo que puede notarse: «matambre» o «pollo» dan primero lo cocido, así que quien pesa en crudo elige el crudo (está segundo
-o tercero, y después Moss lo recuerda).
+o tercero, y después Moss lo recuerda). Con tu «Sí, publicalo» del 9/12: por aire en la build 8 (`ota-build8` 065e0bd:
+production 7771440f, preview 58aedb33) y en la 1.2 (`mejoras-1.1` 7fdf061: production d4a6777e, preview d638eb5c).
 
 ## Cada sesión del día por separado (en la base y por aire el 9/12/2026)
 
