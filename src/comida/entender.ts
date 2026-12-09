@@ -86,7 +86,10 @@ const CONTABLES = 60;
 /** Un pocillo de café: unos 80 ml (recetaDeTexto no le da volumen, para que la receta lo pregunte). */
 const ML_DEL_POCILLO = 80;
 /** Cómo se cocinó, dicho: entonces no se pregunta crudo o cocido. */
-const COMO_SE_COCINA = /(?:plancha|horno|hervid|frit|asad|cocid|crud|revuelt|guisad|saltead|grill|baked|boiled|fried|roast|cooked|raw|scrambled)/;
+/** Lo que nombra una categoría y no un plato (D36): su de siempre sale primero al buscar, pero se pregunta cuál. */
+const CATEGORIAS = new Set(['ensalada', 'sopa', 'pollo', 'carne', 'pescado']);
+
+export const COMO_SE_COCINA = /(?:plancha|horno|hervid|frit|asad|cocid|crud|revuelt|guisad|saltead|spiedo|rostiz|parrill|vapor|grill|baked|boiled|fried|roast|rotisserie|steam|cooked|raw|scrambled)/;
 /** «Una banana congelada», «a frozen banana»: si la base no lo tiene congelado, es lo mismo (27/11/2026). */
 const CONGELADO = /(?<![\p{L}])(?:congelad[oa]s?|frozen)(?![\p{L}])/gu;
 
@@ -288,7 +291,7 @@ async function entenderUno(dicho: Dicho, p: ParaEntender): Promise<Entendido> {
   }
   // El nombre exacto primero: «Papas fritas» antes que «Bife con papas fritas». Lo demás, como lo ordena el buscador.
   const buscado = llano(dicho.buscado);
-  const esExacto = (r: Resultado) => llano(r.nombre) === buscado || llano(r.coincide) === buscado;
+  const esExacto = (r: Resultado) => !CATEGORIAS.has(buscado) && (llano(r.nombre) === buscado || llano(r.coincide) === buscado);
   const resultados = deAntes === undefined ? [...(await p.buscar(dicho.buscado))].sort((a, b) => Number(esExacto(b)) - Number(esExacto(a))) : [];
   const exacto = resultados.length > 0 && esExacto(resultados[0]);
   const id = deAntes ?? resultados[0]?.id;

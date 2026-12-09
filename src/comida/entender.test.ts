@@ -332,8 +332,8 @@ describe('los platos dichos sin cantidad (D36)', () => {
     expect((await enIngles('a plate of noodles'))[0].pregunta).toBe('cual');
     // El arroz solo es el blanco, como «un plato de arroz»: el tamaño.
     expect((await enIngles('a plate of rice'))[0].pregunta).toBe('tamano');
-    // «A plate of spaghetti» no es la salsa para los spaghetti.
-    expect(nombre((await enIngles('a plate of spaghetti'))[0])).toBe('Spaghetti and meatballs');
+    // «A plate of spaghetti» no es la salsa para los spaghetti: es la pasta, la de siempre.
+    expect(nombre((await enIngles('a plate of spaghetti'))[0])).toBe('Cooked pasta');
   });
 
   it('el tamaño dicho sin «plato» también cuenta: «milanesa grande», «pizza chica»', async () => {

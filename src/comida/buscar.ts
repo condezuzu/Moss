@@ -75,6 +75,12 @@ export const seVendeEnTuPais = (c: Pick<Candidato, 'paises'>, op: Pick<Opciones,
 /** Lo que pierde una variante: menos que la diferencia entre empezar con la palabra (5) y con otra más larga (10). */
 const VARIANTE = 3;
 
+/**
+ * Lo que gana el de siempre: más de lo que bm25 separa dos nombres (unos 6 puntos), menos que el premio más grande (10,
+ * registros.ts): lo que comes seguido puede quedar arriba de él.
+ */
+const EL_DE_SIEMPRE = 6;
+
 /** Lo que pierde lo que no se vende en tu país: más que ser de marca (+7) y no estar curado (+8) juntos. */
 const FUERA_DE_TU_PAIS = 30;
 
@@ -84,6 +90,14 @@ export const normalizar = (texto: string) =>
 
 /** Una palabra sin el plural: «melones» → «melon», «jugos» → «jugo». Las de hasta tres letras quedan («gas», «mes»). */
 export const sinPlural = (palabra: string) => (palabra.length > 3 ? palabra.replace(/(?:es|s)$/, '') : palabra);
+
+/** Si dos nombres son el mismo con el singular o el plural cambiado, palabra por palabra: «puré de papa» es «Puré de papas». */
+export function igualSalvoPlural(a: string, b: string): boolean {
+  const x = normalizar(a).split(' '), y = normalizar(b).split(' ');
+  // «tomates» sin plural es «tomat», y «tomate» queda igual: también se prueba sacando solo la s.
+  const sinS = (p: string) => (p.length > 3 ? p.replace(/s$/, '') : p);
+  return x.length === y.length && x.every((p, i) => p === y[i] || sinPlural(p) === sinPlural(y[i]) || sinS(p) === sinS(y[i]));
+}
 
 /** Si una palabra del nombre empieza con lo escrito o con lo escrito sin plural. */
 export const empiezaCon = (palabra: string, escrita: string) => palabra.startsWith(escrita) || palabra.startsWith(sinPlural(escrita));
@@ -188,8 +202,11 @@ export function puntaje(c: Candidato, escrito: string, op: Opciones, curado: boo
   const tal = nivel(q);
   const sin = singular === q ? null : nivel(singular);
   // Con lo que se comparó: lo escrito tal cual o sin el plural.
-  const comparado = sin !== null && (tal === null || sin + 1 < tal) ? singular : q;
-  const encontrado = comparado === q ? tal : sin! + 1;
+  let comparado = sin !== null && (tal === null || sin + 1 < tal) ? singular : q;
+  let encontrado = comparado === q ? tal : sin! + 1;
+  // El mismo nombre con el plural cambiado de cualquiera de los dos lados es el de siempre, como si fuera igual: «puré de
+  // papa» da «Puré de papas» antes que «puré de papa y zapallo».
+  if ((encontrado === null || encontrado > 1) && igualSalvoPlural(t, q)) [comparado, encontrado] = [t, 1];
   let p: number;
   if (encontrado !== null) p = encontrado;
   else if (!c.aproximado) p = 20;
@@ -222,6 +239,12 @@ export function puntaje(c: Candidato, escrito: string, op: Opciones, curado: boo
   if (c.variante && t !== comparado) p += VARIANTE;
   // El nombre de la región gana un poco; uno de otra región pierde (plátano es banana en España y otra cosa en Colombia).
   if (c.region) p += c.region !== op.region ? 4 : c.principal ? -2 : 0;
+  // El de siempre, primero: lo genérico que se llama justo como lo escrito, o con el plural cambiado, en tu idioma, que se vende
+  // en tu país y con un nombre de acá. Le gana a bm25, que prefiere los textos con la palabra tal cual: «empanadas» da la de
+  // carne («empanada») antes que la caprese («empanadas caprese»).
+  if (curado && !c.marca && !otraMarca && c.idioma === op.idioma && enTuPais && (!c.region || c.region === op.region) && encontrado !== null && encontrado <= 1) {
+    p -= EL_DE_SIEMPRE;
+  }
   p -= op.premio?.(c.alimento) ?? 0;
   // bm25 es negativo (más negativo, mejor) y el largo desempata a favor de lo corto.
   return p + c.rango * 0.5 + t.length / 40;

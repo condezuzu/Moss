@@ -405,6 +405,21 @@ salen después (`VARIANTE` en `buscar.ts`, +3), salvo que se escriba su nombre e
 antes que el de cebolla, y «pan de cebolla» da el de cebolla. Quedan unos 7.400 de USDA sin nombre en español: en su
 mayoría repeticiones por la grasa, el recorte o la marca.
 
+**El de siempre, primero (9/12/2026).** Lo pediste: al buscar algo general («puré de papa», «bife de carne», «papas
+fritas»), arriba el de siempre (el promedio, lo casero) y abajo los tipos y las marcas. Dos reglas en `buscar.ts`: el
+nombre con el plural cambiado cuenta como el mismo («puré de papa» es «Puré de papas»), y lo genérico que se llama
+justo así, en tu idioma, que se vende en tu país y con un nombre de acá gana 6 (`EL_DE_SIEMPRE`): más de lo que bm25
+separa dos nombres («empanadas» da la de carne y no la caprese) y menos que el premio más grande del historial (10),
+así que lo que comes seguido puede quedar arriba de él. Donde no había un nombre general se le sumó al de siempre:
+«bife de carne» y «carne» al bife; «ensalada» a la mixta; «arroz cocido», «guiso», «sopa», «pescado», «atún», «pollo», «cerdo», «carne
+de cerdo», «matambre», «entraña», «bondiola», «ternera» y «filete de ternera» a lo cocido de siempre; «tarta» en AR y
+UY a la de jamón y queso, y «flauta» también en ES al pan. Se sumaron el salmorejo, el agua de jamaica y los esquites
+como recetas. Lo comprueban las búsquedas de `DE_SIEMPRE` en `busquedas.test.ts`. En «decir lo que comí» sigue
+D36: «ensalada», «sopa», «pollo», «carne» y «pescado» nombran una categoría (`CATEGORIAS` en `entender.ts`), así que se pregunta cuál,
+con el de siempre primero. Y al pegar una receta, lo que tiene versión cruda va crudo, porque una receta pesa en crudo
+(«500 g de bondiola», «2 tazas de arroz»), salvo que la línea diga cómo viene («al spiedo», «de lata», «escurridos»,
+«desmenuzado») o que lo crudo no tenga su medida («2 bifes»).
+
 La base pesa 14,9 MB (el tope ahora es 16): va entera en
 la app y en la próxima actualización por aire.
 
