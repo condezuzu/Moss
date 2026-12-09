@@ -8,7 +8,7 @@
 import { metaVigente, type Estado } from '@/almacen/almacen';
 import type { DeAscent } from '@/almacen/ascent';
 import {
-  bloquesDeLaRutina, diasDeEntrenar, diasDeLaRutina, entrenadoSegunAscent, grupoDe, gruposDelDia, gruposDeLaSesion, metaConAscentDe, sesionesConBloques, type MarcaDeAscent,
+  bloquesDeLaRutina, diasDeEntrenar, diasDeLaRutina, entrenadoSegunAscent, finoDe, grupoDe, gruposDelDia, gruposDeLaSesion, metaConAscentDe, sesionesConBloques, type MarcaDeAscent,
   type RutinaDeAscent,
 } from '@/dominio/conAscent';
 import {
@@ -701,7 +701,7 @@ export function calcularTusMusculos(h: Hoy): TusMusculos {
 
   // La nota de la rutina: lo que dice cada día, con sus series (sin RIR: cuentan todas).
   const nota = h.rutina ? notaDeLaRutina(h.rutina.dias.filter((d) => !d.descanso).map((d) => d.ejercicios.flatMap((y) => {
-    const m = musculosDe({ id: y.id, grupo: grupoDe(y) });
+    const m = musculosDe({ id: y.id, grupo: grupoDe(y), ...finoDe(y) });
     return m ? [{ principal: m.principal, ayuda: m.ayudan, series: Array.from({ length: y.series }, () => ({ reps: null })) }] : [];
   }))) : null;
 

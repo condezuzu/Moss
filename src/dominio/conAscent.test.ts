@@ -1,9 +1,10 @@
 import { describe, expect, it } from '@jest/globals';
 
 import {
-  bloquesDeLaRutina, cargaAntesDe, cuentaComoEntreno, diasDeLaRutina, entrenadoSegunAscent, entrenoEl, estancamiento, gruposDelDia, gruposDeLaSesion, horasSinComer, leerAjustesDeAscent, leerRutinaDeAscent, metaConAscentDe, metaDelDiaConAscent, pesoUnico, SEMANAS_SIN_SUBIR, semanaDesde, semanasParaComparar, sesionesConBloques, type MarcaDeAscent, type SesionDeAscent,
+  bloquesDeLaRutina, cargaAntesDe, cuentaComoEntreno, diasDeLaRutina, entrenadoSegunAscent, entrenoEl, estancamiento, finoDe, grupoDe, gruposDelDia, gruposDeLaSesion, horasSinComer, leerAjustesDeAscent, leerRutinaDeAscent, metaConAscentDe, metaDelDiaConAscent, pesoUnico, SEMANAS_SIN_SUBIR, semanaDesde, semanasParaComparar, sesionesConBloques, type MarcaDeAscent, type SesionDeAscent,
 } from './conAscent';
 import { grupoDelAnio } from './progresoCompartido';
+import { musculosDe } from './musculos';
 import type { Peso } from './control';
 import { sumarDias } from './fechas';
 import type { Macros } from './metas';
@@ -210,5 +211,29 @@ describe('la rutina y los ajustes de Ascent', () => {
     // El press de banca nunca se hizo: sin peso.
     expect(bloques[1].series).toEqual([{ peso: 0, reps: null }, { peso: 0, reps: null }]);
     expect(bloques[0].grupo).toBe('piernas');
+  });
+});
+
+describe('los grupos finos de Ascent (su tanda B, 8/12/2026)', () => {
+  const ej = (musculos: string[], id = 'nuevo_de_ascent') => ({ nombre: 'Algo', id, musculos, series: [{ kilos: 20, reps: 10 }] });
+  it('cada uno cuenta como su grupo de siempre, y los de siempre siguen igual', () => {
+    expect(grupoDe(ej(['biceps']))).toBe('brazos');
+    expect(grupoDe(ej(['Triceps']))).toBe('brazos');
+    for (const g of ['cuadriceps', 'isquiotibiales', 'gluteos', 'aductores', 'gemelos']) expect(grupoDe(ej([g]))).toBe('piernas');
+    expect(grupoDe(ej(['piernas']))).toBe('piernas');
+    expect(grupoDe(ej(['pecho']))).toBe('pecho');
+    expect(grupoDe(ej(['constructor']))).toBeUndefined();
+    expect(gruposDeLaSesion({ ejercicios: [ej(['biceps']), ej(['triceps']), ej(['gemelos'])] })).toEqual(['brazos', 'piernas']);
+  });
+  it('sin el ejercicio en el catálogo, el grupo fino dice su músculo', () => {
+    expect(finoDe(ej(['gemelos']))).toEqual({ fino: 'gemelos' });
+    expect(finoDe(ej(['piernas']))).toEqual({});
+    const [{ bloques }] = sesionesConBloques([sesion(LUNES, 1, 20, 40, [ej(['gemelos'])])], () => 0);
+    expect(musculosDe(bloques[0])?.principal).toEqual(['pantorrillas']);
+    expect(musculosDe({ id: 'propio_x', grupo: 'brazos', fino: 'triceps' })?.principal).toEqual(['triceps']);
+    expect(musculosDe({ id: 'propio_x', grupo: 'piernas' })?.principal).toEqual(['cuadriceps', 'gluteos', 'isquios']);
+  });
+  it('lo del catálogo de Moss sigue mandando sobre el grupo', () => {
+    expect(musculosDe({ id: 'sentadilla', grupo: 'piernas', fino: 'cuadriceps' })?.principal).toEqual(['cuadriceps', 'gluteos']);
   });
 });

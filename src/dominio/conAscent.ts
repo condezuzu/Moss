@@ -12,7 +12,7 @@ import {
 } from './entrenamiento';
 import { diaDeLaSemana, diasEntre, lunesDe, sumarDias, type ClaveDia, type DiaSemana } from './fechas';
 import type { Macros, Sexo } from './metas';
-import { claveDelEjercicio, grupoDelEjercicio, unRmDeAscent, type Bloque, type Carga, type GrupoDeAscent, type SesionConBloques } from './musculos';
+import { claveDelEjercicio, esGrupoFino, grupoDelEjercicio, GRUPOS_FINOS, unRmDeAscent, type Bloque, type Carga, type GrupoDeAscent, type GrupoFino, type SesionConBloques } from './musculos';
 
 /** `rir`: las repeticiones que quedaban, si se anotaron en Ascent («al fallo» es 0). */
 export type SerieDeAscent = { kilos: number | null; reps: number | null; rir?: number | null };
@@ -26,10 +26,16 @@ export type PesoCompartido = { fecha: ClaveDia; kg: number; de: 'moss' | 'ascent
 
 const GRUPOS: readonly GrupoDeAscent[] = ['pecho', 'espalda', 'hombros', 'brazos', 'piernas', 'core', 'cardio'];
 
-/** El grupo de Ascent de un ejercicio: el que trae (uno solo) o, si no, el del catálogo por su id. */
+/** El grupo de Ascent de un ejercicio: el que trae (uno solo; uno fino cuenta como el suyo) o, si no, el del catálogo por su id. */
 export function grupoDe(e: Pick<EjercicioDeAscent, 'musculos' | 'id'>): GrupoDeAscent | undefined {
-  const dicho = e.musculos.map((m) => m.toLowerCase()).find((m): m is GrupoDeAscent => (GRUPOS as readonly string[]).includes(m));
+  const dicho = e.musculos.map((m) => m.toLowerCase()).map((m) => (esGrupoFino(m) ? GRUPOS_FINOS[m] : m)).find((m): m is GrupoDeAscent => (GRUPOS as readonly string[]).includes(m));
   return dicho ?? grupoDelEjercicio({ id: e.id });
+}
+
+/** El grupo fino que trae un ejercicio (bíceps, gemelos…), para sus músculos: `{}` si trae uno de los de siempre. */
+export function finoDe(e: Pick<EjercicioDeAscent, 'musculos'>): { fino?: GrupoFino } {
+  const fino = e.musculos.map((m) => m.toLowerCase()).find(esGrupoFino);
+  return fino ? { fino } : {};
 }
 
 /** Los grupos de una sesión, del que tuvo más series al que menos: con eso se nombra («Piernas»). */
@@ -117,7 +123,7 @@ export function bloquesDeLaRutina(dia: Pick<DiaDeLaRutina, 'ejercicios'>, previa
       const s = ultima?.series[Math.min(i, ultima.series.length - 1)];
       return { peso: s?.peso ?? 0, reps: e.reps ?? s?.reps ?? null };
     });
-    return { ejercicio: e.nombre, id: e.id, grupo: grupoDe(e), series };
+    return { ejercicio: e.nombre, id: e.id, grupo: grupoDe(e), ...finoDe(e), series };
   });
 }
 
@@ -133,7 +139,7 @@ export function sesionesConBloques(sesiones: readonly SesionDeAscent[], inicioDe
   return sesiones.filter((s) => s.ejercicios.length).map((s) => ({
     fecha: s.fecha,
     inicio: inicioDe(s),
-    bloques: s.ejercicios.map((e) => ({ ejercicio: e.nombre, ...(e.id ? { id: e.id } : {}), grupo: grupoDe(e), series: e.series.map((x) => ({ peso: x.kilos ?? 0, reps: x.reps, ...(x.rir != null ? { rir: x.rir } : {}) })), ...(e.copiada ? { copiada: true } : {}), ...(e.carga ? { carga: e.carga } : {}) })),
+    bloques: s.ejercicios.map((e) => ({ ejercicio: e.nombre, ...(e.id ? { id: e.id } : {}), grupo: grupoDe(e), ...finoDe(e), series: e.series.map((x) => ({ peso: x.kilos ?? 0, reps: x.reps, ...(x.rir != null ? { rir: x.rir } : {}) })), ...(e.copiada ? { copiada: true } : {}), ...(e.carga ? { carga: e.carga } : {}) })),
   }));
 }
 
