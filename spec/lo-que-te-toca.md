@@ -5,6 +5,15 @@ Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
 
+## Cada sesión del día por separado (9/12/2026, falta la base y la OTA, cada una con tu sí)
+
+Lo aprobaste el 9/12 («Sí, separalas»). Ascent guarda cada sesión aparte, pero `moss.ascent_sesiones` juntaba las de un
+mismo día: el inicio más temprano y la suma de los minutos. La 0024 manda también cada sesión con su hora y lo que duró,
+y la app (`mejoras-1.1` b8176db, `ota-build8` 56b20cb), con dos en un día, toma cada una por separado para los avisos y
+lo de antes y después de entrenar; «terminaste» es el final de la última. Lo de antes sigue igual: la app que no la conoce
+anda como siempre, y la app nueva sin la 0024 también. **Falta:** aplicar la 0024 en la base real y la OTA a las dos builds.
+La fatiga por músculo todavía toma la hora de la primera sesión para todos los ejercicios del día.
+
 ## Los grupos finos de Ascent (por aire el 9/12/2026)
 
 Lo pidió la sesión de Ascent: su tanda B (la aprobaste el 8/12) parte «brazos» en bíceps y tríceps y «piernas» en
