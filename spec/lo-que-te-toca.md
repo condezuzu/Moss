@@ -5,13 +5,18 @@ Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
 
-## Los grupos finos de Ascent (8/12/2026, para publicar por aire)
+## Los grupos finos de Ascent (por aire el 9/12/2026)
 
 Lo pidió la sesión de Ascent: su tanda B (la aprobaste el 8/12) parte «brazos» en bíceps y tríceps y «piernas» en
 cuádriceps, isquiotibiales, glúteos, aductores y gemelos, y suma 151 ejercicios. Moss ya los entiende (`mejoras-1.1`
 d4bc0c7, `ota-build8` 5f6763f): cada uno cuenta como su grupo de siempre y, para un ejercicio que Moss no tiene, da su
 músculo (gemelos → pantorrillas). Con su catálogo por músculo (9/12: `mejoras-1.1` 97dfa63, `ota-build8` b02bcd5), los
-135 ejercicios de fuerza nuevos cuentan con sus músculos exactos, los que ayudan y si son multiarticulares. **Falta la OTA, con tu sí;** Ascent no migra su base hasta que esté publicada.
+135 ejercicios de fuerza nuevos cuentan con sus músculos exactos, los que ayudan y si son multiarticulares. Por aire el 9/12 con tu «Sí, publicalo»: build 8 (`ota-build8` b02bcd5) production 728492d5, preview 4d793c2f; 1.2 (d542edd)
+production 65dac958, preview 21fd422e. Le avisé a Ascent: ahora sale su OTA y después su migración 109.
+
+Queda para decidir: el selector de metas de Moss sigue con los 103 de siempre en 7 grupos (los nuevos salen una vez
+hechos, con el nombre en español de su base); igualarlo al de Ascent (263, 12 grupos, nombres en inglés) es otra tanda.
+Y `expo-doctor` pide versiones nuevas de Expo (react-native-screens 4.31 y parches): van con la próxima build, porque cambian la huella.
 
 ## La tanda del 8/12/2026 (por aire el 8/12/2026)
 
