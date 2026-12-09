@@ -169,6 +169,26 @@ export const DE_GRUPO: Record<Exclude<GrupoDeAscent, 'cardio'>, DeEjercicio> = {
 };
 
 /**
+ * Los grupos finos de Ascent (su tanda B, 8/12/2026, parte «brazos» y «piernas»): cada uno cuenta como su grupo de
+ * siempre y, si el ejercicio no está en el catálogo, dice su músculo. Los de muslo y glúteo, multiarticulares como
+ * «piernas»: con la duda, que tarden más en recuperarse.
+ */
+export const GRUPOS_FINOS = {
+  biceps: 'brazos', triceps: 'brazos', cuadriceps: 'piernas', isquiotibiales: 'piernas', gluteos: 'piernas', aductores: 'piernas', gemelos: 'piernas',
+} as const satisfies Record<string, GrupoDeAscent>;
+export type GrupoFino = keyof typeof GRUPOS_FINOS;
+export const esGrupoFino = (x: string): x is GrupoFino => Object.hasOwn(GRUPOS_FINOS, x);
+const DE_GRUPO_FINO: Record<GrupoFino, DeEjercicio> = {
+  biceps: { principal: ['biceps'], ayudan: [], multiarticular: false },
+  triceps: { principal: ['triceps'], ayudan: [], multiarticular: false },
+  cuadriceps: { principal: ['cuadriceps'], ayudan: [], multiarticular: true },
+  isquiotibiales: { principal: ['isquios'], ayudan: [], multiarticular: true },
+  gluteos: { principal: ['gluteos'], ayudan: [], multiarticular: true },
+  aductores: { principal: ['aductores'], ayudan: [], multiarticular: false },
+  gemelos: { principal: ['pantorrillas'], ayudan: [], multiarticular: false },
+};
+
+/**
  * La parte que trabaja más, solo donde hay ensayos de crecimiento (spec/musculos-compartido.md, 2.1): el press inclinado
  * hace crecer más el pecho alto (Chaves 2020; Albarello 2022) y la extensión por encima de la cabeza, la cabeza larga
  * del tríceps (Maeo 2023). Es lo de catalogoMuscular.json, el catálogo compartido con Ascent.
@@ -179,7 +199,8 @@ export const PARTES: Readonly<Record<string, Parte>> = {
 };
 
 /** Lo que se sabe de un ejercicio: el id de Ascent y, si se sabe, su grupo. */
-export type RefDeEjercicio = { id?: string; grupo?: GrupoDeAscent };
+/** `fino`: el grupo fino de Ascent, si llegó uno (`GRUPOS_FINOS`). */
+export type RefDeEjercicio = { id?: string; grupo?: GrupoDeAscent; fino?: GrupoFino };
 
 export const esPropio = (id: string | undefined) => !!id && id.startsWith('propio_');
 
@@ -193,6 +214,7 @@ export const grupoDelEjercicio = (e: RefDeEjercicio): GrupoDeAscent | undefined 
 export function musculosDe(e: RefDeEjercicio): DeEjercicio | null {
   const delCatalogo = e.id && !esPropio(e.id) ? CATALOGO[e.id] : undefined;
   if (delCatalogo) return delCatalogo.grupo === 'cardio' ? null : delCatalogo;
+  if (e.fino) return DE_GRUPO_FINO[e.fino];
   return e.grupo && e.grupo !== 'cardio' ? DE_GRUPO[e.grupo] : null;
 }
 
