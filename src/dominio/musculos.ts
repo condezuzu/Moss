@@ -189,6 +189,149 @@ const DE_GRUPO_FINO: Record<GrupoFino, DeEjercicio> = {
 };
 
 /**
+ * Los ejercicios de fuerza que sumó la tanda B de Ascent (8/12/2026, su migración 109): solo sus músculos, los de
+ * catalogoMuscular.json. El grupo llega con cada sesión y el nombre, de su base; para las metas se listan una vez hechos.
+ */
+const otro = (principal: Musculo[], ayudan: Musculo[] = [], multiarticular = false): DeEjercicio => ({ principal, ayudan, multiarticular });
+export const OTROS_DE_ASCENT: Readonly<Record<string, DeEjercicio>> = {
+  abduccion_acostado: otro(['gluteos']),
+  abduccion_banda_sentado: otro(['gluteos']),
+  abduccion_multicadera: otro(['gluteos']),
+  abduccion_polea: otro(['gluteos']),
+  abductores_inclinado: otro(['gluteos']),
+  aduccion_acostado: otro(['aductores']),
+  aduccion_multicadera: otro(['aductores']),
+  aduccion_pelota: otro(['aductores']),
+  aduccion_polea: otro(['aductores']),
+  almeja_banda: otro(['gluteos']),
+  aperturas_inclinadas: otro(['pecho'], ['hombros']),
+  bird_dog: otro(['abdomen'], ['espaldaBaja']),
+  caminata_lateral_banda: otro(['gluteos']),
+  caminata_puntas: otro(['pantorrillas'], ['antebrazos', 'trapecio']),
+  cruce_polea_media: otro(['pecho'], ['hombros']),
+  crunch_inverso: otro(['abdomen']),
+  crunch_maquina: otro(['abdomen']),
+  curl_21: otro(['biceps'], ['antebrazos']),
+  curl_arana: otro(['biceps']),
+  curl_bayesian: otro(['biceps']),
+  curl_drag: otro(['biceps'], ['antebrazos']),
+  curl_femoral_deslizante: otro(['isquios'], ['gluteos']),
+  curl_femoral_fitball: otro(['isquios'], ['gluteos']),
+  curl_femoral_mancuerna: otro(['isquios']),
+  curl_femoral_polea: otro(['isquios']),
+  curl_femoral_sentado: otro(['isquios']),
+  curl_femoral_una_pierna: otro(['isquios']),
+  curl_invertido: otro(['antebrazos'], ['biceps']),
+  curl_maquina: otro(['biceps']),
+  curl_martillo_polea: otro(['biceps'], ['antebrazos']),
+  curl_muneca_invertido: otro(['antebrazos']),
+  curl_nordico: otro(['isquios']),
+  curl_polea_alta: otro(['biceps']),
+  curl_predicador_mancuerna: otro(['biceps'], ['antebrazos']),
+  curl_zottman: otro(['biceps'], ['antebrazos']),
+  dominadas_neutras: otro(['dorsales'], ['biceps'], true),
+  dragon_flag: otro(['abdomen']),
+  elevacion_frontal_disco: otro(['hombros']),
+  elevacion_gluteo_isquio: otro(['isquios'], ['gluteos'], true),
+  elevacion_piernas_acostado: otro(['abdomen']),
+  elevacion_piernas_paralelas: otro(['abdomen']),
+  elevacion_tibial: otro(['pantorrillas']),
+  elevacion_y: otro(['hombros'], ['trapecio']),
+  elevaciones_frontales_polea: otro(['hombros']),
+  elevaciones_laterales_sentado: otro(['hombros']),
+  escaladores: otro(['abdomen']),
+  extension_barra_z: otro(['triceps']),
+  extension_una_pierna: otro(['cuadriceps']),
+  fire_hydrant: otro(['gluteos']),
+  flexiones_diamante: otro(['triceps'], ['pecho', 'hombros'], true),
+  flexiones_pies_elevados: otro(['pecho'], ['triceps', 'hombros'], true),
+  fondos_maquina: otro(['triceps'], ['pecho', 'hombros'], true),
+  fondos_triceps: otro(['triceps'], ['pecho', 'hombros'], true),
+  frog_pump: otro(['gluteos']),
+  gemelos_barra: otro(['pantorrillas']),
+  gemelos_burro: otro(['pantorrillas']),
+  gemelos_escalon: otro(['pantorrillas']),
+  gemelos_excentrico: otro(['pantorrillas']),
+  gemelos_hack: otro(['pantorrillas']),
+  gemelos_mancuernas: otro(['pantorrillas']),
+  gemelos_maquina_pie: otro(['pantorrillas']),
+  gemelos_polea: otro(['pantorrillas']),
+  gemelos_prensa_una_pierna: otro(['pantorrillas']),
+  gemelos_sentado_mancuerna: otro(['pantorrillas']),
+  gemelos_sentado_smith: otro(['pantorrillas']),
+  gemelos_sentado_una_pierna: otro(['pantorrillas']),
+  gemelos_smith: otro(['pantorrillas']),
+  gemelos_una_pierna: otro(['pantorrillas']),
+  hip_thrust_b: otro(['gluteos'], ['isquios']),
+  hip_thrust_mancuerna: otro(['gluteos'], ['isquios']),
+  hip_thrust_maquina: otro(['gluteos'], ['isquios']),
+  hip_thrust_smith: otro(['gluteos'], ['isquios']),
+  hip_thrust_una_pierna: otro(['gluteos'], ['isquios']),
+  hiperextension_gluteo: otro(['gluteos'], ['isquios', 'espaldaBaja']),
+  hiperextension_inversa: otro(['isquios', 'gluteos'], ['espaldaBaja']),
+  hollow: otro(['abdomen']),
+  inclinacion_lateral: otro(['abdomen']),
+  jalon_supino: otro(['dorsales'], ['biceps'], true),
+  lenador_polea: otro(['abdomen']),
+  martillo_cruzado: otro(['biceps'], ['antebrazos']),
+  monster_walk: otro(['gluteos']),
+  pajaros_maquina: otro(['hombros'], ['trapecio']),
+  pajaros_polea: otro(['hombros'], ['trapecio']),
+  patada_burro: otro(['gluteos']),
+  patada_gluteo_banda: otro(['gluteos']),
+  patada_gluteo_maquina: otro(['gluteos']),
+  patada_triceps_polea: otro(['triceps']),
+  pies_a_la_barra: otro(['abdomen'], ['antebrazos']),
+  plancha_copenhague: otro(['aductores'], ['abdomen']),
+  plancha_toques: otro(['abdomen'], ['hombros']),
+  prensa_horizontal: otro(['cuadriceps'], ['gluteos', 'aductores'], true),
+  press_cerrado_smith: otro(['triceps'], ['pecho', 'hombros'], true),
+  press_declinado_mancuernas: otro(['pecho'], ['triceps', 'hombros'], true),
+  press_frances_mancuernas: otro(['triceps']),
+  press_inclinado_maquina: otro(['pecho'], ['triceps', 'hombros'], true),
+  press_jm: otro(['triceps'], ['pecho'], true),
+  press_landmine: otro(['hombros'], ['pecho', 'triceps'], true),
+  press_militar_sentado: otro(['hombros'], ['triceps'], true),
+  press_militar_smith: otro(['hombros'], ['triceps'], true),
+  press_pecho_polea: otro(['pecho'], ['triceps', 'hombros'], true),
+  press_suelo: otro(['pecho'], ['triceps', 'hombros'], true),
+  press_tate: otro(['triceps']),
+  puente_isquios: otro(['isquios'], ['gluteos']),
+  puente_pies_elevados: otro(['gluteos'], ['isquios']),
+  puente_una_pierna: otro(['gluteos'], ['isquios']),
+  pull_through: otro(['gluteos'], ['isquios'], true),
+  push_press: otro(['hombros'], ['triceps', 'cuadriceps'], true),
+  remo_barra_supino: otro(['dorsales', 'trapecio'], ['biceps', 'hombros', 'espaldaBaja'], true),
+  remo_meadows: otro(['dorsales', 'trapecio'], ['biceps', 'hombros'], true),
+  remo_pecho_apoyado: otro(['dorsales', 'trapecio'], ['biceps', 'hombros'], true),
+  rumano_kettlebell: otro(['isquios', 'gluteos'], ['espaldaBaja'], true),
+  rumano_mancuernas: otro(['isquios', 'gluteos'], ['espaldaBaja'], true),
+  rumano_smith: otro(['isquios', 'gluteos'], ['espaldaBaja'], true),
+  saltos_pogo: otro(['pantorrillas']),
+  sentadilla_barra_seguridad: otro(['cuadriceps'], ['gluteos', 'aductores', 'espaldaBaja'], true),
+  sentadilla_cajon: otro(['cuadriceps'], ['gluteos', 'aductores', 'espaldaBaja'], true),
+  sentadilla_cinturon: otro(['cuadriceps'], ['gluteos', 'aductores'], true),
+  sentadilla_cosaca: otro(['aductores', 'cuadriceps'], ['gluteos'], true),
+  sentadilla_mancuernas: otro(['cuadriceps'], ['gluteos', 'aductores'], true),
+  sentadilla_pendulo: otro(['cuadriceps'], ['gluteos'], true),
+  sentadilla_sissy: otro(['cuadriceps']),
+  sentadilla_sumo_barra: otro(['aductores', 'gluteos'], ['cuadriceps', 'espaldaBaja'], true),
+  sentadilla_sumo_mancuerna: otro(['aductores', 'gluteos'], ['cuadriceps'], true),
+  sit_up: otro(['abdomen']),
+  step_up_alto: otro(['gluteos', 'cuadriceps'], ['aductores'], true),
+  swing_kettlebell: otro(['isquios', 'gluteos'], ['espaldaBaja'], true),
+  triceps_cuerda: otro(['triceps']),
+  triceps_polea_invertido: otro(['triceps']),
+  triceps_polea_una_mano: otro(['triceps']),
+  triceps_sobre_cabeza_una_mano: otro(['triceps']),
+  v_ups: otro(['abdomen']),
+  zancada_cruzada: otro(['gluteos', 'cuadriceps'], ['aductores'], true),
+  zancada_inversa_deficit: otro(['gluteos', 'cuadriceps'], ['isquios', 'aductores'], true),
+  zancada_lateral: otro(['aductores', 'cuadriceps'], ['gluteos'], true),
+  zancadas_smith: otro(['cuadriceps', 'gluteos'], ['aductores'], true),
+};
+
+/**
  * La parte que trabaja más, solo donde hay ensayos de crecimiento (spec/musculos-compartido.md, 2.1): el press inclinado
  * hace crecer más el pecho alto (Chaves 2020; Albarello 2022) y la extensión por encima de la cabeza, la cabeza larga
  * del tríceps (Maeo 2023). Es lo de catalogoMuscular.json, el catálogo compartido con Ascent.
@@ -196,6 +339,7 @@ const DE_GRUPO_FINO: Record<GrupoFino, DeEjercicio> = {
 export type Parte = 'pechoAlto' | 'tricepsLarga';
 export const PARTES: Readonly<Record<string, Parte>> = {
   press_inclinado: 'pechoAlto', press_inclinado_mancuernas: 'pechoAlto', press_inclinado_smith: 'pechoAlto', triceps_sobre_cabeza: 'tricepsLarga',
+  extension_barra_z: 'tricepsLarga', press_inclinado_maquina: 'pechoAlto', triceps_sobre_cabeza_una_mano: 'tricepsLarga',
 };
 
 /** Lo que se sabe de un ejercicio: el id de Ascent y, si se sabe, su grupo. */
@@ -214,9 +358,14 @@ export const grupoDelEjercicio = (e: RefDeEjercicio): GrupoDeAscent | undefined 
 export function musculosDe(e: RefDeEjercicio): DeEjercicio | null {
   const delCatalogo = e.id && !esPropio(e.id) ? CATALOGO[e.id] : undefined;
   if (delCatalogo) return delCatalogo.grupo === 'cardio' ? null : delCatalogo;
+  const otroDeAscent = e.id && !esPropio(e.id) ? OTROS_DE_ASCENT[e.id] : undefined;
+  if (otroDeAscent) return otroDeAscent;
   if (e.fino) return DE_GRUPO_FINO[e.fino];
   return e.grupo && e.grupo !== 'cardio' ? DE_GRUPO[e.grupo] : null;
 }
+
+/** Si es multiarticular según el catálogo compartido con Ascent; un propio, o uno sin catálogo, no. */
+export const esMultiarticular = (id: string | undefined) => !!id && !esPropio(id) && !!(CATALOGO[id] ?? OTROS_DE_ASCENT[id])?.multiarticular;
 
 /** Una serie: el peso y, si se anotaron, las repeticiones (opcionales en Ascent desde la migración 94). */
 export type Serie = { peso: number; reps: number | null; rir?: number | null };
