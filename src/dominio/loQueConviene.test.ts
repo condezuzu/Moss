@@ -164,13 +164,13 @@ describe('el café', () => {
     expect(uno(conviene({ sesiones: [], sueno: conLatencia }), 'cafe').conviene).toEqual({ que: 'cafe', forma: 'ultimo', a: h('14:00'), cama: h('23:00') });
   });
 
-  it('con tu periodo de melatonina, el corte sale de él: empieza a las 00:00 y te acuestas a las 23:45, así que desde las 14:45', () => {
-    const periodo = { inicio: n('22:00'), desde: n('0:00'), hasta: n('1:00'), corrido: null, acostarse: n('23:45'), conDeuda: false, noches: 7 };
+  it('con tu periodo de melatonina, el corte sigue a tu hora de acostarte (22:45, desde las 13:45) y el texto nombra el periodo', () => {
+    const periodo = { inicio: n('22:00'), desde: n('0:00'), hasta: n('1:00'), corrido: null, noches: 7 };
     const conPeriodo: Sueno = { ...SUENO, latencia: 15, periodo: () => periodo };
     expect(uno(conviene({ sesiones: [], sueno: conPeriodo }), 'cafe'))
-      .toEqual({ id: 'cafe', tipo: 'cafe', minutos: h('14:45'), conviene: { que: 'cafe', forma: 'ultimo', a: h('14:45'), cama: h('23:45'), periodo: h('24:00') } });
-    // Con un preentreno (217,5 mg o más), 13,2 h: desde las 10:30. Las 12 h antes del periodo, solo con unos 400 mg.
-    expect(uno(conviene({ sesiones: [], sueno: conPeriodo, cafeinaPorToma: 250 }), 'cafe').conviene).toMatchObject({ a: h('10:30'), periodo: h('24:00') });
+      .toEqual({ id: 'cafe', tipo: 'cafe', minutos: h('13:45'), conviene: { que: 'cafe', forma: 'ultimo', a: h('13:45'), cama: h('22:45'), periodo: h('24:00') } });
+    // Con un preentreno (217,5 mg o más), 13,2 h antes de acostarte: desde las 9:30.
+    expect(uno(conviene({ sesiones: [], sueno: conPeriodo, cafeinaPorToma: 250 }), 'cafe').conviene).toMatchObject({ a: h('9:30'), periodo: h('24:00') });
   });
 
   it('con más cafeína por toma, el corte es antes: con 250 mg, el tope de 13,2 horas', () => {

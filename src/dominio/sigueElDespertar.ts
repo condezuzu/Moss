@@ -6,11 +6,11 @@
 // - La primera comida que anotas corre las demás (horasCorridas). Si no desayunaste («Voy directo al almuerzo», o
 //   la primera que anotaste es otra), lo que te queda del día se reparte entre las que quedan, con el reparto del
 //   plan de comidas, sin pasarse del día.
-// - La noche sale de tu periodo de melatonina (horasDeSueno, con Sueno.periodo: el mismo de la tarjeta de Sueño,
-//   aprobado el 17/11 con la galería 50): el aviso del periodo cuando la melatonina empieza a subir, bajar el ritmo
-//   y, apagados de fábrica, las gafas para la luz azul y anotar lo que tienes en la cabeza. Las luces y la hora de
-//   acostarte son las de siempre (loQueConviene.ts y avisosDelDia), con esa misma hora. Sin periodo (menos de 3
-//   noches en la semana), el aviso del periodo no suena y la hora es la de antes, con tu despertar y tu deuda.
+// - La noche sale de tu hora de acostarte (horasDeSueno: tu despertar de mañana, lo que necesitas y tu deuda, o tu
+//   horario): bajar el ritmo y, apagados de fábrica, las gafas para la luz azul y anotar lo que tienes en la cabeza.
+//   Las luces y el de acostarte son los de siempre (loQueConviene.ts y avisosDelDia), con esa misma hora. Tu periodo
+//   de melatonina (el de la tarjeta de Sueño) se anuncia cuando empieza a subir, pero no mueve la hora (el error A,
+//   10/12/2026); sin periodo (menos de 3 noches en la semana), su aviso no suena.
 // - Lo que hay que hacer hoy (17/11): con «anotar lo que tienes en la cabeza» prendido, los pendientes de ese día
 //   vuelven a la mañana, 20 minutos después de la pregunta del desayuno.
 // - La mañana y la noche llegan siempre (lo pediste el 27/11/2026: no te llegaba ninguno). La deuda queda programada
@@ -22,7 +22,7 @@
 // Entra en avisosDelDia como lo que conviene: el mismo máximo, de a uno y nada de lo que ya pasó. Acá van códigos;
 // el texto sale de textoDelAviso y tituloDelAviso (avisos.ts). Las fuentes, en spec/estudio/momentos.md.
 
-import { avisosDelDia, DESPERTAR_SIN_SUENO, horasDeSueno, inicioDeLaManana, PESARSE_DESPUES, SEPARACION, type Aviso, type Avisos, type DelDia, type Notificacion, type Sueno } from './avisos';
+import { avisosDelDia, DESPERTAR_SIN_SUENO, entrenasteCercaDeLaCama, horasDeSueno, inicioDeLaManana, PESARSE_DESPUES, SEPARACION, type Aviso, type Avisos, type DelDia, type Notificacion, type Sueno } from './avisos';
 import { CON_HORA, horasCorridas, type Comida } from './comidas';
 import { diaDeLaSemana } from './fechas';
 import { loQueConviene, type DeLoQueConviene } from './loQueConviene';
@@ -44,8 +44,10 @@ export type DelDespertar =
   | { que: 'deuda'; ahora: number | null; antes: number | null }
   | { que: 'desayuno' }
   | { que: 'comida'; comida: SinDesayuno; van: SinDesayuno[]; kcal?: number }
-  | { que: 'melatonina'; desde: number; hasta: number }
-  | { que: 'gafas' | 'acostarte'; cama: number }
+  // `entrenaste`: tu sesión de Ascent terminó a menos de 2 h de acostarte (entrenasteCercaDeLaCama).
+  | { que: 'melatonina'; desde: number; hasta: number; entrenaste?: true }
+  | { que: 'acostarte'; cama: number; entrenaste?: true }
+  | { que: 'gafas'; cama: number }
   // Bajar el ritmo dice el tramo, de cuándo suena a tu hora de acostarte, como Rise (28/11/2026).
   | { que: 'revoluciones'; cama: number; desde: number }
   | { que: 'descarga' }
@@ -92,7 +94,7 @@ export const DEUDA_SIN_SABERLO = 45;
 
 const aDiez = (x: number) => Math.round(x / 10) * 10;
 
-export type DeSigueElDespertar = Pick<DelDia, 'dia' | 'ajustes' | 'sueno' | 'horaDeComida' | 'anotadas' | 'eventos' | 'diaDelControl' | 'ahora'> & {
+export type DeSigueElDespertar = Pick<DelDia, 'dia' | 'ajustes' | 'sueno' | 'horaDeComida' | 'anotadas' | 'eventos' | 'diaDelControl' | 'ahora' | 'terminaste'> & {
   /**
    * La deuda del día anterior a `dia`, en minutos (deudaDeSueno sin la noche de ese día): para decir si bajó o subió
    * o, sin saber la noche, cuánta era. Null si no se sabe: sin la noche de ese día anterior (el anillo no sincronizó), o
@@ -250,16 +252,19 @@ export function avisosDelDespertar(op: DeSigueElDespertar): Aviso[] {
     });
   }
 
-  // La noche, desde la hora de acostarte de esta noche: la de tu periodo de melatonina o, sin él, la de antes.
+  // La noche, desde la hora de acostarte de esta noche.
   const cama = horas.acostarse;
   if (cama !== null) {
     // El periodo se anuncia una hora antes de que empiece, con las mismas horas que dice Sueño: para ir dejando las
-    // pantallas. Sin periodo (pocas noches) suena igual, una hora antes de acostarte y sin nombrar la melatonina: lo
-    // que dice bajar el ritmo. No si ya lo dice bajar el ritmo, o el de acostarte (de 15 a 60 minutos antes), que dice
-    // la misma hora.
-    const p = horas.periodo;
-    if (prendido('melatonina') && p) lista.push({ id: 'melatonina', tipo: 'melatonina', minutos: p.desde - ANTES_DEL_PERIODO, despertar: { que: 'melatonina', desde: p.desde, hasta: p.hasta } });
-    else if (prendido('melatonina') && !prendido('revoluciones') && !ajustes.dormir?.encendido) lista.push({ id: 'melatonina', tipo: 'melatonina', minutos: cama - ANTES_DEL_PERIODO, despertar: { que: 'acostarte', cama } });
+    // pantallas. Sin periodo (pocas noches), o si su aviso llegaría después de tu hora de acostarte, suena igual, una
+    // hora antes de acostarte y sin nombrar la melatonina: lo que dice bajar el ritmo. No si ya lo dice bajar el ritmo,
+    // o el de acostarte (de 15 a 60 minutos antes), que dice la misma hora.
+    const p = horas.periodo && horas.periodo.desde - ANTES_DEL_PERIODO < cama ? horas.periodo : null;
+    // Si entrenaste tarde, el cuerpo dice que te des un rato antes de acostarte. Se sabe recién al terminar, así que
+    // solo llega si el aviso todavía no sonó.
+    const entrenaste = entrenasteCercaDeLaCama(op.terminaste, cama) ? { entrenaste: true as const } : {};
+    if (prendido('melatonina') && p) lista.push({ id: 'melatonina', tipo: 'melatonina', minutos: p.desde - ANTES_DEL_PERIODO, despertar: { que: 'melatonina', desde: p.desde, hasta: p.hasta, ...entrenaste } });
+    else if (prendido('melatonina') && !prendido('revoluciones') && !ajustes.dormir?.encendido) lista.push({ id: 'melatonina', tipo: 'melatonina', minutos: cama - ANTES_DEL_PERIODO, despertar: { que: 'acostarte', cama, ...entrenaste } });
     if (prendido('gafas')) lista.push({ id: 'gafas', tipo: 'gafas', minutos: cama - GAFAS, despertar: { que: 'gafas', cama } });
     if (prendido('revoluciones')) lista.push({ id: 'revoluciones', tipo: 'revoluciones', minutos: cama - REVOLUCIONES, despertar: { que: 'revoluciones', cama, desde: cama - REVOLUCIONES } });
     if (prendido('descarga')) lista.push({ id: 'descarga', tipo: 'descarga', minutos: cama - DESCARGA, despertar: { que: 'descarga' } });

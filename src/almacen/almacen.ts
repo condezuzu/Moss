@@ -37,7 +37,7 @@ import { aplicar, ganadores, type Datos } from './mezclar';
 import { nochesParaGuardar, type LoDeSalud, type NocheGuardada } from '@/salud/convertir';
 import { NECESIDADES, type Cara, type NochePropia } from '@/dominio/sueno';
 import { aceptadaSinCambios, conNochesDeMoss, MARGENES, margenParaDormirte, NOCHES_QUE_SE_REARMAN, sinLasRestas } from '@/dominio/sinReloj';
-import type { AvisoDeHabito, Avisos } from '@/dominio/avisos';
+import type { AvisoDeHabito, Avisos, Despertador, HorarioDeSueno } from '@/dominio/avisos';
 import { RESPUESTAS_DEL_DESAYUNO, type RespuestaDelDesayuno } from '@/dominio/sigueElDespertar';
 import { DE_COMIDA, NOMBRE, nombreDeAjuste, sinCambios, type Coleccion, type DeComida, type Guardado, type ListasDeComida, type Repositorio } from './repositorio';
 
@@ -165,6 +165,16 @@ export type Estado = MapasDeComida & {
    */
   latencia: number | null;
   /**
+   * Tu horario (Sueño › Esta noche › Tu horario, 10/12/2026): la hora a la que quieres despertarte o dormirte, entre
+   * semana y el fin de semana; sin elegir, null: tu hora de siempre. Queda en el teléfono.
+   */
+  horarioDeSueno: HorarioDeSueno | null;
+  /**
+   * El despertador de Moss, como lo vio Moss la última vez (lo lee actualizarSalud, al abrir y al volver, y lo pone Afinar): su hora
+   * es la de despertarte esas mañanas (horasDeSueno). Queda en el teléfono, así también lo sabe la tarea de fondo.
+   */
+  despertador: Despertador | null;
+  /**
    * Si las noches estimadas de las últimas dos semanas ya se rehicieron con la regla del 17/11/2026
    * (rehacerLasNoches, en src/salud/nocheSinReloj.ts): se hace una sola vez en cada teléfono.
    */
@@ -249,6 +259,29 @@ const LATENCIA = 'latencia';
 const latenciaDe = (x: string | undefined): number | null => {
   const minutos = x ? Number(x) : NaN;
   return Number.isFinite(minutos) ? [...MARGENES].sort((a, b) => Math.abs(a - minutos) - Math.abs(b - minutos))[0] : null;
+};
+const HORARIO_DE_SUENO = 'horarioDeSueno';
+/** Tu horario guardado; lo que no se entiende, null. */
+const horarioDe = (x: string | undefined): HorarioDeSueno | null => {
+  const hora = (m: unknown) => typeof m === 'number' && m >= 0 && m < 24 * 60;
+  try {
+    const h = x ? JSON.parse(x) : null;
+    return h && (h.que === 'dormirse' || h.que === 'despertar') && hora(h.semana) && hora(h.finDe) ? { que: h.que, semana: h.semana, finDe: h.finDe } : null;
+  } catch {
+    return null;
+  }
+};
+const DESPERTADOR = 'despertador';
+/** El despertador guardado; lo que no se entiende, null. */
+const despertadorDe = (x: string | undefined): Despertador | null => {
+  try {
+    const d = x ? JSON.parse(x) : null;
+    const entero = (n: unknown, tope: number) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < tope;
+    return d && entero(d.hora, 24) && entero(d.minuto, 60) && Array.isArray(d.dias) && d.dias.every((x: unknown) => entero(x, 7))
+      ? { hora: d.hora, minuto: d.minuto, dias: d.dias } : null;
+  } catch {
+    return null;
+  }
 };
 const SUENO_REHECHO = 'suenoRehecho';
 const SUENO_CON_DESPERTARES = 'suenoConDespertares';
@@ -515,7 +548,7 @@ export function crearAlmacen(op: Opciones) {
   const vacio = (): Omit<Estado, 'version' | 'forma'> => ({
     listo: false, hoy: diaLogico(ahora(), CORTE_DE_FABRICA, zona()), habitos: [], periodos: [], dias: new Map(), marcas: new Map(), logros: [],
     perfil: null, nombre: null, metas: [], pesos: [], ...mapasDe({ registros: [], recetas: [], propios: [], favoritos: [], agua: [], medidas: [], noches: [] }), sistema: null, inicio: null,
-    recordatorios: null, avisos: {}, horasDeComer: {}, calidad: null, uso: [], despertares: {}, desayunos: {}, objetivos: {}, fuenteDelSueno: null, numeros: true, kcal: 'luna', entreno: null, gimnasio: null, respuestas: null, cuidados: null, verEntreno: true, alias: {}, mandarBusquedas: false, entradaHecha: false, avanceDeEntrada: null, salud: null, nochesDeSalud: null, corte: CORTE_DE_FABRICA, latencia: null, suenoRehecho: false, suenoConDespertares: false, necesidad: null, pendientes: [], plazo: null, inicioDelObjetivo: null, llegada: null, paisDeAlimentos: null, semilla: '',
+    recordatorios: null, avisos: {}, horasDeComer: {}, calidad: null, uso: [], despertares: {}, desayunos: {}, objetivos: {}, fuenteDelSueno: null, numeros: true, kcal: 'luna', entreno: null, gimnasio: null, respuestas: null, cuidados: null, verEntreno: true, alias: {}, mandarBusquedas: false, entradaHecha: false, avanceDeEntrada: null, salud: null, nochesDeSalud: null, corte: CORTE_DE_FABRICA, latencia: null, horarioDeSueno: null, despertador: null, suenoRehecho: false, suenoConDespertares: false, necesidad: null, pendientes: [], plazo: null, inicioDelObjetivo: null, llegada: null, paisDeAlimentos: null, semilla: '',
   });
   let estado: Estado = { ...vacio(), version: 0, forma: 0 };
   const oyentes = new Set<() => void>();
@@ -691,7 +724,7 @@ export function crearAlmacen(op: Opciones) {
     cambiarLaCanasta(leerCanasta(g.ajustes[CANASTA]));
     // Lo de la memoria es otra vez lo guardado.
     nubeSinGuardar = false;
-    cambiar({ ...nuevo, semilla, perfil: g.perfil, nombre: nombreDeAjuste(g.ajustes[NOMBRE]), metas: g.metas, pesos: g.pesos, ...comida, sistema, inicio: leerInicio(g.ajustes[INICIO]), recordatorios: leerRecordatorios(g.ajustes[RECORDATORIOS]), avisos, horasDeComer: horas.horas, calidad: CALIDADES.find((c) => c === g.ajustes[CALIDAD]) ?? null, uso: leerUso(g.ajustes[USO]), despertares: porDia(g.ajustes[DESPERTARES], esDespertar), desayunos: porDia(g.ajustes[DESAYUNOS], esRespuesta), fuenteDelSueno: g.ajustes[FUENTE_DEL_SUENO] || null, numeros: g.ajustes[NUMEROS] !== 'no', kcal: ESTILOS_DE_KCAL.find((k) => k === g.ajustes[KCAL]) ?? 'luna', entreno: leerEntreno(g.ajustes[ENTRENO]), gimnasio: gimnasioDeAscent, respuestas, cuidados: cuidadosDe(leerAvance(g.ajustes[CUIDADOS])), verEntreno: g.ajustes[VER_ENTRENO] !== 'no', alias: leerAlias(g.ajustes[ALIAS]), mandarBusquedas: g.ajustes[BUSQUEDAS] === 'si', entradaHecha: g.ajustes[ENTRADA] === 'hecha', nochesDeSalud: g.nochesDeSalud, avanceDeEntrada: leerAvance(g.ajustes[AVANCE]), corte, latencia: latenciaDe(g.ajustes[LATENCIA]), suenoRehecho: g.ajustes[SUENO_REHECHO] === 'si', suenoConDespertares: g.ajustes[SUENO_CON_DESPERTARES] === 'si', necesidad: necesidadDe(g.ajustes[NECESIDAD]), pendientes: pendientesVigentes(pendientesDe(leerAvance(g.ajustes[PENDIENTES])), hoy), plazo: plazoElegidoDe(leerAvance(g.ajustes[PLAZO])), inicioDelObjetivo: /^\d{4}-\d{2}-\d{2}$/.test(g.ajustes[INICIO_DEL_OBJETIVO] ?? '') ? g.ajustes[INICIO_DEL_OBJETIVO] : null, llegada: llegadaDe(leerAvance(g.ajustes[LLEGADA])), paisDeAlimentos: /^[A-Z]{2}$/.test(g.ajustes[PAIS] ?? '') ? g.ajustes[PAIS] : null, listo: true }, true);
+    cambiar({ ...nuevo, semilla, perfil: g.perfil, nombre: nombreDeAjuste(g.ajustes[NOMBRE]), metas: g.metas, pesos: g.pesos, ...comida, sistema, inicio: leerInicio(g.ajustes[INICIO]), recordatorios: leerRecordatorios(g.ajustes[RECORDATORIOS]), avisos, horasDeComer: horas.horas, calidad: CALIDADES.find((c) => c === g.ajustes[CALIDAD]) ?? null, uso: leerUso(g.ajustes[USO]), despertares: porDia(g.ajustes[DESPERTARES], esDespertar), desayunos: porDia(g.ajustes[DESAYUNOS], esRespuesta), fuenteDelSueno: g.ajustes[FUENTE_DEL_SUENO] || null, numeros: g.ajustes[NUMEROS] !== 'no', kcal: ESTILOS_DE_KCAL.find((k) => k === g.ajustes[KCAL]) ?? 'luna', entreno: leerEntreno(g.ajustes[ENTRENO]), gimnasio: gimnasioDeAscent, respuestas, cuidados: cuidadosDe(leerAvance(g.ajustes[CUIDADOS])), verEntreno: g.ajustes[VER_ENTRENO] !== 'no', alias: leerAlias(g.ajustes[ALIAS]), mandarBusquedas: g.ajustes[BUSQUEDAS] === 'si', entradaHecha: g.ajustes[ENTRADA] === 'hecha', nochesDeSalud: g.nochesDeSalud, avanceDeEntrada: leerAvance(g.ajustes[AVANCE]), corte, latencia: latenciaDe(g.ajustes[LATENCIA]), horarioDeSueno: horarioDe(g.ajustes[HORARIO_DE_SUENO]), despertador: despertadorDe(g.ajustes[DESPERTADOR]), suenoRehecho: g.ajustes[SUENO_REHECHO] === 'si', suenoConDespertares: g.ajustes[SUENO_CON_DESPERTARES] === 'si', necesidad: necesidadDe(g.ajustes[NECESIDAD]), pendientes: pendientesVigentes(pendientesDe(leerAvance(g.ajustes[PENDIENTES])), hoy), plazo: plazoElegidoDe(leerAvance(g.ajustes[PLAZO])), inicioDelObjetivo: /^\d{4}-\d{2}-\d{2}$/.test(g.ajustes[INICIO_DEL_OBJETIVO] ?? '') ? g.ajustes[INICIO_DEL_OBJETIVO] : null, llegada: llegadaDe(leerAvance(g.ajustes[LLEGADA])), paisDeAlimentos: /^[A-Z]{2}$/.test(g.ajustes[PAIS] ?? '') ? g.ajustes[PAIS] : null, listo: true }, true);
     revisarControl();
     revisarEtapa();
   }
@@ -1703,6 +1736,18 @@ export function crearAlmacen(op: Opciones) {
       cambiar({ corte: elegido }, false);
       const hoy = diaLogico(ahora(), elegido, zona());
       if (estado.listo && hoy !== estado.hoy) cambiar(alDia({ ...estado, hoy }).estado, true);
+    },
+    /** Tu horario, o null para volver a tu hora de siempre. */
+    ponerHorarioDeSueno(h: HorarioDeSueno | null) {
+      guardar((r) => r.guardarAjuste(HORARIO_DE_SUENO, h ? JSON.stringify(h) : ''));
+      cambiar({ horarioDeSueno: h }, false);
+    },
+    /** El despertador de Moss que está puesto, o null. Igual que el guardado, nada: así no se reprograman los avisos. */
+    ponerDespertador(d: Despertador | null) {
+      const nuevo = d && { hora: d.hora, minuto: d.minuto, dias: [...d.dias].sort((a, b) => a - b) };
+      if (JSON.stringify(nuevo) === JSON.stringify(estado.despertador)) return;
+      guardar((r) => r.guardarAjuste(DESPERTADOR, nuevo ? JSON.stringify(nuevo) : ''));
+      cambiar({ despertador: nuevo }, false);
     },
     /**
      * El margen para dormirte: los minutos elegidos (MARGENES, en sinReloj.ts), o null para el de fábrica. Las

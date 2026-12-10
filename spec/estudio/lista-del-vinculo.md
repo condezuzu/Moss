@@ -149,6 +149,30 @@ No se dice si baja o sube más rápido que su plan, con «sin déficit» ni con 
 el efecto fue en el volumen, más en sesiones de más de 45 min y tras 8 h o más sin comer; un resumen dice que, sin ayuno, no
 hubo. Por eso «Hoy» no suma recomendaciones: muestra la de Comida, si hay. La regla se revisa en la parte 3.
 
+## Parte 2: Dormir (programada el 10/12/2026)
+
+Los puntos 1, 3, 9 y 12, con el error A, como se aprobó el 10/12. Las reglas: [`../sueno.md`](../sueno.md), «La hora de
+acostarte y tu horario». **Lo que cambió al programarla:**
+- **El tope es de 15 minutos, no de 30,** y sale de la más temprana entre tu hora de siempre (la mediana de dos semanas,
+  que tarda en moverse) y la de anoche: con la mediana sola, se adelantaba unos 15 minutos por semana y no por noche.
+  Siguiéndola seis semanas sin despertador, se queda donde estaba; con 45 minutos de deuda y despertándote a las 7, va
+  de la 1:00 a las 22:45 en nueve noches y ahí se queda (tests en `avisos.test.ts`).
+- **La mañana de hoy no sale de tu horario:** si quieres despertarte a las 7 y te despiertas a las 8 como siempre, la
+  noche no se corre una hora.
+- **El despertador de Moss cuenta en todos lados.** Antes solo lo veía Afinar; ahora queda en el almacén (al abrir Moss, en
+  la tarea de fondo y al ponerlo o sacarlo), y Sueño, los avisos, los widgets, Perfil y lo que va a Ascent arman la noche
+  con él. Solo uno de 3:00 a 12:00: uno a las 20:00 daba «tu hora de acostarte: 11:45».
+- **Con pocas noches** (sin hora de siempre), el tope sale de la de anoche: elegir «Dormirme a las 22:00» con una noche a
+  la 1:00 no te pide acostarte a las 21:45 de golpe.
+- **El texto de ir de a poco no manda:** «Moss la adelanta unos 15 minutos por noche; si todavía no tienes sueño, puedes
+  esperar» (el plan decía «Adelanta… espera»).
+- **El periodo puede empezar después de tu hora de acostarte,** cuando venías durmiéndote tarde y Moss te adelanta de a
+  poco. La tarjeta lo dice igual (solo informa), y el aviso de la noche, si sonaría después de acostarte, pasa a ser el
+  de tu hora de acostarte.
+- **El aviso con lo de entrenar** llega si Moss ya tenía la sesión al programar los avisos (al abrir Moss o al volver a
+  ella): la tarea de fondo no baja las sesiones de Ascent.
+- **La galería** quedó con la regla vieja del periodo (`periodo.acostarse`): está congelada y no se rearma.
+
 ## Moss: la comida y el sueño
 
 | N.º | Lo que se lee | Para qué | Nivel, datos y lo que NO se dice |
@@ -235,7 +259,7 @@ hubo. Por eso «Hoy» no suma recomendaciones: muestra la de Comida, si hay. La 
 
 Los que dicen «comprobado» los vi yo en el código o los corrí; los demás son de los agentes.
 
-- **A. La hora de acostarse se adelanta sola** (comprobado con `periodoDeMelatonina`). Sale del punto medio de tus
+- **A. La hora de acostarse se adelanta sola** (comprobado con `periodoDeMelatonina`; **arreglado en la parte 2**, 10/12/2026). Sale del punto medio de tus
   noches y no mira la necesidad ni el despertar. Siguiéndola siempre, durmiendo 8 h y sin despertador: 0:20, 22:45 a las
   dos semanas y **19:15** a las seis (cuenta ideal: siempre te duermes 15 min después). Con un despertar fijo se frena
   con unas 8 h 55 de sueño, aunque necesites 7. Propuesta: meta = despertar − necesidad − rato despierto − margen; hoy,

@@ -2094,6 +2094,7 @@
       "conTelefono": "Estimada con tu teléfono. Con un reloj o un anillo es más precisa.",
       "comoConTelefono": "Sin reloj, Moss cuenta como sueño todo el rato que tu teléfono estuvo quieto, menos tu margen para dormirte, que se cambia en Afinar, más abajo.",
       "bajo": "En tus últimas 2 semanas",
+      "musculo": "Bajando de peso, dormir más puede ayudarte a cuidar tu músculo.",
       "lectura": {
         "justo": "{dia}: dormiste {dormido}, justo lo que necesitas",
         "menos": "{dia}: dormiste {dormido}, {t} menos de lo que necesitas",
@@ -2602,14 +2603,44 @@
     },
     "estaNoche": {
       "titulo": "Esta noche",
-      "cama": "Acuéstate a las {hora}",
-      "camaTexto": "Para despertarte a las {despertar} habiendo dormido unas {horas}.",
-      "pago": "Son unos {min} min más de lo que necesitas, para ir bajando la deuda: se baja poco a poco, no de una vez.",
-      "tope": "Moss la adelanta como mucho una hora de lo de siempre: el cuerpo no se duerme mucho antes de su hora.",
+      "cama": "Tu hora de acostarte: {hora}",
       "comida": "Última comida grande, antes de las {hora}",
       "comidaTexto": "Dos horas antes de acostarte; después, algo ligero.",
-      "comidaReflujo": "Con reflujo, tres horas antes de acostarte; después, algo ligero.",
-      "linea": "Acuéstate a las {hora}"
+      "comidaReflujo": "Con reflujo, tres horas antes de acostarte; después, algo ligero."
+    },
+    "tuHorario": {
+      "titulo": "Tu horario",
+      "intro": "Elige a qué hora quieres despertarte o dormirte, y Moss arma tu noche con eso.",
+      "opciones": {
+        "siempre": "Automático",
+        "despertar": "Despertarme",
+        "dormirse": "Dormirme"
+      },
+      "siempreTexto": "Moss usa tu hora de siempre de despertarte y lo que necesitas dormir.",
+      "quiero": {
+        "despertar": "Quiero despertarme a las…",
+        "dormirse": "Quiero dormirme a las…"
+      },
+      "semana": "Entre semana",
+      "finDe": "Fin de semana",
+      "horaSemana": "Hora entre semana",
+      "horaFinDe": "Hora del fin de semana",
+      "finDeTexto": {
+        "despertar": "El fin de semana son las mañanas del sábado y el domingo.",
+        "dormirse": "El fin de semana son las noches del viernes y el sábado."
+      },
+      "despertador": "Los días que suena tu despertador de Moss, cuenta su hora.",
+      "estaNoche": "Esta noche, tu hora de acostarte: {hora}",
+      "deAPoco": "Moss la adelanta unos 15 minutos por noche; si todavía no tienes sueño, puedes esperar.",
+      "pie": "Si trabajas de noche o por turnos, esta cuenta no te sirve.",
+      "resumen": {
+        "siempre": "Con tu hora de siempre",
+        "despertador": "Con tu despertador de las {hora}",
+        "despertar": "Para despertarte a las {hora}",
+        "despertarALaUna": "Para despertarte a la {hora}",
+        "dormirse": "Para dormirte a las {hora}",
+        "dormirseALaUna": "Para dormirte a la {hora}"
+      }
     },
     "deudaVer": {
       "mas": "Más",
@@ -2652,7 +2683,9 @@
         "despuesTexto": "Te duermes sin problema: el periodo no se cierra. Pero la noche queda más corta.",
         "pie": "Si trabajas de noche o por turnos, esta cuenta no te sirve."
       },
-      "texto": "Es el rato de la noche en que más fácil te duermes."
+      "empieza": "Empieza a las",
+      "empiezaALaUna": "Empieza a la",
+      "texto": "Acostarte cerca de esa hora puede ayudarte a dormirte más rápido."
     },
     "pendientes": {
       "fila": "Tareas para mañana",
@@ -3119,7 +3152,7 @@
       "titulo": "Avisos",
       "dormir": "Acostarte",
       "dormirTexto": "Tu hora de acostarte esta noche: {hora}. Con los {margen} min que tardas en dormirte, quedas dormido dentro de tu periodo de melatonina ({desde} – {hasta}). Te avisa un rato antes.",
-      "dormirSinDatos": "A la hora que te deja dormido dentro de tu periodo de melatonina. Te avisa un rato antes.",
+      "dormirSinDatos": "A la hora que te deja dormir lo que necesitas antes de despertarte. Te avisa un rato antes.",
       "antes": "{n} min antes",
       "tardo": "Tardo en dormirme",
       "tardoAprendido": "Lo que aprende Moss ({n} min)",
@@ -3142,7 +3175,7 @@
       "despuesDeEntrenar": "Proteína después de entrenar",
       "despuesDeEntrenarTexto": "Al terminar: cuánta y en qué comida.",
       "cafe": "Café",
-      "cafeTexto": "Desde qué hora la cafeína podría quitarle calidad a tu sueño, contando hacia atrás desde tu periodo de melatonina. Los días que entrenas, si conviene uno antes y a qué hora.",
+      "cafeTexto": "Desde qué hora la cafeína podría quitarle calidad a tu sueño, contando hacia atrás desde tu hora de acostarte. Los días que entrenas, si conviene uno antes y a qué hora.",
       "ultimaComida": "Última comida grande",
       "ultimaComidaTexto": "Dos horas antes de acostarte (tres con reflujo): hasta qué hora cenar para dormir con la digestión hecha.",
       "entrenarTarde": "Si entrenas tarde",
@@ -4885,6 +4918,7 @@
       }
     },
     "despertar": {
+      "entrenaste": "Entrenaste hace poco: un rato tranquilo antes de acostarte puede ayudarte a dormirte.",
       "deuda": {
         "bajo": "Ahora es de {deuda}: {cambio} menos que ayer.",
         "subio": "Ahora es de {deuda}: {cambio} más que ayer.",
@@ -4956,8 +4990,8 @@
     },
     "acostarte": {
       "titulo": "Tu hora de acostarte: {cama}",
-      "texto": "{tiempo}. Es la que te deja dormido dentro de tu periodo de melatonina ({desde} – {hasta}).",
       "conDeuda": "{tiempo}. Tienes {deuda} de deuda de sueño: acostarte a tu hora ayuda a bajarla.",
+      "entrenaste": "{tiempo}. Entrenaste hace poco: un rato tranquilo antes de acostarte puede ayudarte a dormirte.",
       "sinPeriodo": "{tiempo}. A esa hora dormirías {horas} y te despertarías a las {despertar}.",
       "en": {
         "15": "Faltan 15 minutos",

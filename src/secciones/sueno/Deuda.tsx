@@ -2,7 +2,7 @@
 // de una («4 h», «6 h 30»; «Sin deuda» en 0) con la palabra al lado en una pastilla y lo que duermes contra lo que
 // necesitas, que se cambia ahí mismo. Solo con el teléfono, lo dice en una línea, que lleva a la guía para conectar
 // un reloj o un anillo. «Más» despliega lo de cada noche, la última comida de esta noche y cómo se calcula. Con
-// pocas noches, cuántas faltan. A qué hora acostarte va debajo, en tu periodo de melatonina (Periodo.tsx).
+// pocas noches, cuántas faltan. A qué hora acostarte va en «Esta noche», en «Más», con tu horario (TuHorario.tsx).
 
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -16,10 +16,11 @@ import { abrirEnMoss } from '@/lib/sitio';
 import { plural, t } from '@/textos';
 import { colores, letras } from '@/tema';
 import { Icono } from '../comida/comunes';
-import { duracion } from '../comida/datos';
+import { duracion, useEstado } from '../comida/datos';
 import { Aparatos } from '../perfil/Aparatos';
 import { Aparece, ComoSeCalcula, Segmento } from '../tarjetas';
 import { CartaDeSueno, ChipDeEjemplo, Crece, diaCorto, letraDe, Nota, Progreso, reloj, SN } from './comunes';
+import { HojaDelHorario, resumenDelHorario } from './TuHorario';
 
 const DIAS = 14;
 
@@ -142,20 +143,37 @@ function NochePorNoche({ lista, necesidad, fin }: { lista: (Noche | null)[]; nec
 }
 
 /**
- * Esta noche, en «Más»: la última comida grande, 2 h antes de acostarte, o 3 con reflujo (cercaDeLaCama). A qué
- * hora acostarte ya no va acá (17/11/2026): es la tarjeta de tu periodo de melatonina, debajo (Periodo.tsx).
+ * Esta noche, en «Más»: tu hora de acostarte, con qué se arma y un toque para elegir tu horario (TuHorario.tsx, 10/12/2026);
+ * si se adelanta de a poco, cómo ir (no a menores), y si entrenaste tarde en Ascent, un rato tranquilo antes. Y la
+ * última comida grande, 2 h antes de acostarte, o 3 con reflujo (cercaDeLaCama).
  */
-function EstaNoche({ acostarse, reflujo }: { acostarse: number; reflujo: boolean }) {
+function EstaNoche({ acostarse, reflujo, deAPoco, entrenaste, menor, hoy }: { acostarse: number | null; reflujo: boolean; deAPoco: boolean; entrenaste: boolean; menor: boolean; hoy: ClaveDia }) {
+  const e = useEstado();
+  const [hoja, setHoja] = useState(false);
   return (
     <Aparece demora={100} style={st.esta}>
       <Text style={st.h4}>{t('sueno.estaNoche.titulo')}</Text>
-      <View style={st.estaFila}>
-        <View style={st.estaIco}><Icono nombre="fork.knife" tam={15} color="#a8c8fa" /></View>
+      <Pressable onPress={() => setHoja(true)} style={({ pressed }) => [st.estaFila, pressed && st.apretado]} accessibilityRole="button">
+        <View style={st.estaIco}><Icono nombre="moon" tam={14} color="#a8c8fa" /></View>
         <View style={st.estaTextos}>
-          <Text style={st.estaTitulo}>{t('sueno.estaNoche.comida', { hora: reloj(acostarse - cercaDeLaCama(reflujo)) })}</Text>
-          <Text style={st.estaTexto}>{t(reflujo ? 'sueno.estaNoche.comidaReflujo' : 'sueno.estaNoche.comidaTexto')}</Text>
+          <Text style={st.estaTitulo}>{acostarse !== null ? t('sueno.estaNoche.cama', { hora: reloj(acostarse) }) : t('sueno.tuHorario.titulo')}</Text>
+          <Text style={st.estaTexto}>{resumenDelHorario(e.horarioDeSueno, e.despertador, hoy)}</Text>
+          {deAPoco && !menor && <Aparece><Text style={st.estaTexto}>{t('sueno.tuHorario.deAPoco')}</Text></Aparece>}
+          {entrenaste && <Aparece><Text style={st.estaTexto}>{t('recordatorios.despertar.entrenaste')}</Text></Aparece>}
         </View>
-      </View>
+        {acostarse !== null && <Aparece><Text style={st.tuHorario}>{t('sueno.tuHorario.titulo')}</Text></Aparece>}
+        <View style={st.estaFlecha}><Icono nombre="chevron.right" tam={11} peso="semibold" color={SN.tenue} /></View>
+      </Pressable>
+      {acostarse !== null && (
+        <Aparece style={st.estaFila}>
+          <View style={st.estaIco}><Icono nombre="fork.knife" tam={15} color="#a8c8fa" /></View>
+          <View style={st.estaTextos}>
+            <Text style={st.estaTitulo}>{t('sueno.estaNoche.comida', { hora: reloj(acostarse - cercaDeLaCama(reflujo)) })}</Text>
+            <Text style={st.estaTexto}>{t(reflujo ? 'sueno.estaNoche.comidaReflujo' : 'sueno.estaNoche.comidaTexto')}</Text>
+          </View>
+        </Aparece>
+      )}
+      {hoja && <HojaDelHorario menor={menor} alCerrar={() => setHoja(false)} />}
     </Aparece>
   );
 }
@@ -226,7 +244,7 @@ function ExplicaLaDeuda({ conTelefono }: { conTelefono: boolean }) {
   );
 }
 
-export function LaDeuda({ noches, hoy, clave, necesidad, edad, conNoches, muestra, acostarse, reflujo, animar }: {
+export function LaDeuda({ noches, hoy, clave, necesidad, edad, conNoches, muestra, acostarse, deAPoco, entrenaste, musculo, reflujo, animar }: {
   /** Las noches de verdad (sin las de ejemplo). */
   noches: Noche[];
   hoy: ClaveDia; clave: ClaveDia; necesidad: number;
@@ -235,8 +253,14 @@ export function LaDeuda({ noches, hoy, clave, necesidad, edad, conNoches, muestr
   conNoches: boolean;
   /** Sin noches, las de ejemplo de las dos semanas. */
   muestra: (Noche | null)[];
-  /** A qué hora acostarte esta noche, la de tu periodo de melatonina (en minutos desde las 18); sin periodo, null. */
+  /** A qué hora acostarte esta noche (horasDeSueno, en minutos desde las 18); sin noches ni horario, null. */
   acostarse: number | null;
+  /** Con tu horario, si esta noche se adelanta de a poco (horasDeSueno). */
+  deAPoco: boolean;
+  /** Si tu sesión de Ascent de hoy terminó a menos de 2 h de acostarte (entrenasteCercaDeLaCama). */
+  entrenaste: boolean;
+  /** Bajando de peso y durmiendo poco: dormir más puede ayudarte a cuidar tu músculo (dormirParaElMusculo). */
+  musculo: boolean;
   /** Con reflujo marcado en Cuidados, la última comida va tres horas antes. */
   reflujo: boolean;
   animar: boolean;
@@ -253,7 +277,7 @@ export function LaDeuda({ noches, hoy, clave, necesidad, edad, conNoches, muestr
   // A la media hora: media hora de diferencia en lo que necesitas la cambia en más de 3 horas.
   const redondeada = d ? redondearDeuda(d.minutos) : 0;
   const juicio = d ? juicioDeLaDeuda(d) : null;
-  const estaNoche = conNoches && clave === hoy ? acostarse : null;
+  const menor = edad !== undefined && edad < 18;
   // Sin un reloj ni un anillo en las dos semanas, las noches las estimó Moss con el teléfono.
   const conTelefono = conNoches && lista.some((n) => n?.moss) && !lista.some((n) => n && !n.moss && !n.aMano && (n.fuente.tipo === 'reloj' || n.fuente.tipo === 'otra'));
   const propuesta = conNoches && edad !== undefined ? necesidadPropuesta(noches, hoy, edad, necesidad) : null;
@@ -283,6 +307,7 @@ export function LaDeuda({ noches, hoy, clave, necesidad, edad, conNoches, muestr
           </>
         )}
         {(d || conNoches) && <LaNecesidad duermes={d ? d.duermes : null} necesidad={necesidad} edad={conNoches ? edad : undefined} propuesta={propuesta} />}
+        {musculo && <Aparece><Text style={[st.chica, st.musculo]}>{t('sueno.deuda.musculo')}</Text></Aparece>}
       </View>
       {conTelefono && (
         <Aparece>
@@ -302,14 +327,12 @@ export function LaDeuda({ noches, hoy, clave, necesidad, edad, conNoches, muestr
             <Barras lista={lista} necesidad={necesidad} fin={fin} primera={conNoches ? primera : null} animar={animar} />
           </View>
           {conNoches && <NochePorNoche lista={lista} necesidad={necesidad} fin={fin} />}
+          {d && conNoches && <Nota>{`${t('sueno.deudaNoches', { n: d.noches, de: d.de })}.`}</Nota>}
+          {conNoches && clave === hoy && <EstaNoche acostarse={acostarse} reflujo={reflujo} deAPoco={deAPoco} entrenaste={entrenaste} menor={menor} hoy={hoy} />}
           {d && conNoches && (
-            <>
-              <Nota>{`${t('sueno.deudaNoches', { n: d.noches, de: d.de })}.`}</Nota>
-              {estaNoche !== null && <EstaNoche acostarse={estaNoche} reflujo={reflujo} />}
-              <ComoSeCalcula abierto={como} alTocar={() => setComo((x) => !x)}>
-                <ExplicaLaDeuda conTelefono={conTelefono} />
-              </ComoSeCalcula>
-            </>
+            <ComoSeCalcula abierto={como} alTocar={() => setComo((x) => !x)}>
+              <ExplicaLaDeuda conTelefono={conTelefono} />
+            </ComoSeCalcula>
           )}
         </Aparece>
       )}
@@ -345,6 +368,7 @@ const st = StyleSheet.create({
   editor: { gap: 8, marginTop: 8 },
   chica: { fontFamily: letras.texto, fontSize: 12.5, lineHeight: 17.5, color: SN.tenue },
   propuesta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6, marginTop: 4 },
+  musculo: { marginTop: 8 },
   telefono: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
   telefonoTexto: { flexShrink: 1 },
   ver: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, paddingTop: 4 },
@@ -392,6 +416,8 @@ const st = StyleSheet.create({
   estaTextos: { flex: 1, gap: 3 },
   estaTitulo: { fontFamily: letras.textoMedio, fontSize: 15, lineHeight: 19, color: colores.pergamino },
   estaTexto: { fontFamily: letras.textoLiviano, fontSize: 13, lineHeight: 19, color: 'rgba(239, 230, 207, 0.78)' },
+  tuHorario: { alignSelf: 'center', fontFamily: letras.texto, fontSize: 12.5, color: colores.oroClaro },
+  estaFlecha: { alignSelf: 'center' },
   como: { fontFamily: letras.textoLiviano, fontSize: 13.5, lineHeight: 20, color: SN.texto },
   explica: { gap: 10 },
   ejemplo: { overflow: 'hidden', paddingVertical: 10, paddingHorizontal: 12, borderRadius: 12, backgroundColor: 'rgba(150, 178, 240, 0.07)', color: colores.pergamino },

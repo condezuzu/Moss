@@ -1,8 +1,8 @@
 // Tu periodo de melatonina, el de la galería 50 (galeria/src/sueno.js y periodo.js; spec/sueno.md), debajo de la
-// deuda y en lugar de «Acuéstate a las…»: de qué hora a qué hora, cuánto cambió desde ayer y a qué hora acostarte
-// para estar dormido cuando empieza; con deuda, lo mismo y no antes. La regla es la de src/dominio/melatonina.ts,
-// con tus noches y tu margen. «¿Qué es?» abre la hoja que lo explica, con la noche en un dibujo. Sin noches, el de
-// la persona de ejemplo, marcado; con menos de tres en la semana, cuántas faltan.
+// deuda: a qué hora empieza, cuánto cambió desde ayer y que acostarte cerca de esa hora puede ayudarte. Solo informa:
+// la hora de acostarte es la de «Esta noche» (el error A, 10/12/2026). La regla es la de src/dominio/melatonina.ts,
+// con tus noches. «¿Qué es?» abre la hoja que lo explica, con la noche en un dibujo. Sin noches, el de la persona de
+// ejemplo, marcado; con menos de tres en la semana, cuántas faltan.
 
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -80,7 +80,10 @@ export function ElPeriodo({ periodo: p, noches, hoy, conNoches }: {
     <CartaDeSueno titulo={t('sueno.periodo.titulo')} derecha={conNoches ? <QueEs alTocar={abrir} /> : <ChipDeEjemplo />} estilo={[st.carta, degradado(FONDO)]}>
       <View style={[st.cuerpo, !conNoches && st.muestra]}>
         <View style={st.horas}>
-          <Text style={st.tramoDeHoras}>{`${reloj(p.desde)} – ${reloj(p.hasta)}`}</Text>
+          <Text style={st.empieza}>
+            {t(reloj(p.desde).startsWith('01:') ? 'sueno.periodo.empiezaALaUna' : 'sueno.periodo.empieza')}{' '}
+            <Text style={st.tramoDeHoras}>{reloj(p.desde)}</Text>
+          </Text>
           {cambio && <Text style={st.corrido}>{cambio}</Text>}
         </View>
         {/* La noche en una línea: la melatonina sube desde su inicio y el tramo es tu periodo. */}
@@ -88,7 +91,7 @@ export function ElPeriodo({ periodo: p, noches, hoy, conNoches }: {
           <View style={[st.sube, { left: 0, width: parte(p.desde - p.inicio) }, degradado(SUBE)]} />
           <Tramo desde={parte(p.desde - p.inicio)} ancho={parte(p.hasta - p.desde)} />
         </View>
-        {/* Lo informa y no lo manda (17/11): cuándo acostarse lo decide cada uno. */}
+        {/* Lo informa y no lo manda (17/11): cuándo acostarse lo dice «Esta noche». */}
         <Text style={st.texto}>{t('sueno.periodo.texto')}</Text>
       </View>
       {!conNoches && <QueEs alTocar={abrir} centrado />}
@@ -155,6 +158,7 @@ const st = StyleSheet.create({
   queEs: { fontFamily: letras.texto, fontSize: 13, color: colores.oroClaro },
   queEsCentrado: { alignSelf: 'center', paddingVertical: 2 },
   horas: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 10, rowGap: 6 },
+  empieza: { fontFamily: letras.texto, fontSize: 15, lineHeight: 34, color: 'rgba(239, 230, 207, 0.78)' },
   tramoDeHoras: { fontFamily: letras.numero, fontSize: 30, lineHeight: 34, letterSpacing: -0.3, color: colores.cifra, fontVariant: ['tabular-nums'] },
   corrido: { overflow: 'hidden', paddingVertical: 5, paddingHorizontal: 9, borderRadius: 999, fontFamily: letras.texto, fontSize: 12, lineHeight: 14, color: '#c6d6fa', backgroundColor: 'rgba(150, 178, 240, 0.14)' },
   pista: { height: 6, marginTop: 4, marginBottom: 2, borderRadius: 3, overflow: 'hidden', backgroundColor: 'rgba(150, 178, 240, 0.12)' },

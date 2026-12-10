@@ -87,6 +87,7 @@ function useDespertador() {
       Promise.all([alarmaPuesta(), permisoDeAlarmas()]).then(([a, p]) => {
         if (!vivo) return;
         setPuesta(a);
+        elAlmacen().ponerDespertador(a);
         setPermiso(p);
         if (a) setElegida(a);
       }, () => {});
@@ -111,6 +112,7 @@ function useDespertador() {
     try {
       await ponerAlarma(a, t('sueno.afinar.despertador.alarma'), t('sueno.afinar.despertador.detener'));
       setPuesta(a);
+      elAlmacen().ponerDespertador(a);
     } catch {
       setError(true);
     }
@@ -120,6 +122,7 @@ function useDespertador() {
     try {
       await sacarAlarma();
       setPuesta(null);
+      elAlmacen().ponerDespertador(null);
     } catch {
       setError(true);
     }
@@ -237,21 +240,55 @@ export function Afinar({ hoy }: { hoy: ClaveDia }) {
 /** Lo que mueve la hora del despertador cada acción de VoiceOver: deslizar de a 5 minutos, y las acciones de a una hora. */
 const MINUTOS_DE: Partial<Record<string, number>> = { increment: 5, decrement: -5, masUnaHora: 60, menosUnaHora: -60 };
 
-function ElDespertador({ d }: { d: ReturnType<typeof useDespertador> }) {
-  const a = d.elegida;
-  // Da la vuelta al día. VoiceOver dice la hora nueva.
-  const mover = (minutos: number) => {
-    const total = (((a.hora * 60 + a.minuto + minutos) % 1440) + 1440) % 1440;
-    const nueva = { ...a, hora: Math.floor(total / 60), minuto: total % 60 };
-    d.cambiar(nueva);
-    anunciar(reloj(nueva));
+/**
+ * Una hora con sus pasos (el despertador y Tu horario): de a una hora y de a 5 minutos, y da la vuelta al día. Con
+ * `entre` (desde y hasta, en minutos del día; puede pasar la medianoche), no sale de ahí.
+ */
+export function HoraConPasos({ minutos, alCambiar, etiqueta, entre }: { minutos: number; alCambiar: (minutos: number) => void; etiqueta: string; entre?: [number, number] }) {
+  // VoiceOver dice la hora nueva. Afuera de `entre`, nada: el botón deja de repetir y no vibra (BotonDePaso).
+  const mover = (cuanto: number): boolean => {
+    const nueva = (((minutos + cuanto) % 1440) + 1440) % 1440;
+    if (entre && !(entre[0] <= entre[1] ? nueva >= entre[0] && nueva <= entre[1] : nueva >= entre[0] || nueva <= entre[1])) return false;
+    alCambiar(nueva);
+    anunciar(horaDelDia(nueva));
+    return true;
   };
   // Un toque, un paso; mantenido, repite (BotonDePaso).
-  const paso = (texto: string, etiqueta: string, minutos: number) => (
-    <BotonDePaso alPaso={() => mover(minutos)} etiqueta={etiqueta} lado={40} style={st.paso}>
+  const paso = (texto: string, etiquetaDelPaso: string, cuanto: number) => (
+    <BotonDePaso alPaso={() => mover(cuanto)} etiqueta={etiquetaDelPaso} lado={40} style={st.paso}>
       <Text style={st.pasoTexto}>{texto}</Text>
     </BotonDePaso>
   );
+  return (
+    // Para VoiceOver, la hora con sus botones es una sola cosa: se desliza de a 5 minutos, y una hora va en sus acciones.
+    <View
+      style={st.hora}
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={etiqueta}
+      accessibilityValue={{ text: horaDelDia(minutos) }}
+      accessibilityActions={[
+        { name: 'increment', label: t('sueno.manana.despues') },
+        { name: 'decrement', label: t('sueno.manana.antes') },
+        { name: 'masUnaHora', label: t('sueno.afinar.despertador.horaDespues') },
+        { name: 'menosUnaHora', label: t('sueno.afinar.despertador.horaAntes') },
+      ]}
+      onAccessibilityAction={(ev: AccessibilityActionEvent) => {
+        const cuanto = MINUTOS_DE[ev.nativeEvent.actionName];
+        if (cuanto) mover(cuanto);
+      }}
+    >
+      {paso('−', t('sueno.afinar.despertador.horaAntes'), -60)}
+      {paso('−5', t('sueno.manana.antes'), -5)}
+      <Text style={st.horaValor} maxFontSizeMultiplier={1.3}>{horaDelDia(minutos)}</Text>
+      {paso('+5', t('sueno.manana.despues'), 5)}
+      {paso('+', t('sueno.afinar.despertador.horaDespues'), 60)}
+    </View>
+  );
+}
+
+function ElDespertador({ d }: { d: ReturnType<typeof useDespertador> }) {
+  const a = d.elegida;
   return (
     <View style={st.hoja}>
       <View style={st.fila}>
@@ -266,30 +303,11 @@ function ElDespertador({ d }: { d: ReturnType<typeof useDespertador> }) {
         />
       </View>
       <EtiquetaDeGrupo>{t('sueno.afinar.despertador.hora')}</EtiquetaDeGrupo>
-      {/* Para VoiceOver, la hora con sus botones es una sola cosa: se desliza de a 5 minutos, y una hora va en sus acciones. */}
-      <View
-        style={st.hora}
-        accessible
-        accessibilityRole="adjustable"
-        accessibilityLabel={t('sueno.afinar.despertador.horaDelDespertador')}
-        accessibilityValue={{ text: reloj(a) }}
-        accessibilityActions={[
-          { name: 'increment', label: t('sueno.manana.despues') },
-          { name: 'decrement', label: t('sueno.manana.antes') },
-          { name: 'masUnaHora', label: t('sueno.afinar.despertador.horaDespues') },
-          { name: 'menosUnaHora', label: t('sueno.afinar.despertador.horaAntes') },
-        ]}
-        onAccessibilityAction={(ev: AccessibilityActionEvent) => {
-          const minutos = MINUTOS_DE[ev.nativeEvent.actionName];
-          if (minutos) mover(minutos);
-        }}
-      >
-        {paso('−', t('sueno.afinar.despertador.horaAntes'), -60)}
-        {paso('−5', t('sueno.manana.antes'), -5)}
-        <Text style={st.horaValor} maxFontSizeMultiplier={1.3}>{reloj(a)}</Text>
-        {paso('+5', t('sueno.manana.despues'), 5)}
-        {paso('+', t('sueno.afinar.despertador.horaDespues'), 60)}
-      </View>
+      <HoraConPasos
+        minutos={a.hora * 60 + a.minuto}
+        alCambiar={(m) => d.cambiar({ ...a, hora: Math.floor(m / 60), minuto: m % 60 })}
+        etiqueta={t('sueno.afinar.despertador.horaDelDespertador')}
+      />
       <EtiquetaDeGrupo>{t('sueno.afinar.despertador.dias')}</EtiquetaDeGrupo>
       <Dias elegidos={a.dias} alTocar={(x) => d.cambiar({ ...a, dias: a.dias.includes(x) ? a.dias.filter((y) => y !== x) : [...a.dias, x] })} />
       {!a.dias.length && <Aparece><Parrafo chico>{t('sueno.afinar.despertador.sinDias')}</Parrafo></Aparece>}

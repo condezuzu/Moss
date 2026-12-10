@@ -223,8 +223,8 @@ describe('hoy, concéntrate en', () => {
   });
 
   it('a la cama, a la hora del aviso de dormir: con la deuda y lo que tardas en dormirte', () => {
-    // De 23:30 a 7:30, ocho horas, dos de deuda y 20 minutos para dormirse: el aviso dice 22:40.
-    const { acostarse } = horasDeSueno('2026-11-03', { habitual: () => ({ dormirse: 5 * 60 + 30, despertar: 13 * 60 + 30 }), necesidad: 480, deuda: 120, latencia: 20 });
+    // De 23:10 a 7:30, ocho horas, dos de deuda y 20 minutos para dormirse: el aviso dice 22:40.
+    const { acostarse } = horasDeSueno('2026-11-03', { habitual: () => ({ dormirse: 5 * 60 + 10, despertar: 13 * 60 + 30 }), necesidad: 480, deuda: 120, latencia: 20 });
     expect(acostarse).toBe(22 * 60 + 40);
     const f = foco({
       noche: { dormido: 350, necesidad: 480, siesta: false }, deuda: 120, acostarse,

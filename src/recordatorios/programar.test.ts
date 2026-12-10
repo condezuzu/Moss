@@ -740,20 +740,19 @@ describe('el día que sigue tu despertar, en el teléfono', () => {
     expect([hora(dice('pesarse')[0]), hora(dice('habito')[0])]).toEqual([10 * 60 + 15, 11 * 60]);
   });
 
-  it('la noche es la de tu periodo de melatonina: el aviso del periodo y el de acostarte dicen las horas de Sueño', async () => {
-    // Durmiendo de 23:00 a 7:00, el punto medio son las 3:00: el periodo va de 22:30 a 23:30; con 15 minutos de
-    // margen, acostarse a las 22:15. Su aviso, una hora antes (21:30), caía a 15 minutos del de acostarte (21:45): va
-    // a SEPARACION de él, a las 21:25.
+  it('la noche sale de tu despertar y el periodo se informa: su aviso dice su hora y el de acostarte, la de Sueño', async () => {
+    // Durmiendo de 23:00 a 7:00, el punto medio son las 3:00: el periodo va de 22:30 a 23:30. La hora de acostarte ya no
+    // sale de él (el error A): las 7:00 menos 8 h, a dormirte a las 23:00 y, con 15 minutos de margen, a la cama a las 22:45.
     const e = conNoches();
-    const p = periodoDeMelatonina(suenoDe(HOY, e.perfil, e.salud, e.noches, e.necesidad).noches, HOY, { margen: e.latencia });
-    expect(p).toMatchObject({ desde: 4 * 60 + 30, hasta: 5 * 60 + 30, acostarse: 4 * 60 + 15 });
+    const p = periodoDeMelatonina(suenoDe(HOY, e.perfil, e.salud, e.noches, e.necesidad).noches, HOY);
+    expect(p).toMatchObject({ desde: 4 * 60 + 30, hasta: 5 * 60 + 30 });
     await programarAvisos(e);
     const periodo = dice('melatonina')[0];
-    expect([hora(periodo), periodo.content.title]).toEqual([21 * 60 + 25, t('recordatorios.despertar.melatonina.titulo', { hora: '22:30' })]);
+    expect([hora(periodo), periodo.content.title]).toEqual([21 * 60 + 30, t('recordatorios.despertar.melatonina.titulo', { hora: '22:30' })]);
     expect(periodo.content.body).toBe(t('recordatorios.despertar.melatonina.texto'));
     const acostarte = dice('dormir')[0];
-    expect([hora(acostarte), acostarte.content.title]).toEqual([21 * 60 + 45, t('recordatorios.acostarte.titulo', { cama: '22:15' })]);
-    expect(acostarte.content.body).toContain('22:30 – 23:30');
+    expect([hora(acostarte), acostarte.content.title]).toEqual([22 * 60 + 15, t('recordatorios.acostarte.titulo', { cama: '22:45' })]);
+    expect(acostarte.content.body).not.toContain('22:30 – 23:30');
     expect(acostarte.content.categoryIdentifier).toBe('dormir');
     // Solo con lo de fábrica (sin acostarte), a la hora justa: una hora antes de que empiece.
     await programarAvisos(conNoches({ avisos: { pesarse: { encendido: true, todos: true } } }));
@@ -782,8 +781,8 @@ describe('el día que sigue tu despertar, en el teléfono', () => {
   });
 
   it('sin periodo, Energía y la línea de entrenar dicen la misma hora de acostarte que el aviso, también con el despertar de hoy', async () => {
-    // De 0:00 a 7:00, y solo noches de hace más de una semana: sin periodo de melatonina.
-    const viejas = new Map([...noches].filter(([fecha]) => fecha < sumarDias(HOY, -6)).map(([fecha, n]) => [fecha, { ...n, hora: { ...n.hora, dormirse: local(fecha, 0) } }]));
+    // De 23:00 a 7:00, y solo noches de hace más de una semana: sin periodo de melatonina.
+    const viejas = new Map([...noches].filter(([fecha]) => fecha < sumarDias(HOY, -6)));
     const entreno = { dias: [1], hora: 19 * 60, minutos: 60, tipo: 'fuerza' };
     const con = (despertares: Estado['despertares']) => conNoches({ noches: viejas, despertares, entreno } as unknown as Partial<Estado>);
     const ahora = a(9, 10);
@@ -793,9 +792,10 @@ describe('el día que sigue tu despertar, en el teléfono', () => {
       const energia = energiaDeHoy(e, suenoDe(HOY, e.perfil, e.salud, e.noches, e.necesidad), ahora);
       return { aviso: dice('dormir')[0]?.content.title, energia: energia?.noche?.cama, entreno: contextoDeHoy(e, ahora)?.acostarse, despertar: energia?.despertar };
     };
-    // Despertarte a las 9:00 y no a las 7:00 corre la noche: a la cama a las 23:45, no a las 22:45.
+    // Despertarte a las 9:00 y no a las 7:00 corre lo de siempre a las 0:00: de a 15 minutos, a dormirte a las 23:45 y a
+    // la cama a las 23:30, no a las 22:45.
     expect(await dicen(con({ [HOY]: { despertar: 9 * 60, sabido: 9 * 60 + 5 } }))).toEqual({
-      aviso: t('recordatorios.acostarte.titulo', { cama: '23:45' }), energia: '23:45', entreno: 23 * 60 + 45, despertar: 9 * 60,
+      aviso: t('recordatorios.acostarte.titulo', { cama: '23:30' }), energia: '23:30', entreno: 23 * 60 + 30, despertar: 9 * 60,
     });
     // Sin saber todavía a qué hora te despertaste, la de siempre en todos; Energía sigue con tu despertar de siempre.
     expect(await dicen(con({}))).toEqual({
@@ -1382,10 +1382,10 @@ describe('lo del sueño de los avisos', () => {
     expect(conSiete.deuda).toBe(0);
     // El margen para dormirte, de fábrica: la hora de acostarte lo descuenta.
     expect(conSiete.latencia).toBe(15);
-    // Sin periodo de melatonina, a dormirse a las 0:00: las 7:00 menos 7 h.
+    // Con 7 h, a dormirse a las 0:00 (las 7:00 menos 7 h), con periodo o sin él. Con 8 h y deuda serían las 22:30, pero
+    // se adelanta de a 15 minutos desde lo de siempre: las 23:15.
     expect(horasDeSueno(HOY, { ...conSiete, periodo: undefined }).dormir).toBe(24 * 60);
-    // Con el periodo (de 23:30 a 7:00, el punto medio son las 3:15), a las 22:45, necesites 7 h u 8: es el de Sueño.
-    expect([horasDeSueno(HOY, conSiete).dormir, horasDeSueno(HOY, sinElegir).dormir]).toEqual([22 * 60 + 45, 22 * 60 + 45]);
+    expect([horasDeSueno(HOY, conSiete).dormir, horasDeSueno(HOY, sinElegir).dormir]).toEqual([24 * 60, 23 * 60 + 15]);
     // Fuera de lo de tu edad no: a los 32, hasta 9 h.
     expect(suenoParaAvisos(estado({ perfil, noches, necesidad: 600 } as unknown as Partial<Estado>))!.necesidad).toBe(540);
   });

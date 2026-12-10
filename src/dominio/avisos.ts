@@ -27,8 +27,10 @@
 //   bloqueado no deja leer): el teléfono guarda lo mínimo de ellas y arma todo igual (D45). Solo la primera vez, antes de
 //   haberlas guardado, va Sueno.sinLeer: no se arma nada de lo que sale de ellas (deLasNoches), ni con las horas de
 //   fábrica, y el teléfono deja lo que ya tenía programado con ellas.
-// - Una sola cuenta de la noche (el 17/11, con la galería 50): con tu periodo de melatonina (Sueno.periodo, de
-//   melatonina.ts), la hora de acostarte y las del periodo son las suyas, las mismas que dice Sueño (horasDeSueno).
+// - Una sola cuenta de la noche, la de horasDeSueno, para Sueño, los avisos, los widgets y Ascent. Desde el 10/12/2026
+//   (el error A de spec/estudio/lista-del-vinculo.md) la hora de acostarte sale de tu despertar o de tu horario, y no
+//   de tu periodo de melatonina: el periodo sale del punto medio de tus noches, así que siguiéndolo la hora se
+//   adelantaba sola cada noche (de las 0:20 a las 19:15 en seis semanas). El periodo solo se informa.
 // - Sugieren, no mandan (lo pediste el 18/11/2026, en lugar del título que decía qué hacer): el dato primero (tu
 //   periodo de melatonina, cuánto falta, tu deuda) y, si hace falta, una sugerencia suave con su porqué.
 
@@ -110,8 +112,15 @@ export type Sueno = {
    * (sinReloj.ts), que mira solo las noches de antes y así no cambia en el día.
    */
   habitual: (noche: ClaveDia) => { dormirse: number; despertar: number } | null;
+  /**
+   * A qué hora te dormiste la noche que terminó ese día, en minutos desde las 18 del anterior, si se sabe: con lo de
+   * siempre, el tope de lo que la noche se adelanta (horasDeSueno), así se corre de a poco cada noche.
+   */
+  anoche?: (noche: ClaveDia) => number | null;
   /** La alarma de la mañana de cada día de la semana, si se sabe, en minutos desde la medianoche: gana a lo de siempre. */
   alarmas?: Partial<Record<DiaSemana, number>>;
+  /** Tu horario, si lo elegiste en Sueño: gana a lo de siempre, y la alarma gana a su despertar. */
+  horario?: HorarioDeSueno | null;
   /** Lo que hace falta dormir (necesidad, en sueno.ts). */
   necesidad: number;
   /** La deuda de las dos semanas (deudaDeSueno), en minutos; null mientras no hay. */
@@ -139,7 +148,7 @@ export type Sueno = {
   despertarSabido?: (dia: ClaveDia) => number | null;
   /**
    * Tu periodo de melatonina de la noche que empieza ese día (periodoDeMelatonina, en melatonina.ts: en minutos
-   * desde las 18 de ese día), o null si no alcanzan las noches. Con él, la hora de acostarte es la suya.
+   * desde las 18 de ese día), o null si no alcanzan las noches. Solo se informa: no mueve la hora de acostarte.
    */
   periodo?: (dia: ClaveDia) => PeriodoDeMelatonina | null;
   /**
@@ -206,13 +215,13 @@ export type Aviso = {
   mensaje?: string;
   /** En el de dormir, la hora de acostarte (en la misma cuenta que `minutos`), para el texto. */
   dormirA?: number;
-  /** En el de dormir, tu periodo de melatonina de esa noche, si lo hay (en la misma cuenta que `minutos`). */
-  periodo?: { desde: number; hasta: number };
-  /** En el de dormir, a qué hora te despertarías y cuánto dormirías: lo dice si no hay periodo. */
+  /** En el de dormir, a qué hora te despertarías y cuánto dormirías. */
   despertarA?: number;
   duerme?: number;
   /** En el de dormir, la deuda en minutos (a la media hora), la noche que el texto la nombra (nombraLaDeuda). */
   deuda?: number;
+  /** En el de dormir, si tu sesión de Ascent terminó a menos de 2 h de acostarte (entrenasteCercaDeLaCama). */
+  entrenaste?: true;
 };
 
 /** Desde esta deuda, en minutos, una noche de cada cuatro el aviso la nombra. */
@@ -264,13 +273,58 @@ export const DORMIR_SIN_SUENO = 23 * 60;
 export const ANTES_DE_DORMIR = 30;
 /** Lo que se adelanta la hora de dormir por la deuda, como mucho. */
 export const PAGO_MAXIMO = 30;
-/** Nunca más que esto antes de la hora de siempre. */
-export const ADELANTO_MAXIMO = 60;
+/**
+ * Nunca más que esto antes de la hora de siempre: se adelanta de a poco, de 5 minutos por noche (Dewald-Kaufmann
+ * 2013) a 15 o 20 (la AASM). Lo aprobaste el 10/12/2026 (el punto 3 de spec/estudio/lista-del-vinculo.md).
+ */
+export const ADELANTO_MAXIMO = 15;
+
+/**
+ * Tu horario (lo pediste el 30/11/2026: el punto 3 de spec/estudio/lista-del-vinculo.md): a qué hora quieres
+ * dormirte o despertarte, entre semana y el fin de semana, en minutos desde la medianoche.
+ */
+export type HorarioDeSueno = { que: 'dormirse' | 'despertar'; semana: number; finDe: number };
+
+/** El despertador de Moss (AlarmKit, iOS 26): su hora y los días que se repite (0 es domingo); sin días, suena una vez. */
+export type Despertador = { hora: number; minuto: number; dias: DiaSemana[] };
+
+/** Las horas que pueden ser despertarte, en minutos del día: un despertador a la tarde es para otra cosa. */
+export const HORAS_DE_DESPERTARTE: [number, number] = [3 * 60, 12 * 60];
+
+/**
+ * Sus mañanas, para Sueno.alarmas: los días que se repite; el de una vez, la próxima vez que suena después de `ahora`
+ * (en la cuenta de `hoy`, minutosEnElDia). Fuera de HORAS_DE_DESPERTARTE, ninguna.
+ */
+export function alarmasDelDespertador(d: Despertador | null, hoy: ClaveDia, ahora: number): Partial<Record<DiaSemana, number>> | undefined {
+  if (!d) return undefined;
+  const m = d.hora * 60 + d.minuto;
+  if (m < HORAS_DE_DESPERTARTE[0] || m > HORAS_DE_DESPERTARTE[1]) return undefined;
+  const unaVez = sumarDias(hoy, m > ahora ? 0 : m + 1440 > ahora ? 1 : 2);
+  return Object.fromEntries((d.dias.length ? d.dias : [diaDeLaSemana(unaVez)]).map((x) => [x, m]));
+}
+
+/**
+ * Lo fuerte de entrenar, que termine 2 h antes de la cama: lo intenso que termina 2 a 4 h antes no cambia el sueño
+ * (Frimpong 2021) y en la hora de antes, quizá sí (Stutz 2019). En noches reales, desde 4 h antes no se ve nada (Leota
+ * 2025, que recomienda 4 h).
+ */
+export const FIN_DE_LO_FUERTE = 120;
+/**
+ * Si tu sesión de Ascent de hoy terminó a menos de FIN_DE_LO_FUERTE de tu hora de acostarte (punto 12 de
+ * spec/estudio/lista-del-vinculo.md, 10/12/2026): un rato tranquilo antes de la cama. Las dos horas en minutos del día.
+ */
+export const entrenasteCercaDeLaCama = (terminaste: number | null | undefined, cama: number | null) =>
+  terminaste != null && cama !== null && cama - terminaste < FIN_DE_LO_FUERTE;
+
+/** La hora de tu horario para la noche que termina `manana`: el fin de semana es la que termina sábado o domingo. */
+export function delHorario(h: HorarioDeSueno, manana: ClaveDia): number {
+  const d = diaDeLaSemana(manana);
+  return d === 0 || d === 6 ? h.finDe : h.semana;
+}
 /**
  * Lo que la hora de siempre de dormirte se corre por cada minuto que te despertaste más tarde que siempre. La mitad
  * es una convención (D8 de spec/estudio/momentos.md): el inicio de la melatonina sigue a la hora de despertarte
- * (Burgess y Eastman 2005), pero no hay un estudio de cuánto lo corre una sola mañana tarde. Solo sin periodo de
- * melatonina: con él, la hora es la del periodo, que ya se corre con tus noches (horasDeSueno).
+ * (Burgess y Eastman 2005), pero no hay un estudio de cuánto lo corre una sola mañana tarde.
  */
 export const CORRE_CON_EL_DESPERTAR = 0.5;
 export const MENSAJE_MAXIMO = 120;
@@ -289,59 +343,70 @@ const aCinco = (x: number) => Math.round(x / 5) * 5;
  * estar despierto en la noche (la necesidad es de sueño, y adentro de la noche hay un rato despierto),
  * menos un tercio de la deuda (hasta media hora: es una convención; en el laboratorio, una falta de
  * cerca de una hora por noche se recuperó en unas cuatro noches con 12 h en la cama, Kitamura y otros,
- * 2016), y nunca más de una hora antes de lo de siempre: antes de la hora habitual hay un rato en que
- * el cuerpo no se duerme (la «zona prohibida», Lavie 1986), así que se corre de a poco. En minutos
- * desde las 18, como las noches, y de a 5 minutos. Sin hora de despertarse, null: no hay aviso. Es una
- * estimación.
+ * 2016), y nunca más de 15 minutos antes de lo de siempre o de la noche de antes, lo que sea más temprano
+ * (ADELANTO_MAXIMO): antes de la hora habitual hay un rato en que el cuerpo no se duerme (la «zona prohibida»,
+ * Lavie 1986), así que se corre de a poco, una noche detrás de otra. Con
+ * `meta` (la hora a la que quieres dormirte, de tu horario), esa en lugar de la cuenta, con el mismo tope. En
+ * minutos desde las 18, como las noches, y de a 5 minutos. Sin hora de despertarse ni meta, null: no hay
+ * aviso. Es una estimación.
  */
-export function horaDeDormir(d: { despertar: number | null; necesidad: number; deuda: number | null; habitual: number | null; despierto?: number }): number | null {
-  if (d.despertar === null) return null;
+export function horaDeDormir(d: { despertar: number | null; necesidad: number; deuda: number | null; habitual: number | null; despierto?: number; meta?: number }): number | null {
   const pago = Math.min(PAGO_MAXIMO, Math.max(0, d.deuda ?? 0) / 3);
-  const hora = d.despertar - d.necesidad - (d.despierto ?? 0) - pago;
+  const hora = d.meta ?? (d.despertar === null ? null : d.despertar - d.necesidad - (d.despierto ?? 0) - pago);
+  if (hora === null) return null;
   return aCinco(d.habitual === null ? hora : Math.max(hora, d.habitual - ADELANTO_MAXIMO));
 }
 
 /**
  * A qué hora se despierta ese día, a qué hora dormirse esa noche y a qué hora ir a la cama para eso
  * (D33: dormirse menos lo que tardás), en minutos desde la medianoche del día (pasada la medianoche,
- * más de 1440). La mañana sale de la alarma de ese día o de lo de siempre; la noche, de la mañana
- * siguiente y de la deuda de hoy, que se rehace al reprogramar. `despierto` es lo de la noche que no
- * es sueño (Sueno.despierto), para lo que dormirías (duerme).
+ * más de 1440). La mañana de hoy sale de la alarma o de lo de siempre (tu horario es lo que quieres, no cuándo
+ * te despiertas); la de mañana, de la alarma, de tu horario o de lo de siempre. La noche, de la mañana siguiente y
+ * de la deuda de hoy, que se rehace al reprogramar, o de la hora a la que quieres dormirte. `despierto` es lo de la
+ * noche que no es sueño (Sueno.despierto), para lo que dormirías (duerme).
  *
- * Con tu periodo de melatonina (Sueno.periodo), la noche es la suya (lo aprobaste el 17/11/2026, con la galería
- * 50): te duermes cuando empieza y te acuestas tu margen antes, la misma hora que dice Sueño. Ni la deuda la
- * adelanta (antes del periodo cuesta dormirse) ni un despertar tarde la corre: una hora distinta contradiría la
- * de la tarjeta, y el periodo ya se corre solo con tus noches. `periodo` son sus horas, en la cuenta del día.
+ * Tu periodo de melatonina (Sueno.periodo) se informa y no mueve la noche (el error A, arriba). `deAPoco`: con tu
+ * horario, si la hora de esta noche quedó en el tope (15 minutos antes de lo de siempre) y no en la que quieres.
  */
 export function horasDeSueno(dia: ClaveDia, s: Sueno): {
   despertar: number | null; dormir: number | null; acostarse: number | null; despertarManana: number | null; despierto: number;
-  periodo: { inicio: number; desde: number; hasta: number } | null;
+  periodo: { inicio: number; desde: number; hasta: number } | null; deAPoco: boolean;
 } {
   // La mañana de un día, en la cuenta de su noche (desde las 18 del anterior).
-  const manana = (clave: ClaveDia): number | null => {
-    const alarma = s.alarmas?.[diaDeLaSemana(clave)];
+  const manana = (clave: ClaveDia, conHorario: boolean): number | null => {
+    const alarma = s.alarmas?.[diaDeLaSemana(clave)] ?? (conHorario && s.horario?.que === 'despertar' ? delHorario(s.horario, clave) : undefined);
     return alarma != null ? alarma + MEDIANOCHE : (s.habitual(clave)?.despertar ?? null);
   };
-  const deSiempre = manana(dia);
+  const deSiempre = manana(dia, false);
   // Con el día que sigue tu despertar, la mañana es la de verdad y, mientras no se sabe, ninguna.
   const real = s.despertarReal ? s.despertarReal(dia) : undefined;
   const hoy = real === undefined ? deSiempre : real === null ? null : real + MEDIANOCHE;
   const siguiente = sumarDias(dia, 1);
-  const despiertaManana = manana(siguiente);
+  const despiertaManana = manana(siguiente, true);
   const despierto = s.despierto ?? 0;
   // Despertarte más tarde que siempre corre la hora de siempre de dormirte, que pone el límite de lo que la noche se
   // adelanta: con un despertar tarde, dormirte temprano cuesta.
   const tarde = hoy !== null && real != null && deSiempre !== null ? Math.max(0, hoy - deSiempre) * CORRE_CON_EL_DESPERTAR : 0;
-  const deSiempreDormirse = s.habitual(siguiente)?.dormirse;
+  // Si anoche te dormiste antes que siempre (por ejemplo, a la hora de Moss), el tope sale de ahí: de a poco, cada noche.
+  // Sin lo de siempre todavía (pocas noches), también.
+  const anoche = s.anoche?.(dia) ?? null;
+  const habitual = s.habitual(siguiente)?.dormirse;
+  const deSiempreDormirse = habitual == null ? anoche : anoche === null ? habitual : Math.min(habitual, anoche);
   const periodo = s.periodo?.(dia) ?? null;
-  const dormir = periodo ? periodo.desde : horaDeDormir({ despertar: despiertaManana, necesidad: s.necesidad, deuda: s.deuda, habitual: deSiempreDormirse == null ? null : deSiempreDormirse + tarde, despierto });
+  // «Quiero dormirme a las…»: en la cuenta de la noche, como las demás horas.
+  const elegida = s.horario?.que === 'dormirse' ? delHorario(s.horario, siguiente) : null;
+  const meta = elegida === null ? undefined : elegida >= LAS_18 ? elegida - LAS_18 : elegida + MEDIANOCHE;
+  const cuenta = { despertar: despiertaManana, necesidad: s.necesidad, deuda: s.deuda, despierto, meta };
+  const dormir = horaDeDormir({ ...cuenta, habitual: deSiempreDormirse == null ? null : deSiempreDormirse + tarde });
+  const sinTope = s.horario ? horaDeDormir({ ...cuenta, habitual: null }) : null;
   return {
     despertar: hoy === null ? null : aCinco(hoy - MEDIANOCHE),
     dormir: dormir === null ? null : dormir + LAS_18,
-    acostarse: periodo ? periodo.acostarse + LAS_18 : dormir === null ? null : aCinco(dormir + LAS_18 - (s.latencia ?? 0)),
+    acostarse: dormir === null ? null : aCinco(dormir + LAS_18 - (s.latencia ?? 0)),
     despertarManana: despiertaManana === null ? null : aCinco(despiertaManana + LAS_18),
     despierto,
     periodo: periodo && { inicio: periodo.inicio + LAS_18, desde: periodo.desde + LAS_18, hasta: periodo.hasta + LAS_18 },
+    deAPoco: dormir !== null && sinTope !== null && sinTope < dormir,
   };
 }
 
@@ -466,6 +531,8 @@ export type DelDia = {
   faltas?: readonly FaltaConHora[];
   /** Lo que conviene hacer ese día, ya armado (loQueConviene): entra en el máximo, y lo que reemplaza no suena. */
   conviene?: readonly Aviso[];
+  /** Hoy, cuándo terminó tu sesión de Ascent (terminasteEnAscent), en minutos del día; sin sesión, null. */
+  terminaste?: number | null;
 };
 
 /**
@@ -492,10 +559,10 @@ export function avisosDelDia(op: DelDia): Notificacion[] {
     const deuda = op.sueno?.deudaDe ? op.sueno.deudaDe(dia) : (op.sueno?.deuda ?? null);
     fijos.push({
       id: 'dormir', tipo: 'dormir', minutos: horas.acostarse - (ajustes.dormir.antes ?? ANTES_DE_DORMIR), dormirA: horas.acostarse,
-      ...(horas.periodo ? { periodo: { desde: horas.periodo.desde, hasta: horas.periodo.hasta } } : {}),
       ...(horas.despertarManana !== null && dormidas !== null ? { despertarA: horas.despertarManana, duerme: dormidas } : {}),
       // La deuda es aproximada: se dice a la media hora, como en Sueño (redondearDeuda, en sueno.ts).
       ...(nombraLaDeuda(dia, deuda) ? { deuda: Math.round((deuda ?? 0) / 30) * 30 } : {}),
+      ...(entrenasteCercaDeLaCama(op.terminaste, horas.acostarse) ? { entrenaste: true as const } : {}),
     });
   }
   const vistos = new Map<string, number>();
@@ -666,7 +733,7 @@ export function avisosDelDia(op: DelDia): Notificacion[] {
  * lo de anoche que todavía no sonó (pasada la medianoche, el de dormir de ayer). Se rehace cada vez
  * que se abre Moss o se anota algo: si no se abre en una semana, para solo.
  */
-export function avisosDeLaSemana(op: Omit<DelDia, 'dia' | 'anotadas' | 'cuandoSeAnoto' | 'eventos' | 'ahora' | 'pesado' | 'sesiones' | 'faltas' | 'conviene'> & {
+export function avisosDeLaSemana(op: Omit<DelDia, 'dia' | 'anotadas' | 'cuandoSeAnoto' | 'eventos' | 'ahora' | 'pesado' | 'sesiones' | 'faltas' | 'conviene' | 'terminaste'> & {
   hoy: ClaveDia;
   /** Los minutos de ahora, desde la medianoche. */
   ahora: number;
@@ -679,12 +746,14 @@ export function avisosDeLaSemana(op: Omit<DelDia, 'dia' | 'anotadas' | 'cuandoSe
   sesionesDe?: (dia: ClaveDia) => readonly { inicio: number; minutos: number }[];
   /** Lo que conviene de cada día (loQueConviene), con lo de hoy si es hoy. */
   convieneDe?: (dia: ClaveDia) => readonly Aviso[];
+  /** Cuándo terminó hoy tu sesión de Ascent (terminasteEnAscent), en minutos del día; sin sesión, null. */
+  terminasteHoy?: number | null;
 }): Notificacion[] {
-  const { hoy, ahora, anotadasHoy, cuandoSeAnotoHoy, eventosHoy, pesadoHoy, faltasHoy, sesionesDe, convieneDe, ...comun } = op;
+  const { hoy, ahora, anotadasHoy, cuandoSeAnotoHoy, eventosHoy, pesadoHoy, faltasHoy, sesionesDe, convieneDe, terminasteHoy, ...comun } = op;
   const de = (dia: ClaveDia) => ({ ...comun, dia, sesiones: sesionesDe?.(dia), conviene: convieneDe?.(dia) });
   return [
     ...avisosDelDia({ ...de(sumarDias(hoy, -1)), ahora: ahora + DIA }),
-    ...avisosDelDia({ ...de(hoy), ahora, anotadas: anotadasHoy, cuandoSeAnoto: cuandoSeAnotoHoy, eventos: eventosHoy, pesado: pesadoHoy, faltas: faltasHoy }),
+    ...avisosDelDia({ ...de(hoy), ahora, anotadas: anotadasHoy, cuandoSeAnoto: cuandoSeAnotoHoy, eventos: eventosHoy, pesado: pesadoHoy, faltas: faltasHoy, terminaste: terminasteHoy }),
     ...Array.from({ length: DIAS - 1 }, (_, i) => avisosDelDia(de(sumarDias(hoy, i + 1)))).flat(),
   ];
 }
@@ -712,18 +781,17 @@ export type ParaElTexto = {
 const ACOSTARTE = 'recordatorios.acostarte';
 
 /**
- * El de acostarte (reescrito el 18/11/2026, sin mandar): el título dice tu hora y el cuerpo, cuánto falta y por qué
- * esa: te deja dormido dentro de tu periodo de melatonina. La noche que nombra la deuda, que a tu hora ayuda a
- * bajarla; sin periodo, cuánto dormirías.
+ * El de acostarte (reescrito el 18/11/2026, sin mandar): el título dice tu hora y el cuerpo, cuánto falta y cuánto
+ * dormirías. La noche que nombra la deuda, que a tu hora ayuda a bajarla.
  */
 function textoDeAcostarte(a: Aviso, h: ParaElTexto): { titulo: string; texto: string } {
   const cama = a.dormirA ?? a.minutos;
   const falta = Math.round(cama - a.minutos);
   const tiempo = falta <= 0 ? h.t(`${ACOSTARTE}.en.ya`) : [15, 30, 45, 60].includes(falta) ? h.t(`${ACOSTARTE}.en.${falta}`) : h.t(`${ACOSTARTE}.en.otro`, { n: falta });
-  const texto = a.deuda !== undefined ? h.t(`${ACOSTARTE}.conDeuda`, { tiempo, deuda: h.duracion(a.deuda) })
-    : a.periodo ? h.t(`${ACOSTARTE}.texto`, { tiempo, desde: horaDeReloj(a.periodo.desde), hasta: horaDeReloj(a.periodo.hasta) })
-      : a.despertarA !== undefined && a.duerme !== undefined ? h.t(`${ACOSTARTE}.sinPeriodo`, { tiempo, horas: h.duracion(a.duerme), despertar: horaDeReloj(a.despertarA) })
-        : tiempo;
+  const texto = a.entrenaste ? h.t(`${ACOSTARTE}.entrenaste`, { tiempo })
+    : a.deuda !== undefined ? h.t(`${ACOSTARTE}.conDeuda`, { tiempo, deuda: h.duracion(a.deuda) })
+    : a.despertarA !== undefined && a.duerme !== undefined ? h.t(`${ACOSTARTE}.sinPeriodo`, { tiempo, horas: h.duracion(a.duerme), despertar: horaDeReloj(a.despertarA) })
+      : tiempo;
   return { titulo: h.t(`${ACOSTARTE}.titulo`, { cama: horaDeReloj(cama) }), texto };
 }
 
@@ -767,7 +835,7 @@ function textoDeLoQueConviene(c: Conviene, h: ParaElTexto): { titulo: string; te
       return { titulo: de('despues.titulo'), texto: c.proteina ? de('despues.cuanto', { p: c.proteina, donde }) : de('despues.sinNumeros', { donde }) };
     }
     case 'cafe':
-      // El corte nombra tu periodo de melatonina, del que sale; sin periodo, la hora de acostarte.
+      // El corte nombra tu periodo de melatonina, si lo hay; sin periodo, la hora de acostarte.
       return c.forma === 'antes'
         ? { titulo: de('cafe.titulo'), texto: de('cafe.antes', { hora: horaDeReloj(c.a), horas: h.duracion(c.faltan) }) }
         : {
@@ -827,9 +895,9 @@ function textoDelDespertar(d: DelDespertar, h: ParaElTexto): { titulo: string; t
     // La noche (lo pediste el 27/11/2026): el dato en el título (cuándo empieza tu periodo o, sin periodo, tu hora de
     // acostarte) y una sugerencia corta en el cuerpo.
     case 'melatonina':
-      return { titulo: de(`melatonina.${esALaUna(d.desde) ? 'tituloALaUna' : 'titulo'}`, { hora: horaDeReloj(d.desde) }), texto: de('melatonina.texto') };
+      return { titulo: de(`melatonina.${esALaUna(d.desde) ? 'tituloALaUna' : 'titulo'}`, { hora: horaDeReloj(d.desde) }), texto: de(d.entrenaste ? 'entrenaste' : 'melatonina.texto') };
     case 'acostarte':
-      return { titulo: de(`acostarte.${esALaUna(d.cama) ? 'tituloALaUna' : 'titulo'}`, { hora: horaDeReloj(d.cama) }), texto: de('acostarte.texto') };
+      return { titulo: de(`acostarte.${esALaUna(d.cama) ? 'tituloALaUna' : 'titulo'}`, { hora: horaDeReloj(d.cama) }), texto: de(d.entrenaste ? 'entrenaste' : 'acostarte.texto') };
     case 'revoluciones':
       return { titulo: de('revoluciones.titulo'), texto: de('revoluciones.texto', { desde: horaDeReloj(d.desde), cama: horaDeReloj(d.cama) }) };
     case 'descarga':

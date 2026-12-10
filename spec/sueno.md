@@ -332,9 +332,9 @@ la ventana de Rise pero con palabras propias. La evidencia está en
   - Con las noches de los últimos 7 días (hacen falta 3), el inicio estimado de la melatonina es el punto medio
     del sueño menos 6 h 30, y el periodo va de ese inicio + 2 h a + 3 h.
   - Dice cuánto cambió desde ayer («9 min antes que ayer», «7 min más tarde que ayer»).
-  - La hora de acostarte es el comienzo del periodo menos tu margen para dormirte (15 min de fábrica, el de
-    `sinReloj.ts`), de a 5 minutos. Con deuda es la misma, y el texto dice que antes no: acostarse mucho antes
-    cuesta dormirse.
+  - **Desde el 10/12/2026 no da la hora de acostarte** (el error A de la lista del vínculo: siguiéndola, se
+    adelantaba sola, de las 0:20 a las 19:15 en seis semanas). Esa hora es la de abajo, «La hora de acostarte y tu
+    horario».
   - Las noches estimadas con poca confianza en el horario no entran. Sin noches suficientes, nada.
   - **Convenciones**, que no salen de un estudio: que dure una hora; que alcancen 3 noches (el informe proponía
     5); y decirlo al minuto, como lo pediste, aunque el informe aconseja no dar una hora exacta.
@@ -346,22 +346,46 @@ la ventana de Rise pero con palabras propias. La evidencia está en
     propone y, solo con el teléfono, «Estimada con tu teléfono. Con un reloj o un anillo es más precisa.», que
     lleva a Perfil › Aparatos, con la guía arriba. Sin el medidor y sin la frase de «puede que no lo notes».
   - **La tarjeta del periodo**, debajo de la deuda y solo con la noche de hoy: «22:57 – 23:57», cuánto cambió
-    desde ayer, la noche en una línea (la melatonina que sube y el tramo del periodo, que crece al aparecer) y
-    «Acuéstate a las 22:40 para estar dormido dentro de tu periodo»; con deuda, «…cuando empieza tu periodo.
-    Antes no: te costaría dormirte». Con menos de 3 noches en la semana, cuántas faltan; sin noches, el de la
-    persona de ejemplo, con su chip y sin deuda.
+    desde ayer, la noche en una línea (la melatonina que sube y el tramo del periodo, que crece al aparecer) y,
+    desde el 10/12, «Empieza a las 22:57» con «Acostarte cerca de esa hora puede ayudarte a dormirte más rápido»:
+    solo informa. Con menos de 3 noches en la semana, cuántas faltan; sin noches, el de la persona de ejemplo, con
+    su chip y sin deuda.
   - **«¿Qué es?»**: una hoja con el dibujo de la noche (la curva se traza y el tramo entra después) y cinco
     partes cortas: qué es, cómo lo calcula Moss (con el punto medio de tu semana y con cuántas noches), con qué
     margen y qué pasa si te acuestas antes o después. Se baja con el dedo, como las demás hojas.
   - **«Más»** de la deuda conserva la última comida grande, ahora contada desde esa hora de acostarte.
   - **En Afinar**, el margen para dormirte.
-- **Lo que queda de las cuentas:** la hora de acostarte de Sueño sale del periodo (`acostarse`, en
-  `melatonina.ts`). Que los avisos de la noche digan esa misma hora es de los avisos (`spec/avisos.md`).
+- **Lo que queda de las cuentas:** la hora de acostarte es una sola para Sueño, los avisos, los widgets, Perfil y
+  Ascent: `horasDeSueno` en `avisos.ts` (abajo).
 - **Para decidir:**
   - En 0, la tarjeta dice «Sin deuda» en grande y sin pastilla. La alternativa es «0 h» con la pastilla «Sin
     deuda».
   - Si el periodo se muestra más ancho o no se muestra con horarios muy irregulares (el informe lo sugiere con
     más de 90 min de desvío): hoy se muestra siempre que haya 3 noches.
+
+## La hora de acostarte y tu horario (la parte 2 del vínculo, 10/12/2026)
+
+Los puntos 1, 3, 9 y 12 de [`estudio/lista-del-vinculo.md`](estudio/lista-del-vinculo.md), con el error A. Lo que
+cambió, en esa lista («Parte 2: Dormir»). Las reglas:
+
+- **La hora de dormirte** (`horaDeDormir` y `horasDeSueno` en `src/dominio/avisos.ts`): tu despertar de mañana menos
+  lo que necesitas, el rato despierto en la noche y un tercio de la deuda (hasta 30 min). Nunca más de 15 min antes que
+  tu hora de siempre o que la de anoche, la más temprana (`ADELANTO_MAXIMO`; con pocas noches, la de anoche): se
+  adelanta de a 15 min por noche. Si ya duermes lo que necesitas, no te pide adelantar. La de acostarte es esa menos lo que tardas en dormirte.
+- **El despertar de mañana:** el despertador de Moss de ese día (queda en el almacén, `despertador`, y se lee al abrir
+  Moss y en la tarea de fondo), si no tu horario, si no tu hora de siempre. Solo cuenta un despertador de 3:00 a 12:00
+  (`HORAS_DE_DESPERTARTE`): uno a la tarde es para otra cosa. El de una vez es la próxima vez que suena. El de hoy, la alarma o lo de siempre: despertarte a tu hora de siempre, más tarde que la
+  de tu horario, no corre la noche; despertarte más tarde que siempre, sí.
+- **Tu horario** (`TuHorario.tsx`, en «Esta noche», dentro de «Más» de la deuda; ajuste local `horarioDeSueno`, sin
+  migración): Automático, despertarte o dormirte a una hora, entre semana y el fin de semana. Mientras el tope de 15 min
+  frena, dice «Moss la adelanta unos 15 minutos por noche; si todavía no tienes sueño, puedes esperar» (no antes de los
+  18). Avisa que con turnos no sirve. Si mañana suena el despertador de Moss, la fila dice «Con tu despertador de las…».
+- **Dormir para el músculo** (`dormirParaElMusculo` en `sueno.ts`): con 5 de las últimas 7 noches por debajo de 6 h
+  (con las siestas, medidas o confirmadas) y el peso bajando en las últimas 4 semanas, la deuda dice «Bajando de peso,
+  dormir más puede ayudarte a cuidar tu músculo» (Nedeltcheva 2010, Wang 2018). Nunca con un trastorno de la
+  alimentación.
+- **Entrenaste cerca de la cama** (`entrenasteCercaDeLaCama` en `avisos.ts`): si tu sesión de Ascent terminó a menos de
+  2 h de tu hora de acostarte, «Esta noche» y el aviso de la noche (o el de acostarte) sugieren un rato tranquilo antes.
 
 ## Lo que tienes en la cabeza y «Lo que hay que hacer hoy» (aprobado el 17/11/2026 en la galería 50, y en la app)
 

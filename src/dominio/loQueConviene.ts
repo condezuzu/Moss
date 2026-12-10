@@ -25,7 +25,7 @@
 // Acá van códigos; el texto sale de textoDelAviso y tituloDelAviso (avisos.ts). Las fuentes, en spec/avisos.md.
 
 import { carbohidratosPrevios, COMIDA_PREVIA, corteDeCafeina, cuenta, ENTRE_PREVIA_Y_POSTERIOR, POSTERIOR_HASTA, proteinaDeComida, type Contexto, type Entreno, type Principal, type Sesion } from './alrededorDelEntreno';
-import { avisosDelDia, horasDeSueno, type Aviso, type DelDia, type Notificacion } from './avisos';
+import { avisosDelDia, FIN_DE_LO_FUERTE, horasDeSueno, type Aviso, type DelDia, type Notificacion } from './avisos';
 import { CON_HORA, horasCorridas, type Comida } from './comidas';
 import { deportesDePerfil } from './cuestionario';
 import type { ClaveDia } from './fechas';
@@ -84,12 +84,7 @@ export const ULTIMA_COMIDA = CERCA_DE_LA_CAMA;
 /** Su aviso, 45 minutos antes de esa hora, o un cuarto de hora antes de tu cena si es más temprano. */
 const AVISO_DE_ULTIMA_COMIDA = 45;
 const ANTES_DE_LA_CENA = 15;
-/**
- * Lo fuerte, que termine 2 h antes de la cama: lo intenso que termina 2 a 4 h antes no cambia el sueño (Frimpong
- * 2021) y en la hora de antes, quizá sí (Stutz 2019). En noches reales, desde 4 h antes no se ve nada (Leota 2025,
- * que recomienda 4 h). El aviso, media hora antes de salir.
- */
-export const FIN_DE_LO_FUERTE = 120;
+// Lo fuerte, hasta FIN_DE_LO_FUERTE antes de la cama (avisos.ts). El aviso, media hora antes de salir.
 const AVISO_DE_ENTRENO_TARDE = 30;
 /** Con menos de esto entre que empezás y esa hora, mejor algo suave. */
 const MINIMO_PARA_LO_FUERTE = 30;
@@ -272,8 +267,8 @@ export function loQueConviene(op: DeLoQueConviene): Aviso[] {
   });
 
   if (prendido('cafe') && cama !== null) {
-    // Desde la hora de acostarte y según lo que tiene una toma; con un té, sin corte (null). Con tu periodo de
-    // melatonina, la hora de acostarte es la suya (horasDeSueno): Gardiner 2023 cuenta desde que te acuestas.
+    // Desde la hora de acostarte (Gardiner 2023 cuenta desde que te acuestas) y según lo que tiene una toma; con un
+    // té, sin corte (null). Con periodo de melatonina, el texto lo nombra.
     const corte = corteDeCafeina(cama, op.cafeinaPorToma ?? null);
     const periodo = horas?.periodo ? { periodo: horas.periodo.desde } : {};
     // La primera sesión en la que el café de antes cae después de despertarte; con «sin déficit», ninguna.

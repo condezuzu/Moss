@@ -2,7 +2,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 
 import { sumarDias } from './fechas';
 import {
-  armarNoches, calidadDeNoche, cuentaParaLaDeuda, despiertoDeLaNoche, deudaDeSueno, faltaDeLaNoche, horario, marcaDe, necesidad, necesidadesPara, necesidadPropuesta, nivelDeLaNoche, nochesDeLaDeuda, juicioDeLaDeuda, pareceIncompleta, pocoSuenoSostenido, redondearDeuda,
+  armarNoches, calidadDeNoche, dormirParaElMusculo, cuentaParaLaDeuda, despiertoDeLaNoche, deudaDeSueno, faltaDeLaNoche, horario, marcaDe, necesidad, necesidadesPara, necesidadPropuesta, nivelDeLaNoche, nochesDeLaDeuda, juicioDeLaDeuda, pareceIncompleta, pocoSuenoSostenido, redondearDeuda,
   soloEnCama, TOPES_DE_UNA_NOCHE, ultimasNoches, vitalDeNoche,
   type Etapa, type Fuente, type Muestra, type Noche,
 } from './sueno';
@@ -431,6 +431,27 @@ describe('las dos semanas', () => {
     expect(pocoSuenoSostenido([null, null, null, null, null, ...semanas(9, [], 300)])).toBe(false);
     const dosMalas = semanas(14, [], 450).map((n, i) => (i < 2 ? { ...n!, dormido: 240 } : n));
     expect(pocoSuenoSostenido(dosMalas)).toBe(false);
+  });
+
+  it('bajando de peso y con 5 de las últimas 7 noches de menos de 6 h, dormir más para el músculo', () => {
+    // Las noches de semanas() van del 8 al 21 de octubre: hoy es el 21.
+    const hoy = '2026-10-21';
+    const pesadas = (kgPorSemana: number) => Array.from({ length: 28 }, (_, i) => ({ fecha: sumarDias(hoy, -27 + i), kg: 80 + ((-27 + i) * kgPorSemana) / 7 + (i % 2 ? 0.2 : -0.2) }));
+    const cortas = (n: number) => semanas(14, [], 450).map((x, i) => (i >= 14 - n ? { ...x!, dormido: 330 } : x!));
+    expect(dormirParaElMusculo(cortas(5), pesadas(-0.5), hoy)).toBe(true);
+    // Con 4 noches cortas, o con el peso quieto o subiendo, no.
+    expect(dormirParaElMusculo(cortas(4), pesadas(-0.5), hoy)).toBe(false);
+    expect(dormirParaElMusculo(cortas(7), pesadas(0), hoy)).toBe(false);
+    expect(dormirParaElMusculo(cortas(7), pesadas(0.3), hoy)).toBe(false);
+    // Con una siesta que completa las 6 h, como en la deuda, esa noche no es corta.
+    const conSiestas = cortas(5).map((x, i) => (i === 13 ? { ...x, siestas: 60 } : x));
+    expect(dormirParaElMusculo(conSiestas, pesadas(-0.5), hoy)).toBe(false);
+    // Las de confianza baja no cuentan; tampoco las de hace más de una semana.
+    const dudosas = cortas(5).map((x, i) => (i === 13 ? { ...x, confianza: { ...x.confianza, duracion: 'baja' as const } } : x));
+    expect(dormirParaElMusculo(dudosas, pesadas(-0.5), hoy)).toBe(false);
+    expect(dormirParaElMusculo(cortas(7).slice(0, 9), pesadas(-0.5), hoy)).toBe(false);
+    // Con menos de tres semanas de pesadas, no se sabe si baja.
+    expect(dormirParaElMusculo(cortas(7), pesadas(-0.5).slice(-12), hoy)).toBe(false);
   });
 
   it('antes de los 18, con menos de 7 horas', () => {
