@@ -9,7 +9,9 @@
 // Lo que se calcula sale de lo que el reloj mide bien (cuánto dormiste, cuándo te dormiste y te
 // despertaste); las etapas se muestran como una estimación y no entran en la calidad.
 
-import type { ClaveDia } from './fechas';
+import type { Pesada } from './control';
+import { sumarDias, type ClaveDia } from './fechas';
+import { ritmoConRango } from './progreso';
 
 /** Lo que guarda Salud (HKCategoryValueSleepAnalysis): en cama, dormido sin etapa, despierto y las tres etapas. */
 export type Etapa = 'enCama' | 'dormido' | 'despierto' | 'nucleo' | 'profundo' | 'rem';
@@ -674,6 +676,22 @@ export function pocoSuenoSostenido(noches: (Noche | null)[], edad?: number): boo
   if (medidas.length < POCO_SUENO.noches) return false;
   const umbral = edad !== undefined && edad < 18 ? POCO_SUENO.antesDeLos18 : POCO_SUENO.minutos;
   return medidas.reduce((s, n) => s + n.dormido + n.siestas, 0) / medidas.length < umbral;
+}
+
+/**
+ * Bajando de peso y durmiendo poco (punto 9 de spec/estudio/lista-del-vinculo.md, 10/12/2026): dormir más puede ayudarte
+ * a cuidar tu músculo. Con margen: en 14 días y 10 personas, con menos tiempo en la cama perdieron menos grasa y más masa
+ * magra (Nedeltcheva 2010); otro ensayo no vio más pérdida magra (Wang 2018). Solo con 5 de las últimas 7 noches de menos
+ * de 6 h (con las siestas, como la deuda), medidas o confirmadas, y el peso bajando en las últimas 4 semanas: todo el rango de su ritmo por debajo de cero
+ * (ritmoConRango, con al menos 3 semanas con pesadas). Con un trastorno de la alimentación no va: lo decide quien lo muestra.
+ */
+export const PARA_EL_MUSCULO = { noches: 7, cortas: 5, minutos: 6 * 60, semanas: 4 };
+export function dormirParaElMusculo(noches: readonly Noche[], pesadas: readonly Pesada[], hoy: ClaveDia): boolean {
+  const desde = sumarDias(hoy, -PARA_EL_MUSCULO.noches);
+  const cortas = noches.filter((n) => n.clave > desde && n.clave <= hoy && n.confianza.duracion !== 'baja' && n.dormido + n.siestas < PARA_EL_MUSCULO.minutos);
+  if (cortas.length < PARA_EL_MUSCULO.cortas) return false;
+  const ritmo = ritmoConRango(pesadas, hoy, PARA_EL_MUSCULO.semanas);
+  return ritmo !== null && ritmo.hasta < 0;
 }
 
 /**

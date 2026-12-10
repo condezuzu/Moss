@@ -15,6 +15,7 @@ import { haySupabase, supabase } from '@/lib/supabase';
 import { accesoActual, alCambiarPremium, arrancarPremium, cuentaDePremium, seSabeElAcceso, suscripcionActual } from '@/lib/premium';
 import { LO_QUE_MUEVE_LOS_AVISOS, programarAvisos } from '@/recordatorios/programar';
 import { yaNoEsDeMoss } from '@/secciones/perfil/cuentaApple';
+import { alarmaPuesta } from '@/secciones/sueno/despertador';
 import { buscarDespertar } from '@/salud/despertar';
 import { leerPasos, leerSalud } from '@/salud/leer';
 import { estimarAnoche, rehacerLasNoches } from '@/salud/nocheSinReloj';
@@ -244,7 +245,14 @@ export async function esperarLaCuenta(tope = ESPERA_DE_LA_CUENTA): Promise<boole
  * Lee Salud (si ya se pidió) y lo pone en el almacén: al abrir, al volver y después de pedir permiso.
  * Después, sin reloj, estima la noche de anoche con lo que guardó el teléfono.
  */
+/** El despertador de Moss que está puesto (uno de una vez, después de sonar, ya no está): su hora es la de despertarte. */
+export async function leerElDespertador(): Promise<void> {
+  const despertador = await alarmaPuesta().catch(() => undefined);
+  if (despertador !== undefined) elAlmacen().ponerDespertador(despertador);
+}
+
 export async function actualizarSalud(): Promise<void> {
+  await leerElDespertador();
   const s = await leerSalud(new Date(), elAlmacen().estado().fuenteDelSueno, elAlmacen().estado().corte).catch(() => null);
   if (s) elAlmacen().ponerSalud(s);
   // Sin Salud pedida no hay noches de Salud que esperar: los avisos se arman con las de Moss (D45).

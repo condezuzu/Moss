@@ -8,7 +8,7 @@
 import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 
-import { arrancarLoDePremium, elAlmacen } from '@/almacen';
+import { arrancarLoDePremium, elAlmacen, leerElDespertador } from '@/almacen';
 import { programarAvisos } from '@/recordatorios/programar';
 import { buscarDespertar } from '@/salud/despertar';
 import { leerSalud } from '@/salud/leer';
@@ -42,6 +42,7 @@ async function correr(): Promise<void> {
   await arrancarLoDePremium().catch(() => {});
   await a.iniciar();
   a.revisarDia();
+  await leerElDespertador();
   // Con el teléfono bloqueado Salud no se lee: sin eso no se sabe si hay reloj, y la noche no se estima. Los avisos se
   // arman igual, con lo mínimo de las noches que quedó guardado la última vez que se leyó (D45).
   const salud = await leerSalud(new Date(), a.estado().fuenteDelSueno, a.estado().corte).catch(() => null);

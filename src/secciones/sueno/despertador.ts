@@ -6,11 +6,11 @@
 import { requireOptionalNativeModule } from 'expo';
 import { Platform } from 'react-native';
 
-import type { DiaSemana } from '@/dominio/fechas';
+import type { Despertador } from '@/dominio/avisos';
 
 export type PermisoDeAlarmas = 'noDisponible' | 'sinPedir' | 'denegado' | 'permitido';
 /** La hora y los minutos, y los días (0 es domingo); sin días suena una sola vez. */
-export type Alarma = { hora: number; minuto: number; dias: DiaSemana[] };
+export type Alarma = Despertador;
 
 type Modulo = {
   disponible(): boolean;

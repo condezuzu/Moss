@@ -52,7 +52,7 @@ export function contextoDeHoy(e: Estado, ahora: Date): Contexto | null {
     const cuando = !antes ? hora : r.comida === 'snack' ? Math.max(antes.hora, hora) : Math.min(antes.hora, hora);
     anotado[r.comida] = { hora: cuando, proteina: (antes?.proteina ?? 0) + r.valores.proteina, kcal: (antes?.kcal ?? 0) + r.valores.kcal };
   }
-  // Como los avisos, con el despertar real de hoy: sin periodo de melatonina, despertarte tarde corre la noche.
+  // Como los avisos, con el despertar real de hoy: despertarte tarde corre la noche.
   const sueno = suenoDelDia(e);
   const horas = sueno ? horasDeSueno(e.hoy, sueno) : { despertar: null, dormir: null, acostarse: null };
   const comido = totalDelDia(e.registros.values(), e.hoy, false);

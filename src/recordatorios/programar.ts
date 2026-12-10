@@ -1,7 +1,7 @@
 // Los avisos, en el iPhone (src/dominio/avisos.ts dice cuáles y cuándo): la hora de dormir, los de
 // cada hábito, el horario de comidas, las comidas sin anotar, pesarse, lo que conviene hacer y el día que sigue
-// tu despertar (sigueElDespertar.ts: lo de la mañana espera a que te despiertes, y la noche sale de tu periodo de
-// melatonina, el mismo de Sueño). Se programan los de la semana cada vez que se abre Moss y
+// tu despertar (sigueElDespertar.ts: lo de la mañana espera a que te despiertes, y la noche sale de la hora de
+// acostarte, la misma de Sueño). Se programan los de la semana cada vez que se abre Moss y
 // cada vez que cambia algo que los mueve (lo anotado, lo hecho, los hábitos, las noches o los
 // avisos), así lo ya hecho no avisa. Son avisos locales: no pasan por ningún servidor.
 // Mientras Salud no se puede leer (de fondo con el iPhone bloqueado, o si falla), las noches de un reloj o un anillo son
@@ -15,7 +15,7 @@ import { Platform } from 'react-native';
 import { horasDeComerDe, noSueleDe, reglasDeCuidados, type Estado } from '@/almacen/almacen';
 import { comidasHabituales, sesionesConAscent, terminasteEnAscent } from '@/dominio/alrededorDelEntreno';
 import {
-  avisosDeLaSemana, cuandoSuena, deLasNoches, esDeEntrenar, horasDeSueno, horaDeReloj, textoDelAviso, tituloDelAviso, yLasDeDespues, type Aviso, type Avisos, type Evento, type Notificacion,
+  alarmasDelDespertador, avisosDeLaSemana, cuandoSuena, deLasNoches, esDeEntrenar, horasDeSueno, horaDeReloj, textoDelAviso, tituloDelAviso, yLasDeDespues, type Aviso, type Avisos, type Evento, type Notificacion,
   type Sueno as SuenoDeAvisos,
 } from '@/dominio/avisos';
 import type { Comida } from '@/dominio/comidas';
@@ -80,7 +80,7 @@ export { horaDeReloj };
  * también los mueven.
  */
 export const LO_QUE_MUEVE_LOS_AVISOS = [
-  'hoy', 'corte', 'latencia', 'necesidad', 'registros', 'recordatorios', 'avisos', 'habitos', 'marcas', 'perfil', 'salud', 'noches', 'metas', 'pesos', 'entreno', 'agua', 'numeros',
+  'hoy', 'corte', 'latencia', 'horarioDeSueno', 'despertador', 'necesidad', 'registros', 'recordatorios', 'avisos', 'habitos', 'marcas', 'perfil', 'salud', 'noches', 'metas', 'pesos', 'entreno', 'agua', 'numeros',
   // El día que sigue tu despertar: a qué hora te despertaste y qué contestaste a «¿Desayunas hoy?». Y los cuidados,
   // que apagan algo de lo que conviene (el reflujo corre la última comida).
   'despertares', 'desayunos', 'cuidados',
@@ -99,7 +99,7 @@ export const LO_QUE_MUEVE_LOS_AVISOS = [
 type Para = Pick<Estado, (typeof LO_QUE_MUEVE_LOS_AVISOS)[number]>;
 
 /** Lo del sueño que usan los avisos: sin noches de verdad (las de ejemplo no valen), nada. */
-export function suenoParaAvisos(e: Pick<Estado, 'hoy' | 'perfil' | 'salud' | 'noches' | 'latencia' | 'necesidad'>): SuenoDeAvisos | null {
+export function suenoParaAvisos(e: Pick<Estado, 'hoy' | 'perfil' | 'salud' | 'noches' | 'latencia' | 'horarioDeSueno' | 'despertador' | 'necesidad'>): SuenoDeAvisos | null {
   // Con lo que elegiste en «Necesito dormir», dentro de lo de tu edad; sin elegir, lo de tu edad.
   const s = suenoDe(e.hoy, e.perfil, e.salud, e.noches, e.necesidad);
   if (s.deEjemplo) return null;
@@ -107,15 +107,21 @@ export function suenoParaAvisos(e: Pick<Estado, 'hoy' | 'perfil' | 'salud' | 'no
   const deuda = deudaDeSueno(ultimasNoches(s.noches, e.hoy, 14), nec)?.minutos ?? null;
   return {
     habitual: (clave) => habitualDe(s.noches, clave),
+    // A qué hora te dormiste cada noche: con lo de siempre, el tope de lo que se adelanta la de hoy.
+    anoche: (clave) => s.noches.find((n) => n.clave === clave && n.confianza.horario !== 'baja')?.dormirse ?? null,
+    // El despertador de Moss: su hora es la de despertarte esas mañanas.
+    alarmas: alarmasDelDespertador(e.despertador, e.hoy, minutosEnElDia(new Date(), e.hoy)),
     necesidad: nec,
     deuda,
+    // Tu horario, si lo elegiste: la hora a la que quieres despertarte o dormirte.
+    horario: e.horarioDeSueno,
     // Tu margen para dormirte: la hora de acostarte lo descuenta.
     latencia: margenParaDormirte(e.latencia),
     // Y, con un reloj o un anillo, lo que sueles estar despierto en la noche: para dormir lo que necesitas, hay que estar en la cama eso más.
     despierto: despiertoDeLaNoche(s.noches),
-    // Tu periodo de melatonina, la misma cuenta de la tarjeta de Sueño: así el aviso y la tarjeta dicen las mismas
-    // horas. Los días que vienen todavía no tienen noches: valen las de hoy.
-    periodo: (dia) => periodoDeMelatonina(s.noches, dia < e.hoy ? dia : e.hoy, { margen: e.latencia, deuda }),
+    // Tu periodo de melatonina, la misma cuenta de la tarjeta de Sueño, para su aviso. Los días que vienen todavía no
+    // tienen noches: valen las de hoy.
+    periodo: (dia) => periodoDeMelatonina(s.noches, dia < e.hoy ? dia : e.hoy),
     // La que nombra el aviso de acostarte: la de hoy, con la noche de hoy. La de los días que vienen todavía no se sabe.
     deudaDe: (dia) => (dia === e.hoy && s.noches.some((n) => n.clave === e.hoy) ? deuda : null),
   };
@@ -130,7 +136,7 @@ const despertarDe = (e: Pick<Estado, 'despertares'>): Pick<SuenoDeAvisos, 'despe
  * buscarDespertar, en src/salud/despertar.ts), o null mientras no se sabe. Así lo de la mañana espera y la noche se
  * arma con esa hora.
  */
-export function suenoDelDia(e: Pick<Estado, 'hoy' | 'perfil' | 'salud' | 'noches' | 'latencia' | 'necesidad' | 'despertares'>): SuenoDeAvisos | null {
+export function suenoDelDia(e: Pick<Estado, 'hoy' | 'perfil' | 'salud' | 'noches' | 'latencia' | 'horarioDeSueno' | 'despertador' | 'necesidad' | 'despertares'>): SuenoDeAvisos | null {
   const s = suenoParaAvisos(e);
   return s && { ...s, ...despertarDe(e) };
 }
@@ -394,12 +400,8 @@ const conLasGuardadas = (e: Para): Para => (e.salud || !e.nochesDeSalud ? e : { 
  * El despertador de Moss por día de la semana, en minutos desde la medianoche: el que se repite, sus días; el de una sola
  * vez, el día en que va a sonar. Sin despertador (o sin iOS 26), ninguno.
  */
-async function despertadorPorDia(ahora: Date): Promise<Partial<Record<DiaSemana, number>>> {
-  const alarma = await alarmaPuesta().catch(() => null);
-  if (!alarma) return {};
-  const minutos = alarma.hora * 60 + alarma.minuto;
-  const unaVez = ((ahora.getDay() + (ahora.getHours() * 60 + ahora.getMinutes() < minutos ? 0 : 1)) % 7) as DiaSemana;
-  return Object.fromEntries((alarma.dias.length ? alarma.dias : [unaVez]).map((d) => [d, minutos]));
+async function despertadorPorDia(ahora: Date, hoy: ClaveDia): Promise<Partial<Record<DiaSemana, number>>> {
+  return alarmasDelDespertador(await alarmaPuesta().catch(() => null), hoy, minutosEnElDia(ahora, hoy)) ?? {};
 }
 
 async function programar(estado: Para, vieja: () => boolean): Promise<void> {
@@ -486,6 +488,7 @@ async function programar(estado: Para, vieja: () => boolean): Promise<void> {
   const deHoyParaConviene = {
     anotadas: new Set(deHoy.map((r) => r.comida)), eventos: eventosHoy, comido: totalDelDia(e.registros.values(), hoy, false),
     desayuno: e.desayunos[hoy] ?? null, entrenado: terminaste ?? (entrenadoHoy ? minutosEnElDia(new Date(entrenadoHoy.momento), hoy) : null),
+    terminaste,
   };
   // La deuda del día anterior a cada día, para decir «ayer era de…»: hoy, la de ayer; mañana, la de hoy. Solo con la
   // noche de ese día: sin ella (el anillo todavía no sincronizó) diría un número que no es. De pasado mañana, no se sabe.
@@ -498,7 +501,7 @@ async function programar(estado: Para, vieja: () => boolean): Promise<void> {
   const deudaDeHoy = programado?.find((p) => p.dia === hoy && p.id === 'deuda' && p.minutos !== undefined);
   const yaSono = llegados.some((n) => n.request.identifier === `${hoy}:deuda`) || !!programado?.some((p) => p.id === 'deuda' && !!p.dia && p.dia > hoy);
   const deudaPendiente = deudaDeHoy ? { minutos: deudaDeHoy.minutos!, sinLaNoche: !!deudaDeHoy.sinLaNoche } : yaSono ? null : undefined;
-  const despertador = await despertadorPorDia(ahora);
+  const despertador = await despertadorPorDia(ahora, hoy);
   const convieneDe = (dia: ClaveDia): Aviso[] => {
     const op = {
       ...comun, dia, deudaAntes: deudaDeAntes[dia] ?? null, conLaNoche: hayNoche(dia), despertador,
@@ -510,7 +513,7 @@ async function programar(estado: Para, vieja: () => boolean): Promise<void> {
   };
   const lista = avisosDeLaSemana({
     hoy, ahora: minutos, ajustes, habitos: e.habitos, sueno, horaDeComida, corte: e.corte,
-    sesionesDe: (dia) => sesionesConAscent(e.entreno, dia, e.gimnasio, hoy), convieneDe,
+    sesionesDe: (dia) => sesionesConAscent(e.entreno, dia, e.gimnasio, hoy), convieneDe, terminasteHoy: terminaste,
     faltasHoy: conFalta ? faltasDeHoy(e, hoy, minutos, horaDeComida, sueno) : [],
     marcas: e.marcas, anotadasHoy: new Set(deHoy.map((r) => r.comida)), cuandoSeAnotoHoy, eventosHoy,
     diaDelControl,

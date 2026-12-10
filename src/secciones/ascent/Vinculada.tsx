@@ -11,17 +11,19 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 
 import { reglasDeCuidados } from '@/almacen/almacen';
 import { deAscent, falloDeMeta, useAscent, type FalloDeMeta, type MetaPedida } from '@/almacen/ascent';
+import { horasDeSueno } from '@/dominio/avisos';
 import type { Sistema } from '@/dominio/cantidades';
 import { POCAS_PESADAS, PROTEINA_POR_KG, type Razon } from '@/dominio/progresoCompartido';
 import { musculosPrincipales } from '@/dominio/fatiga';
 import { diaDeLaSemana, diasEntre, lunesDe, sumarDias, type ClaveDia } from '@/dominio/fechas';
-import { periodoDeMelatonina } from '@/dominio/melatonina';
+
 import type { Musculo } from '@/dominio/musculos';
 import { RANGO, type EstadoDelPuntaje } from '@/dominio/puntajeMuscular';
 import { NOCHE_CORTA } from '@/dominio/rendimiento';
 import { totalDelDia } from '@/dominio/registros';
 import { juicioDeLaDeuda } from '@/dominio/sueno';
 import { sugerenciasDeHoy, type Sugerencia, type SugerenciasDeHoy } from '@/dominio/sugerenciasDeHoy';
+import { suenoDelDia } from '@/recordatorios/programar';
 import { lista, plural, t, type ClaveDeLista } from '@/textos';
 import { letras } from '@/tema';
 import { duracion, hora, metaDelDia, numero, sistemaDe, useEstado } from '../comida/datos';
@@ -106,8 +108,9 @@ function useSugerenciasDeHoy(h: Hoy, tm: DeTusMusculos): SugerenciasDeHoy {
     // Más liviano solo con el músculo cargado (2 días o más), como el titular: con 1 día, la sesión no cambia
     // (spec/estudio/sugerencias-de-hoy.md, E6).
     const sinRecuperar = musculos.filter((m) => tm.fatigados.some((f) => f.musculo === m && f.fatiga === 'cargado'));
-    const noches = sueno.deEjemplo ? [] : sueno.noches;
-    const periodo = noches.length ? periodoDeMelatonina(noches, e.hoy, { margen: e.latencia, deuda: h.deuda }) : null;
+    // Tu hora de acostarte de esta noche, la misma de Sueño y del aviso.
+    const avisos = suenoDelDia(e);
+    const acostarse = avisos ? horasDeSueno(e.hoy, avisos).acostarse : null;
     const ayer = sumarDias(e.hoy, -1);
     const comido = totalDelDia(e.registros.values(), ayer, false);
     const meta = metaDelDia(e, ayer);
@@ -119,8 +122,8 @@ function useSugerenciasDeHoy(h: Hoy, tm: DeTusMusculos): SugerenciasDeHoy {
       noche: h.noche ? { dormido: h.noche.dormido, despertoAntes: h.noche.despertoAntes } : null,
       deuda: h.deuda === null ? null : juicioDeLaDeuda({ minutos: h.deuda }),
       necesidad: sueno.necesidad,
-      // El periodo cuenta desde las 18 del día anterior; las sugerencias, desde la medianoche.
-      acostarse: periodo ? (periodo.acostarse + 18 * 60) % (24 * 60) : null,
+      // Pasada la medianoche, horasDeSueno cuenta más de 24 h; las sugerencias, desde la medianoche.
+      acostarse: acostarse === null ? null : acostarse % (24 * 60),
       ayer: comido.kcal > 0 && meta ? {
         kcal: comido.kcal, proteina: comido.proteina, carbohidratos: comido.carbohidratos, grasas: comido.grasas,
         metaKcal: meta.kcal, metaProteina: meta.proteina, metaCarbohidratos: meta.carbohidratos, metaGrasas: meta.grasas,

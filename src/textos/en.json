@@ -2097,6 +2097,7 @@
       "conTelefono": "Estimated with your phone. A watch or a ring makes it more precise.",
       "comoConTelefono": "Without a watch, Moss counts as sleep all the time your phone was still, minus your margin to fall asleep, which you can change in Fine-tune, further down.",
       "bajo": "Over your last 2 weeks",
+      "musculo": "While you are losing weight, more sleep can help you protect your muscle.",
       "lectura": {
         "justo": "{dia}: you slept {dormido}, just what you need",
         "menos": "{dia}: you slept {dormido}, {t} less than you need",
@@ -2605,14 +2606,44 @@
     },
     "estaNoche": {
       "titulo": "Tonight",
-      "cama": "Go to bed at {hora}",
-      "camaTexto": "To wake up at {despertar} having slept about {horas}.",
-      "pago": "That's about {min} min more than you need, to start paying down the debt: it comes down little by little, not all at once.",
-      "tope": "Moss moves it at most an hour earlier than usual: the body doesn't fall asleep much before its usual time.",
+      "cama": "Your bedtime: {hora}",
       "comida": "Last big meal, before {hora}",
       "comidaTexto": "Two hours before bed; after that, something light.",
-      "comidaReflujo": "With reflux, three hours before bed; after that, something light.",
-      "linea": "Go to bed at {hora}"
+      "comidaReflujo": "With reflux, three hours before bed; after that, something light."
+    },
+    "tuHorario": {
+      "titulo": "Your schedule",
+      "intro": "Choose when you want to wake up or fall asleep, and Moss plans your night around it.",
+      "opciones": {
+        "siempre": "Automatic",
+        "despertar": "Wake up",
+        "dormirse": "Fall asleep"
+      },
+      "siempreTexto": "Moss uses your usual wake-up time and how much sleep you need.",
+      "quiero": {
+        "despertar": "I want to wake up at…",
+        "dormirse": "I want to fall asleep at…"
+      },
+      "semana": "Weekdays",
+      "finDe": "Weekend",
+      "horaSemana": "Weekday time",
+      "horaFinDe": "Weekend time",
+      "finDeTexto": {
+        "despertar": "The weekend means Saturday and Sunday mornings.",
+        "dormirse": "The weekend means Friday and Saturday nights."
+      },
+      "despertador": "On days your Moss alarm rings, its time counts.",
+      "estaNoche": "Tonight, your bedtime: {hora}",
+      "deAPoco": "Moss moves it about 15 minutes earlier each night; if you're not sleepy yet, you can wait.",
+      "pie": "If you work nights or shifts, this calculation won't fit you.",
+      "resumen": {
+        "siempre": "Based on your usual time",
+        "despertador": "With your {hora} alarm",
+        "despertar": "To wake up at {hora}",
+        "despertarALaUna": "To wake up at {hora}",
+        "dormirse": "To fall asleep at {hora}",
+        "dormirseALaUna": "To fall asleep at {hora}"
+      }
     },
     "deudaVer": {
       "mas": "More",
@@ -2655,7 +2686,9 @@
         "despuesTexto": "You will fall asleep just fine: the window does not close. But the night gets shorter.",
         "pie": "If you work nights or shifts, this estimate does not work for you."
       },
-      "texto": "It's the time of night when you fall asleep most easily."
+      "empieza": "Starts at",
+      "empiezaALaUna": "Starts at",
+      "texto": "Going to bed around then can help you fall asleep faster."
     },
     "pendientes": {
       "fila": "Tasks for tomorrow",
@@ -3122,7 +3155,7 @@
       "titulo": "Reminders",
       "dormir": "Bedtime",
       "dormirTexto": "Your bedtime tonight: {hora}. With the {margen} min it takes you to fall asleep, you are asleep within your melatonin window ({desde} – {hasta}). It reminds you a while before.",
-      "dormirSinDatos": "At the time that gets you asleep within your melatonin window. It reminds you a while before.",
+      "dormirSinDatos": "At the time that lets you sleep what you need before you wake up. It reminds you a while before.",
       "antes": "{n} min before",
       "tardo": "Time to fall asleep",
       "tardoAprendido": "What Moss learns ({n} min)",
@@ -3145,7 +3178,7 @@
       "despuesDeEntrenar": "Protein after training",
       "despuesDeEntrenarTexto": "When you finish: how much, and at which meal.",
       "cafe": "Coffee",
-      "cafeTexto": "From what time caffeine could lower the quality of your sleep, counting back from your melatonin window. On training days, whether to have one before and when.",
+      "cafeTexto": "From what time caffeine could lower the quality of your sleep, counting back from your bedtime. On training days, whether to have one before and when.",
       "ultimaComida": "Last big meal",
       "ultimaComidaTexto": "Two hours before bed (three with reflux): how late to have dinner so you go to sleep with it digested.",
       "entrenarTarde": "If you train late",
@@ -4888,6 +4921,7 @@
       }
     },
     "despertar": {
+      "entrenaste": "You trained recently: some quiet time before bed can help you fall asleep.",
       "deuda": {
         "bajo": "Now {deuda}: {cambio} less than yesterday.",
         "subio": "Now {deuda}: {cambio} more than yesterday.",
@@ -4959,8 +4993,8 @@
     },
     "acostarte": {
       "titulo": "Your bedtime: {cama}",
-      "texto": "{tiempo}. It gets you asleep within your melatonin window ({desde} – {hasta}).",
       "conDeuda": "{tiempo}. You have {deuda} of sleep debt: going to bed on time helps bring it down.",
+      "entrenaste": "{tiempo}. You trained recently: some quiet time before bed can help you fall asleep.",
       "sinPeriodo": "{tiempo}. That would give you {horas} of sleep and a {despertar} wake-up.",
       "en": {
         "15": "15 minutes to go",

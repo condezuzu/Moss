@@ -228,7 +228,7 @@ async function unaVuelta() {
 
 /** A qué hora ir a la cama esta noche (D33). Sin noches de verdad o sin hora de despertarse, no hay «A dormir». */
 function horaDeDormirHoy(e: Estado, ahora: Date): { acostarse: number } | null {
-  // La del aviso, con el despertar real de hoy: sin periodo de melatonina, despertarte tarde corre la noche.
+  // La del aviso, con el despertar real de hoy: despertarte tarde corre la noche.
   const sueno = suenoDelDia(e);
   if (!sueno) return null;
   // La de la noche de la línea, que cambia a las 4 y no con el corte (D32).
@@ -270,7 +270,7 @@ export function actualizarWidgets(): Promise<void> {
 }
 
 /** Lo que muestran los widgets: si cambia, se escriben de nuevo. */
-const queMuestran = (e: Estado) => [e.listo, e.hoy, e.corte, e.latencia, e.necesidad, e.despertares, e.perfil, e.habitos, e.periodos, e.dias, e.marcas, e.noches, e.salud, e.metas, ...(CON_WIDGETS_NUEVOS ? [e.registros, e.agua, e.pesos, e.cuidados, e.numeros] : [])] as const;
+const queMuestran = (e: Estado) => [e.listo, e.hoy, e.corte, e.latencia, e.horarioDeSueno, e.despertador, e.necesidad, e.despertares, e.perfil, e.habitos, e.periodos, e.dias, e.marcas, e.noches, e.salud, e.metas, ...(CON_WIDGETS_NUEVOS ? [e.registros, e.agua, e.pesos, e.cuidados, e.numeros] : [])] as const;
 
 /**
  * En la raíz de la app: al estar listo el almacén, al volver a Moss y cuando cambia algo que muestran,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { horasDeSueno, PENDIENTES_EN_EL_AVISO, SEPARACION, textoDelAviso, tituloDelAviso, type Avisos, type Notificacion, type ParaElTexto, type Sueno } from './avisos';
+import { entrenasteCercaDeLaCama, horasDeSueno, PENDIENTES_EN_EL_AVISO, SEPARACION, textoDelAviso, tituloDelAviso, type Avisos, type Notificacion, type ParaElTexto, type Sueno } from './avisos';
 import type { Comida } from './comidas';
 import { diaDeLaSemana, type DiaSemana } from './fechas';
 import type { Habito } from './habitos';
@@ -21,12 +21,12 @@ const h = (texto: string) => {
 const n = (texto: string) => (h(texto) + 6 * 60) % (24 * 60);
 
 const VIERNES = '2026-10-23';
-// Se duerme a las 23:15 y se despierta a las 7:30; necesita 8 h, media hora despierta en la noche, tarda 15
-// minutos en dormirse y tiene 1 h 30 min de deuda (ayer, 2 h 20 min).
-const SIN_PERIODO: Sueno = { habitual: () => ({ dormirse: n('23:15'), despertar: n('7:30') }), necesidad: 480, deuda: 90, despierto: 30, latencia: 15 };
-// Su periodo de melatonina, el que dice Sueño: de 23:30 a 0:30, con la melatonina subiendo desde las 21:30; con
-// sus 15 minutos de margen, acostarse a las 23:15.
-const PERIODO: PeriodoDeMelatonina = { inicio: n('21:30'), desde: n('23:30'), hasta: n('0:30'), corrido: 0, acostarse: n('23:15'), conDeuda: true, noches: 7 };
+// Se duerme a las 23:45 y se despierta a las 7:30; necesita 8 h, media hora despierta en la noche, tarda 15
+// minutos en dormirse y tiene 1 h 30 min de deuda (ayer, 2 h 20 min). Su hora de dormirse esta noche es 15 minutos
+// antes de lo de siempre, las 23:30 (horasDeSueno), y la de acostarse, con su margen, las 23:15.
+const SIN_PERIODO: Sueno = { habitual: () => ({ dormirse: n('23:45'), despertar: n('7:30') }), necesidad: 480, deuda: 90, despierto: 30, latencia: 15 };
+// Su periodo de melatonina, el que dice Sueño: de 23:30 a 0:30, con la melatonina subiendo desde las 21:30.
+const PERIODO: PeriodoDeMelatonina = { inicio: n('21:30'), desde: n('23:30'), hasta: n('0:30'), corrido: 0, noches: 7 };
 const SUENO: Sueno = { ...SIN_PERIODO, periodo: () => PERIODO };
 const conDespertar = (despertar: number | null): Sueno => ({ ...SUENO, despertarReal: (d) => (d === VIERNES ? despertar : null) });
 const HORARIO: Comida[] = ['desayuno', 'almuerzo', 'merienda', 'cena'];
@@ -291,25 +291,28 @@ describe('sin desayuno, lo del desayuno se reparte', () => {
   });
 });
 
-describe('la noche sale de tu periodo de melatonina', () => {
+describe('la noche sale de tu despertar; tu periodo de melatonina se informa (el error A)', () => {
   const sinPeriodo = (despertar: number | null): Sueno => ({ ...conDespertar(despertar), periodo: () => null });
 
-  it('con periodo, la hora de acostarte es la suya, te despiertes a la hora que te despiertes: la misma que dice Sueño', () => {
-    expect([h('6:00'), h('7:30'), h('10:00')].map((d) => horasDeSueno(VIERNES, conDespertar(d)).acostarse)).toEqual([h('23:15'), h('23:15'), h('23:15')]);
+  it('la hora de acostarte es la misma con periodo o sin él, y el periodo va con sus horas', () => {
+    const cama = (s: Sueno) => horasDeSueno(VIERNES, s).acostarse;
+    expect([h('6:00'), h('7:30'), h('10:00')].map((d) => cama(conDespertar(d)))).toEqual([h('6:00'), h('7:30'), h('10:00')].map((d) => cama(sinPeriodo(d))));
     expect(horasDeSueno(VIERNES, conDespertar(h('10:00'))).periodo).toEqual({ inicio: h('21:30'), desde: h('23:30'), hasta: 24 * 60 + h('0:30') });
   });
 
-  it('sin periodo, despertarte tarde corre la hora de acostarte de esta noche, la mitad de lo que te atrasaste', () => {
+  it('despertarte tarde corre la hora de acostarte de esta noche, la mitad de lo que te atrasaste', () => {
     const temprano = horasDeSueno(VIERNES, sinPeriodo(h('7:30')));
     const tarde = horasDeSueno(VIERNES, sinPeriodo(h('10:00')));
-    expect([temprano.despertar, temprano.acostarse]).toEqual([h('7:30'), h('22:15')]);
-    expect([tarde.despertar, tarde.acostarse]).toEqual([h('10:00'), h('23:15')]);
+    expect([temprano.despertar, temprano.acostarse]).toEqual([h('7:30'), h('23:15')]);
+    // Dos horas y media tarde corren lo de siempre 1 h 15: a dormirse a la 0:45 y a la cama a la 0:30.
+    expect([tarde.despertar, tarde.acostarse]).toEqual([h('10:00'), 24 * 60 + h('0:30')]);
     // Despertarte temprano no la adelanta más de lo de siempre.
-    expect(horasDeSueno(VIERNES, sinPeriodo(h('6:00'))).acostarse).toBe(h('22:15'));
+    expect(horasDeSueno(VIERNES, sinPeriodo(h('6:00'))).acostarse).toBe(h('23:15'));
   });
 
   it('en orden: las luces, bajar el ritmo, tu periodo de melatonina (una hora antes de que empiece) y acostarte', () => {
-    const lista = dia();
+    // Despierta a las 7:30, a su hora: a la cama a las 23:15.
+    const lista = dia({ sueno: conDespertar(h('7:30')) });
     // Una hora antes de que empiece el periodo (23:30) son las 22:30, a 15 minutos de acostarte (22:45): va SEPARACION antes.
     expect(h('23:30') - ANTES_DEL_PERIODO).toBe(h('22:30'));
     expect(aLa(lista, 'melatonina')).toBe(h('22:45') - SEPARACION);
@@ -325,7 +328,7 @@ describe('la noche sale de tu periodo de melatonina', () => {
     expect(dos(lista.find((x) => x.aviso.id === 'melatonina')))
       .toEqual(['Tu periodo de melatonina empieza a las 23:30', 'Evita las pantallas y las comidas pesadas. Empieza tu rutina de sueño.']);
     expect(dos(lista.find((x) => x.aviso.id === 'dormir')))
-      .toEqual(['Tu hora de acostarte: 23:15', 'Falta media hora. Es la que te deja dormido dentro de tu periodo de melatonina (23:30 – 00:30).']);
+      .toEqual(['Tu hora de acostarte: 23:15', 'Falta media hora. A esa hora dormirías 7 h 30 min y te despertarías a las 07:30.']);
     // Bajar el ritmo, como Rise (28/11/2026): qué hacer, el tramo hasta acostarte y el porqué.
     expect(dos(lista.find((x) => x.aviso.id === 'revoluciones'))).toEqual(['Llegó el momento de relajarte', expect.stringMatching(/^22:15 – 23:15\nSi usas pantallas/)]);
     expect(dos(lista.find((x) => x.aviso.id === 'luces'))).toEqual(['Buen momento para bajar la luz', 'Te acuestas a las 23:15. Con luz baja y cálida, tu melatonina sube a tiempo.']);
@@ -354,20 +357,25 @@ describe('la noche sale de tu periodo de melatonina', () => {
     expect(dos(aviso({ que: 'revoluciones', cama: pasada('0:28'), desde: pasada('0:28') - 60 }), EN)[0]).toBe('Time to wind down');
   });
 
-  it('sin periodo (menos de tres noches en la semana), el aviso del periodo no suena y lo demás cuenta desde la hora de antes', () => {
+  it('sin periodo (menos de tres noches en la semana), el aviso del periodo no suena y lo demás cuenta desde la misma hora', () => {
     const lista = dia({ sueno: sinPeriodo(h('7:30')) });
     expect(ids(lista)).not.toContain('melatonina');
-    // Las luces, a las 20:45, caían a 15 minutos de la hora de la cena: esperan a estar a SEPARACION.
-    expect([aLa(lista, 'luces'), aLa(lista, 'revoluciones'), aLa(lista, 'dormir')]).toEqual([h('20:30') + SEPARACION, h('21:15'), h('21:45')]);
-    expect(dos(lista.find((x) => x.aviso.id === 'dormir'))).toEqual(['Tu hora de acostarte: 22:15', 'Falta media hora. A esa hora dormirías 8 h 30 min y te despertarías a las 07:30.']);
+    expect([aLa(lista, 'luces'), aLa(lista, 'revoluciones'), aLa(lista, 'dormir')]).toEqual([h('21:45'), h('22:15'), h('22:45')]);
+    expect(dos(lista.find((x) => x.aviso.id === 'dormir'))).toEqual(['Tu hora de acostarte: 23:15', 'Falta media hora. A esa hora dormirías 7 h 30 min y te despertarías a las 07:30.']);
+  });
+
+  it('las luces esperan a estar a SEPARACION de la cena', () => {
+    // A la cama a las 22:15: las luces, a las 20:45, caían a 15 minutos de la cena (20:30).
+    const lista = dia({ sueno: { ...sinPeriodo(h('7:30')), habitual: () => ({ dormirse: n('22:30'), despertar: n('7:30') }) } });
+    expect([aLa(lista, 'luces'), aLa(lista, 'dormir')]).toEqual([h('20:30') + SEPARACION, h('21:45')]);
   });
 
   it('de fábrica y sin periodo, el de la noche suena igual, una hora antes de acostarte y sin nombrar la melatonina', () => {
     const lista = dia({ ajustes: deFabrica({}), sueno: sinPeriodo(h('7:30')) });
-    // Sin periodo te acuestas a las 22:15: a las 21:15, lo que dice bajar el ritmo.
-    expect(lista.filter((x) => x.minutos >= h('18:00')).map((x) => [x.aviso.id, x.aviso.tipo, x.minutos])).toEqual([['melatonina', 'melatonina', h('22:15') - ANTES_DEL_PERIODO]]);
+    // Sin periodo te acuestas a las 23:15: a las 22:15, lo que dice bajar el ritmo.
+    expect(lista.filter((x) => x.minutos >= h('18:00')).map((x) => [x.aviso.id, x.aviso.tipo, x.minutos])).toEqual([['melatonina', 'melatonina', h('23:15') - ANTES_DEL_PERIODO]]);
     expect(dos(lista.find((x) => x.aviso.id === 'melatonina')))
-      .toEqual(['Tu hora de acostarte es a las 22:15', 'Evita las pantallas y las comidas pesadas. Empieza tu rutina de sueño.']);
+      .toEqual(['Tu hora de acostarte es a las 23:15', 'Evita las pantallas y las comidas pesadas. Empieza tu rutina de sueño.']);
     expect(dos(lista.find((x) => x.aviso.id === 'melatonina'), EN).join(' ')).not.toMatch(/melatonin/i);
     // Con bajar el ritmo prendido ya lo dice ese, a la misma hora: no suena dos veces.
     const conRitmo = dia({ ajustes: deFabrica({ revoluciones: { encendido: true } }), sueno: sinPeriodo(h('7:30')) });
@@ -376,17 +384,36 @@ describe('la noche sale de tu periodo de melatonina', () => {
     // las 21:15; con 30, dos de la misma hora separados media hora.
     for (const antes of [15, 30, 45, 60]) {
       const conAcostarte = dia({ ajustes: deFabrica({ dormir: { encendido: true, antes } }), sueno: sinPeriodo(h('7:30')) });
-      expect(conAcostarte.filter((x) => x.minutos >= h('18:00')).map((x) => [x.aviso.id, x.minutos])).toEqual([['dormir', h('22:15') - antes]]);
+      expect(conAcostarte.filter((x) => x.minutos >= h('18:00')).map((x) => [x.aviso.id, x.minutos])).toEqual([['dormir', h('23:15') - antes]]);
     }
     // Apagado, o sin hora de acostarte (sin noches), nada.
     expect(ids(dia({ ajustes: deFabrica({ melatonina: { encendido: false } }), sueno: sinPeriodo(h('7:30')) }))).not.toContain('melatonina');
     expect(ids(dia({ ajustes: deFabrica({}), sueno: { ...sinPeriodo(h('7:30')), habitual: () => null } }))).not.toContain('melatonina');
   });
 
+  it('si tu sesión de Ascent terminó a menos de 2 h de acostarte, el de la noche sugiere un rato tranquilo antes', () => {
+    expect([entrenasteCercaDeLaCama(h('21:30'), h('23:15')), entrenasteCercaDeLaCama(h('21:15'), h('23:15')), entrenasteCercaDeLaCama(null, h('23:15'))]).toEqual([true, false, false]);
+    const texto = (terminaste: number | null, sueno = conDespertar(h('7:30'))) => dos(dia({ sueno, terminaste }).find((x) => x.aviso.id === 'melatonina'));
+    // Con periodo: el título sigue diciendo cuándo empieza; el cuerpo, lo de entrenar.
+    expect(texto(h('21:40'))).toEqual(['Tu periodo de melatonina empieza a las 23:30', 'Entrenaste hace poco: un rato tranquilo antes de acostarte puede ayudarte a dormirte.']);
+    expect(texto(h('20:00'))[1]).toBe('Evita las pantallas y las comidas pesadas. Empieza tu rutina de sueño.');
+    // Sin periodo, el de tu hora de acostarte (de fábrica), igual.
+    const sinPeriodo: Sueno = { ...conDespertar(h('7:30')), periodo: () => null };
+    const deFabricaSinPeriodo = (terminaste: number | null) => dos(dia({ ajustes: deFabrica({}), sueno: sinPeriodo, terminaste }).find((x) => x.aviso.id === 'melatonina'));
+    expect(deFabricaSinPeriodo(h('22:00'))).toEqual(['Tu hora de acostarte es a las 23:15', 'Entrenaste hace poco: un rato tranquilo antes de acostarte puede ayudarte a dormirte.']);
+    expect(dos(dia({ ajustes: deFabrica({}), sueno: sinPeriodo, terminaste: h('22:00') }).find((x) => x.aviso.id === 'melatonina'), EN)[1]).toBe('You trained recently: some quiet time before bed can help you fall asleep.');
+  });
+
+  it('si el aviso del periodo llegaría después de tu hora de acostarte, el de la noche es el de acostarte', () => {
+    const tarde: Sueno = { ...conDespertar(h('7:30')), periodo: () => ({ ...PERIODO, inicio: n('22:40'), desde: n('0:40'), hasta: n('1:40') }) };
+    const x = dia({ ajustes: deFabrica({}), sueno: tarde }).find((a) => a.aviso.id === 'melatonina');
+    expect(x).toMatchObject({ minutos: h('22:15'), aviso: { despertar: { que: 'acostarte', cama: h('23:15') } } });
+  });
+
   it('las gafas y anotar lo que tienes en la cabeza, solo si los prendes', () => {
     expect(ids(dia())).not.toEqual(expect.arrayContaining(['gafas']));
     expect(ids(dia())).not.toContain('descarga');
-    const conTodo = dia({ ajustes: { ...AJUSTES, gafas: { encendido: true }, descarga: { encendido: true }, maximoPorDia: 12 } });
+    const conTodo = dia({ ajustes: { ...AJUSTES, gafas: { encendido: true }, descarga: { encendido: true }, maximoPorDia: 12 }, sueno: conDespertar(h('7:30')) });
     expect(aLa(conTodo, 'descarga')).toBe(h('23:10'));
     expect(aLa(conTodo, 'gafas')).toBeDefined();
     expect(dos(conTodo.find((x) => x.aviso.id === 'descarga'))[0]).toBe('Tareas para mañana');

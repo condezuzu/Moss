@@ -218,7 +218,7 @@ describe('las noches guardadas en el teléfono, para los avisos (D45)', () => {
       return {
         deuda, ayer: deudaDeSueno(ultimasNoches(todas, sumarDias(hoy, -1), 14), 480)?.minutos ?? null, despierto: despiertoDeLaNoche(todas),
         dias: Array.from({ length: 8 }, (_, i) => sumarDias(hoy, i - 1)).map((d) => ({
-          habitual: habitualDe(todas, d), periodo: periodoDeMelatonina(todas, d < hoy ? d : hoy, { margen: 15, deuda }), hayNoche: todas.some((x) => x.clave === d),
+          habitual: habitualDe(todas, d), periodo: periodoDeMelatonina(todas, d < hoy ? d : hoy), hayNoche: todas.some((x) => x.clave === d),
         })),
       };
     };

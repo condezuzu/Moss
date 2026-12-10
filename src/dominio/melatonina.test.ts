@@ -2,7 +2,6 @@ import { describe, expect, it } from '@jest/globals';
 
 import { sumarDias } from './fechas';
 import { MINIMO_DE_NOCHES, periodoDeMelatonina, seVeElPeriodo } from './melatonina';
-import { MARGEN } from './sinReloj';
 
 const HOY = '2026-11-17';
 /** Una hora en la cuenta de las noches, desde las 18 del día anterior: las 23:30 son 330. */
@@ -65,26 +64,6 @@ describe('periodoDeMelatonina', () => {
   it('sin la noche de hoy, sale de las que hay', () => {
     const sinHoy = siempre(7).slice(0, 6);
     expect(periodoDeMelatonina(sinHoy, HOY)).toMatchObject({ desde: n('23:00'), noches: 6 });
-  });
-
-  it('recomienda acostarte al comienzo menos tu margen para dormirte, de a 5 minutos', () => {
-    expect(MARGEN).toBe(15);
-    expect(periodoDeMelatonina(siempre(7), HOY)?.acostarse).toBe(n('22:45'));
-    expect(periodoDeMelatonina(siempre(7), HOY, { margen: 30 })?.acostarse).toBe(n('22:30'));
-    expect(periodoDeMelatonina(siempre(7), HOY, { margen: null })?.acostarse).toBe(n('22:45'));
-    // El periodo va al minuto y la hora de acostarte, redondeada: de 0:28 sale 0:15.
-    expect(periodoDeMelatonina(siempre(7, '0:58', '8:58'), HOY)).toMatchObject({ desde: n('0:28'), hasta: n('1:28'), acostarse: n('0:15') });
-  });
-
-  it('con deuda recomienda lo mismo, el comienzo del periodo y no antes', () => {
-    const sin = periodoDeMelatonina(siempre(7), HOY, { deuda: 0 });
-    const con = periodoDeMelatonina(siempre(7), HOY, { deuda: 4 * 60 });
-    expect(sin?.conDeuda).toBe(false);
-    expect(con?.conDeuda).toBe(true);
-    expect(con?.acostarse).toBe(sin?.acostarse);
-    // Menos de un cuarto de hora no es deuda, como en Sueño.
-    expect(periodoDeMelatonina(siempre(7), HOY, { deuda: 10 })?.conDeuda).toBe(false);
-    expect(periodoDeMelatonina(siempre(7), HOY, { deuda: null })?.conDeuda).toBe(false);
   });
 });
 

@@ -1,7 +1,7 @@
 // Sueño, el de la galería (galeria/src/sueno.js; spec/sueno.md): lo que Salud trae de cada noche, con las reglas
 // de src/dominio/sueno.ts, sobre una noche oscura con auroras. Arriba, la deuda, el número con su palabra,
 // compacta, con lo que necesitas y «Más», y justo debajo la pregunta de la mañana; después, tu periodo de
-// melatonina con la hora de acostarte y la nota de lo pendiente; la noche en un arco y, debajo, tu energía de ahora; las
+// melatonina, que informa, y la nota de lo pendiente; la noche en un arco y, debajo, tu energía de ahora; las
 // dos semanas para elegir otra noche, su calidad en un anillo, el horario, lo que mide el reloj y de dónde sale
 // cada dato. Sin reloj, las noches que estima Moss con el teléfono (spec/sueno.md, «Sin reloj»). Sin noches, la
 // invitación y, en cada tarjeta, el ejemplo marcado como ejemplo con cuánto falta. Lo que falta va en gris: nunca
@@ -15,15 +15,18 @@ import Animated, { FadeIn, FadeOut, ReduceMotion, useAnimatedRef, useAnimatedSty
 import { actualizarSalud } from '@/almacen';
 import { reglasDeCuidados, type Estado } from '@/almacen/almacen';
 import { CON_ASCENT } from '@/lib/banderas';
+import { entrenasteCercaDeLaCama, horasDeSueno } from '@/dominio/avisos';
+import { terminasteEnAscent } from '@/dominio/alrededorDelEntreno';
 import { deportesDe } from '@/dominio/cuestionario';
 import { sumarDias, type ClaveDia } from '@/dominio/fechas';
 import { periodoDeMelatonina, seVeElPeriodo } from '@/dominio/melatonina';
 import { edadDe } from '@/dominio/metas';
 import { segunElDeporte, textoDelDeporte } from '@/dominio/segunElDeporte';
 import { aparatoQueFalta } from '@/dominio/sinReloj';
-import { deudaDeSueno, pocoSuenoSostenido, ultimasNoches, type Noche } from '@/dominio/sueno';
+import { dormirParaElMusculo, pocoSuenoSostenido, ultimasNoches, type Noche } from '@/dominio/sueno';
 import { nocheDeLaManana } from '@/salud/nocheSinReloj';
 import { pedirEntrenamientos, saludPedida } from '@/salud/salud';
+import { suenoDelDia } from '@/recordatorios/programar';
 import { plural, t, type Clave } from '@/textos';
 import { colores, letras } from '@/tema';
 import { anunciar } from '../anuncio';
@@ -273,12 +276,16 @@ export function PaginaDeSueno({ ancho, arriba, abajo }: { ancho: number; arriba:
     const espera = setTimeout(() => setNota(true), 420);
     return () => clearTimeout(espera);
   }, [pedida]);
-  // Tu periodo de melatonina de esta noche (melatonina.ts), con tus noches y tu margen para dormirte; sin noches
-  // tuyas, el de la persona de ejemplo, sin deuda.
-  const deudaDeHoy = conNoches ? deudaDeSueno(ultimasNoches(s.noches, e.hoy, DIAS), s.necesidad) : null;
-  const periodo = periodoDeMelatonina(s.noches, e.hoy, { margen: e.latencia, deuda: deudaDeHoy?.minutos ?? null });
+  // Tu periodo de melatonina de esta noche (melatonina.ts), con tus noches; sin noches tuyas, el de la persona de
+  // ejemplo. Y tu hora de acostarte, la del aviso (horasDeSueno), que el periodo ya no mueve.
+  const periodo = periodoDeMelatonina(s.noches, e.hoy);
+  const avisos = suenoDelDia(e);
+  const horas = avisos ? horasDeSueno(e.hoy, avisos) : null;
   const deNoche = seVeElPeriodo(ahora, e.corte, reales);
-  const reflujo = !!reglasDeCuidados(e)?.cuidados.includes('reflujo');
+  const cuidados = reglasDeCuidados(e)?.cuidados ?? [];
+  const reflujo = cuidados.includes('reflujo');
+  // Con un trastorno de la alimentación, nada que empuje a bajar de peso.
+  const musculo = conNoches && clave === e.hoy && !cuidados.includes('tca') && dormirParaElMusculo(reales, e.pesos, e.hoy);
   const conEnergia = clave === e.hoy && conNoches && !!energia;
   const deporte = lineaDelDeporte(e, reales, s.necesidad);
   return (
@@ -296,7 +303,7 @@ export function PaginaDeSueno({ ancho, arriba, abajo }: { ancho: number; arriba:
         {/* Sin noches, primero lo que hace que aparezcan. */}
         {!conNoches && <Aparece><Invitacion muestra={muestra} ancho={interior} /></Aparece>}
         {/* La deuda, primera (17/11): es lo primero que se mira, y la pregunta de la mañana ya no la empuja para abajo. */}
-        <LaDeuda noches={reales} hoy={e.hoy} clave={clave} necesidad={s.necesidad} edad={edad} conNoches={conNoches} muestra={muestra} acostarse={periodo?.acostarse ?? null} reflujo={reflujo} animar={animar} />
+        <LaDeuda noches={reales} hoy={e.hoy} clave={clave} necesidad={s.necesidad} edad={edad} conNoches={conNoches} muestra={muestra} acostarse={horas?.acostarse == null ? null : horas.acostarse - 18 * 60} deAPoco={horas?.deAPoco ?? false} entrenaste={clave === e.hoy && horas?.acostarse != null && entrenasteCercaDeLaCama(terminasteEnAscent(e.gimnasio, e.hoy), horas.acostarse)} musculo={musculo} reflujo={reflujo} animar={animar} />
         <LaManana hoy={manana} noche={deLaManana} propia={e.noches.get(manana)} noches={reales} ancho={interior} desde={e.metas[0]?.desde ?? null} />
         {/* Debajo, lo de esta noche (17/11): tu periodo de melatonina y, con su aviso activado, la nota de lo pendiente. */}
         {clave === e.hoy && (

@@ -1,9 +1,21 @@
-# Lo que te toca a vos (al 9/12/2026)
+# Lo que te toca a vos (al 10/12/2026)
 
 Todo lo que no puedo hacer yo: aprobar, decidir, entrar con tus cuentas, tocar el iPhone y lo de Ascent.
 Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar hecho: no lo puedo ver desde acá.
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
+
+## Dormir, la parte 2 del vínculo (lista; falta tu sí para publicarla)
+
+La aprobaste el 10/12 («Sí, arrancá»): los puntos 1, 3, 9 y 12 con el error A (spec/estudio/lista-del-vinculo.md,
+«Parte 2: Dormir»; las reglas, en spec/sueno.md). La hora de acostarte ya no se adelanta sola: sale de tu despertar de
+mañana y lo que necesitas, y nunca más de 15 minutos antes que la noche anterior. La tarjeta del periodo solo informa;
+«Tu horario» está en «Esta noche», dentro de «Más» de la deuda; el despertador de Moss cuenta en todos lados; y van las
+líneas de dormir para el músculo y de entrenar cerca de la cama. Revisada por un agente por parte y uno final.
+- **Publicarla por aire** en la build 8 y en la 1.2: va con tu sí.
+- **Probala en el iPhone:** «Tu horario» con «Despertarme», y si tienes el despertador de Moss, que la hora de
+  acostarte salga de él. Puede pasar que el periodo empiece después de tu hora de acostarte (si venías durmiéndote
+  tarde): es a propósito, la hora se adelanta de a 15 minutos por noche.
 
 ## El de siempre, primero al buscar (por aire el 9/12/2026)
 

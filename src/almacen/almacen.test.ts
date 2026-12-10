@@ -342,6 +342,35 @@ describe('los días', () => {
     expect(almacen.estado().necesidad).toBeNull();
   });
 
+  it('tu horario se elige y queda en el teléfono; lo que no se entiende queda sin elegir', async () => {
+    const { almacen, repositorio } = await armar();
+    expect(almacen.estado().horarioDeSueno).toBeNull();
+    almacen.ponerHorarioDeSueno({ que: 'despertar', semana: 7 * 60, finDe: 9 * 60 });
+    await almacen.esperar();
+    expect((await armar(repositorio)).almacen.estado().horarioDeSueno).toEqual({ que: 'despertar', semana: 7 * 60, finDe: 9 * 60 });
+    almacen.ponerHorarioDeSueno(null);
+    await almacen.esperar();
+    expect((await armar(repositorio)).almacen.estado().horarioDeSueno).toBeNull();
+    await repositorio.guardarAjuste('horarioDeSueno', '{"que":"siesta","semana":420,"finDe":540}');
+    expect((await armar(repositorio)).almacen.estado().horarioDeSueno).toBeNull();
+  });
+
+  it('el despertador de Moss queda en el teléfono; el mismo otra vez no cambia nada, y lo que no se entiende es ninguno', async () => {
+    const { almacen, repositorio } = await armar();
+    expect(almacen.estado().despertador).toBeNull();
+    almacen.ponerDespertador({ hora: 6, minuto: 45, dias: [5, 1] });
+    await almacen.esperar();
+    expect((await armar(repositorio)).almacen.estado().despertador).toEqual({ hora: 6, minuto: 45, dias: [1, 5] });
+    const antes = almacen.estado();
+    almacen.ponerDespertador({ hora: 6, minuto: 45, dias: [1, 5] });
+    expect(almacen.estado()).toBe(antes);
+    almacen.ponerDespertador(null);
+    await almacen.esperar();
+    expect((await armar(repositorio)).almacen.estado().despertador).toBeNull();
+    await repositorio.guardarAjuste('despertador', '{"hora":25,"minuto":0,"dias":[]}');
+    expect((await armar(repositorio)).almacen.estado().despertador).toBeNull();
+  });
+
   it('la cena anotada a las 0:30 es del día anterior', async () => {
     const { almacen, ir } = await armar();
     ir('2026-10-22T03:30:00Z');

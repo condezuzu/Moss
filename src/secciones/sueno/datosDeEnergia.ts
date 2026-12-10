@@ -109,7 +109,7 @@ export function energiaDeHoy(e: Estado, s: Sueno, ahora: Date, ascent: TitularPa
     : null;
 
   const ahoraMin = minutosEnElDia(ahora, hoy);
-  // La noche como la dicen los avisos, con el despertar real de hoy: sin periodo de melatonina, despertarte tarde la corre.
+  // La noche como la dicen los avisos, con el despertar real de hoy: despertarte tarde la corre.
   const avisos = suenoDelDia(e);
   const horas = avisos ? horasDeSueno(hoy, avisos) : null;
   // Con la noche de anoche, la hora en que te despertaste de verdad; si no, la que supo Moss o, mientras no la sabe,

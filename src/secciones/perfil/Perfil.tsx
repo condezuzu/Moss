@@ -876,11 +876,10 @@ function Avisos({ e, alCerrar }: { e: Estado; alCerrar: () => void }) {
     if (!si) elAlmacen().ponerAvisos({ dormir: { encendido: false, antes: dormir?.antes } });
     else conPermiso('dormir', () => elAlmacen().ponerAvisos({ dormir: { encendido: true, antes: dormir?.antes ?? 30 } }));
   };
-  // La hora de acostarte esta noche y de dónde sale, como dice el aviso: de tu periodo de melatonina, con lo que
-  // tardas en dormirte, o, sin periodo, de la hora de despertarte mañana y lo que vas a dormir.
+  // La hora de acostarte esta noche y de dónde sale, como dice el aviso: de la hora de despertarte mañana y lo que
+  // vas a dormir (desde el 10/12/2026, el periodo de melatonina no la mueve).
   const sueno = suenoDelDia(e);
   const horas = sueno ? horasDeSueno(e.hoy, sueno) : null;
-  const periodo = horas?.periodo ?? null;
   const estaNoche = horas?.acostarse ?? null;
   const manana = horas?.despertarManana ?? null;
   const dormidas = horas ? duerme(horas) : null;
@@ -996,9 +995,7 @@ function Avisos({ e, alCerrar }: { e: Estado; alCerrar: () => void }) {
       <TarjetaDeAviso icono="speedometer" color="salvia" titulo={t('perfil.avisos.revoluciones')} texto={t('perfil.avisos.revolucionesTexto')} {...suelto('revoluciones')} />
       <TarjetaDeAviso
         icono="moon" color="azul" titulo={t('perfil.avisos.dormir')}
-        texto={estaNoche !== null && periodo
-          ? t('perfil.avisos.dormirTexto', { hora: horaDeReloj(estaNoche), margen, desde: horaDeReloj(periodo.desde), hasta: horaDeReloj(periodo.hasta) })
-          : estaNoche !== null && manana !== null && dormidas !== null
+        texto={estaNoche !== null && manana !== null && dormidas !== null
             ? t('perfil.avisos.dormirSinPeriodo', { hora: horaDeReloj(estaNoche), despertar: horaDeReloj(manana), horas: duracion(dormidas), latencia: margen })
             : t('perfil.avisos.dormirSinDatos')}
         prendido={prendida('dormir', !!dormir?.encendido)} alCambiar={encenderDormir}

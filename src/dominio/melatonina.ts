@@ -19,8 +19,7 @@
 //   quien duerme cruzando las 18.
 
 import { claveDelDia, sumarDias, type ClaveDia } from './fechas';
-import { margenParaDormirte } from './sinReloj';
-import { redondearDeuda, type Noche } from './sueno';
+import type { Noche } from './sueno';
 
 /** Las noches que entran: las de los últimos 7 días, y hacen falta 3. */
 export const NOCHES_DEL_PERIODO = 7;
@@ -38,10 +37,6 @@ export type PeriodoDeMelatonina = {
   hasta: number;
   /** Cuánto se corrió desde ayer, en minutos: negativo es antes y positivo, más tarde. Sin periodo ayer, null. */
   corrido: number | null;
-  /** A qué hora acostarte para estar dormido cuando empieza, de a 5 minutos. */
-  acostarse: number;
-  /** Con deuda se recomienda lo mismo, el comienzo del periodo y no antes: el texto lo dice. */
-  conDeuda: boolean;
   /** Con cuántas noches se estimó. */
   noches: number;
 };
@@ -59,12 +54,11 @@ function comienzo(noches: readonly Horas[], hasta: ClaveDia): { desde: number; n
 }
 
 /**
- * El periodo de esta noche, con las noches hasta la de hoy, y cuánto se corrió desde el de anoche. `margen` es tu
- * margen para dormirte (el de sinReloj.ts: sin elegir, 15 min). Con deuda no se adelanta: antes del periodo hay un
- * rato en que el cuerpo no se duerme (Lavie 1986; Strogatz 1987; Shekleton 2013), así que acostarse mucho antes es
- * dar vueltas en la cama.
+ * El periodo de esta noche, con las noches hasta la de hoy, y cuánto se corrió desde el de anoche. Solo se informa:
+ * desde el 10/12/2026 no da la hora de acostarte (horasDeSueno, en avisos.ts), porque sale del punto medio de tus
+ * noches y, siguiéndolo, esa hora se adelantaba sola (el error A de spec/estudio/lista-del-vinculo.md).
  */
-export function periodoDeMelatonina(noches: readonly Horas[], hoy: ClaveDia, op: { margen?: number | null; deuda?: number | null } = {}): PeriodoDeMelatonina | null {
+export function periodoDeMelatonina(noches: readonly Horas[], hoy: ClaveDia): PeriodoDeMelatonina | null {
   const esta = comienzo(noches, hoy);
   if (!esta) return null;
   const desde = Math.round(esta.desde);
@@ -74,8 +68,6 @@ export function periodoDeMelatonina(noches: readonly Horas[], hoy: ClaveDia, op:
     desde,
     hasta: desde + PERIODO.hasta - PERIODO.desde,
     corrido: ayer ? desde - Math.round(ayer.desde) : null,
-    acostarse: Math.round((desde - margenParaDormirte(op.margen)) / 5) * 5,
-    conDeuda: redondearDeuda(op.deuda ?? 0) > 0,
     noches: esta.noches,
   };
 }
