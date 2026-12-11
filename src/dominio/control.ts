@@ -219,7 +219,19 @@ export type EntradaDelControl = {
   estilo?: Estilo;
   /** Lo que eligió en el cuestionario nuevo (la proteína, y el ritmo de la fecha o de la recomposición): el control lo sigue. */
   eleccion?: Eleccion;
+  /** Desde cuándo toma creatina (Perfil › Entrenamiento): las primeras semanas, parte del peso que sube es agua. */
+  creatinaDesde?: ClaveDia | null;
 };
+
+/** Las semanas en que la creatina puede subir el peso con agua: unos 1 a 2 kg al empezar (Desai 2025). Convención. */
+export const SEMANAS_DE_CREATINA = 4;
+/** Si hoy cae en esas semanas (`mas`: días de más). */
+export const conCreatinaNueva = (desde: ClaveDia | null | undefined, hoy: ClaveDia, mas = 0): boolean =>
+  !!desde && desde <= hoy && diasEntre(desde, hoy) < SEMANAS_DE_CREATINA * 7 + mas;
+/** Para el control, hasta que el agua de esas semanas sale de su ventana de 21 días: si no, la quinta semana bajaba igual. */
+export const creatinaEnElControl = (desde: ClaveDia | null | undefined, hoy: ClaveDia): boolean => conCreatinaNueva(desde, hoy, VENTANA);
+/** Los días en que la fecha de la creatina todavía cambia algo (el control). */
+export const DIAS_DE_CREATINA = SEMANAS_DE_CREATINA * 7 + VENTANA;
 
 export function controlSemanal(e: EntradaDelControl): Control {
   // Se miran días enteros: hasta ayer.
@@ -250,13 +262,17 @@ export function controlSemanal(e: EntradaDelControl): Control {
   const gastoMedido = comidaPromedio - porDia * KCAL_POR_KG;
   const total = registradas.reduce((s, c) => s + c.kcal, 0);
   const fraccionEstimada = total > 0 ? Math.min(1, registradas.reduce((s, c) => s + (c.kcalEstimadas ?? 0), 0) / total) : 0;
-  const gasto = e.gastoAnterior + SUAVIZADO * (1 - FRENO_POR_LO_ESTIMADO * fraccionEstimada) * (gastoMedido - e.gastoAnterior);
+  const creatina = creatinaEnElControl(e.creatinaDesde, e.hoy);
+  const suavizado = e.gastoAnterior + SUAVIZADO * (1 - FRENO_POR_LO_ESTIMADO * fraccionEstimada) * (gastoMedido - e.gastoAnterior);
+  // Las primeras semanas de creatina, el agua que sube parecería gastar menos: el gasto no baja.
+  const gasto = creatina ? Math.max(suavizado, e.gastoAnterior) : suavizado;
   let metas = metaPara(gasto, { ...e.perfil, pesoKg: pesoDeTendencia }, e.estilo, e.eleccion);
   // Sin déficit, el control nunca baja la meta: lo que sube en un embarazo no es grasa a 7.700 kcal por
   // kilo, y con un trastorno de la alimentación no se propone comer menos. Con el sí/no no se sabe cuál es.
-  if (e.perfil.sinDeficit && metas.kcal < e.metasAnteriores.kcal) {
+  // Tampoco las primeras semanas de creatina, con el peso de tendencia más alto por el agua.
+  if ((e.perfil.sinDeficit || creatina) && metas.kcal < e.metasAnteriores.kcal) {
     const porKg = e.eleccion?.proteinaPorKg ?? PROTEINA_POR_KG[objetivoPermitido(e.perfil)];
-    metas = macrosConProteina(e.metasAnteriores.kcal, pesoDeTendencia, pesoDeTendencia * porKg, estiloPermitido(e.estilo ?? 'equilibrada', true));
+    metas = macrosConProteina(e.metasAnteriores.kcal, pesoDeTendencia, pesoDeTendencia * porKg, estiloPermitido(e.estilo ?? 'equilibrada', e.perfil.sinDeficit));
   }
   return {
     gasto: Math.round(gasto),

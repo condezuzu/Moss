@@ -8,7 +8,7 @@
 // salud»). Lo marcado queda solo en el teléfono: a la cuenta va lo que se deriva (loQueSube).
 
 import type { Clase } from './alrededorDelEntreno';
-import { controlSemanal, type Control, type EntradaDelControl } from './control';
+import { controlSemanal, creatinaEnElControl, type Control, type EntradaDelControl } from './control';
 import { actividadEquivalente, ajusteDeRecomposicion, gastoEstimado, objetivoGuardado, pctDelPlan, proteinaDelNivel, type MetaDelCuestionario, type ObjetivoDicho, type Respuestas } from './cuestionario';
 import { diasEntre, sumarDias, type ClaveDia } from './fechas';
 import type { QueConviene } from './loQueConviene';
@@ -68,7 +68,7 @@ export type PersonaDelCuidado = { sexo: Sexo; edad: number; alturaCm: number; pe
  * proteína o de calorías, el agua, la barra que tiembla al pasarse, pesarse, la última comida y, nuevos y a
  * decidir (D13), la sal y las saturadas de «Para hoy».
  */
-export const LO_QUE_DICE = ['antesDeEntrenar', 'despuesDeEntrenar', 'ayunasLarga', 'deporte', 'nocheCorta', 'reparto', 'faltaProteina', 'faltaCalorias', 'agua', 'pasado', 'pesarse', 'ultimaComida', 'sal', 'saturadas'] as const;
+export const LO_QUE_DICE = ['antesDeEntrenar', 'despuesDeEntrenar', 'deporte', 'nocheCorta', 'reparto', 'faltaProteina', 'faltaCalorias', 'agua', 'pasado', 'pesarse', 'ultimaComida', 'sal', 'saturadas'] as const;
 export type LoQueDice = (typeof LO_QUE_DICE)[number];
 
 /** Lo que Moss pone a la vista en lo que se anota y se busca. La listeria y el mercurio van por una lista curada de alimentos (la base no los tiene). */
@@ -137,7 +137,7 @@ export type Reglas = {
 
 type Parte = Partial<Omit<Reglas, 'cuidados' | 'proteina' | 'grasa'>> & { proteina?: Partial<Reglas['proteina']>; profesional: Profesional };
 
-const LO_DE_ENTRENAR: readonly LoQueDice[] = ['antesDeEntrenar', 'despuesDeEntrenar', 'ayunasLarga', 'deporte'];
+const LO_DE_ENTRENAR: readonly LoQueDice[] = ['antesDeEntrenar', 'despuesDeEntrenar', 'deporte'];
 const LO_QUE_FALTA: readonly LoQueDice[] = ['reparto', 'faltaProteina', 'faltaCalorias'];
 /** Lo que hoy apaga «sin déficit». */
 const COMO_HOY: readonly LoQueDice[] = [...LO_DE_ENTRENAR, 'nocheCorta', ...LO_QUE_FALTA, 'ultimaComida'];
@@ -467,7 +467,7 @@ export function controlConCuidados(e: EntradaDelControl, r: Reglas): Control | n
   const estilo = e.estilo ?? 'equilibrada';
   const persona = { ...e.perfil, pesoKg: c.datos.pesoDeTendencia };
   let metas = metaConCuidados(c.gasto, persona, estilo, r)!;
-  if (r.control === 'nuncaBaja' && metas.kcal < e.metasAnteriores.kcal) {
+  if ((r.control === 'nuncaBaja' || creatinaEnElControl(e.creatinaDesde, e.hoy)) && metas.kcal < e.metasAnteriores.kcal) {
     const objetivo = objetivoConCuidados(persona.objetivo, r);
     metas = macrosConProteina(e.metasAnteriores.kcal, persona.pesoKg, proteinaConCuidados(persona.pesoKg * PROTEINA_POR_KG[objetivo], persona.pesoKg, r), estiloConCuidados(estilo, r));
   }
@@ -489,13 +489,14 @@ export function referenciaConCuidados(micro: Micro, p: ParaQuien, r: Reglas): Re
 
 // ------------------------------------------------------------ lo que Moss deja de decir (o empieza)
 /** Los consejos del deporte que son de comer: los mismos que segunElDeporte.ts saca con «sin déficit». */
-const DEL_DEPORTE_DE_COMER: ReadonlySet<string> = new Set(['partido', 'carrera', 'carbohidratos', 'alcohol', 'minerales']);
+const DEL_DEPORTE_DE_COMER: ReadonlySet<string> = new Set(['partido', 'carrera', 'carbohidratos', 'alcohol', 'minerales', 'energiaBaja']);
 
 /** Si lo marcado apaga un comentario de «Para hoy». */
 export function apagaConsejo(c: ConsejoDeHoy, r: Pick<Reglas, 'apagar'>): boolean {
   const no = (x: LoQueDice) => r.apagar.includes(x);
   switch (c.tipo) {
-    case 'deporte': return no('deporte') && DEL_DEPORTE_DE_COMER.has(c.consejo.que);
+    // Lo que tomar después de pesarte: nada con el riñón u «otra», que apagan el agua, ni sin pesarse.
+    case 'deporte': return (no('deporte') && DEL_DEPORTE_DE_COMER.has(c.consejo.que)) || (c.consejo.que === 'pesarse' && (no('agua') || no('pesarse')));
     case 'pocosCarbohidratos': case 'muchaGrasa': return no('reparto');
     case 'pocaProteina': return no('reparto') || no('faltaProteina');
     case 'faltaProteina': return no('faltaProteina');
@@ -522,7 +523,7 @@ export function apagaLoQueConviene(que: QueConviene, r: Pick<Reglas, 'apagar'>):
 /** Si lo marcado apaga una línea de qué comer alrededor del entreno (alrededorDelEntreno.ts). */
 export function apagaLinea(clase: Clase, r: Pick<Reglas, 'apagar'>): boolean {
   const no = (x: LoQueDice) => r.apagar.includes(x);
-  if (clase === 'previa' || clase === 'previaLiviana' || clase === 'snackPrevio') return no('antesDeEntrenar');
+  if (clase === 'comerAntes' || clase === 'durante') return no('antesDeEntrenar');
   if (clase === 'despues' || clase === 'despuesPronto' || clase === 'reponer' || clase === 'antesDeDormir') return no('despuesDeEntrenar');
   return no(clase);
 }

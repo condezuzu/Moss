@@ -498,11 +498,12 @@ describe('las sesiones de cada día y lo del deporte', () => {
       sesiones: [{ tipo: 'fuerza', dias: [2, 4], hora: 10 * 60, minutos: 60 }, { tipo: 'equipo', dias: [2], hora: 18 * 60, minutos: 90 }],
     });
     await programarAvisos(estado({ entreno, habitos: [], avisos: { ...APAGADO, antesDeEntrenar: si, despuesDeEntrenar: si } }));
-    // Antes: el desayuno de las 8 y la merienda adelantada a las 16:30, media hora antes de cada una. Después, al terminar.
-    expect(horas(deTipo(3, 'antesDeEntrenar'))).toEqual([7 * 60 + 30, 16 * 60]);
+    // Antes, solo del partido: del desayuno de las 8 a las pesas pasan 2 horas; del almuerzo al partido, más de 3. Algo a
+    // las 17:15, 45 minutos antes de empezar, y el aviso media hora antes. Después, al terminar cada una.
+    expect(horas(deTipo(3, 'antesDeEntrenar'))).toEqual([16 * 60 + 45]);
     expect(horas(deTipo(3, 'despuesDeEntrenar'))).toEqual([11 * 60, 19 * 60 + 30]);
-    // El jueves, solo las pesas.
-    expect(horas(deTipo(5, 'antesDeEntrenar'))).toEqual([7 * 60 + 30]);
+    // El jueves, solo las pesas: no hace falta.
+    expect(horas(deTipo(5, 'antesDeEntrenar'))).toEqual([]);
   });
 
   it('«Mañana juegas», la víspera del partido de cada semana, y «Tu carrera es pasado mañana», con su interruptor', async () => {
@@ -583,11 +584,11 @@ describe('los cuidados de salud, en los avisos', () => {
   });
 
   it('la línea de qué comer al entrenar, en Comida: cada una según lo marcado; con el «sin déficit» de antes, ninguna', () => {
-    // Pesas los lunes a las 19: a las 15, la merienda de las 17:30 lleva la línea de antes.
+    // Pesas los lunes a las 19, con tres comidas: desde el almuerzo pasan 6 horas, y a las 15 va la línea de comer antes.
     const entreno = { dias: [1], hora: 19 * 60, minutos: 60, tipo: 'fuerza' } as Estado['entreno'];
     const lineas = (marcados: string[], perfil = PERFIL) => [...lineasDeHoy(con(marcados, { entreno, verEntreno: true, perfil } as unknown as Partial<Estado>), a(15)).values()].map((l) => [l.comida, l.clase]);
-    expect(lineas([])).toEqual([['merienda', 'previaLiviana']]);
-    expect(lineas(['calculos'])).toEqual([['merienda', 'previaLiviana']]);
+    expect(lineas([])).toEqual([['snack', 'comerAntes']]);
+    expect(lineas(['calculos'])).toEqual([['snack', 'comerAntes']]);
     // La diabetes tipo 1 apaga lo de comer al entrenar: va con su plan de insulina.
     expect(lineas(['diabetes1'])).toEqual([]);
     expect(lineas([], { ...PERFIL, sinDeficit: true } as typeof PERFIL)).toEqual([]);

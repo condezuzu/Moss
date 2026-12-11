@@ -224,8 +224,8 @@ export type Aviso = {
   entrenaste?: true;
 };
 
-/** Desde esta deuda, en minutos, una noche de cada cuatro el aviso la nombra. */
-const DEUDA_QUE_SE_NOMBRA = 60;
+/** Desde esta deuda, en minutos, una noche de cada cuatro el aviso la nombra (y Fuerza, después de entrenar). */
+export const DEUDA_QUE_SE_NOMBRA = 60;
 
 /**
  * Si el aviso de acostarte nombra la deuda esa noche: con una hora o más, una noche de cada cuatro. Sale del día
@@ -464,11 +464,11 @@ function hueco(minutos: number, puestos: readonly { minutos: number }[], soloDes
   return m;
 }
 
-/** Cada uno a su hora; si no entra, el que importa menos espera. */
+/** Cada uno a su hora; si no entra, el que importa menos espera. Lo de después de entrenar nunca se adelanta: no terminaste. */
 function acomodar(avisos: Aviso[], categoria = porTipo): Aviso[] {
   const puestos: Aviso[] = [];
   for (const a of [...avisos].sort((x, y) => categoria(x) - categoria(y) || porHora(x, y))) {
-    const minutos = hueco(a.minutos, puestos);
+    const minutos = hueco(a.minutos, puestos, a.tipo === 'despuesDeEntrenar');
     if (Math.abs(minutos - a.minutos) <= ATRASO_MAXIMO) puestos.push({ ...a, minutos });
   }
   return puestos.sort(porHora);
@@ -823,13 +823,8 @@ const CONVIENE = 'recordatorios.conviene';
 function textoDeLoQueConviene(c: Conviene, h: ParaElTexto): { titulo: string; texto: string } {
   const de = (clave: string, valores?: Record<string, string | number>) => h.t(`${CONVIENE}.${clave}`, valores);
   switch (c.que) {
-    case 'antesDeEntrenar': {
-      const cuando = de(`antes.${c.adelantada ? 'adelantada' : 'comida'}.${c.comida}`, { hora: horaDeReloj(c.a) });
-      const texto = c.proteina && c.carbohidratos ? de('antes.todo', { cuando, c: c.carbohidratos, p: c.proteina })
-        : c.proteina ? de('antes.sinCarbohidratos', { cuando, p: c.proteina })
-          : de('antes.sinNumeros', { cuando });
-      return { titulo: de('antes.titulo'), texto };
-    }
+    case 'antesDeEntrenar':
+      return { titulo: de('antes.titulo', { hora: horaDeReloj(c.entreno) }), texto: de('antes.texto', { idea: c.idea ? de('antes.idea', { nombre: c.idea }) : h.t('entreno.ideaDeSiempre') }) };
     case 'despuesDeEntrenar': {
       const donde = c.comida ? de(`despues.en.${c.comida}`, { hora: horaDeReloj(c.a) }) : de('despues.antesDe', { hora: horaDeReloj(c.a) });
       return { titulo: de('despues.titulo'), texto: c.proteina ? de('despues.cuanto', { p: c.proteina, donde }) : de('despues.sinNumeros', { donde }) };

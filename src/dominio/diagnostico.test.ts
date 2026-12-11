@@ -100,11 +100,13 @@ describe('durmió bien y entrena', () => {
     expect(d.consejos).toEqual([]);
   });
 
-  it('dice qué comer antes y adelanta lo de después, con las líneas de la comida', () => {
-    expect(d.pasos.map((p) => [p.cuando, p.linea.comida, p.linea.clase])).toEqual([['antes', 'merienda', 'previaLiviana'], ['despues', 'cena', 'despues']]);
-    const [previa, despues] = d.pasos;
-    expect(previa.linea).toMatchObject({ proteina: 25, carbohidratos: 75 });
-    expect(despues.linea.proteina).toBe(40);
+  it('dice qué comer después, con las líneas de la comida; antes, solo con 3 horas o más sin comer', () => {
+    // La merienda de las 17:30 queda a menos de 3 horas de las 18:40: con eso basta.
+    expect(d.pasos.map((p) => [p.cuando, p.linea.comida, p.linea.clase])).toEqual([['despues', 'cena', 'despues']]);
+    expect(d.pasos[0].linea.proteina).toBe(40);
+    // Sin merienda, desde el almuerzo pasan más de 5 horas: algo antes.
+    const sinMerienda = de(entradas({}, { comidasHabituales: 3 }));
+    expect(sinMerienda.pasos.map((p) => [p.cuando, p.linea.comida, p.linea.clase])).toEqual([['antes', 'snack', 'comerAntes'], ['despues', 'cena', 'despues']]);
   });
 
   it('si hoy da para marca, lo dice; nunca dice que vas a rendir más', () => {
@@ -187,7 +189,7 @@ describe('sin datos de sueño', () => {
   });
 
   it('lo de la comida no depende del sueño: sigue', () => {
-    expect(d.pasos.map((p) => p.cuando)).toEqual(['antes', 'despues']);
+    expect(d.pasos.map((p) => p.cuando)).toEqual(['despues']);
     expect(d.consejos).toEqual([]);
   });
 
@@ -207,8 +209,9 @@ describe('sin datos de sueño', () => {
 
 const LISTO: Titular = { que: 'listo', limita: null };
 const CORTO: Titular = { que: 'suenoCorto', limita: 'sueno' };
+// Sin merienda: desde el almuerzo hasta las 18:40 pasan más de 5 horas, y va lo de antes.
 const foco = (cambios: Partial<EntradasDelFoco> = {}, contexto: Partial<EntradasDelDiagnostico['contexto']> = {}) =>
-  focoDeHoy({ ...entradas(cambios, contexto), titular: LISTO, ...cambios });
+  focoDeHoy({ ...entradas(cambios, { comidasHabituales: 3, ...contexto }), titular: LISTO, ...cambios });
 const que = (f: Foco[]) => f.map((x) => (x.que === 'entrenar' ? `entrenar:${x.como}` : x.que === 'comer' ? `comer:${x.cuando}` : x.que));
 
 describe('hoy, concéntrate en', () => {
@@ -218,7 +221,7 @@ describe('hoy, concéntrate en', () => {
       titular: CORTO,
     });
     expect(que(f)).toEqual(['comer:antes', 'entrenar:sinFallo', 'dormir']);
-    expect(f.map((x) => x.hora)).toEqual([17 * 60 + 30, 18 * 60 + 40, 23 * 60 + 30]);
+    expect(f.map((x) => x.hora)).toEqual([17 * 60 + 55, 18 * 60 + 40, 23 * 60 + 30]);
     expect(f[1]).toMatchObject({ porque: 'sueno' });
   });
 
@@ -239,8 +242,8 @@ describe('hoy, concéntrate en', () => {
       { sesion: { inicio: 7 * 60, minutos: 75, tipo: 'resistencia', hecha: false } },
       { ahora: 6 * 60 + 35, despertar: 6 * 60 + 30, horaDeComida: { desayuno: 9 * 60, almuerzo: 13 * 60, merienda: 17 * 60, cena: 21 * 60 }, anotado: {}, comido: { kcal: 0, proteina: 0, carbohidratos: 0, grasas: 0 } },
     );
-    expect(f.map((x) => [x.que, x.hora])).toEqual([['comer', 6 * 60 + 30], ['entrenar', 7 * 60]]);
-    expect(f[0]).toMatchObject({ linea: { clase: 'ayunasLarga', comida: 'desayuno' } });
+    expect(f.map((x) => [x.que, x.hora])).toEqual([['comer', 6 * 60 + 30], ['entrenar', 7 * 60], ['comer', 9 * 60]]);
+    expect(f[0]).toMatchObject({ linea: { clase: 'comerAntes', comida: 'snack' } });
     // Despierto desde temprano, unos 45 minutos antes de empezar.
     const temprano = foco(
       { sesion: { inicio: 7 * 60, minutos: 75, tipo: 'resistencia', hecha: false } },

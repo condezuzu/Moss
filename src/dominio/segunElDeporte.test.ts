@@ -3,7 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import type { Deporte, EntrenoDicho, SesionDicha } from './cuestionario';
 import { sumarDias, type DiaSemana } from './fechas';
 import {
-  diasParaLaCarrera, partidoManana, partidosEntre, segunElDeporte, senalDeEnergia, tarjetaDeEnergia, textoDelDeporte,
+  diasParaLaCarrera, loSudado, partidoManana, partidosEntre, segunElDeporte, senalDeEnergia, tarjetaDeEnergia, textoDelDeporte,
   type ConsejoDelDeporte, type EntradaDelDeporte,
 } from './segunElDeporte';
 import es from '../textos/es.json';
@@ -83,6 +83,13 @@ describe('4. pesarse antes y después', () => {
   });
   it('lo perdido, 1,25 L por kilo y, con más de 2 h, algo salado: el ejemplo de 5.12', () => {
     expect(de(corredora({ pesadas: pesadas(70.4, 69.2) }), 'pesarse')).toEqual({ que: 'pesarse', donde: 'paraHoy', tema: 'agua', kg: 1.2, litros: 1.5, conSal: true, masDurante: false });
+  });
+
+  it('la cuenta de la hoja de Perfil › Entrenamiento, sin las horas: los dos pesos y los minutos de la sesión', () => {
+    expect(loSudado({ antesKg: 70.4, despuesKg: 69.2, minutos: 150 })).toEqual({ kg: 1.2, litros: 1.5, conSal: true, masDurante: false });
+    expect(loSudado({ antesKg: 70.4, despuesKg: 69.2, minutos: 60 })).toMatchObject({ conSal: false });
+    // Menos de medio kilo, o que subió: nada.
+    expect([loSudado({ antesKg: 70.4, despuesKg: 70, minutos: 60 }), loSudado({ antesKg: 70, despuesKg: 70.6, minutos: 60 })]).toEqual([null, null]);
   });
 
   it('desde medio kilo, con las dos pesadas a menos de 3 h y la sesión en el medio', () => {
@@ -195,59 +202,60 @@ describe('9. el pico de distancia', () => {
   });
 });
 
-describe('10. la energía baja', () => {
-  /** Una tendencia que baja `enTres` (parte del peso) cada 3 semanas, pareja, hasta hoy. */
-  const tendencia = (enTres: number, desde = 80) => {
-    const porDia = 1 - Math.pow(1 - enTres, 1 / 21);
+describe('10. «Entrenamiento intenso»: lo anotado y el peso, que coincidan dos semanas', () => {
+  /** Una tendencia que baja `enUna` (parte del peso) cada semana, pareja, hasta hoy. */
+  const tendencia = (enUna: number, desde = 58) => {
+    const porDia = 1 - Math.pow(1 - enUna, 1 / 7);
     return new Map(Array.from({ length: 60 }, (_, i) => [dia(-i), desde / Math.pow(1 - porDia, i)] as [string, number]));
   };
-  /** Lo mismo, por semana. */
-  const porSemana = (enUna: number) => tendencia(1 - Math.pow(1 - enUna, 3));
-  const RUGBY = entreno([sesion('contacto', [2, 4], 19 * 60, 90), sesion('fuerza', [1, 3, 5], 7 * 60, 60)], { dia: 6, hora: 15 * 60 });
-  const rugby = (energia: EntradaDelDeporte['energia'], extra: Partial<EntradaDelDeporte> = {}) => ({ ...futbolista({ entreno: RUGBY, pesoKg: 95 }), energia, ...extra });
+  /** Los días completos de las dos semanas: 1.500 kcal comidas y 450 de entrenar, con 50 kg de masa magra son 21 por kilo. */
+  const dias = (kcal = 1500) => Array.from({ length: 14 }, (_, i) => ({ dia: dia(-(i + 1)), kcal, entreno: 450 }));
+  /** Una pesada por semana, los lunes de las dos. */
+  const pesadas = [dia(-3), dia(-10)];
+  const ella = (extra: Partial<NonNullable<EntradaDelDeporte['energia']>> = {}, mas: Partial<EntradaDelDeporte> = {}) =>
+    corredora({ energia: { objetivo: 'mantener', tendencia: tendencia(0.003), pesadas, dias: dias(), masaMagra: 50, ...extra }, ...mas });
 
-  it('mantener con la tendencia un 1 % abajo en 3 semanas, con 3 sesiones por semana, durante dos semanas', () => {
-    expect(senalDeEnergia(rugby({ objetivo: 'mantener', tendencia: tendencia(0.0101) }))).toEqual({ senal: 'tendencia', semanas: 3, sesiones: 5 });
-    expect(senalDeEnergia(rugby({ objetivo: 'mantener', tendencia: tendencia(0.0099) }))).toBeNull();
-    expect(senalDeEnergia(rugby({ objetivo: 'subir', tendencia: tendencia(0.0101) }))).toMatchObject({ senal: 'tendencia' });
-    // Bajando, es lo buscado; con 2 sesiones por semana, tampoco.
-    expect(senalDeEnergia(rugby({ objetivo: 'bajar', tendencia: tendencia(0.0101) }))).toBeNull();
-    expect(senalDeEnergia(rugby({ objetivo: 'mantener', tendencia: tendencia(0.0101) }, { entreno: entreno([sesion('contacto', [2, 4])]) }))).toBeNull();
-    // Hace dos semanas todavía no bajaba: no van dos semanas.
-    const reciente = new Map([...tendencia(0.0101)].map(([d, kg]) => [d, d <= dia(-21) ? tendencia(0.0101).get(dia(-21))! : kg] as [string, number]));
-    expect(senalDeEnergia(rugby({ objetivo: 'mantener', tendencia: reciente }))).toBeNull();
+  it('sin querer bajar: poco para lo que entrenas y el peso bajando, las dos', () => {
+    expect(senalDeEnergia(ella())).toEqual({ senal: 'tendencia', kcal: 1500, entreno: 450 });
+    // El peso quieto, o bajando apenas: no.
+    expect(senalDeEnergia(ella({ tendencia: tendencia(0) }))).toBeNull();
+    expect(senalDeEnergia(ella({ tendencia: tendencia(0.002) }))).toBeNull();
+    // Sin pesarte una de las dos semanas, la tendencia sigue de largo: no.
+    expect([senalDeEnergia(ella({ pesadas: [dia(-3)] })), senalDeEnergia(ella({ pesadas: [dia(-10)] }))]).toEqual([null, null]);
+    // Comiendo lo que pide el entrenamiento (30 por kilo en mujeres), aunque el peso baje: no.
+    expect(senalDeEnergia(ella({ dias: dias(1950) }))).toBeNull();
+    expect(senalDeEnergia(ella({ dias: dias(1949) }))).toMatchObject({ senal: 'tendencia' });
+    // En hombres, 25.
+    const el = (kcal: number) => senalDeEnergia(futbolista({ energia: { objetivo: 'mantener', tendencia: tendencia(0.003, 72), pesadas, dias: dias(kcal), masaMagra: 60 } }));
+    expect([el(1949), el(1950)]).toEqual([expect.objectContaining({ senal: 'tendencia' }), null]);
   });
 
-  it('bajar más de un 1 % por semana con mucha carga (5 h por semana), dos semanas seguidas', () => {
-    expect(senalDeEnergia(rugby({ objetivo: 'bajar', tendencia: porSemana(0.0101) }))).toEqual({ senal: 'bajaRapida' });
-    expect(senalDeEnergia(rugby({ objetivo: 'bajar', tendencia: porSemana(0.0099) }))).toBeNull();
-    const pocaCarga = entreno([sesion('contacto', [2, 4], 19 * 60, 90), sesion('fuerza', [3], 7 * 60, 119)]);
-    expect(senalDeEnergia(rugby({ objetivo: 'bajar', tendencia: porSemana(0.0101) }, { entreno: pocaCarga }))).toBeNull();
+  it('queriendo bajar: el peso, más rápido que cualquier plan de Moss (más de un 1 % por semana), las dos semanas', () => {
+    expect(senalDeEnergia(ella({ objetivo: 'bajar', tendencia: tendencia(0.0101) }))).toMatchObject({ senal: 'bajaRapida' });
+    expect(senalDeEnergia(ella({ objetivo: 'bajar', tendencia: tendencia(0.0099) }))).toBeNull();
+    // Una sola semana rápida no alcanza.
+    const reciente = new Map([...tendencia(0.0101)].map(([d, kg]) => [d, d <= dia(-7) ? tendencia(0.0101).get(dia(-7))! : kg] as [string, number]));
+    expect(senalDeEnergia(ella({ objetivo: 'bajar', tendencia: reciente }))).toBeNull();
   });
 
-  it('con la masa magra: lo que queda después de entrenar, por kilo, debajo de 30 en mujeres o de 25 en hombres', () => {
-    const dias = (kcal: number, entrenoKcal = 450, cuantos = 14) => Array.from({ length: cuantos }, (_, i) => ({ dia: dia(-i), kcal, entreno: entrenoKcal }));
-    const quieta = tendencia(0);
-    const mujer = (kcal: number, extra: Partial<NonNullable<EntradaDelDeporte['energia']>> = {}) => senalDeEnergia(corredora({ energia: { objetivo: 'mantener', tendencia: quieta, dias: dias(kcal), masaMagra: 50, ...extra } }));
-    expect(mujer(1949)).toEqual({ senal: 'disponibilidad', kcal: 1949, entreno: 450 });
-    expect(mujer(1950)).toBeNull();
-    expect(mujer(1500, { masaMagra: null })).toBeNull();
-    // 6 de 7 días anotados en cada semana; con 5, no.
-    expect(mujer(1500, { dias: dias(1500).filter((d) => d.dia !== dia(-1)) })).toMatchObject({ senal: 'disponibilidad' });
-    expect(mujer(1500, { dias: dias(1500).filter((d) => d.dia !== dia(-1) && d.dia !== dia(-2)) })).toBeNull();
-    // Si el peso subió, lo anotado no cierra: pesa más el peso.
-    expect(mujer(1500, { tendencia: tendencia(-0.003) })).toBeNull();
-    const hombre = (kcal: number) => senalDeEnergia(futbolista({ energia: { objetivo: 'mantener', tendencia: quieta, dias: dias(kcal), masaMagra: 60 } }));
-    expect(hombre(1949)).toMatchObject({ senal: 'disponibilidad' });
-    expect(hombre(1950)).toBeNull();
+  it('con 5 de 7 días completos en cada semana; nunca sin lo anotado ni sin la masa magra', () => {
+    const sin = (...n: number[]) => dias().filter((d) => !n.map(dia).includes(d.dia));
+    expect(senalDeEnergia(ella({ dias: sin(-1, -2) }))).toMatchObject({ senal: 'tendencia' });
+    expect(senalDeEnergia(ella({ dias: sin(-1, -2, -3) }))).toBeNull();
+    expect(senalDeEnergia(ella({ dias: sin(-8, -9, -10) }))).toBeNull();
+    // Hoy no cuenta: está a medio anotar.
+    expect(senalDeEnergia(ella({ dias: [...sin(-1, -2, -3), { dia: HOY, kcal: 1500, entreno: 450 }] }))).toBeNull();
+    expect(senalDeEnergia(ella({ dias: undefined }))).toBeNull();
+    expect(senalDeEnergia(ella({ masaMagra: null }))).toBeNull();
   });
 
-  it('una tarjeta, una sola vez; sin números con «Mostrar números» apagado o con «sin déficit»', () => {
-    const e = rugby({ objetivo: 'mantener', tendencia: tendencia(0.012) });
-    expect(de(e, 'energiaBaja')).toEqual({ que: 'energiaBaja', donde: 'tarjeta', tema: 'energia', senal: 'tendencia', semanas: 3, sesiones: 5 });
-    expect(de({ ...e, energiaBajaDicha: true }, 'energiaBaja')).toBeUndefined();
-    expect(de({ ...e, sinNumeros: true }, 'energiaBaja')).toEqual({ que: 'energiaBaja', donde: 'tarjeta', tema: 'energia', senal: 'tendencia' });
-    expect(de({ ...e, sinDeficit: true }, 'energiaBaja')).toEqual({ que: 'energiaBaja', donde: 'tarjeta', tema: 'energia', senal: 'tendencia' });
+  it('una tarjeta, hasta «No mostrar más»; números solo con la masa magra medida, «Mostrar números» y sin «sin déficit»', () => {
+    const tarjeta = { que: 'energiaBaja', donde: 'tarjeta', tema: 'energia', senal: 'tendencia' };
+    expect(de(ella(), 'energiaBaja')).toEqual(tarjeta);
+    expect(de(ella({ magraMedida: true }), 'energiaBaja')).toEqual({ ...tarjeta, kcal: 1500, entreno: 450 });
+    expect(de(ella({ magraMedida: true }, { energiaBajaDicha: true }), 'energiaBaja')).toBeUndefined();
+    expect(de(ella({ magraMedida: true }, { sinNumeros: true }), 'energiaBaja')).toEqual(tarjeta);
+    expect(de(ella({ magraMedida: true }, { sinDeficit: true }), 'energiaBaja')).toEqual(tarjeta);
   });
 });
 
@@ -279,8 +287,13 @@ describe('11. el hierro y el calcio', () => {
     expect(de(futbolista({ sexo: 'f', minerales: dias(8, 1200) }), 'minerales')).toBeDefined();
   });
 
-  it('con energía baja, el calcio debajo de 1.500', () => {
-    const energia = { objetivo: 'mantener' as const, tendencia: new Map(Array.from({ length: 60 }, (_, i) => [dia(-i), 60 * Math.pow(1.0006, i)] as [string, number])) };
+  it('con «Entrenamiento intenso», el calcio debajo de 1.500', () => {
+    // El peso bajando un 0,4 % por semana sin buscarlo y 21 kcal por kilo de masa magra después de entrenar.
+    const energia = {
+      objetivo: 'mantener' as const, masaMagra: 50, tendencia: new Map(Array.from({ length: 60 }, (_, i) => [dia(-i), 60 * Math.pow(1.0006, i)] as [string, number])),
+      pesadas: [dia(-3), dia(-10)],
+      dias: Array.from({ length: 14 }, (_, i) => ({ dia: dia(-(i + 1)), kcal: 1500, entreno: 450 })),
+    };
     expect(de(corredora({ minerales: dias(20, 1499), energia }), 'minerales')).toMatchObject({ calcio: true });
     expect(de(corredora({ minerales: dias(20, 1499) }), 'minerales')).toBeUndefined();
   });
@@ -348,10 +361,8 @@ describe('lo que dice cada uno', () => {
   ];
   const TARJETAS = [
     { que: 'energiaBaja' as const, donde: 'tarjeta' as const, tema: 'energia' as const, senal: 'bajaRapida' as const },
-    { que: 'energiaBaja' as const, donde: 'tarjeta' as const, tema: 'energia' as const, senal: 'tendencia' as const, semanas: 3, sesiones: 5 },
     { que: 'energiaBaja' as const, donde: 'tarjeta' as const, tema: 'energia' as const, senal: 'tendencia' as const },
-    { que: 'energiaBaja' as const, donde: 'tarjeta' as const, tema: 'energia' as const, senal: 'disponibilidad' as const, kcal: 1950, entreno: 450 },
-    { que: 'energiaBaja' as const, donde: 'tarjeta' as const, tema: 'energia' as const, senal: 'disponibilidad' as const },
+    { que: 'energiaBaja' as const, donde: 'tarjeta' as const, tema: 'energia' as const, senal: 'tendencia' as const, kcal: 1500, entreno: 450 },
   ];
 
   it('las líneas de 5.12, tal cual', () => {
@@ -359,7 +370,10 @@ describe('lo que dice cada uno', () => {
     expect(t({ ...p, que: 'partido', tema: 'carbohidratos', cuando: 'manana', sinDeficit: true })).toBe('Mañana juegas: hoy y mañana, carbohidratos en cada comida.');
     expect(t({ ...p, que: 'carrera', tema: 'carbohidratos', faltan: 2, sinDeficit: true })).toBe('Tu carrera es pasado mañana: carbohidratos en todas tus comidas y menos fibra.');
     expect(t({ ...p, que: 'carbohidratos', tema: 'carbohidratos' })).toBe('Hoy entrenas más de una hora: que tu plato tenga más carbohidratos.');
-    expect(t({ ...p, que: 'pesarse', tema: 'agua', kg: 1.2, litros: 1.5, conSal: true, masDurante: false })).toBe('Perdiste 1,2 kg: bebe unos 1,5 L en las próximas horas, con algo salado.');
+    expect(t({ ...p, que: 'pesarse', tema: 'agua', kg: 1.2, litros: 1.5, conSal: true, masDurante: false })).toBe('Perdiste 1,2 kg: tomar unos 1,5 L en las próximas horas, con algo salado, puede ayudarte a recuperarte.');
+    // En libras, con la unidad de cada uno.
+    expect(textoDelDeporte({ ...p, que: 'pesarse', tema: 'agua', kg: 1.2, litros: 1.5, conSal: false, masDurante: true }, { ...para('en'), peso: () => '2.6 lb' }))
+      .toBe('You lost 2.6 lb: drinking about 1.5 L over the next few hours may help you recover. Next time, drinking a bit more while you train may help.');
     expect(t({ ...p, que: 'alcohol', tema: 'alcohol' })).toBe('Después de jugar, mucho alcohol frena la recuperación y empeora el sueño.');
     expect(t({ que: 'cargaYSueno', donde: 'sueno', tema: 'sueno' })).toBe('Esta semana entrenas más y duermes menos: es la combinación que más se asocia con lesiones.');
     expect(t({ que: 'dormirMas', donde: 'sueno', tema: 'sueno' })).toBe('En semanas de partidos, una hora más de sueño es de lo que más ayuda.');
@@ -367,9 +381,9 @@ describe('lo que dice cada uno', () => {
     // El del hierro, sin género; el del partido de noche, para leerlo a la mañana siguiente («esta noche»).
     expect(t({ ...p, que: 'minerales', tema: 'minerales', hierro: true, calcio: false })).toBe('Tu hierro está bajo: carne, legumbres u hojas verdes con vitamina C. Si notas mucho cansancio, pide un análisis de ferritina.');
     expect(t({ que: 'partidoDeNoche', donde: 'sueno', tema: 'sueno' })).toBe('Jugaste tarde: es normal dormirte tarde. Si puedes, duerme más esta noche o haz una siesta corta temprano.');
-    expect(tarjetaDeEnergia(TARJETAS[0], para('es')).texto).toMatch(/^En las últimas semanas comiste bastante menos de lo que pide tu entrenamiento\. Que pase unos días es normal;/);
-    expect(tarjetaDeEnergia(TARJETAS[1], para('es')).deQueSale).toBe('Moss lo vio en tu peso de las últimas 3 semanas, con 5 sesiones por semana.');
-    expect(tarjetaDeEnergia(TARJETAS[3], para('es')).deQueSale).toBe('Moss lo vio en lo que anotaste: unas 1.950 kcal por día, y entrenar te pide unas 450.');
+    expect(tarjetaDeEnergia(TARJETAS[0], para('es'))).toMatchObject({ titulo: 'Entrenamiento intenso', texto: expect.stringMatching(/^Estas semanas parece que comes menos de lo que pide tu entrenamiento\. Comer algo más de lo normal/) });
+    expect(tarjetaDeEnergia(TARJETAS[0], para('es')).deQueSale).toBe('Moss lo vio en las dos últimas semanas: lo que anotaste en tus días completos quedó bajo para lo que entrenas, y tu peso bajó más rápido que tu plan.');
+    expect(tarjetaDeEnergia(TARJETAS[2], para('es')).deQueSale).toBe('Moss lo vio en las dos últimas semanas: en los días que anotaste completos comiste unas 1.500 kcal, entrenar te pidió unas 450, y tu peso bajó sin que lo buscaras.');
   });
 
   it('cada consejo tiene su texto en los dos idiomas, sin nada sin completar', () => {

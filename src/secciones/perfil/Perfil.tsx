@@ -21,29 +21,31 @@ import { horasDeComerDe, noSueleDe, reglasDeCuidados, type Estado } from '@/alma
 import { CON_ASCENT } from '@/lib/banderas';
 import { abrirPagina, CORREO } from '@/lib/sitio';
 import type { Calidad } from '@/cielo/mundo';
-import { CM_POR_PULGADA, piesYPulgadas } from '@/dominio/cantidades';
-import type { Entreno } from '@/dominio/alrededorDelEntreno';
+import { CM_POR_PULGADA, KG_POR_LIBRA, piesYPulgadas } from '@/dominio/cantidades';
+import { sesionesDelDia, type Entreno } from '@/dominio/alrededorDelEntreno';
 import { DEPORTES, deportesDePerfil, entrenoConCambios, preguntasDelEntreno, type CambiosDelEntreno, type Deporte } from '@/dominio/cuestionario';
 import type { Comida } from '@/dominio/comidas';
-import { CORTE_DE_FABRICA, CORTES, diaDeLaSemana, sumarDias, type DiaSemana } from '@/dominio/fechas';
+import { DIAS_DE_CREATINA } from '@/dominio/control';
+import { CORTE_DE_FABRICA, CORTES, diaDeLaSemana, diasEntre, sumarDias, type DiaSemana } from '@/dominio/fechas';
+import { cantidadesPorDia } from '@/dominio/habitos';
 import { edadDe, RANGOS_DEL_CUESTIONARIO, type Actividad, type Perfil as DatosDelPerfil, type Sexo } from '@/dominio/metas';
 import { LARGO_DEL_NOMBRE } from '@/dominio/nombre';
-import { algunAviso, avisosDe, comidasQueAvisan, conLoQueFalta, horaDeReloj, pedirPermisoDeAvisosConMotivo, suenoDelDia } from '@/recordatorios/programar';
+import { algunAviso, avisosDe, comidasQueAvisan, conLoQueFalta, horaDeReloj, pedirPermisoDeAvisos, pedirPermisoDeAvisosConMotivo, suenoDelDia } from '@/recordatorios/programar';
 import { duerme, horasDeSueno, MAXIMO_POR_DIA, type AvisoDeHabito } from '@/dominio/avisos';
 import { apagaLoQueConviene } from '@/dominio/cuidados';
 import { delDeporte, QUE_CONVIENE, VIAJE_DE_FABRICA, VIAJES, type QueConviene } from '@/dominio/loQueConviene';
-import { CARRERA_LARGA } from '@/dominio/segunElDeporte';
+import { CARRERA_LARGA, loSudado, textoDelDeporte } from '@/dominio/segunElDeporte';
 import { HORARIO_DE_FABRICA, MAXIMO_QUE_SIGUE_EL_DESPERTAR } from '@/dominio/sigueElDespertar';
 import { necesidad, necesidadesPara } from '@/dominio/sueno';
 import { MARGENES, margenParaDormirte } from '@/dominio/sinReloj';
 import { haySalud, pedirPermisos, saludPedida } from '@/salud/salud';
-import { lista, plural, t } from '@/textos';
+import { lista, plural, t, type Clave } from '@/textos';
 import { colores, letras } from '@/tema';
 import { anunciar } from '../anuncio';
 import { alTocarDeNuevo, useEsLaActual } from '../arriba';
 import { PESTANAS } from '../Barra';
 import { Boton, Icono, Pastilla } from '../comida/comunes';
-import { cifraDePeso, duracion, fechaDiaMes, numero, region, sistemaDe, useEstado } from '../comida/datos';
+import { cifraDePeso, duracion, fechaDiaMes, numero, region, sistemaDe, textoDePeso, useEstado } from '../comida/datos';
 import { avisar } from '../comida/registro';
 import { Opcion } from '../entrada/piezas';
 import { DEBAJO_DE_LA_HORA, FranjaBajoLaHora, LADOS } from '../franja';
@@ -63,7 +65,7 @@ import { borrarLaCuenta, borrarMisDatos, correoDeLaCuenta, correoSabido, exporta
 import { borrarFotoDePerfil, elegirFotoDePerfil, fotoDePerfil, guardarFotoDePerfil, hayFotoDePerfil } from './foto';
 import { Avatar, Tarjeta } from './Persona';
 import { TusRespuestas } from '../entrada/TusRespuestas';
-import { EditorDeHabito } from '../habitos/Editor';
+import { EditorDeHabito, MAS_ESTRELLAS } from '../habitos/Editor';
 
 /**
  * Una fila, con su cuadrito; `detalle` dice debajo, chico, qué hace. Lo que cambia ahí mismo no lleva la
@@ -1085,6 +1087,7 @@ const MINUTOS_DE_ENTRENO = { min: 15, max: 180, paso: 5 } as const;
 const DURACIONES_DE_CARRERA = [60, 90, 120, 180, 240] as const;
 /** Lunes primero, como en la galería. */
 const DIAS_DE_LA_SEMANA: readonly DiaSemana[] = [1, 2, 3, 4, 5, 6, 0];
+const [PESO_MINIMO, PESO_MAXIMO] = RANGOS_DEL_CUESTIONARIO.pesoKg;
 /** La hora de entrenar, de a un cuarto de hora entre las 5:00 y las 23:00. */
 const PRIMER_ENTRENO = 5 * 60;
 const ULTIMO_ENTRENO = 23 * 60;
@@ -1275,7 +1278,107 @@ function CuandoEntrenas({ e, alCerrar }: { e: Estado; alCerrar: () => void }) {
           <TarjetaDeAviso icono="fork.knife" color="rosa" titulo={t('entreno.perfil.ver')} texto={t('entreno.porQue.medico')} prendido={e.verEntreno} alCambiar={(v) => elAlmacen().ponerVerEntreno(v)} />
         </Aparece>
       )}
+      <TomoCreatina e={e} />
+      {/* Con el riñón u «otra», que apagan el agua, o sin pesarse (un trastorno de la alimentación), no está. */}
+      {!reglasDeCuidados(e)?.apagar.some((x) => x === 'agua' || x === 'pesarse') && <TePesaste e={e} minutos={sesionesDelDia(e.entreno, e.hoy)[0]?.minutos ?? entreno.minutos} />}
     </HojaModal>
+  );
+}
+
+/**
+ * «Tomo creatina», con desde cuándo (punto 14 de la lista del vínculo): las cuatro semanas siguientes, Progreso dice que
+ * parte del peso nuevo puede ser agua y el control no baja las calorías (conCreatinaNueva, en control.ts). Moss nunca la
+ * recomienda: solo ofrece el hábito, con su aviso, a quien dice que la toma.
+ */
+function TomoCreatina({ e }: { e: Estado }) {
+  const desde = e.creatina;
+  const nombre = t('entreno.perfil.creatinaNombre');
+  // «Creatina» o «Creatine»: el mismo hábito aunque cambies el idioma del teléfono.
+  const habito = e.habitos.find((h) => (!h.hasta || h.hasta >= e.hoy) && /creatin/i.test(h.nombre));
+  const conAviso = !!habito && (e.avisos.habitos ?? []).some((a) => a.habito === habito.id);
+  const semanas = DIAS_DE_CREATINA;
+  // Más atrás ya no cambia nada, ni en el control: «Hace más de 7 semanas».
+  const hace = !!desde && diasEntre(desde, e.hoy) >= semanas;
+  const mover = (signo: 1 | -1) => {
+    if (!desde || (hace && signo < 0)) return false;
+    const fecha = hace ? sumarDias(e.hoy, 1 - semanas) : sumarDias(desde, signo);
+    if (fecha > e.hoy) return false;
+    elAlmacen().ponerCreatina(diasEntre(fecha, e.hoy) >= semanas ? sumarDias(e.hoy, -365) : fecha);
+  };
+  const agregarHabito = () => {
+    // Cada hábito del día es una estrella: solo los días que tienen lugar, como en el editor.
+    const ocupados = cantidadesPorDia(e.habitos, e.hoy);
+    const dias = DIAS_DE_LA_SEMANA.filter((d) => ocupados[d] < MAS_ESTRELLAS);
+    if (!dias.length) {
+      avisar(t('habitos.demasiados', { n: MAS_ESTRELLAS }));
+      return;
+    }
+    const habito = elAlmacen().crearHabito({ nombre, icono: 'pills', dias, fuente: { tipo: 'manual' } });
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    // Con permiso, a la hora del desayuno: se cambia en Hábitos, como cualquier otro.
+    pedirPermisoDeAvisos().then((ok) => {
+      if (ok) elAlmacen().ponerAvisoDeHabito(habito.id, { cuando: { tipo: 'hora', minutos: horasDeComerDe(e)('desayuno').minutos }, dias: [] });
+    }).catch(() => {});
+  };
+  return (
+    <TarjetaDeAviso icono="pills" color="violeta" titulo={t('entreno.perfil.creatina')} prendido={!!desde} alCambiar={(si) => elAlmacen().ponerCreatina(si ? e.hoy : null)}>
+      {desde && (
+        <>
+          <View style={[st.deporteFila, { marginTop: 0 }]}>
+            <Text style={st.deporteNombre}>{t('entreno.perfil.creatinaDesde')}</Text>
+            <Pasos
+              valor={hace ? t('entreno.perfil.creatinaHaceTiempo') : fechaDiaMes(desde)}
+              menos={t('perfil.pasos.temprano', { que: t('entreno.perfil.creatinaDesde') })}
+              mas={t('perfil.pasos.tarde', { que: t('entreno.perfil.creatinaDesde') })}
+              alBajar={() => mover(-1)}
+              alSubir={() => mover(1)}
+            />
+          </View>
+          <Text style={st.avisoNota}>{t('entreno.perfil.creatinaTexto')}</Text>
+          {habito ? (
+            <Aparece key={conAviso ? 'conAviso' : 'sinAviso'}><Text style={st.avisoNota}>{t(conAviso ? 'entreno.perfil.creatinaEnHabitos' : 'entreno.perfil.creatinaSinAviso')}</Text></Aparece>
+          ) : (
+            <Aparece key="falta" style={st.creatinaBoton}><Boton texto={t('entreno.perfil.creatinaHabito')} icono="plus" alTocar={agregarHabito} /></Aparece>
+          )}
+        </>
+      )}
+    </TarjetaDeAviso>
+  );
+}
+
+/**
+ * «¿Te pesaste antes y después?»: los dos pesos, y cuánto tomar en las próximas horas (loSudado, en segunElDeporte.ts).
+ * No se guarda nada. Empieza en tu último peso; los minutos son los de la sesión de hoy o los de siempre.
+ */
+function TePesaste({ e, minutos }: { e: Estado; minutos: number }) {
+  const sistema = sistemaDe(e);
+  const inicial = e.pesos[e.pesos.length - 1]?.kg ?? 70;
+  const [antes, setAntes] = useState(inicial);
+  const [despues, setDespues] = useState(inicial);
+  const paso = sistema === 'imperial' ? 0.2 * KG_POR_LIBRA : 0.1;
+  const mover = (kg: number, poner: (kg: number) => void, signo: 1 | -1) => {
+    const nuevo = Math.min(PESO_MAXIMO, Math.max(PESO_MINIMO, kg + signo * paso));
+    if (nuevo === kg) return false;
+    poner(nuevo);
+  };
+  const peso = (kg: number) => textoDePeso(kg, sistema);
+  const s = loSudado({ antesKg: antes, despuesKg: despues, minutos });
+  const texto = s
+    ? textoDelDeporte({ que: 'pesarse', donde: 'paraHoy', tema: 'agua', ...(e.numeros ? { kg: s.kg, litros: s.litros } : {}), conSal: s.conSal, masDurante: s.masDurante }, { t: (clave, valores) => t(clave as Clave, valores), numero, peso: () => peso(antes - despues) })
+    : t(despues > antes ? 'entreno.perfil.pesarseMas' : 'entreno.perfil.pesarsePoco');
+  const fila = (titulo: string, kg: number, poner: (kg: number) => void) => (
+    <View style={[st.deporteFila, { marginTop: 0 }]}>
+      <Text style={st.deporteNombre}>{titulo}</Text>
+      <Pasos valor={peso(kg)} menos={t('perfil.pasos.menos', { que: titulo })} mas={t('perfil.pasos.mas', { que: titulo })} alBajar={() => mover(kg, poner, -1)} alSubir={() => mover(kg, poner, 1)} />
+    </View>
+  );
+  return (
+    <TarjetaDeAviso icono="drop" color="azul" titulo={t('entreno.perfil.pesarse')} texto={t('entreno.perfil.pesarseTexto')}>
+      {fila(t('entreno.perfil.pesoAntes'), antes, setAntes)}
+      {fila(t('entreno.perfil.pesoDespues'), despues, setDespues)}
+      {/* Cambia con un fundido solo al pasar de una frase a la otra: los números cambian en su lugar. */}
+      <Animated.Text key={s ? 'sudado' : 'poco'} entering={FadeIn.duration(220).reduceMotion(ReduceMotion.Never)} style={st.avisoNota} accessibilityLiveRegion="polite">{texto}</Animated.Text>
+    </TarjetaDeAviso>
   );
 }
 
@@ -1365,6 +1468,7 @@ const st = StyleSheet.create({
   dia: { flex: 1, paddingHorizontal: 0, alignItems: 'center' },
   diaTexto: { fontSize: 13 },
   deporteEtiqueta: { marginTop: 12, marginBottom: 8, fontFamily: letras.texto, fontSize: 12.5, color: 'rgba(239, 230, 207, 0.6)' },
+  creatinaBoton: { marginTop: 12, alignItems: 'flex-start' },
   deporteFila: { marginTop: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 },
   deporteNombre: { flexShrink: 1, fontFamily: letras.texto, fontSize: 14, color: colores.pergamino },
   deporteLado: { flexDirection: 'row', alignItems: 'center', gap: 8 },

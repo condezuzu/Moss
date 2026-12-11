@@ -445,8 +445,42 @@ const FALTA_PARA_DORMIR = 25;          // g de proteína que faltan (derivado)
   - **Ya hecha:** el entrenamiento que Salud anotó; solo sirve para lo de
     después.
   - Si una prevista no empezó 60 min después de su hora, sus líneas se van.
+    **Desde el 11/12/2026 está en la app** (`hecha` en `Sesion`), más estricto: lo de
+    antes va hasta que empieza la sesión y lo de después sale solo si entrenaste de
+    verdad (la prevista sin nada que lo diga no da nada después de su hora): la sesión
+    hecha en Ascent (también sin cronómetro), un entrenamiento de Salud que coincide o
+    el hábito de entrenar marcado a mano. De qué sesión es la marca lo dice `deLaMarca`
+    (`alrededorDelEntreno.ts`): la última prevista que empezó antes o hasta que llegas (media
+    hora, o lo que tardas en llegar si es más); si no hay, fuiste antes de tu hora y la primera
+    prevista (o la que Ascent da por hecha a su hora de siempre, sin cronómetro) terminó al
+    marcarla, salvo que la marca venga hasta 90 min después de algo que Salud o Ascent ya
+    anotaron (`MISMA_SESION`). Las marcas que ponen Salud o Ascent solas ya están en sus
+    sesiones y no cuentan. La que ya está hecha no tiene lo de antes. Lo arma `sesionesDeHoy`
+    (`src/secciones/comida/sesiones.ts`), y lo usan Comida, la energía de Sueño y el
+    diagnóstico de Ascent.
+  - **Los avisos no esperan a saber:** se programan antes y Moss no corre cuando terminas. Dos
+    revisiones mostraron que esperar a saber que fuiste (o mover los avisos con lo que Salud
+    anota tarde) los perdía o los hacía sonar dos veces. Así que van con las sesiones
+    previstas, como en la 1.1: el de después suena al terminar la prevista, y si marcaste
+    «Entrenar» antes de tu hora, ya no suena. De la marca solo cuenta la que Comida da por una
+    sesión prevista (`deLaMarca`); un entrenamiento de Salud ya no apaga los de la sesión.
 
 ### 5.4 Cuál comida es la previa y cuál la posterior
+
+> **Cambiado el 11/12/2026** (la 13 de [`estudio/lista-del-vinculo.md`](estudio/lista-del-vinculo.md)):
+> antes de entrenar ya no hay previa, previa liviana ni snack previo con gramos. Hay **una
+> sola regla** para Comida, el aviso y la energía (`comerAntes` en `alrededorDelEntreno.ts`):
+> una sesión larga (5.3) y 3 horas o más sin comer antes de empezar (una comida justo a la
+> hora de empezar no cuenta; las no anotadas, a su hora de siempre; el snack anotado, sí).
+> Dice «Sesión larga: comer algo antes puede ayudarte a aguantar», con una idea de lo que
+> sueles comer a esa hora (`ideaParaAntes`, con un nombre de hasta 30 letras) o «una fruta o
+> pan». Las comidas que contestaste que no sueles hacer, y el desayuno con «Voy directo al
+> almuerzo», no cuentan como comidas salvo anotadas (`noCome`). Con dos sesiones, lo de antes
+> va en el snack de la que viene primero; el de la otra sale cuando esa empieza. El aviso
+> viene prendido y suena unos 45 minutos antes de empezar (o al salir, si tardas más en
+> llegar), solo si aplica. Lo de durante (más de 90 minutos de resistencia o mixta) va con
+> esa línea o, si comer antes no hace falta, solo (la línea `durante`), con el café. Lo de
+> después y antes de dormir sigue como abajo. El resto de esta sección queda como historia.
 
 - **Las horas:** la mediana de la primera vez que anotaste cada comida en los
   últimos 14 días (con 4 días o más); si no, `HORA_TIPICA` (8:00, 13:00, 17:30 y

@@ -32,6 +32,7 @@ export function LineaDeEntreno({ linea }: { linea: Linea }) {
           pie={<Boton tipo="contorno" texto={t('entreno.porQue.noMostrar')} alTocar={() => { setPorQue(false); elAlmacen().ponerVerEntreno(false); }} />}
         >
           <Parrafo>{porQueDe(linea)}</Parrafo>
+          {linea.clase === 'comerAntes' && linea.durantePorHora && <Parrafo>{t('entreno.porQue.durante')}</Parrafo>}
           {linea.cafeinaHasta !== undefined && <Parrafo>{t('entreno.porQue.cafeina')}</Parrafo>}
           <Parrafo chico>{t(linea.clase === 'nocheCorta' ? 'entreno.porQue.fuentesNocheCorta' : 'entreno.porQue.fuentes')}</Parrafo>
           <Parrafo chico>{t('entreno.porQue.medico')}</Parrafo>

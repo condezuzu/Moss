@@ -18,7 +18,7 @@ import { anunciar, conLector } from '../anuncio';
 const EN_LA_WEB: Partial<Record<string, string>> = {
   plus: '+', minus: '−', xmark: '×', 'magnifyingglass': '⌕', barcode: '▥', 'barcode.viewfinder': '▥', 'doc.text.viewfinder': '▤', 'doc.on.doc': '⧉',
   'bookmark': '❏', 'bolt': 'ϟ', 'camera': '◉', 'photo.on.rectangle': '▣', 'star': '☆', 'star.fill': '★', moon: '☾', 'chevron.left': '‹', 'chevron.right': '›', 'chevron.down': '⌄', 'chevron.up': '⌃',
-  checkmark: '✓', 'trash': '⌫', 'fork.knife': '⑂', 'scalemass': '⚖', 'drop': '◖', ruler: '⊢', 'square.and.arrow.up': '⇪',
+  checkmark: '✓', 'trash': '⌫', 'fork.knife': '⑂', 'scalemass': '⚖', 'drop': '◖', pills: '⬭', ruler: '⊢', 'square.and.arrow.up': '⇪',
   'calendar': '▦', 'arrow.uturn.backward': '↶', 'list.bullet': '≡', 'pencil': '✎', 'sparkles': '✦', 'flame': '♨', heart: '♡', 'heart.fill': '♥', cart: '⊔',
   'hand.thumbsup': '△', 'hand.thumbsup.fill': '▲', 'hand.thumbsdown': '▽', 'arrow.turn.down.right': '↳', 'arrow.up.right': '↗', 'chart.pie': '◔',
 };

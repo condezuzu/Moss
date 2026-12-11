@@ -11,7 +11,7 @@ import { edadDe, metaPara, objetivoPermitido, RITMOS, type Macros, type Perfil }
 import {
   balance, direccionDe, nivelDeHoy, pctDeHoy, plazoConFecha, plazoConRitmo, plazoVigente, progresoAlObjetivo, ritmoConRango, type Balance, type EntradaDelPlazo, type Plazo, type Progreso,
 } from '@/dominio/progreso';
-import { comidasParaElControl, vigentes } from '@/dominio/registros';
+import { comidasParaElControl, diaCompleto, vigentes } from '@/dominio/registros';
 import { conNochesDeMoss } from '@/dominio/sinReloj';
 import { necesidad, type Fuente, type Medida, type Noche, type NochePropia } from '@/dominio/sueno';
 import type { LoDeSalud } from '@/salud/convertir';
@@ -105,14 +105,14 @@ export function plazoDelPlan(e: Pick<Estado, 'hoy' | 'perfil' | 'plazo' | 'respu
   return (fecha ? plazoConFecha(entrada, fecha) : null) ?? plazoConRitmo(entrada, pct);
 }
 
-export function calcularPersona(e: Pick<Estado, 'hoy' | 'perfil' | 'pesos' | 'metas' | 'registros' | 'medidas'> & Partial<Pick<Estado, 'plazo' | 'respuestas' | 'inicioDelObjetivo' | 'cuidados'>>): Persona {
+export function calcularPersona(e: Pick<Estado, 'hoy' | 'perfil' | 'pesos' | 'metas' | 'registros' | 'medidas'> & Partial<Pick<Estado, 'plazo' | 'respuestas' | 'inicioDelObjetivo' | 'cuidados' | 'desayunos'>>): Persona {
   const hoy = e.hoy;
   const deEjemplo = !e.perfil || e.pesos.length === 0;
   const ej = deEjemplo ? ejemplo(hoy) : null;
   const perfil = ej ? ej.perfil : e.perfil!;
   const pesos = ej ? ej.pesos : e.pesos;
   const medidas = ej ? ej.medidas : vigentes(e.medidas.values());
-  const comidas = ej ? comidasDeEjemplo(hoy) : comidasParaElControl(e.registros.values());
+  const comidas = ej ? comidasDeEjemplo(hoy) : comidasParaElControl(e.registros.values(), diaCompleto(e.registros.values(), hoy, e.desayunos));
   const t = tendencia(pesos, hoy);
   const pesoHoy = t.get(hoy) ?? null;
   const atras = (dias: number) => cambioDeLaTendencia(t, pesos, sumarDias(hoy, -dias), hoy);

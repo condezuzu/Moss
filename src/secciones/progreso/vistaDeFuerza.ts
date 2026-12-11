@@ -4,7 +4,7 @@
 
 import { reglasDeCuidados, type Estado } from '@/almacen/almacen';
 import type { DeAscent } from '@/almacen/ascent';
-import { SNACK_PREVIO, type Clase, type Linea } from '@/dominio/alrededorDelEntreno';
+import type { Clase, Linea } from '@/dominio/alrededorDelEntreno';
 import { apagaLinea } from '@/dominio/cuidados';
 import { puntosDelEjercicio } from '@/dominio/estancados';
 import { diasEntre, sumarDias, type ClaveDia } from '@/dominio/fechas';
@@ -115,10 +115,12 @@ export function losQueMasDicen(todos: ConPuntos[]): ConPuntos[] {
   return grandes.length ? grandes : todos;
 }
 
-const DE_ANTES: readonly Clase[] = ['previa', 'previaLiviana', 'snackPrevio', 'ayunasLarga'];
+const DE_ANTES: readonly Clase[] = ['comerAntes'];
 const DE_DESPUES: readonly Clase[] = ['reponer', 'despuesPronto', 'despues', 'antesDeDormir'];
 /** Una sesión de Ascent a menos de esto de la hora de la recomendación es esa misma. */
 const MISMA_SESION = 90;
+/** Comer antes se dice hasta media hora antes de empezar: después ya no da el rato. */
+const PARA_COMER_ANTES = 30;
 /** Como en Comida: lo de después sale desde un rato antes de terminar. */
 const ANTES_DE_TERMINAR = 15;
 
@@ -134,7 +136,7 @@ export function hoyDeFuerza(h: Pick<Hoy, 'sesion'>, lineas: Iterable<Linea>, aho
   if (hecha && ahora < s.inicio + s.minutos - ANTES_DE_TERMINAR) return null;
   const clases = hecha ? DE_DESPUES : DE_ANTES;
   const [linea] = [...lineas]
-    .filter((l) => clases.includes(l.clase) && (l.clase !== 'snackPrevio' || ahora < l.hora - SNACK_PREVIO[0]))
+    .filter((l) => clases.includes(l.clase) && (l.clase !== 'comerAntes' || ahora < l.hora - PARA_COMER_ANTES))
     .sort((a, b) => (hecha ? 0 : a.hora - b.hora) || clases.indexOf(a.clase) - clases.indexOf(b.clase));
   if (!linea) return null;
   const nombrada = s && s.nombre !== t('ascent.gimnasio.nombre') && (hecha || Math.abs(s.inicio - linea.hora) <= MISMA_SESION);
@@ -195,7 +197,7 @@ export function calcularFuerza(h: Hoy, { e, d, sueno, persona, lineas }: Entrada
   const deHoy = hoyDeFuerza(h, lineas, h.minuto(h.ahora));
   return {
     hoy: deHoy,
-    consejoDeHoy: !deHoy && llego && !d.sesiones.length && e.verEntreno && !sinConsejos && (!cuidados || !apagaLinea('ayunasLarga', cuidados)),
+    consejoDeHoy: !deHoy && llego && !d.sesiones.length && e.verEntreno && !sinConsejos && (!cuidados || !apagaLinea('comerAntes', cuidados)),
     semanas: carriles.length ? {
       fuerza,
       peso,

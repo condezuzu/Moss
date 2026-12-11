@@ -2,44 +2,26 @@
 // (src/dominio/alrededorDelEntreno.ts) y dice cada línea en palabras, sin culpa.
 
 import { reglasDeCuidados, type Estado } from '@/almacen/almacen';
-import { comidasHabituales, lineaDeNocheCorta, lineasDelDia, sesionesConAscent, type Contexto, type Linea, type Principal, type Sesion } from '@/dominio/alrededorDelEntreno';
+import { comidasHabituales, ideaParaAntes, lineaDeNocheCorta, lineasDelDia, type Contexto, type Linea, type Principal } from '@/dominio/alrededorDelEntreno';
 import { horasDeSueno } from '@/dominio/avisos';
 import type { Comida } from '@/dominio/comidas';
 import { apagaLinea } from '@/dominio/cuidados';
-import { minutosEnElDia, sumarDias, type ClaveDia } from '@/dominio/fechas';
+import { minutosEnElDia, sumarDias } from '@/dominio/fechas';
 import { edadDe } from '@/dominio/metas';
 import { totalDelDia, vigentes } from '@/dominio/registros';
 import { pareceIncompleta, ultimasNoches } from '@/dominio/sueno';
 import { hayCompras } from '@/lib/premium';
-import { entrenosDelDia, type EntrenoDeSalud } from '@/salud/convertir';
 import { cafeinaPorToma, horaDeReloj, horasDeComida, suenoDelDia } from '@/recordatorios/programar';
 import { t } from '@/textos';
 import { suenoDe } from '../persona';
 import { duracion, metaDelDia } from './datos';
+import { noComeHoy, sesionesDeHoy } from './sesiones';
 
 const PRINCIPALES: readonly Principal[] = ['desayuno', 'almuerzo', 'merienda', 'cena'];
 
-// Los tipos de HealthKit que son fuerza: pesas, fuerza funcional, crossfit y HIIT.
-const DE_FUERZA: ReadonlySet<number> = new Set([50, 20, 11, 63]);
-/** Un entrenamiento de Salud a menos de esto de una sesión prevista es esa sesión, hecha. */
-const MISMA_SESION = 90;
-
-/** Las sesiones de hoy más lo que el reloj o el anillo anotaron en Salud fuera de ellas: también es entrenar. */
-function conLasDeSalud(previstas: Sesion[], deSalud: EntrenoDeSalud[], hoy: ClaveDia): Sesion[] {
-  const hechas = deSalud.map((s): Sesion => ({ inicio: minutosEnElDia(new Date(s.desde), hoy), minutos: s.minutos, tipo: DE_FUERZA.has(s.tipo) ? 'fuerza' : 'resistencia' }));
-  const sueltas = hechas.filter((h) => !previstas.some((p) => Math.abs(p.inicio - h.inicio) <= MISMA_SESION));
-  // La prevista que ya se hizo va con su hora de verdad.
-  const ajustadas = previstas.map((p) => {
-    const hecha = hechas.find((h) => Math.abs(p.inicio - h.inicio) <= MISMA_SESION);
-    return hecha ? { ...p, inicio: hecha.inicio, minutos: hecha.minutos } : p;
-  });
-  return [...ajustadas, ...sueltas].sort((a, b) => a.inicio - b.inicio);
-}
-
 /** El contexto de hoy para la regla; sin perfil, sin meta o sin sesiones hoy, null. */
 export function contextoDeHoy(e: Estado, ahora: Date): Contexto | null {
-  // Con Ascent vinculada, la sesión de hoy (o la de siempre) sale de Ascent y no del horario de Perfil.
-  const sesiones = conLasDeSalud(sesionesConAscent(e.entreno, e.hoy, e.gimnasio, e.hoy), entrenosDelDia(e.salud?.entrenamientos, e.hoy), e.hoy);
+  const sesiones = sesionesDeHoy(e);
   const meta = metaDelDia(e, e.hoy);
   if (!sesiones.length || !e.perfil || !meta) return null;
   const tuyas = horasDeComida(e);
@@ -72,6 +54,7 @@ export function contextoDeHoy(e: Estado, ahora: Date): Contexto | null {
     acostarse: horas.acostarse,
     cafeinaPorToma: cafeinaPorToma(e),
     sinDeficit: !!e.perfil.sinDeficit,
+    noCome: noComeHoy(e),
   };
 }
 
@@ -94,6 +77,11 @@ export function lineasDeHoy(e: Estado, ahora = new Date()): Map<Comida, Linea> {
   const va = (l: Linea) => !cuidados || !apagaLinea(l.clase, cuidados);
   const c = contextoDeHoy(e, ahora);
   const lineas = new Map<Comida, Linea>((c ? lineasDelDia({ ...c, sinDeficit }) : []).filter(va).map((l) => [l.comida, l]));
+  const antes = lineas.get('snack');
+  if (antes?.clase === 'comerAntes') {
+    const idea = ideaParaAntes(e.registros.values(), e.hoy);
+    if (idea) lineas.set('snack', { ...antes, idea });
+  }
   // La noche corta va con la suscripción: es el ejemplo de su pantalla (D40).
   if (hayCompras() && e.perfil) {
     const anotadas = new Set(vigentes(e.registros.values()).filter((x) => x.dia === e.hoy && !x.planificado).map((x) => x.comida));
@@ -103,6 +91,10 @@ export function lineasDeHoy(e: Estado, ahora = new Date()): Map<Comida, Linea> {
   return lineas;
 }
 
+/** Comer antes de una sesión larga, con algo que sueles comer o, sin eso, una fruta o pan: lo mismo en Comida, Fuerza y la energía. */
+export const textoDeComerAntes = (idea: string | null | undefined) =>
+  t('entreno.comerAntes', { idea: idea ? t('entreno.ideaTuya', { nombre: idea }) : t('entreno.ideaDeSiempre') });
+
 /** Lo que dice una línea, en una o dos frases. Sin los números (Perfil › Los números), sin gramos. */
 export function textoDeLinea(l: Linea, numeros: boolean): string {
   if (l.clase === 'nocheCorta') return t('entreno.nocheCorta', { h: duracion(l.dormido ?? 0) });
@@ -111,14 +103,11 @@ export function textoDeLinea(l: Linea, numeros: boolean): string {
   const p = numeros ? l.proteina : undefined;
   const cuanto = c && p ? t('entreno.cantidades', { c, p }) : p ? t('entreno.soloProteina', { p }) : c ? t('entreno.soloCarbohidratos', { c }) : '';
   const partes: string[] = [];
-  if (l.clase === 'previa') partes.push(t('entreno.previa', { hora }), cuanto || t('entreno.previaSinNumeros'));
-  else if (l.clase === 'previaLiviana') partes.push(t('entreno.previaLiviana', { hora }), cuanto);
-  else if (l.clase === 'snackPrevio') partes.push(c ? t('entreno.snackPrevio', { c }) : t('entreno.snackPrevioSinNumeros'));
-  else if (l.clase === 'ayunasLarga') partes.push(c ? t('entreno.ayunasLarga', { c }) : t('entreno.ayunasLargaSinNumeros'));
+  if (l.clase === 'comerAntes') partes.push(textoDeComerAntes(l.idea));
   else if (l.clase === 'despues') partes.push(p ? t('entreno.despues', { p }) : t('entreno.despuesSinNumeros'));
   else if (l.clase === 'despuesPronto') partes.push(p ? t('entreno.despuesPronto', { p }) : t('entreno.despuesProntoSinNumeros'));
   else if (l.clase === 'reponer') partes.push(t('entreno.reponer', { hora }), cuanto);
-  else partes.push(p ? t('entreno.antesDeDormir', { p }) : t('entreno.antesDeDormirSinNumeros'));
+  else if (l.clase === 'antesDeDormir') partes.push(p ? t('entreno.antesDeDormir', { p }) : t('entreno.antesDeDormirSinNumeros'));
   if (l.durantePorHora) partes.push(numeros ? t('entreno.durante', { a: l.durantePorHora[0], b: l.durantePorHora[1] }) : t('entreno.duranteSinNumeros'));
   if (l.cafeinaHasta !== undefined) partes.push(t('entreno.cafeina', { hora: horaDeReloj(l.cafeinaHasta) }));
   return partes.filter(Boolean).join(' ');
@@ -129,6 +118,7 @@ export function porQueDe(l: Linea): string {
   if (l.clase === 'nocheCorta') return t('entreno.porQue.nocheCorta');
   if (l.clase === 'reponer') return t('entreno.porQue.reponer');
   if (l.clase === 'antesDeDormir') return t('entreno.porQue.antesDeDormir');
+  if (l.clase === 'durante') return t('entreno.porQue.durante');
   if (l.clase === 'despues' || l.clase === 'despuesPronto') return t('entreno.porQue.despues');
   return t('entreno.porQue.antes');
 }

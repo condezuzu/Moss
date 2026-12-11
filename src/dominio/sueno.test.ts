@@ -541,7 +541,7 @@ describe('las noches que no cuentan', () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { energiaDeHoy } = require('@/secciones/sueno/datosDeEnergia') as typeof import('@/secciones/sueno/datosDeEnergia');
     const hoy = '2026-10-21';
-    const e = { hoy, perfil: { sexo: 'm', objetivo: 'mantener', alturaCm: 175 }, pesos: [], registros: new Map(), salud: null, entreno: null } as unknown as Parameters<typeof energiaDeHoy>[0];
+    const e = { hoy, perfil: { sexo: 'm', objetivo: 'mantener', alturaCm: 175 }, pesos: [], registros: new Map(), habitos: [], marcas: new Map(), salud: null, entreno: null } as unknown as Parameters<typeof energiaDeHoy>[0];
     // Cinco horas cada noche: de la 1 a las 6.
     const cortas = armarNoches(Array.from({ length: 14 }, (_, i) => sumarDias(hoy, -i)).map((dia) => m('dormido', `${dia} 01:00`, `${dia} 06:00`, SLEEP_CYCLE.id)), [SLEEP_CYCLE]);
     expect(cortas.every((n) => n.confianza.duracion === 'baja')).toBe(true);

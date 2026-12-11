@@ -4,7 +4,7 @@ import type { Comida } from './comidas';
 import { minutosEnElDia, sumarDias } from './fechas';
 import type { Objetivo } from './metas';
 import {
-  aguaDelDia, alDia, borrado, comidasParaElControl, confirmar, copiar, cumpleLaComida, delDia, deSiempre, escalar, gramosDe, itemDeAlimento, itemDeReceta, itemDeRecetaEnGramos, itemRapido,
+  aguaDelDia, alDia, borrado, comidasParaElControl, confirmar, copiar, cumpleLaComida, delDia, deSiempre, diaCompleto, escalar, gramosDe, itemDeAlimento, itemDeReceta, itemDeRecetaEnGramos, itemRapido,
   deEstaHora, itemsParaRegistrar, premios, recientes, restaurado, sueles, sumarValores, totalDelDia, ultimaCantidad, valoresDeReceta,
   type AlimentoPropio, type Item, type Receta, type Registro, type Valores,
 } from './registros';
@@ -67,7 +67,7 @@ describe('el día', () => {
 
   it('el control cuenta lo comido de cada día: no lo planificado ni lo borrado', () => {
     const ayer = reg(arroz(200), sumarDias(HOY, -1), 'cena', 21);
-    expect(comidasParaElControl([desayuno, almuerzo, borrada, manana, ayer])).toEqual([
+    expect(comidasParaElControl([desayuno, almuerzo, borrada, manana, ayer], () => true)).toEqual([
       { fecha: sumarDias(HOY, -1), kcal: 260 },
       { fecha: HOY, kcal: expect.closeTo(300.02, 6) },
     ]);
@@ -84,9 +84,34 @@ describe('el día', () => {
     expect(gramosDe(conAceite.cantidad)).toBe(150);
   });
 
+  it('un día completo tiene cada una de tus comidas de siempre, sin el snack; un desayuno salteado cuenta (el error D)', () => {
+    // Cuatro semanas con desayuno, almuerzo y cena; la merienda, uno de cada tres días.
+    const historia = Array.from({ length: 28 }, (_, i) => sumarDias(HOY, -(i + 1))).flatMap((d, i) => [
+      reg(arroz(100), d, 'desayuno', 8), reg(arroz(100), d, 'almuerzo', 13), reg(arroz(100), d, 'cena', 21),
+      ...(i % 3 === 0 ? [reg(arroz(50), d, 'merienda', 17)] : []),
+    ]);
+    const hoy = (...comidas: Comida[]) => [...historia, ...comidas.map((c) => reg(arroz(100), HOY, c, 12))];
+    const completo = (registros: Registro[], desayunos = {}) => diaCompleto(registros, HOY, desayunos)(HOY);
+    expect(completo(hoy('desayuno', 'almuerzo', 'cena'))).toBe(true);
+    // Solo el desayuno y un snack no son el día; tampoco sin la cena.
+    expect([completo(hoy('desayuno', 'snack')), completo(hoy('desayuno', 'almuerzo'))]).toEqual([false, false]);
+    // «Voy directo al almuerzo»: el desayuno cuenta como anotado.
+    expect(completo(hoy('almuerzo', 'cena'), { [HOY]: 'directo' })).toBe(true);
+    // Lo planificado no cuenta.
+    expect(completo([...hoy('desayuno', 'almuerzo'), reg(arroz(100), HOY, 'cena', 21, { planificado: true })])).toBe(false);
+    // Quien come dos veces por día: con esas dos alcanza.
+    const dos = Array.from({ length: 14 }, (_, i) => sumarDias(HOY, -(i + 1))).flatMap((d) => [reg(arroz(), d, 'almuerzo', 13), reg(arroz(), d, 'cena', 21)]);
+    expect(diaCompleto([...dos, reg(arroz(), HOY, 'almuerzo', 13), reg(arroz(), HOY, 'cena', 21)], HOY)(HOY)).toBe(true);
+    // Todo como snack: cualquier día con algo, como antes.
+    const snacks = Array.from({ length: 14 }, (_, i) => reg(arroz(), sumarDias(HOY, -(i + 1)), 'snack', 13));
+    expect(diaCompleto([...snacks, reg(arroz(), HOY, 'snack', 13)], HOY)(HOY)).toBe(true);
+    // Y el control deja afuera el día a medias.
+    expect(comidasParaElControl(hoy('desayuno'), diaCompleto(hoy('desayuno'), HOY)).some((x) => x.fecha === HOY)).toBe(false);
+  });
+
   it('el control sabe cuánto de cada día fue a ojo', () => {
     const aOjo = reg(arroz(200), HOY, 'cena', 21, { estimado: true });
-    expect(comidasParaElControl([desayuno, aOjo])).toEqual([{ fecha: HOY, kcal: expect.closeTo(105.02 + 260, 6), kcalEstimadas: 260 }]);
+    expect(comidasParaElControl([desayuno, aOjo], () => true)).toEqual([{ fecha: HOY, kcal: expect.closeTo(105.02 + 260, 6), kcalEstimadas: 260 }]);
   });
 
   it('el agua del día, sin los vasos sacados', () => {

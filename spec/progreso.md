@@ -278,6 +278,15 @@ registrar no cuentan: no son ceros.
 - **Con una fecha, la meta de cada día usa el ritmo que hace falta desde el peso de hoy**
   (`pctDeHoy`), como el plan de Progreso, que lo vuelve a sacar cada día: si vas atrasado,
   la meta lo nota sin esperar a que cambies la fecha (desde el 25/11/2026).
+- **Con creatina nueva** (la 14 de [`estudio/lista-del-vinculo.md`](estudio/lista-del-vinculo.md), 11/12/2026):
+  si en Perfil › Entrenamiento marcaste «Tomo creatina», las cuatro semanas desde ese día
+  (`conCreatinaNueva`, en `control.ts`) Progreso lo dice debajo del peso: «Empezaste creatina:
+  parte del peso nuevo puede ser agua». El control no baja las calorías ni el gasto por el
+  peso que sube durante esas cuatro semanas y las tres siguientes (`creatinaEnElControl`: el
+  agua sale de su ventana de 21 días; si no, la quinta semana bajaba igual), y «Más datos» lo
+  explica. Si el peso baja, el control sube como siempre. Con la creatina, el estilo de comida
+  se respeta (antes volvía a equilibrada). Lo mismo con un cuidado de salud. La fecha queda en
+  el teléfono (no sincroniza).
 - **Los hitos**, de a medio kilo: más fino sería precisión falsa.
 - **El piso al final** (`pisoAlFinal`): bajando, el gasto baja unas 22 kcal por día por
   cada kilo (Hall y Chow, 2011). Si hoy el ritmo entra arriba del piso pero al llegar no,

@@ -487,6 +487,7 @@
     "tuDia": "Tu día",
     "promedio": "Promedio por día",
     "diasRegistrados": "{n} de {total} días registrados",
+    "diasCompletos": "{n} de {total} días completos",
     "sinRegistros": "Sin registros.",
     "ahora": "Ahora",
     "agregar": "Agregar",
@@ -1168,11 +1169,11 @@
         },
         "carbohidratos": "Hoy entrenas más de una hora: que tu plato tenga más carbohidratos.",
         "pesarse": {
-          "texto": "Perdiste {kg} kg: bebe unos {litros} L en las próximas horas.",
-          "textoConSal": "Perdiste {kg} kg: bebe unos {litros} L en las próximas horas, con algo salado.",
-          "sinNumeros": "Sudaste bastante: bebe más de lo de siempre en las próximas horas.",
-          "sinNumerosConSal": "Sudaste bastante: bebe más de lo de siempre en las próximas horas, con algo salado.",
-          "masDurante": "La próxima vez, bebe más mientras entrenas."
+          "texto": "Perdiste {peso}: tomar unos {litros} L en las próximas horas puede ayudarte a recuperarte.",
+          "textoConSal": "Perdiste {peso}: tomar unos {litros} L en las próximas horas, con algo salado, puede ayudarte a recuperarte.",
+          "sinNumeros": "Sudaste bastante: tomar más de lo de siempre en las próximas horas puede ayudarte a recuperarte.",
+          "sinNumerosConSal": "Sudaste bastante: tomar más de lo de siempre en las próximas horas, con algo salado, puede ayudarte a recuperarte.",
+          "masDurante": "La próxima vez, tomar algo más mientras entrenas puede ayudarte."
         },
         "alcohol": "Después de jugar, mucho alcohol frena la recuperación y empeora el sueño.",
         "pico": "Fue tu carrera más larga del mes por bastante: subir poco a poco cuida tus piernas.",
@@ -1194,18 +1195,15 @@
       "listo": "Ya tiene lo que necesita: ese día ajusta tus metas."
     },
     "energiaBaja": {
-      "titulo": "Lo que pide tu entrenamiento",
-      "texto": "En las últimas semanas comiste bastante menos de lo que pide tu entrenamiento. Que pase unos días es normal; si sigue, puede afectar tu energía, tu rendimiento y tu salud. Sumar algo antes y después de entrenar ayuda. Si además se te cortó la menstruación (en hombres, si notas menos deseo sexual), tuviste una fractura por estrés o estás sin energía hace semanas, habla con un médico o un nutricionista del deporte.",
+      "titulo": "Entrenamiento intenso",
+      "texto": "Estas semanas parece que comes menos de lo que pide tu entrenamiento. Comer algo más de lo normal, sobre todo antes y después de entrenar, puede ayudarte a rendir y a recuperarte. Si además se te cortó la menstruación (en hombres, si notas menos deseo sexual), tuviste una fractura por estrés o estás sin energía hace semanas, puede ayudarte hablarlo con un médico o un nutricionista del deporte.",
+      "peso": {
+        "bajaRapida": "tu peso bajó más rápido que tu plan",
+        "tendencia": "tu peso bajó sin que lo buscaras"
+      },
       "deQueSale": {
-        "bajaRapida": "Moss lo vio en tu peso de las últimas dos semanas, con mucho entrenamiento.",
-        "tendencia": {
-          "conNumeros": "Moss lo vio en tu peso de las últimas {semanas} semanas, con {sesiones} sesiones por semana.",
-          "sinNumeros": "Moss lo vio en tu peso de las últimas semanas y en lo que entrenas."
-        },
-        "disponibilidad": {
-          "conNumeros": "Moss lo vio en lo que anotaste: unas {kcal} kcal por día, y entrenar te pide unas {entreno}.",
-          "sinNumeros": "Moss lo vio en lo que anotaste y en lo que entrenas."
-        }
+        "conNumeros": "Moss lo vio en las dos últimas semanas: en los días que anotaste completos comiste unas {kcal} kcal, entrenar te pidió unas {entreno}, y {peso}.",
+        "sinNumeros": "Moss lo vio en las dos últimas semanas: lo que anotaste en tus días completos quedó bajo para lo que entrenas, y {peso}."
       },
       "noMostrar": "No mostrar más"
     },
@@ -1275,27 +1273,24 @@
         "hoy": {
           "temprano": "es temprano",
           "alDia": "vas bien",
-          "atrasado": "comiste poco",
-          "sinComerParaEntrenar": "falta comer"
+          "atrasado": "poco anotado"
         }
       },
       "consejo": {
         "dormir": "Tu hora de acostarte esta noche: {hora}, para despertarte a las {despertar}.",
         "dormirDeuda": "Acostarte esta noche a las {hora} te ayuda a bajar tu deuda de sueño.",
         "sinFallo": "Si entrenas, mejor sin llegar al fallo: las repeticiones cuestan más.",
-        "comerMas": "Come un poco más estos días: una comida más o una porción más grande ayuda.",
-        "medico": "Si además se te cortó la menstruación (en hombres, si notas menos deseo sexual), tuviste una fractura por estrés o estás sin energía hace semanas, habla con un médico o un nutricionista.",
-        "comerAntesYa": "Para entrenar a las {hora}, come algo ya: con carbohidratos y algo de proteína.",
-        "comerAntes": "Come algo antes de las {hora}: la comida de antes de entrenar va de 1 a 4 h antes.",
-        "comerDespues": "Ahora, una comida con proteína: ayuda a recuperar.",
+        "comerMas": "Comer un poco más estos días puede ayudarte: una comida más o una porción más grande.",
+        "medico": "Si además se te cortó la menstruación (en hombres, si notas menos deseo sexual), tuviste una fractura por estrés o estás sin energía hace semanas, conviene hablarlo con un médico o un nutricionista.",
+        "comerDespues": "Una comida con proteína ahora puede ayudarte a recuperarte.",
         "inercia": "Al despertar es normal sentirte lento: se pasa en una media hora. Tu mejor momento llega a las {desde}.",
         "bajon": "Tu bajón de la tarde, hasta las {hasta}: es normal, viene del reloj del cuerpo, y la luz del día ayuda.",
         "bajarElRitmo": "Te acuestas a las {cama}: con luz baja desde ahora, te duermes más fácil.",
         "aLaCama": "Es tu hora de acostarte: con la luz baja, el sueño llega antes.",
         "pico": "Ahora es tu mejor momento del día, hasta las {hasta}: aprovéchalo para lo que te pide más concentración.",
         "segundoPico": "Hasta las {hasta}, tu segundo buen momento del día.",
-        "comerMasEntrena": "Come un poco más estos días, sobre todo antes y después de entrenar.",
-        "medicoEntrena": "Si además se te cortó la menstruación (en hombres, si notas menos deseo sexual), tuviste una fractura por estrés o estás sin energía hace semanas, habla con un médico o un nutricionista del deporte."
+        "comerMasEntrena": "Comer un poco más estos días puede ayudarte, sobre todo antes y después de entrenar.",
+        "medicoEntrena": "Si además se te cortó la menstruación (en hombres, si notas menos deseo sexual), tuviste una fractura por estrés o estás sin energía hace semanas, conviene hablarlo con un médico o un nutricionista del deporte."
       },
       "juicioDeuda": {
         "alta": "alta",
@@ -1373,23 +1368,21 @@
         },
         "hoy": {
           "titulo": "La comida de hoy",
-          "numeros": "Hoy llevas unas {comido} kcal; a esta hora sueles llevar unas {esperado}.",
+          "numeros": "Hoy anotaste unas {comido} kcal; a esta hora sueles llevar unas {esperado}.",
           "sinNumeros": {
             "alDia": "Hoy llevas comido lo que sueles llevar a esta hora, o casi.",
-            "atrasado": "Hoy llevas comido bastante menos de lo que sueles llevar a esta hora.",
-            "sinComerParaEntrenar": "Hoy llevas comido bastante menos de lo que sueles llevar a esta hora."
+            "atrasado": "Hoy anotaste bastante menos de lo que sueles llevar a esta hora."
           },
           "temprano": "Todavía no pasó la hora de tu primera comida: lo de hoy aún no cuenta.",
           "como": {
             "alDia": "Vas como siempre: la comida de hoy no te frena.",
-            "atrasado": "Te faltan unas {kcal} kcal para ir como siempre. Pasar muchas horas con poca comida frena tu energía, aunque después llegues a tu meta.",
-            "atrasadoSinNumeros": "Te falta bastante para ir como siempre. Pasar muchas horas con poca comida frena tu energía, aunque después llegues a tu meta.",
-            "sinComerParaEntrenar": "Llegas a entrenar con poca comida: para la sesión, tu energía es baja."
+            "atrasado": "Anotaste unas {kcal} kcal menos que lo de siempre a esta hora. Si de verdad comiste poco, pasar muchas horas así puede frenar tu energía, aunque después llegues a tu meta.",
+            "atrasadoSinNumeros": "Anotaste bastante menos que lo de siempre a esta hora. Si de verdad comiste poco, pasar muchas horas así puede frenar tu energía, aunque después llegues a tu meta."
           },
-          "mira": "Moss compara lo que anotaste hoy con la parte de tu meta que sueles llevar comida a esta hora, según tus comidas de siempre.",
+          "mira": "Moss compara lo que anotaste hoy con la parte de tu meta que sueles llevar comida a esta hora, según tus comidas de siempre. Como puede faltar anotar algo, lo de hoy no cambia tu energía.",
           "conviene": {
             "alDia": "Sigue con tus comidas de siempre.",
-            "atrasado": "Come algo ahora: una comida o una merienda recupera lo que falta."
+            "atrasado": "Si ya comiste, puedes anotarlo; si no, una comida o una merienda puede ayudarte a recuperar lo que falta."
           }
         },
         "estosDias": {
@@ -1402,7 +1395,7 @@
           "sinNumerosEntrena": "Lo que anotaste estos días, contra lo que piden tu meta y tu entrenamiento.",
           "sinDatos": "Anota tus comidas unos días y Moss lo suma: hacen falta {minimo} días bien anotados.",
           "como": {
-            "muyPoco": "Lo que comes no alcanza para lo que tu cuerpo necesita cada día: por eso tu energía es baja.",
+            "muyPoco": "Lo que comes no es suficiente para lo que tu cuerpo necesita cada día: por eso tu energía es baja.",
             "senal": "Tu peso de estas semanas muestra que comes menos de lo que tu cuerpo necesita: por eso tu energía es baja.",
             "debajo": "Comiste menos del {pct} % de tu meta: no baja tu energía, pero tampoco la deja ser alta.",
             "llegaste": "Llegaste a tu meta, o casi: la comida de estos días no te frena.",
@@ -1815,7 +1808,9 @@
         "recomponer": "Ajusta para que comas lo que gastas, con la proteína alta.",
         "musculo": "Ajusta para que subas despacio, {pct}\u00a0% por semana."
       }
-    }
+    },
+    "creatina": "Empezaste creatina: parte del peso nuevo puede ser agua.",
+    "controlConCreatina": "Con la creatina nueva, el control no lo baja: parte del peso que subió puede ser agua."
   },
   "fuerza": {
     "metas": {
@@ -1895,14 +1890,15 @@
       "antesSinNombre": "Entrenas a las {hora}",
       "despues": "Ya entrenaste {sesion}",
       "despuesSinNombre": "Ya entrenaste",
-      "previa": "Puede ayudarte que tu {comida} tenga carbohidratos y algo de proteína.",
-      "previaLiviana": "Tu {comida} queda cerca del entrenamiento: algo ligero puede caerte mejor.",
-      "snackPrevio": "Comer algo entre las {desde} y las {hasta} puede ayudarte. Por ejemplo, una fruta o pan.",
       "despuesConGramos": "Te recomiendo unos {p} g de proteína en tu {comida}.",
       "despuesSinGramos": "Te recomiendo algo con proteína en tu {comida}.",
       "reponer": "Vuelves a entrenar a las {hora}: te recomiendo sumar carbohidratos en tu {comida}.",
       "antesDeDormir": "Un yogur o leche antes de dormir también suma proteína.",
-      "consejo": "Si entrenas más de una hora y llevas muchas horas sin comer, algo pequeño antes puede ayudarte."
+      "consejo": "En una sesión larga, si llevas 3 horas o más sin comer, algo pequeño antes puede ayudarte.",
+      "cama": "Tu hora de acostarte esta noche: las {hora}.",
+      "camaConDeuda": "Tienes deuda de sueño: acostarte a tu hora, las {hora}, puede ayudarte a recuperarte.",
+      "camaALaUna": "Tu hora de acostarte esta noche: la {hora}.",
+      "camaConDeudaALaUna": "Tienes deuda de sueño: acostarte a tu hora, la {hora}, puede ayudarte a recuperarte."
     },
     "semanas": {
       "titulo": "Tus últimas semanas",
@@ -3171,7 +3167,7 @@
       "conviene": "Lo que conviene hacer",
       "convieneTexto": "Sugerencias con su hora y su porqué, sin abrir Moss. Suenan solo las que tocan ese día, dentro del máximo.",
       "antesDeEntrenar": "Comer antes de entrenar",
-      "antesDeEntrenarTexto": "Media hora antes de la comida que más te conviene: a qué hora y cuánto comer. Cuenta lo que tardas en llegar al gimnasio.",
+      "antesDeEntrenarTexto": "Solo en una sesión larga, si llevas 3 horas o más sin comer: una idea de algo para comer antes. Cuenta lo que tardas en llegar al gimnasio.",
       "despuesDeEntrenar": "Proteína después de entrenar",
       "despuesDeEntrenarTexto": "Al terminar: cuánta y en qué comida.",
       "cafe": "Café",
@@ -3323,7 +3319,9 @@
     },
     "pasos": {
       "temprano": "{que}, más temprano",
-      "tarde": "{que}, más tarde"
+      "tarde": "{que}, más tarde",
+      "menos": "{que}, menos",
+      "mas": "{que}, más"
     },
     "borrando": "Borrando…",
     "cerrandoSesion": "Cerrando sesión…",
@@ -4845,23 +4843,9 @@
     },
     "conviene": {
       "antes": {
-        "titulo": "Tu comida antes de entrenar",
-        "comida": {
-          "desayuno": "Desayuno a las {hora}",
-          "almuerzo": "Almuerzo a las {hora}",
-          "merienda": "Merienda a las {hora}",
-          "cena": "Cena a las {hora}",
-          "snack": "Algo ligero a las {hora}"
-        },
-        "adelantada": {
-          "desayuno": "Desayuno más temprano, a las {hora}",
-          "almuerzo": "Almuerzo más temprano, a las {hora}",
-          "merienda": "Merienda más temprano, a las {hora}",
-          "cena": "Cena más temprano, a las {hora}"
-        },
-        "todo": "{cuando}: {c} g de carbohidratos, {p} g de proteína y poca grasa.",
-        "sinCarbohidratos": "{cuando}: {p} g de proteína, carbohidratos y poca grasa.",
-        "sinNumeros": "{cuando}: carbohidratos, algo de proteína y poca grasa."
+        "titulo": "Sesión larga a las {hora}",
+        "texto": "Comer algo antes puede ayudarte a aguantar. {idea}",
+        "idea": "Por ejemplo: {nombre}."
       },
       "despues": {
         "titulo": "Proteína después de entrenar",
@@ -5010,16 +4994,12 @@
     }
   },
   "entreno": {
-    "previa": "Entrenas a las {hora}: esta es tu comida previa.",
-    "previaSinNumeros": "Que tenga carbohidratos y algo de proteína.",
-    "previaLiviana": "Entrenas a las {hora}: mejor algo ligero, con poca grasa y poca fibra.",
+    "comerAntes": "Sesión larga: comer algo antes puede ayudarte a aguantar. {idea}",
+    "ideaDeSiempre": "Por ejemplo, una fruta o pan.",
+    "ideaTuya": "Por ejemplo, algo que sueles comer: {nombre}.",
     "cantidades": "Unos {c} g de carbohidratos y {p} g de proteína.",
     "soloProteina": "Unos {p} g de proteína.",
     "soloCarbohidratos": "Unos {c} g de carbohidratos.",
-    "snackPrevio": "Si comes algo antes de entrenar: una fruta, pan o jugo, unos {c} g de carbohidratos.",
-    "snackPrevioSinNumeros": "Si comes algo antes de entrenar: una fruta, pan o jugo.",
-    "ayunasLarga": "Si entrenas más de una hora en ayunas, algo pequeño antes puede ayudarte: una fruta o pan, unos {c} g de carbohidratos.",
-    "ayunasLargaSinNumeros": "Si entrenas más de una hora en ayunas, algo pequeño antes puede ayudarte: una fruta o pan.",
     "despues": "Después de entrenar: unos {p} g de proteína en esta comida.",
     "despuesSinNumeros": "Después de entrenar: que esta comida tenga proteína.",
     "despuesPronto": "Después de entrenar sin haber comido: unos {p} g de proteína en cuanto puedas.",
@@ -5027,12 +5007,13 @@
     "reponer": "Vuelves a entrenar a las {hora}: suma carbohidratos ahora y antes de la sesión.",
     "antesDeDormir": "Te faltan {p} g de proteína: un yogur o leche antes de dormir también cuentan.",
     "antesDeDormirSinNumeros": "Te falta proteína: un yogur o leche antes de dormir también cuentan.",
-    "durante": "Si pasa de 90 minutos, lleva de {a} a {b} g de carbohidratos por hora.",
-    "duranteSinNumeros": "Si pasa de 90 minutos, lleva algo con carbohidratos.",
+    "durante": "Si pasa de 90 minutos, de {a} a {b} g de carbohidratos por hora pueden ayudarte.",
+    "duranteSinNumeros": "Si pasa de 90 minutos, algo con carbohidratos mientras entrenas puede ayudarte.",
     "cafeina": "Si tomas café antes, que sea antes de las {hora}.",
     "porQue": {
       "titulo": "Por qué",
-      "antes": "Antes de una sesión larga, los carbohidratos de las horas previas ayudan a rendir; cerca de entrenar, mejor algo ligero para que no caiga pesado. Para una sesión corta basta con tu comida de siempre.",
+      "antes": "En una sesión larga (pesas de más de 45 minutos o cardio de una hora o más), comer algo antes puede ayudarte a aguantar si llevas 3 horas o más sin comer. Si comiste hace menos, con tu comida de siempre es suficiente.",
+      "durante": "Cuando pasa de 90 minutos, algo de carbohidratos cada hora puede ayudarte a mantener el ritmo hasta el final.",
       "despues": "Lo que más cuenta es la proteína de todo el día, repartida en tus comidas. Después de entrenar, unos 0,3 g por kilo en la comida siguiente ayudan a recuperar; no hay prisa, salvo que lleves muchas horas sin comer.",
       "reponer": "Con dos sesiones el mismo día, los carbohidratos entre una y otra te ayudan a llegar con energía a la segunda.",
       "antesDeDormir": "La proteína de antes de dormir también cuenta para el día: de 30 a 40 g, por ejemplo de yogur o leche.",
@@ -5065,7 +5046,7 @@
         "mixta": "Mixto: fútbol, HIIT"
       },
       "ver": "Qué comer antes y después",
-      "textoConAvisos": "Con tus días, tu hora y lo que tardas en llegar, Comida te dice qué comer antes y después de entrenar, en la comida que toca. Si lo activas en Avisos, también te avisa a tiempo.",
+      "textoConAvisos": "Con tus días, tu hora y lo que tardas en llegar, Comida te dice qué comer antes y después de entrenar, en la comida que toca. El aviso de antes viene activado; el de después lo puedes activar en Avisos.",
       "viaje": "Tardo en llegar al gimnasio",
       "viajeCasa": "En casa",
       "viajeTexto": "Para avisarte con tiempo: Moss cuenta desde que sales, no desde que empiezas.",
@@ -5078,7 +5059,21 @@
       "carreraFecha": "Cuándo",
       "carreraTexto": "Si dura más de hora y media, Moss te dice qué comer los dos días antes.",
       "carreraCorta": "Con hora y media o menos, no hace falta cargar carbohidratos antes.",
-      "categoria": "Compito por categoría de peso"
+      "categoria": "Compito por categoría de peso",
+      "creatina": "Tomo creatina",
+      "creatinaDesde": "Desde",
+      "creatinaTexto": "Las primeras semanas, parte del peso que sube puede ser agua: Moss no te baja las calorías por eso.",
+      "creatinaNombre": "Creatina",
+      "creatinaHabito": "Agregar el hábito Creatina, con su aviso",
+      "creatinaEnHabitos": "Está en Hábitos, con su aviso.",
+      "pesarse": "¿Te pesaste antes y después?",
+      "pesarseTexto": "Pon los dos pesos y Moss te dice cuánto tomar. No se guarda.",
+      "pesoAntes": "Antes de entrenar",
+      "pesoDespues": "Después",
+      "pesarsePoco": "Una diferencia tan pequeña está dentro de lo que varía la balanza: con lo que tomas siempre es suficiente.",
+      "pesarseMas": "Pesas más que antes de entrenar: con lo que tomas siempre es suficiente.",
+      "creatinaHaceTiempo": "Hace más de 7 semanas",
+      "creatinaSinAviso": "Está en Hábitos. Ahí puedes ponerle un aviso."
     },
     "nocheCorta": "Dormiste {h}: es normal tener más hambre hoy."
   },
@@ -5421,7 +5416,6 @@
     "dice": {
       "antesDeEntrenar": "Qué comer antes de entrenar",
       "despuesDeEntrenar": "La proteína después de entrenar",
-      "ayunasLarga": "Entrenar en ayunas",
       "deporte": "Lo de comer según tu deporte",
       "nocheCorta": "Lo de la noche corta",
       "reparto": "Cómo va el reparto de los macros",

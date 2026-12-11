@@ -247,6 +247,17 @@ fábrica como todo lo demás.
 
 ### Comer antes de entrenar
 
+> **Cambiado el 11/12/2026** (la 13 de [`estudio/lista-del-vinculo.md`](estudio/lista-del-vinculo.md)):
+> el aviso usa la regla de Comida y de la energía (`comerAntes`): solo con una sesión larga y 3 horas
+> o más sin comer antes de empezar, contando las comidas a su hora de siempre y los snacks anotados.
+> **Viene prendido de fábrica** y no suena cuando no aplica. Sale unos 45 minutos antes de empezar
+> (`ALGO_ANTES`) o a la hora de salir, si tardas más en llegar, nunca antes de despertarte, y avisa
+> media hora antes: «Sesión larga a las 18:00» / «Comer algo antes puede ayudarte a aguantar. Por
+> ejemplo: …», con lo que sueles comer a esa hora. Sin gramos. Las horas, las de siempre sin
+> correr, como en Comida; con «Voy directo al almuerzo», sin el desayuno. Ocupa un lugar del
+> máximo por día solo los días que suena, con la prioridad de lo de entrenar. Lo de abajo es la
+> regla de antes.
+
 - **Qué comida:** la de siempre (la del horario de comidas si la elegiste; si no,
   la hora en que la sueles anotar, o la típica) que cae **desde 4 h antes de
   empezar hasta 1 h antes de salir** al gimnasio (la salida es la hora de entrenar
@@ -310,6 +321,17 @@ fábrica como todo lo demás.
   nunca el de antes de entrenar: queda el corte.
 
 ### Proteína después de entrenar
+
+> **Cambiado el 11/12/2026** (la 15 de [`estudio/lista-del-vinculo.md`](estudio/lista-del-vinculo.md)):
+> sigue sonando al terminar la sesión prevista, programado de antemano: Moss no corre cuando
+> terminas, y esperar a saber que fuiste lo perdía o lo hacía sonar dos veces (en Comida, en
+> cambio, lo de después sale solo si entrenaste: [entreno.md](entreno.md), 5.3). Si marcaste
+> «Entrenar» antes de tu hora, no suena. De la marca cuenta solo la que Comida da por una sesión
+> prevista (`deLaMarca`); las que ponen Salud o Ascent solas y los entrenamientos de Salud ya no
+> apagan los avisos de la sesión. Nunca se adelanta para dejarle lugar a otro aviso (no
+> terminaste): espera. La comida de después es una que sueles hacer (sin el desayuno de «Voy
+> directo al almuerzo»), y sin el aviso de antes, la hora de las comidas que caen mientras vas o
+> entrenas no suena aparte. Con la sesión ya hecha, el de antes no suena.
 
 - **Cuándo:** al terminar (la hora de la sesión más lo que dura).
 - **Dónde:** en la primera comida hasta 4 h después: «Proteína después de entrenar ·

@@ -9,7 +9,9 @@
 // Lo anotado puede faltar: por eso solo cuentan los días con las comidas de siempre, y la explicación dice que
 // es una estimación. Las señales del peso de la regla 10 (dos semanas) también la ponen baja, aunque no se anote.
 
+import { comerAntes as comerAntesDeEntrenar, type TipoDeSesion } from './alrededorDelEntreno';
 import { DISPONIBILIDAD, type SenalDeEnergia } from './segunElDeporte';
+import { MET_DE_LA_SESION, MET_EN_REPOSO } from './entrenamiento';
 import { diasEntre, type ClaveDia } from './fechas';
 import type { Objetivo, Sexo } from './metas';
 import type { EstadoDeLaNoche } from './rendimiento';
@@ -22,8 +24,8 @@ export const DIAS_DE_ENERGIA = 7;
 export const DIAS_ANOTADOS = 4;
 
 export type EstadoDeEnergia = 'baja' | 'suficiente' | 'alta';
-/** Un día anotado: lo comido, lo que gastó entrenando (kcal), cuántas comidas tiene anotadas y la meta de calorías de ese día. */
-export type DiaDeEnergia = { dia: ClaveDia; kcal: number; entreno: number; anotadas: number; meta?: number };
+/** Un día anotado: lo comido, lo que gastó entrenando (kcal), si está completo (diaCompleto en registros.ts) y la meta de calorías de ese día. */
+export type DiaDeEnergia = { dia: ClaveDia; kcal: number; entreno: number; completo: boolean; meta?: number };
 
 export type EntradaDeEnergia = {
   hoy: ClaveDia;
@@ -34,8 +36,6 @@ export type EntradaDeEnergia = {
   /** El porcentaje de grasa, si se sabe (cuestionario o cinta); si no, la masa magra sale de la altura y el peso. */
   grasaPct?: number | null;
   dias: readonly DiaDeEnergia[];
-  /** Cuántas comidas suele anotar: un día cuenta con todas menos una (3 de fábrica). */
-  comidasDeSiempre?: number;
   entrenaHoy?: boolean;
   /** La señal de dos semanas de la regla 10 (segunElDeporte.senalDeEnergia), si la hay. */
   senal?: SenalDeEnergia | null;
@@ -72,13 +72,53 @@ export function masaMagraEstimada(e: Pick<EntradaDeEnergia, 'sexo' | 'pesoKg' | 
   return e.sexo === 'm' ? (9270 * e.pesoKg) / (6680 + 216 * imc) : (9270 * e.pesoKg) / (8780 + 244 * imc);
 }
 
+/** Los tipos de entrenamiento de Salud (HKWorkoutActivityType) que son pesas: fuerza funcional (20), tradicional (50) y core (59). */
+export const PESAS_DE_SALUD: ReadonlySet<number> = new Set([20, 50, 59]);
+/** Más que esto en Ascent es un cronómetro olvidado: cuenta como lo que dura tu sesión de siempre. */
+const CRONOMETRO_OLVIDADO = 240;
+const neto = (met: number, pesoKg: number, minutos: number) => (met - MET_EN_REPOSO) * pesoKg * (minutos / 60);
+
+/**
+ * Lo que gastaste entrenando un día, para la energía de estos días (el error C de spec/estudio/lista-del-vinculo.md,
+ * 11/12/2026):
+ * - las pesas, con la cuenta de Moss (MET 5 por lo que duraron) y no con las calorías del reloj, que en las pesas
+ *   se equivocan mucho (Boudreaux 2018);
+ * - lo demás de Salud, con sus calorías activas o, sin ellas, con el MET de tu deporte (`metDeLoDemas`);
+ * - las sesiones de Ascent cuentan siempre, también con reloj; solo no se suman si ese día Salud ya tiene pesas, que
+ *   son la misma sesión;
+ * - sin entrenamientos en Salud, lo del horario de Perfil (`horario`), y con Ascent vinculada, sin las pesas
+ *   (`horarioSinPesas`): las pesas las dice Ascent.
+ */
+export function kcalDeEntrenar(x: {
+  pesoKg: number;
+  /** Los entrenamientos de Salud de ese día que cuentan como entrenar. */
+  salud: readonly { tipo: number; minutos: number; kcal: number | null }[];
+  /** Si Salud tiene entrenamientos de estas semanas: entonces un día sin ninguno no se entrenó. */
+  conReloj: boolean;
+  /** Con Ascent vinculada, lo que duró cada sesión de ese día; sin vincular, null. */
+  ascent: readonly number[] | null;
+  metDeLoDemas: number;
+  minutosDeSiempre: number;
+  horario: number;
+  horarioSinPesas: number;
+}): number {
+  if (!(x.pesoKg > 0)) return 0;
+  const pesas = (minutos: number) => neto(MET_DE_LA_SESION, x.pesoKg, minutos);
+  const deSalud = x.salud.reduce((t, s) => t + (PESAS_DE_SALUD.has(s.tipo) ? pesas(s.minutos) : (s.kcal ?? neto(x.metDeLoDemas, x.pesoKg, s.minutos))), 0);
+  const conPesas = x.salud.some((s) => PESAS_DE_SALUD.has(s.tipo));
+  const deAscent = conPesas || !x.ascent ? 0
+    : x.ascent.filter((m) => m > 0).reduce((t, m) => t + pesas(m > CRONOMETRO_OLVIDADO ? x.minutosDeSiempre : m), 0);
+  if (x.conReloj) return deSalud + deAscent;
+  return x.ascent ? x.horarioSinPesas + deAscent : x.horario;
+}
+
 /** La energía de estos días; null mientras no haya con qué decirla (pocos días anotados y sin señal del peso). */
 export function energiaDeEstosDias(e: EntradaDeEnergia): Energia | null {
   const masaMagra = masaMagraEstimada(e);
-  const minimo = Math.max(2, (e.comidasDeSiempre ?? 3) - 1);
+  // Solo los días completos: uno a medias es falta de anotar, no de comer (el error D).
   const cuentan = e.dias.filter((d) => {
     const atras = diasEntre(d.dia, e.hoy);
-    return atras >= 1 && atras <= DIAS_DE_ENERGIA && d.anotadas >= minimo;
+    return atras >= 1 && atras <= DIAS_DE_ENERGIA && d.completo;
   });
   const promedio = (xs: number[]) => xs.reduce((s, x) => s + x, 0) / xs.length;
   const conDatos = cuentan.length >= DIAS_ANOTADOS && masaMagra > 0;
@@ -136,7 +176,7 @@ export type Parte = 'baja' | 'justa' | 'bien';
 export type ComoDormiste = 'muyCorta' | 'corta' | 'seguidas' | 'algoCorta' | 'deuda' | 'bien';
 export type ComoComiste = 'senal' | 'muyPoco' | 'debajo' | 'llegaste' | 'deSobra' | 'alcanza';
 export type Musculos = 'cargados' | 'listos';
-export type LoQueLimita = 'sueno' | 'comida' | 'hoy' | 'musculos';
+export type LoQueLimita = 'sueno' | 'comida' | 'musculos';
 /** El sueño de hoy: la noche de anoche en una palabra (null si no está), si hubo dos cortas de las últimas tres, y la deuda. */
 export type SuenoDeHoy = { anoche: EstadoDeLaNoche | null; seguidas: boolean; deuda: JuicioDeLaDeuda | null };
 
@@ -202,7 +242,7 @@ export const RECIEN_DESPIERTO = 60;
 export const ANTES_DE_ENTRENAR = 240;
 export const DESPUES_DE_ENTRENAR = 120;
 export const ANTES_DE_LA_CAMA = 120;
-export type SesionDeHoy = { inicio: number; minutos: number };
+export type SesionDeHoy = { inicio: number; minutos: number; tipo?: TipoDeSesion };
 
 /** En minutos desde la medianoche del día de Moss (pasada la medianoche, más de 1.440). */
 export function momentoDelDia(x: { ahora: number; despertar: number | null; cama: number | null; sesion: SesionDeHoy | null }): Momento {
@@ -222,16 +262,17 @@ export function momentoDelDia(x: { ahora: number; despertar: number | null; cama
  * después de su hora de siempre, como REPARTO en plan.ts) contra lo anotado. Atrasado desde 400 kcal: en deportistas,
  * pasar muchas horas del día con más de 300 a 400 kcal de déficit se asoció con más cortisol, menos metabolismo en
  * reposo y alteraciones del ciclo, aunque el total del día fuera el mismo (Fahrenholtz 2018; Torstveit 2018). Antes de
- * que toque la primera comida, «temprano»: no se juzga. Antes de entrenar, atrasado baja la energía: llegar a la sesión
- * sin comer (después de 8 h sin comer, los carbohidratos sí suben el volumen: King 2022).
+ * que toque la primera comida, «temprano»: no se juzga. Lo de hoy no cambia tu energía, ni antes de entrenar (el error C,
+ * 11/12/2026): Moss no sabe si comiste poco o si falta anotarlo. Se dice, sin color, con lo que puede ayudarte; antes de
+ * entrenar, comer algo va con la regla de Comida y del aviso (comerAntes), no con esta.
  */
 export const ATRASO = 400;
 export const DESPUES_DE_SU_HORA = 60;
-export type ComoVaHoy = 'temprano' | 'alDia' | 'atrasado' | 'sinComerParaEntrenar';
+export type ComoVaHoy = 'temprano' | 'alDia' | 'atrasado';
 export type ComidaDeSiempre = { hora: number; parte: number };
 export type LoDeHoy = { parte: Parte; como: ComoVaHoy; esperado: number; comido: number; falta: number };
 
-export function hoyParaLaEnergia(x: { ahora: number; meta: number; comido: number; comidas: readonly ComidaDeSiempre[]; momento: Momento }): LoDeHoy | null {
+export function hoyParaLaEnergia(x: { ahora: number; meta: number; comido: number; comidas: readonly ComidaDeSiempre[] }): LoDeHoy | null {
   if (!(x.meta > 0) || !x.comidas.length) return null;
   const parte = x.comidas.filter((c) => x.ahora >= c.hora + DESPUES_DE_SU_HORA).reduce((s, c) => s + c.parte, 0);
   const esperado = Math.round(parte * x.meta);
@@ -239,7 +280,7 @@ export function hoyParaLaEnergia(x: { ahora: number; meta: number; comido: numbe
   const base = { esperado, comido: x.comido, falta };
   if (parte === 0) return { parte: 'bien', como: 'temprano', ...base };
   if (falta < ATRASO) return { parte: 'bien', como: 'alDia', ...base };
-  return x.momento === 'antesDeEntrenar' ? { parte: 'baja', como: 'sinComerParaEntrenar', ...base } : { parte: 'justa', como: 'atrasado', ...base };
+  return { parte: 'justa', como: 'atrasado', ...base };
 }
 
 // ------------------------------------------------------------ la curva del día
@@ -307,16 +348,16 @@ export type EnergiaDeAhora = EnergiaDelDia & {
   /** La curva de hoy y el tramo en que estás (sin la hora de despertarte o la de la cama, null). */
   curva: CurvaDelDia | null;
   tramo: TramoDeLaCurva | null;
-  /** Antes de entrenar, sin nada anotado en las 4 h de antes de la sesión: comer algo antes. */
+  /** Antes de entrenar, con la regla de la línea de Comida y el aviso (comerAntes, en alrededorDelEntreno.ts). */
   comerAntes: boolean;
   /** Después de entrenar, sin nada anotado desde que terminaste: una comida con proteína. */
   comerDespues: boolean;
 };
 
 /**
- * La energía de ahora: las partes de energiaDelDia (el sueño, la comida de estos días y los músculos) más lo de hoy
- * según la hora, con la misma regla del eslabón más débil. A la mañana, antes de la primera comida, lo de hoy no
- * cuenta; la comida de estos días sí, porque es de los días de antes.
+ * La energía de ahora: las partes de energiaDelDia (el sueño, la comida de estos días y los músculos), con la misma
+ * regla del eslabón más débil, y lo de hoy según la hora, que se dice pero no la mueve (hoyParaLaEnergia): no anotar
+ * todavía no es comer poco (el error C).
  */
 export function energiaDeAhora(x: {
   deEstosDias: Energia | null;
@@ -327,20 +368,23 @@ export function energiaDeAhora(x: {
   despertar: number | null;
   cama: number | null;
   sesion: SesionDeHoy | null;
-  /** La meta y lo anotado de hoy, con las comidas de siempre y su parte del día, y la hora de lo último anotado. */
-  hoy: { meta: number; comido: number; comidas: readonly ComidaDeSiempre[]; ultima?: number | null } | null;
+  /**
+   * La meta y lo anotado de hoy, con las comidas de siempre y su parte del día, y la hora de lo último anotado. `paraComerAntes`:
+   * las horas de comer de hoy para la regla de comer antes (horasParaComerAntes).
+   */
+  hoy: { meta: number; comido: number; comidas: readonly ComidaDeSiempre[]; ultima?: number | null; paraComerAntes?: readonly number[] } | null;
 }): EnergiaDeAhora | null {
   const momento = momentoDelDia(x);
-  const hoy = x.hoy ? hoyParaLaEnergia({ ...x.hoy, ahora: x.ahora, momento }) : null;
+  const hoy = x.hoy ? hoyParaLaEnergia({ ...x.hoy, ahora: x.ahora }) : null;
   const sueno = x.sueno ? suenoParaLaEnergia(x.sueno) : null;
   const comida = comidaParaLaEnergia(x.deEstosDias);
   if (!sueno && !comida) return null;
   const musculos = x.musculos ?? null;
-  const partes = { sueno, comida, hoy };
-  const con = (p: Parte) => (['sueno', 'comida', 'hoy'] as const).filter((k) => partes[k]?.parte === p);
+  const partes = { sueno, comida };
+  const con = (p: Parte) => (['sueno', 'comida'] as const).filter((k) => partes[k]?.parte === p);
   const bajas = con('baja');
   const justas: LoQueLimita[] = [...con('justa'), ...(musculos === 'cargados' ? (['musculos'] as const) : [])];
-  const alta = sueno?.parte === 'bien' && comida?.parte === 'bien' && (!hoy || hoy.parte === 'bien') && musculos !== 'cargados';
+  const alta = sueno?.parte === 'bien' && comida?.parte === 'bien' && musculos !== 'cargados';
   const estado: EstadoDeEnergia = bajas.length ? 'baja' : alta ? 'alta' : 'suficiente';
   const curva = x.despertar !== null && x.cama !== null ? curvaDelDia({ despertar: x.despertar, cama: x.cama, deuda: x.sueno?.deuda ?? null }) : null;
   const tramo = curva?.tramos.find((t) => x.ahora >= t.desde && x.ahora < t.hasta)?.que ?? null;
@@ -350,7 +394,7 @@ export function energiaDeAhora(x: {
   if (momento === 'dia' && (tramo === 'pico' || tramo === 'bajon' || tramo === 'segundoPico')) notas.push(tramo);
   if (momento === 'noche') notas.push('bajarElRitmo');
   const ultima = x.hoy?.ultima ?? null;
-  const comerAntes = momento === 'antesDeEntrenar' && !!x.sesion && (ultima === null || ultima < x.sesion.inicio - ANTES_DE_ENTRENAR);
+  const comerAntes = momento === 'antesDeEntrenar' && !!x.sesion && !!x.hoy?.paraComerAntes && comerAntesDeEntrenar({ tipo: 'fuerza', ...x.sesion }, x.hoy.paraComerAntes);
   const comerDespues = momento === 'despuesDeEntrenar' && !!x.sesion && (ultima === null || ultima < x.sesion.inicio + x.sesion.minutos);
   return {
     estado, sueno, comida, musculos, deuda: x.sueno?.deuda ?? null, limita: [...bajas, ...justas],

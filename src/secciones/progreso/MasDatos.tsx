@@ -120,7 +120,7 @@ export function LasMedidas({ p, hoy, sistema, alMedir }: { p: Persona; hoy: Clav
 }
 
 // ------------------------------------------------------------------ el gasto y el balance
-export function ElGasto({ p, hoy, u, abierto, alAbrir }: { p: Persona; hoy: ClaveDia; u: U; abierto: boolean; alAbrir: () => void }) {
+export function ElGasto({ p, hoy, u, abierto, alAbrir, creatina }: { p: Persona; hoy: ClaveDia; u: U; abierto: boolean; alAbrir: () => void; creatina: boolean }) {
   if (p.gasto === null) return null;
   const k = p.control?.datos;
   return (
@@ -142,6 +142,8 @@ export function ElGasto({ p, hoy, u, abierto, alAbrir }: { p: Persona; hoy: Clav
       {p.control && k && k.gastoMedido !== null && (
         <>
           <Parrafo>{t('progreso.controlTexto', { gasto: numero(k.gastoMedido), antes: numero(p.control.gastoAntes), ahora: numero(p.gasto) })}</Parrafo>
+          {/* Con la creatina nueva el control no baja el gasto (control.ts): si no, «pasó de 2.500 a 2.500» no se entiende. */}
+          {creatina && k.gastoMedido < p.control.gastoAntes && <Parrafo>{t('progreso.controlConCreatina')}</Parrafo>}
           <ComoSeCalcula abierto={abierto} alTocar={alAbrir}>
             <Parrafo>
               {t('progreso.comoSeCalculaTexto', { promedio: numero(k.comidaPromedio ?? 0), dias: k.dias ?? 21, cambio: conSignoFijo(u.enUnidad(k.cambioDeTendencia ?? 0), 1), unidad: u.unidad })}

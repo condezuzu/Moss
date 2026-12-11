@@ -6,7 +6,8 @@ import { describe, expect, it, jest } from '@jest/globals';
 import type { Estado } from '@/almacen/almacen';
 import { horarioDeLosAvisos, type EntrenoDicho } from '@/dominio/cuestionario';
 import type { Registro } from '@/dominio/registros';
-import { consejosDeHoy, entradaDeParaHoy, entrenoDicho } from './consejos';
+import { sumarDias } from '@/dominio/fechas';
+import { consejosDeHoy, entradaDeParaHoy, entrenamientoIntenso, entrenoDicho } from './consejos';
 
 jest.mock('@/almacen', () => ({ elAlmacen: () => ({ estado: () => ({ corte: 240 }) }) }));
 jest.mock('@/almacen/ascent', () => ({ metaConAscent: (m: unknown) => m, estadoConAscent: () => null, suscribirConAscent: () => () => {} }));
@@ -56,6 +57,28 @@ describe('la entrada de «Para hoy»', () => {
     // Con cálculos, 2,5 L y nada de pedir proteína; con el riñón, tampoco el agua.
     expect(aLas18(con(['calculos']))).toEqual({ agua: { ml: 250, meta: 2500 }, lista: ['agua'] });
     expect(aLas18(con(['renal']))).toEqual({ agua: null, lista: [] });
+  });
+});
+
+describe('«Entrenamiento intenso» con lo guardado', () => {
+  // Fútbol martes, jueves y domingo; tres comidas por día que suman 1.500 kcal, y el peso bajando un 0,6 % por semana.
+  const futbol = { tipos: ['equipo'], sesiones: [{ tipo: 'equipo', dias: [2, 4, 0], hora: 19 * 60, minutos: 90 }], partidos: null };
+  const delDia = (dia: string, comidas: Registro['comida'][] = ['desayuno', 'almuerzo', 'cena']) =>
+    comidas.map((c, i) => ({ ...registro(`${dia}-${c}`, c, `${String(8 + 5 * i).padStart(2, '0')}:00`, 1500 / comidas.length), dia }));
+  const pesos = Array.from({ length: 28 }, (_, i) => ({ fecha: sumarDias(HOY, -i), kg: 80 * Math.pow(1.006, i / 7) })).reverse();
+  const con = (medias: number[] = [], extra: Partial<Estado> = {}) => estado(
+    Array.from({ length: 28 }, (_, i) => i + 1).flatMap((n) => delDia(sumarDias(HOY, -n), medias.includes(n) ? ['desayuno'] : undefined)),
+    { entreno: { ...horarioDeLosAvisos(futbol as Pick<EntrenoDicho, 'tipos' | 'sesiones' | 'partidos'>)!, ...futbol }, pesos, perfil: { ...estado([]).perfil!, objetivo: 'mantener' }, ...extra } as Partial<Estado>,
+  );
+
+  it('con los días completos y el peso bajando sin buscarlo; números solo con la grasa de la cinta', () => {
+    expect(entrenamientoIntenso(con(), null)).toEqual({ que: 'energiaBaja', donde: 'tarjeta', tema: 'energia', senal: 'tendencia' });
+    expect(entrenamientoIntenso(con(), 18)).toMatchObject({ senal: 'tendencia', kcal: 1500 });
+  });
+
+  it('los días a medias no cuentan (el error D), y un cuidado que apaga lo de comer del deporte la apaga', () => {
+    expect(entrenamientoIntenso(con([1, 2, 3]), null)).toBeNull();
+    expect(entrenamientoIntenso(con([], { cuidados: { marcados: ['tca'], datos: {} } } as unknown as Partial<Estado>), null)).toBeNull();
   });
 });
 
