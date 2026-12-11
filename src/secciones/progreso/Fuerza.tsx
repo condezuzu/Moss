@@ -8,9 +8,11 @@ import * as Haptics from 'expo-haptics';
 import { useMemo, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import type { Estado } from '@/almacen/almacen';
 import { useAscent } from '@/almacen/ascent';
-import { SNACK_PREVIO } from '@/dominio/alrededorDelEntreno';
-import { horaDeReloj } from '@/recordatorios/programar';
+import { DEUDA_QUE_SE_NOMBRA, esALaUna, horasDeSueno } from '@/dominio/avisos';
+import { minutosEnElDia } from '@/dominio/fechas';
+import { horaDeReloj, suenoDelDia } from '@/recordatorios/programar';
 import { plural, t } from '@/textos';
 import { colores, letras } from '@/tema';
 import { C } from '../ascent/colores';
@@ -21,7 +23,7 @@ import { Estancados, Fatigados, Metas, ParaEstaSemana, ParaHoy, PorQue, Rutina, 
 import { calcularHoy, calcularTodo, type Hoy, type TusMusculos as DeTusMusculos } from '../ascent/vista';
 import { Icono } from '../comida/comunes';
 import { duracion, numero, sistemaDe, useEstado, useNumeros } from '../comida/datos';
-import { lineasDeHoy } from '../comida/entreno';
+import { lineasDeHoy, textoDeComerAntes } from '../comida/entreno';
 import { usePersona, useSueno } from '../ganchos';
 import { Barras, Carril } from '../graficos/Graficos';
 import { HojaModal } from '../HojaModal';
@@ -42,10 +44,7 @@ const movidos = (kg: number, u: U) => `${numero(Math.round(u.enUnidad(kg)))} ${u
 
 function textoDeHoy({ linea: l }: HoyDeFuerza, numeros: boolean): string {
   const comida = t(`comida.comidas.${l.comida}`).toLowerCase();
-  if (l.clase === 'previa') return t('fuerza.hoy.previa', { comida });
-  if (l.clase === 'previaLiviana') return t('fuerza.hoy.previaLiviana', { comida });
-  if (l.clase === 'snackPrevio') return t('fuerza.hoy.snackPrevio', { desde: horaDeReloj(l.hora - SNACK_PREVIO[1]), hasta: horaDeReloj(l.hora - SNACK_PREVIO[0]) });
-  if (l.clase === 'ayunasLarga') return t('fuerza.hoy.consejo');
+  if (l.clase === 'comerAntes') return textoDeComerAntes(l.idea);
   if (l.clase === 'reponer') return t('fuerza.hoy.reponer', { hora: horaDeReloj(l.hora), comida });
   if (l.clase === 'antesDeDormir') return t('fuerza.hoy.antesDeDormir');
   return numeros && l.proteina ? t('fuerza.hoy.despuesConGramos', { p: l.proteina, comida }) : t('fuerza.hoy.despuesSinGramos', { comida });
@@ -56,6 +55,18 @@ function tituloDeHoy(x: HoyDeFuerza): string {
   if (x.momento === 'despues') return sesion ? t('fuerza.hoy.despues', { sesion }) : t('fuerza.hoy.despuesSinNombre');
   const hora = horaDeReloj(x.hora);
   return sesion ? t('fuerza.hoy.antes', { sesion, hora }) : t('fuerza.hoy.antesSinNombre', { hora });
+}
+
+/**
+ * Ya entrenaste: tu hora de acostarte de esta noche, la de los avisos (no se mueve por haber entrenado). Con deuda, que
+ * acostarte a tu hora puede ayudarte a recuperarte. Sin noches, o pasada esa hora, nada.
+ */
+function camaDeEstaNoche(e: Estado, ahora: Date): string | null {
+  const s = suenoDelDia(e);
+  const acostarse = s ? horasDeSueno(e.hoy, s).acostarse : null;
+  if (acostarse === null || minutosEnElDia(ahora, e.hoy) >= acostarse) return null;
+  const clave = (s?.deuda ?? 0) >= DEUDA_QUE_SE_NOMBRA ? 'camaConDeuda' : 'cama';
+  return t(`fuerza.hoy.${clave}${esALaUna(acostarse) ? 'ALaUna' : ''}`, { hora: horaDeReloj(acostarse) });
 }
 
 /** La frase de las últimas semanas: los kilos que mueves contra el mes anterior y, si se sabe, cómo va el peso. */
@@ -84,6 +95,8 @@ export function Fuerza({ ancho, visible }: { ancho: number; visible: boolean }) 
   const h = useMemo(() => calcularHoy(usados), [usados]);
   const v = useMemo(() => calcularFuerza(h, { ...usados, lineas: lineasDeHoy(usados.e, usados.ahora).values() }), [h, usados]);
   const todo = useMemo(() => calcularTodo(h, usados), [h, usados]);
+  // Con la sesión de hoy hecha, aunque lo de comer después ya no esté (anotaste la cena, o pasaron las 4 horas).
+  const cama = useMemo(() => (h.sesion?.como === 'hecha' ? camaDeEstaNoche(usados.e, usados.ahora) : null), [h, usados]);
   const tm = useTusMusculos(h);
   const sistema = sistemaDe(usados.e);
   const u = useMemo(() => unidades(sistema), [sistema]);
@@ -117,7 +130,7 @@ export function Fuerza({ ancho, visible }: { ancho: number; visible: boolean }) 
         <Icono nombre="chevron.right" tam={14} color="rgba(239, 230, 207, 0.64)" peso="semibold" />
       </Pressable>
       <HojaModal abierta={mas} titulo={t('fuerza.mas.titulo')} alCerrar={() => setMas(false)}>
-        <MasDeTuEntrenamiento v={v} h={h} tm={tm} todo={todo} visible={visible && mas} />
+        <MasDeTuEntrenamiento v={v} h={h} tm={tm} todo={todo} cama={cama} visible={visible && mas} />
       </HojaModal>
     </>
   );
@@ -126,7 +139,7 @@ export function Fuerza({ ancho, visible }: { ancho: number; visible: boolean }) 
 /** Una parte de Fuerza en su tarjeta opaca: el cuerpo de tu rango no se ve debajo del texto. */
 const Bloque = ({ children }: { children: ReactNode }) => <Aparece style={st.bloque}>{children}</Aparece>;
 
-function MasDeTuEntrenamiento({ v, h, tm, todo, visible }: { v: VistaDeFuerza; h: Hoy; tm: DeTusMusculos; todo: ReturnType<typeof calcularTodo>; visible: boolean }) {
+function MasDeTuEntrenamiento({ v, h, tm, todo, cama, visible }: { v: VistaDeFuerza; h: Hoy; tm: DeTusMusculos; todo: ReturnType<typeof calcularTodo>; cama: string | null; visible: boolean }) {
   const numeros = useNumeros();
   return (
     <View style={st.hoja}>
@@ -134,6 +147,12 @@ function MasDeTuEntrenamiento({ v, h, tm, todo, visible }: { v: VistaDeFuerza; h
         <Parte titulo={t('fuerza.hoy.titulo')} estilo={st.enHojaPrimera}>
           <Text style={st.hoyTitulo}>{tituloDeHoy(v.hoy)}</Text>
           <Text style={st.hoyTexto}>{textoDeHoy(v.hoy, numeros)}</Text>
+          {cama && <Aparece><Text style={st.hoyTexto}>{cama}</Text></Aparece>}
+        </Parte>
+      ) : cama ? (
+        <Parte titulo={t('fuerza.hoy.titulo')} estilo={st.enHojaPrimera}>
+          <Text style={st.hoyTitulo}>{t('fuerza.hoy.despuesSinNombre')}</Text>
+          <Aparece><Text style={st.hoyTexto}>{cama}</Text></Aparece>
         </Parte>
       ) : v.consejoDeHoy && (
         <Parte titulo={t('fuerza.hoy.titulo')} estilo={st.enHojaPrimera}><Text style={st.hoyTexto}>{t('fuerza.hoy.consejo')}</Text></Parte>

@@ -5,7 +5,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, FadeInUp, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInUp, FadeOut, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 import type { SFSymbol } from 'expo-symbols';
 
 import type { ConsejoDeHoy } from '@/dominio/paraHoy';
@@ -18,6 +18,7 @@ import { abrirRegistro } from '../comida/registro';
 import { ACOMODA } from '../tarjetas';
 import { bloques, Cabeza, justo } from './comunes';
 import { consejosDeHoy, textoDelConsejo } from './consejos';
+import { EntrenamientoIntenso, useEntrenamientoIntenso } from './EntrenamientoIntenso';
 import { LoQueHayQueHacer, pendientesDeHoy } from './Pendientes';
 
 const AGUA = '#a9c4f5';
@@ -45,6 +46,7 @@ export function ParaHoy() {
   const ahora = useAhora();
   const hoy = useMemo(() => consejosDeHoy(e, ahora), [e, ahora]);
   const reducido = useReducedMotion();
+  const intenso = useEntrenamientoIntenso();
   const titulo = t('inicio.bloques.consejos');
   if (!hoy) return null;
   // Arriba de todo, lo que anotaste anoche (17/11): con el aviso de anotar lo pendiente activado y algo para hoy.
@@ -52,11 +54,20 @@ export function ParaHoy() {
   return (
     <View style={bloques.bloque}>
       <Cabeza titulo={titulo} />
+      <EntrenamientoIntenso intenso={intenso} />
       {pendientes.length > 0 && <LoQueHayQueHacer lista={pendientes} />}
       {hoy.lista.length === 0 ? (
-        <Animated.Text entering={FadeIn.duration(320).reduceMotion(ReduceMotion.Never)} style={st.nada}>
-          {t(hoy.anotadas ? 'inicio.paraHoy.bien' : 'inicio.paraHoy.todaviaNada')}
-        </Animated.Text>
+        // Con «Entrenamiento intenso» arriba, «Vas bien hoy» se contradice: queda la tarjeta sola.
+        intenso === null && (
+          <Animated.Text
+            entering={FadeIn.duration(320).reduceMotion(ReduceMotion.Never)}
+            exiting={FadeOut.duration(200).reduceMotion(ReduceMotion.Never)}
+            layout={ACOMODA}
+            style={st.nada}
+          >
+            {t(hoy.anotadas ? 'inicio.paraHoy.bien' : 'inicio.paraHoy.todaviaNada')}
+          </Animated.Text>
+        )
       ) : (
         hoy.lista.map((x, i) => {
           const tema = x.tipo === 'deporte' ? x.consejo.tema : null;

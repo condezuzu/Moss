@@ -134,6 +134,8 @@ export function deFabrica(a: Avisos, noSuele: (c: Comida) => boolean = () => fal
   return {
     ...a,
     deuda: a.deuda ?? prendido, melatonina: a.melatonina ?? prendido,
+    // Suena solo con sesión larga y tres horas sin comer (comerAntes, en alrededorDelEntreno.ts).
+    antesDeEntrenar: a.antesDeEntrenar ?? prendido,
     horario: (a.horario ?? []).filter((c) => !noSuele(c)),
     maximoPorDia: a.maximoPorDia ?? maximoDeFabrica(a),
   };

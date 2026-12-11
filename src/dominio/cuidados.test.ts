@@ -194,9 +194,9 @@ describe('el azúcar', () => {
     const r = reglas(['diabetes1']);
     expect(r.ritmoMaximo).toBe('suave');
     expect(r.estilosSin).toContain('keto');
-    expect(r.apagar).toEqual(['antesDeEntrenar', 'despuesDeEntrenar', 'ayunasLarga', 'deporte']);
+    expect(r.apagar).toEqual(['antesDeEntrenar', 'despuesDeEntrenar', 'deporte']);
     expect(apagaLoQueConviene('antesDeEntrenar', r)).toBe(true);
-    expect(apagaLinea('ayunasLarga', r)).toBe(true);
+    expect(apagaLinea('comerAntes', r)).toBe(true);
     expect(apagaLinea('reponer', r)).toBe(true);
     expect(apagaLinea('nocheCorta', r)).toBe(false);
   });
@@ -247,6 +247,9 @@ describe('los riñones', () => {
     const dia: EntradaDeParaHoy = { ahora: 18 * 60, meta: { kcal: 2600, proteina: 150, carbohidratos: 325, grasas: 78 }, comido: { kcal: 1300, proteina: 40, carbohidratos: 220, grasas: 30 }, sinAnotar: [], anotadas: 2, proxima: 'cena', agua: { ml: 500, meta: 2000 } };
     expect(paraHoy(dia).map((c) => c.tipo)).toEqual(['pocaProteina', 'agua']);
     expect(paraHoy(dia).filter((c) => !apagaConsejo(c, r))).toEqual([]);
+    // Tampoco cuánto tomar después de pesarte al entrenar; con «otra», igual. Con un trastorno de la alimentación, sin pesarse.
+    const pesarse = { tipo: 'deporte', consejo: { que: 'pesarse', donde: 'paraHoy', tema: 'agua', kg: 1.2, litros: 1.5, conSal: false, masDurante: false } } as const;
+    expect([r, reglas(['otra']), reglas(['tca']), reglas([])].map((x) => apagaConsejo(pesarse, x))).toEqual([true, true, true, false]);
     expect(referenciaConCuidados('potasio', { sexo: 'm', edad: 30 }, r)).toBeNull();
     expect(referenciaConCuidados('fosforo', { sexo: 'm', edad: 30 }, r)).toBeNull();
   });

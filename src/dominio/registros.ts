@@ -174,14 +174,47 @@ export function totalDelDia(registros: Iterable<Registro>, dia: ClaveDia, conPla
   return sumarValores(delDia(registros, dia).filter((r) => conPlanificados || !r.planificado).map((r) => r.valores));
 }
 
+/** Las comidas que cuentan para un día completo: el snack no, que va y viene. */
+const PRINCIPALES = ['desayuno', 'almuerzo', 'merienda', 'cena'] as const;
+/** Los días hacia atrás con los que se saben tus comidas de siempre. */
+const DIAS_DE_SIEMPRE = 28;
+
 /**
- * Para el control semanal: las kcal de cada día con algo registrado, y cuántas fueron a ojo. Lo
- * planificado no cuenta hasta confirmarlo.
+ * Si un día está completo (el error D de spec/estudio/lista-del-vinculo.md, 10/12/2026): con cada una de tus comidas
+ * de siempre anotada, sin contar el snack. Tus comidas de siempre son las que anotas en la mitad o más de tus días con
+ * algo de las cuatro semanas antes de `hoy`, y al menos dos (si no llegan, las dos más anotadas). Un desayuno que
+ * dijiste saltear («Voy directo al almuerzo») cuenta como anotado. Sin lo planificado ni lo borrado. Si casi no usas
+ * las comidas (todo como snack), cualquier día con algo, como antes: si no, el control se quedaría quieto para siempre.
+ * Lo usan la energía, el control semanal, la proteína y «Ayer quedaste bajo en…»: un día con solo el desayuno no es
+ * lo que comiste ese día.
  */
-export function comidasParaElControl(registros: Iterable<Registro>): ComidaDelDia[] {
-  const porDia = new Map<ClaveDia, { kcal: number; estimadas: number }>();
+export function diaCompleto(registros: Iterable<Registro>, hoy: ClaveDia, desayunos: Partial<Record<ClaveDia, string>> = {}): (dia: ClaveDia) => boolean {
+  const porDia = new Map<ClaveDia, Set<Comida>>();
   for (const r of vigentes(registros)) {
     if (r.planificado) continue;
+    porDia.set(r.dia, (porDia.get(r.dia) ?? new Set<Comida>()).add(r.comida));
+  }
+  const recientes = [...porDia.entries()].filter(([d]) => diasEntre(d, hoy) >= 1 && diasEntre(d, hoy) <= DIAS_DE_SIEMPRE);
+  const veces = PRINCIPALES.map((c) => [c, recientes.filter(([, s]) => s.has(c)).length] as const)
+    .filter(([, n]) => n > 0)
+    .sort((a, b) => b[1] - a[1]);
+  const mitad = veces.filter(([, n]) => n >= recientes.length / 2).map(([c]) => c);
+  const deSiempre = mitad.length >= 2 ? mitad : veces.slice(0, 2).map(([c]) => c);
+  if (deSiempre.length < 2) return (dia) => porDia.has(dia);
+  return (dia) => {
+    const s = porDia.get(dia);
+    return !!s && deSiempre.every((c) => s.has(c) || (c === 'desayuno' && desayunos[dia] === 'directo'));
+  };
+}
+
+/**
+ * Para el control semanal: las kcal de cada día completo (diaCompleto), y cuántas fueron a ojo. Lo planificado no
+ * cuenta hasta confirmarlo.
+ */
+export function comidasParaElControl(registros: Iterable<Registro>, completo: (dia: ClaveDia) => boolean): ComidaDelDia[] {
+  const porDia = new Map<ClaveDia, { kcal: number; estimadas: number }>();
+  for (const r of vigentes(registros)) {
+    if (r.planificado || !completo(r.dia)) continue;
     const d = porDia.get(r.dia) ?? { kcal: 0, estimadas: 0 };
     d.kcal += r.valores.kcal;
     if (r.estimado) d.estimadas += r.valores.kcal;

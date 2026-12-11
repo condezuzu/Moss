@@ -20,7 +20,7 @@ import { diaDeLaSemana, diasEntre, lunesDe, sumarDias, type ClaveDia } from '@/d
 import type { Musculo } from '@/dominio/musculos';
 import { RANGO, type EstadoDelPuntaje } from '@/dominio/puntajeMuscular';
 import { NOCHE_CORTA } from '@/dominio/rendimiento';
-import { totalDelDia } from '@/dominio/registros';
+import { diaCompleto, totalDelDia } from '@/dominio/registros';
 import { juicioDeLaDeuda } from '@/dominio/sueno';
 import { sugerenciasDeHoy, type Sugerencia, type SugerenciasDeHoy } from '@/dominio/sugerenciasDeHoy';
 import { suenoDelDia } from '@/recordatorios/programar';
@@ -124,7 +124,8 @@ function useSugerenciasDeHoy(h: Hoy, tm: DeTusMusculos): SugerenciasDeHoy {
       necesidad: sueno.necesidad,
       // Pasada la medianoche, horasDeSueno cuenta más de 24 h; las sugerencias, desde la medianoche.
       acostarse: acostarse === null ? null : acostarse % (24 * 60),
-      ayer: comido.kcal > 0 && meta ? {
+      // Solo con ayer completo: con el desayuno solo no quedaste bajo, faltó anotar (el error D).
+      ayer: comido.kcal > 0 && meta && diaCompleto(e.registros.values(), e.hoy, e.desayunos)(ayer) ? {
         kcal: comido.kcal, proteina: comido.proteina, carbohidratos: comido.carbohidratos, grasas: comido.grasas,
         metaKcal: meta.kcal, metaProteina: meta.proteina, metaCarbohidratos: meta.carbohidratos, metaGrasas: meta.grasas,
       } : null,

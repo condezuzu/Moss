@@ -20,13 +20,14 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { elAlmacen } from '@/almacen';
 import { reglasDeCuidados } from '@/almacen/almacen';
 import { largoEn } from '@/dominio/cantidades';
+import { conCreatinaNueva, creatinaEnElControl } from '@/dominio/control';
 import { deportesDePerfil, etapaDelPlan, type EtapaDelPlan } from '@/dominio/cuestionario';
 import { estiloConCuidados } from '@/dominio/cuidados';
 import { rangoDeGrasa, ultimasMedidas } from '@/dominio/cuerpo';
 import { diaDeLaSemana, diasEntre, sumarDias, type ClaveDia, type DiaSemana } from '@/dominio/fechas';
 import { ESTILOS, EXTRAS, pisoDe, repartirSemana, type Macros } from '@/dominio/metas';
 import { plazoConFecha, plazoConRitmo, plazoVigente } from '@/dominio/progreso';
-import { comidasParaElControl } from '@/dominio/registros';
+import { comidasParaElControl, diaCompleto } from '@/dominio/registros';
 import { lista, t } from '@/textos';
 import { colores, letras } from '@/tema';
 import { anunciar } from '../anuncio';
@@ -281,7 +282,7 @@ function Principal({ ancho, alAbrirMas, alVerMetas }: { ancho: number; alAbrirMa
   const primera = [...p.tendencia.keys()][0] ?? e.hoy;
   const empezo = !p.deEjemplo ? e.metas[0]?.desde : undefined;
   const desde = empezo && p.tendencia.has(empezo) ? empezo : primera;
-  const comidas = useMemo(() => (p.deEjemplo ? comidasDeEjemplo(e.hoy) : comidasParaElControl(e.registros.values())), [p.deEjemplo, e.hoy, e.registros]);
+  const comidas = useMemo(() => (p.deEjemplo ? comidasDeEjemplo(e.hoy) : comidasParaElControl(e.registros.values(), diaCompleto(e.registros.values(), e.hoy, e.desayunos))), [p.deEjemplo, e.hoy, e.registros, e.desayunos]);
   // Al llegar al peso meta, lo que Moss aplicó solo: en lugar del plan, la llegada (cuestionario.ts, etapaDelPlan).
   const etapa = useMemo(() => (p.deEjemplo ? HACIA_LA_META : etapaDelPlan(e.llegada, e.hoy)), [p.deEjemplo, e.llegada, e.hoy]);
   const estrategia = calculo && (
@@ -304,14 +305,14 @@ function Principal({ ancho, alAbrirMas, alVerMetas }: { ancho: number; alAbrirMa
           {estrategia}
         </ElPlan>
       )}
-      <ElPeso p={p} hoy={e.hoy} u={u} ancho={interior} alRegistrar={() => alAbrirMas('peso')} />
+      <ElPeso p={p} hoy={e.hoy} u={u} ancho={interior} creatina={!p.deEjemplo && conCreatinaNueva(e.creatina, e.hoy)} alRegistrar={() => alAbrirMas('peso')} />
       <LaCintura p={p} ancho={interior} />
       {/* Con un cuidado marcado, sin grasa corporal (cuidados.ts): en el embarazo la fórmula no sirve, y el rastreo se asocia a los TCA. */}
       {reglasDeCuidados(e)?.grasa !== false && <LaGrasa p={p} abierto={abierto === 'grasa'} alAbrir={() => alternar('grasa')} alMedir={() => alAbrirMas('medidas')} />}
       <MasDatos abierto={masDatos} alTocar={() => setMasDatos((x) => !x)}>
         <Semanas p={p} hoy={e.hoy} comidas={comidas} ancho={interior} u={u} numeros={numeros} />
         <LasMedidas p={p} hoy={e.hoy} sistema={sistema} alMedir={() => alAbrirMas('medidas')} />
-        {numeros && <ElGasto p={p} hoy={e.hoy} u={u} abierto={abierto === 'gasto'} alAbrir={() => alternar('gasto')} />}
+        {numeros && <ElGasto p={p} hoy={e.hoy} u={u} abierto={abierto === 'gasto'} alAbrir={() => alternar('gasto')} creatina={!p.deEjemplo && creatinaEnElControl(e.creatina, e.hoy)} />}
       </MasDatos>
     </>
   );
@@ -387,7 +388,7 @@ function Rangos({ elegido, alElegir }: { elegido: Rango; alElegir: (r: Rango) =>
   );
 }
 
-function ElPeso({ p, hoy, u, ancho, alRegistrar }: { p: Persona; hoy: ClaveDia; u: U; ancho: number; alRegistrar: () => void }) {
+function ElPeso({ p, hoy, u, ancho, creatina, alRegistrar }: { p: Persona; hoy: ClaveDia; u: U; ancho: number; creatina: boolean; alRegistrar: () => void }) {
   const [rango, setRango] = useState<Rango>('tresMeses');
   // Los últimos días del rango (con lo que haya), con la pesada de cada día y la tendencia.
   const { serie, dias } = useMemo(() => {
@@ -412,6 +413,8 @@ function ElPeso({ p, hoy, u, ancho, alRegistrar }: { p: Persona; hoy: ClaveDia; 
       {p.cambio7 !== null && (
         <Nota>{t('progreso.cambios', { semana: conSignoFijo(u.enUnidad(p.cambio7), 1), mes: p.cambio30 === null ? '—' : conSignoFijo(u.enUnidad(p.cambio30), 1), unidad: u.unidad })}</Nota>
       )}
+      {/* Las cuatro semanas desde que empezaste creatina (Perfil › Entrenamiento): el control tampoco baja las calorías. */}
+      {creatina && <Aparece><Nota>{t('progreso.creatina')}</Nota></Aparece>}
       {conLinea ? (
         <Aparece>
           <Rangos elegido={rango} alElegir={setRango} />

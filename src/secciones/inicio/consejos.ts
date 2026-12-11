@@ -7,14 +7,16 @@ import { comidasHabituales } from '@/dominio/alrededorDelEntreno';
 import { CON_HORA, type Comida } from '@/dominio/comidas';
 import { deportesDe } from '@/dominio/cuestionario';
 import { apagaConsejo, metaDeAgua } from '@/dominio/cuidados';
-import { DESPUES_DE_SU_HORA } from '@/dominio/energia';
+import { tendencia } from '@/dominio/control';
+import { DESPUES_DE_SU_HORA, masaMagraEstimada } from '@/dominio/energia';
 import { diasEntre, minutosEnElDia, sumarDias } from '@/dominio/fechas';
 import { edadDe } from '@/dominio/metas';
 import { paraHoy, type ConsejoDeHoy, type EntradaDeParaHoy } from '@/dominio/paraHoy';
-import { totalDelDia, vigentes, type Registro } from '@/dominio/registros';
-import { segunElDeporte, textoDelDeporte, type EntradaDelDeporte } from '@/dominio/segunElDeporte';
+import { diaCompleto, totalDelDia, vigentes, type Registro } from '@/dominio/registros';
+import { segunElDeporte, textoDelDeporte, type ConsejoDelDeporte, type EntradaDelDeporte } from '@/dominio/segunElDeporte';
 import { idioma, t, type Clave } from '@/textos';
 import { horasDeComer, metaDelDia, numero } from '../comida/datos';
+import { entrenoDelDia } from '../sueno/entrenoDelDia';
 
 /** La meta de agua de Inicio: ocho vasos de 250 ml. */
 export const META_DE_AGUA = 2000;
@@ -93,6 +95,26 @@ export function entradaDeParaHoy(e: Estado, ahora: Date): EntradaDeParaHoy | nul
     ...(cuidados ? { apaga: (c: ConsejoDeHoy) => apagaConsejo(c, cuidados) } : { sinDeficit: !!e.perfil?.sinDeficit }),
     deporte: deporte ? segunElDeporte(deporte) : [],
   };
+}
+
+/**
+ * «Entrenamiento intenso» con lo guardado (la regla 10 de segunElDeporte.ts): los días completos de las dos semanas
+ * antes de hoy, con lo de entrenar de cada uno como la energía (entrenoDelDia), la tendencia del peso y la masa magra.
+ * `grasaPct`, la de tu cinta (Persona.grasa): con ella la masa magra es medida y la tarjeta puede decir números.
+ * Con un cuidado que apaga los consejos de comer del deporte (cuidados.ts), nada.
+ */
+export function entrenamientoIntenso(e: Estado, grasaPct: number | null): Extract<ConsejoDelDeporte, { que: 'energiaBaja' }> | null {
+  const base = entradaDelDeporte(e);
+  const pesoKg = e.pesos[e.pesos.length - 1]?.kg;
+  if (!base || !e.perfil || !pesoKg) return null;
+  const completo = diaCompleto(e.registros.values(), e.hoy, e.desayunos);
+  const dias = Array.from({ length: 14 }, (_, i) => sumarDias(e.hoy, -(i + 1))).filter(completo)
+    .map((dia) => ({ dia, kcal: totalDelDia(e.registros.values(), dia, false).kcal, entreno: entrenoDelDia(e, dia, pesoKg) }));
+  const masaMagra = masaMagraEstimada({ sexo: e.perfil.sexo, pesoKg, alturaCm: e.perfil.alturaCm, grasaPct });
+  const c = segunElDeporte({ ...base, energia: { objetivo: e.perfil.objetivo, tendencia: tendencia(e.pesos, e.hoy), pesadas: e.pesos.map((p) => p.fecha), dias, masaMagra, magraMedida: grasaPct !== null } })
+    .find((x): x is Extract<ConsejoDelDeporte, { que: 'energiaBaja' }> => x.que === 'energiaBaja');
+  const reglas = reglasDeCuidados(e);
+  return c && !(reglas?.cuidados.length && apagaConsejo({ tipo: 'deporte', consejo: c }, reglas)) ? c : null;
 }
 
 /** Los consejos de ahora. */

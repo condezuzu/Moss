@@ -30,7 +30,7 @@ import { nivelDeHoy, pctDeHoy, pctParaLaMeta, plazoElegidoDe, plazoVigente, ritm
 import { adaptarRegistros, PREFERENCIAS_DE_FABRICA, sugerenciasQueSobran, type ComidaPlaneada, type Preferencias } from '@/dominio/plan';
 import { horasDeComer, noSueleComer, type DeDondeSale } from '@/dominio/recordatorios';
 import {
-  aguaDelDia, borrado, claveDeFavorito, COMIDAS_DEL_DIA, comidasParaElControl, confirmar, copiar, cumpleLaComida, delDia, restaurado,
+  aguaDelDia, borrado, claveDeFavorito, COMIDAS_DEL_DIA, comidasParaElControl, confirmar, diaCompleto, copiar, cumpleLaComida, delDia, restaurado,
   type AlimentoPropio, type Fuente, type Item, type Receta, type Registro, type TomaDeAgua,
 } from '@/dominio/registros';
 import { aplicar, ganadores, type Datos } from './mezclar';
@@ -135,6 +135,8 @@ export type Estado = MapasDeComida & {
   cuidados: CuidadosGuardados | null;
   /** Si se ve qué comer antes y después de entrenar («No mostrar más» lo apaga). */
   verEntreno: boolean;
+  /** Desde cuándo toma creatina, de Perfil › Entrenamiento (conCreatinaNueva, en control.ts). Queda en el teléfono. */
+  creatina: ClaveDia | null;
   /** Lo que cada uno quiere decir con sus palabras al decir la comida: «leche» es la descremada (por id). Queda en el teléfono. */
   alias: Record<string, number>;
   /**
@@ -246,6 +248,7 @@ const ENTRENO = 'entreno';
 const RESPUESTAS = 'respuestas';
 const CUIDADOS = 'cuidados';
 const VER_ENTRENO = 'verEntreno';
+const CREATINA = 'creatina';
 const ALIAS = 'alias';
 const BUSQUEDAS = 'mandarBusquedas';
 const ENTRADA = 'entrada';
@@ -548,7 +551,7 @@ export function crearAlmacen(op: Opciones) {
   const vacio = (): Omit<Estado, 'version' | 'forma'> => ({
     listo: false, hoy: diaLogico(ahora(), CORTE_DE_FABRICA, zona()), habitos: [], periodos: [], dias: new Map(), marcas: new Map(), logros: [],
     perfil: null, nombre: null, metas: [], pesos: [], ...mapasDe({ registros: [], recetas: [], propios: [], favoritos: [], agua: [], medidas: [], noches: [] }), sistema: null, inicio: null,
-    recordatorios: null, avisos: {}, horasDeComer: {}, calidad: null, uso: [], despertares: {}, desayunos: {}, objetivos: {}, fuenteDelSueno: null, numeros: true, kcal: 'luna', entreno: null, gimnasio: null, respuestas: null, cuidados: null, verEntreno: true, alias: {}, mandarBusquedas: false, entradaHecha: false, avanceDeEntrada: null, salud: null, nochesDeSalud: null, corte: CORTE_DE_FABRICA, latencia: null, horarioDeSueno: null, despertador: null, suenoRehecho: false, suenoConDespertares: false, necesidad: null, pendientes: [], plazo: null, inicioDelObjetivo: null, llegada: null, paisDeAlimentos: null, semilla: '',
+    recordatorios: null, avisos: {}, horasDeComer: {}, calidad: null, uso: [], despertares: {}, desayunos: {}, objetivos: {}, fuenteDelSueno: null, numeros: true, kcal: 'luna', entreno: null, gimnasio: null, respuestas: null, cuidados: null, verEntreno: true, creatina: null, alias: {}, mandarBusquedas: false, entradaHecha: false, avanceDeEntrada: null, salud: null, nochesDeSalud: null, corte: CORTE_DE_FABRICA, latencia: null, horarioDeSueno: null, despertador: null, suenoRehecho: false, suenoConDespertares: false, necesidad: null, pendientes: [], plazo: null, inicioDelObjetivo: null, llegada: null, paisDeAlimentos: null, semilla: '',
   });
   let estado: Estado = { ...vacio(), version: 0, forma: 0 };
   const oyentes = new Set<() => void>();
@@ -724,7 +727,7 @@ export function crearAlmacen(op: Opciones) {
     cambiarLaCanasta(leerCanasta(g.ajustes[CANASTA]));
     // Lo de la memoria es otra vez lo guardado.
     nubeSinGuardar = false;
-    cambiar({ ...nuevo, semilla, perfil: g.perfil, nombre: nombreDeAjuste(g.ajustes[NOMBRE]), metas: g.metas, pesos: g.pesos, ...comida, sistema, inicio: leerInicio(g.ajustes[INICIO]), recordatorios: leerRecordatorios(g.ajustes[RECORDATORIOS]), avisos, horasDeComer: horas.horas, calidad: CALIDADES.find((c) => c === g.ajustes[CALIDAD]) ?? null, uso: leerUso(g.ajustes[USO]), despertares: porDia(g.ajustes[DESPERTARES], esDespertar), desayunos: porDia(g.ajustes[DESAYUNOS], esRespuesta), fuenteDelSueno: g.ajustes[FUENTE_DEL_SUENO] || null, numeros: g.ajustes[NUMEROS] !== 'no', kcal: ESTILOS_DE_KCAL.find((k) => k === g.ajustes[KCAL]) ?? 'luna', entreno: leerEntreno(g.ajustes[ENTRENO]), gimnasio: gimnasioDeAscent, respuestas, cuidados: cuidadosDe(leerAvance(g.ajustes[CUIDADOS])), verEntreno: g.ajustes[VER_ENTRENO] !== 'no', alias: leerAlias(g.ajustes[ALIAS]), mandarBusquedas: g.ajustes[BUSQUEDAS] === 'si', entradaHecha: g.ajustes[ENTRADA] === 'hecha', nochesDeSalud: g.nochesDeSalud, avanceDeEntrada: leerAvance(g.ajustes[AVANCE]), corte, latencia: latenciaDe(g.ajustes[LATENCIA]), horarioDeSueno: horarioDe(g.ajustes[HORARIO_DE_SUENO]), despertador: despertadorDe(g.ajustes[DESPERTADOR]), suenoRehecho: g.ajustes[SUENO_REHECHO] === 'si', suenoConDespertares: g.ajustes[SUENO_CON_DESPERTARES] === 'si', necesidad: necesidadDe(g.ajustes[NECESIDAD]), pendientes: pendientesVigentes(pendientesDe(leerAvance(g.ajustes[PENDIENTES])), hoy), plazo: plazoElegidoDe(leerAvance(g.ajustes[PLAZO])), inicioDelObjetivo: /^\d{4}-\d{2}-\d{2}$/.test(g.ajustes[INICIO_DEL_OBJETIVO] ?? '') ? g.ajustes[INICIO_DEL_OBJETIVO] : null, llegada: llegadaDe(leerAvance(g.ajustes[LLEGADA])), paisDeAlimentos: /^[A-Z]{2}$/.test(g.ajustes[PAIS] ?? '') ? g.ajustes[PAIS] : null, listo: true }, true);
+    cambiar({ ...nuevo, semilla, perfil: g.perfil, nombre: nombreDeAjuste(g.ajustes[NOMBRE]), metas: g.metas, pesos: g.pesos, ...comida, sistema, inicio: leerInicio(g.ajustes[INICIO]), recordatorios: leerRecordatorios(g.ajustes[RECORDATORIOS]), avisos, horasDeComer: horas.horas, calidad: CALIDADES.find((c) => c === g.ajustes[CALIDAD]) ?? null, uso: leerUso(g.ajustes[USO]), despertares: porDia(g.ajustes[DESPERTARES], esDespertar), desayunos: porDia(g.ajustes[DESAYUNOS], esRespuesta), fuenteDelSueno: g.ajustes[FUENTE_DEL_SUENO] || null, numeros: g.ajustes[NUMEROS] !== 'no', kcal: ESTILOS_DE_KCAL.find((k) => k === g.ajustes[KCAL]) ?? 'luna', entreno: leerEntreno(g.ajustes[ENTRENO]), gimnasio: gimnasioDeAscent, respuestas, cuidados: cuidadosDe(leerAvance(g.ajustes[CUIDADOS])), verEntreno: g.ajustes[VER_ENTRENO] !== 'no', creatina: /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(g.ajustes[CREATINA] ?? '') ? g.ajustes[CREATINA]! : null, alias: leerAlias(g.ajustes[ALIAS]), mandarBusquedas: g.ajustes[BUSQUEDAS] === 'si', entradaHecha: g.ajustes[ENTRADA] === 'hecha', nochesDeSalud: g.nochesDeSalud, avanceDeEntrada: leerAvance(g.ajustes[AVANCE]), corte, latencia: latenciaDe(g.ajustes[LATENCIA]), horarioDeSueno: horarioDe(g.ajustes[HORARIO_DE_SUENO]), despertador: despertadorDe(g.ajustes[DESPERTADOR]), suenoRehecho: g.ajustes[SUENO_REHECHO] === 'si', suenoConDespertares: g.ajustes[SUENO_CON_DESPERTARES] === 'si', necesidad: necesidadDe(g.ajustes[NECESIDAD]), pendientes: pendientesVigentes(pendientesDe(leerAvance(g.ajustes[PENDIENTES])), hoy), plazo: plazoElegidoDe(leerAvance(g.ajustes[PLAZO])), inicioDelObjetivo: /^\d{4}-\d{2}-\d{2}$/.test(g.ajustes[INICIO_DEL_OBJETIVO] ?? '') ? g.ajustes[INICIO_DEL_OBJETIVO] : null, llegada: llegadaDe(leerAvance(g.ajustes[LLEGADA])), paisDeAlimentos: /^[A-Z]{2}$/.test(g.ajustes[PAIS] ?? '') ? g.ajustes[PAIS] : null, listo: true }, true);
     revisarControl();
     revisarEtapa();
   }
@@ -933,9 +936,9 @@ export function crearAlmacen(op: Opciones) {
     // Lo elegido en el cuestionario (la proteína del nivel y el ritmo de la fecha) y, con cuidados, su regla.
     const eleccion = eleccionDeAhora();
     const entrada = {
-      hoy, pesadas: pesos, comidas: comidasParaElControl(estado.registros.values()), gastoAnterior: ultima.gasto, metasAnteriores: soloMacros(ultima),
+      hoy, pesadas: pesos, comidas: comidasParaElControl(estado.registros.values(), diaCompleto(estado.registros.values(), hoy, estado.desayunos)), gastoAnterior: ultima.gasto, metasAnteriores: soloMacros(ultima),
       perfil: { edad: edadDe(perfil, hoy), sexo: perfil.sexo, pesoKg, objetivo: perfil.objetivo, ritmo: perfil.ritmo, sinDeficit: perfil.sinDeficit }, estilo: perfil.estilo,
-      ...(eleccion ? { eleccion } : {}),
+      ...(eleccion ? { eleccion } : {}), creatinaDesde: estado.creatina,
     };
     const c = reglas ? controlConCuidados(entrada, reglas) : controlSemanal(entrada);
     if (!c) return;
@@ -1724,6 +1727,11 @@ export function crearAlmacen(op: Opciones) {
       const alias = { ...estado.alias, [palabras]: id };
       guardar((r) => r.guardarAjuste(ALIAS, JSON.stringify(alias)));
       cambiar({ alias }, false);
+    },
+    /** Desde cuándo toma creatina; null, que no. */
+    ponerCreatina(creatina: ClaveDia | null) {
+      guardar((r) => r.guardarAjuste(CREATINA, creatina ?? ''));
+      cambiar({ creatina }, false);
     },
     ponerVerEntreno(verEntreno: boolean) {
       guardar((r) => r.guardarAjuste(VER_ENTRENO, verEntreno ? '' : 'no'));

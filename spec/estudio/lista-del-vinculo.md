@@ -173,6 +173,35 @@ acostarte y tu horario». **Lo que cambió al programarla:**
   ella): la tarea de fondo no baja las sesiones de Ascent.
 - **La galería** quedó con la regla vieja del periodo (`periodo.acostarse`): está congelada y no se rearma.
 
+## Parte 3: Comer alrededor del entreno (programada el 11/12/2026)
+
+Los puntos 8, 13, 14 y lo de después del 15, con los errores C y D, como se aprobó el 11/12. **Cómo quedó:**
+- **D, el día completo** (`diaCompleto` en `registros.ts`): con cada una de tus comidas de siempre anotada, sin el
+  snack. Las de siempre son las que anotas en la mitad o más de tus días de las cuatro semanas de antes (al menos dos);
+  el desayuno salteado cuenta. Lo usan la energía, el control, la proteína y «Ayer quedaste bajo en…».
+- **C, la energía:** lo de hoy se dice pero ya no la baja ni se juzga (sin color; no anotar no es comer poco); las pesas,
+  con la cuenta de Moss y no con las kcal del reloj (`kcalDeEntrenar`); las sesiones de Ascent cuentan también con reloj.
+  Usa las mismas sesiones que Comida (`sesionesDeHoy`) y respeta los cuidados, «sin déficit» y «Qué comer antes y
+  después»; la masa magra sale de tu grasa medida, como en la tarjeta de la 8.
+- **8, «Entrenamiento intenso»:** una tarjeta arriba de «Para hoy», solo si lo anotado en tus días completos (5 de 7) y
+  el peso dicen lo mismo dos semanas seguidas, con al menos una pesada en cada una (la regla 10 de `segunElDeporte.ts`).
+  Del peso dice solo cómo bajó. Con la tarjeta, «Vas bien hoy» no sale.
+  «No mostrar más» queda en el teléfono. Con un cuidado que apaga lo de comer del deporte, no sale.
+- **13, comer antes:** una sola regla para Comida, el aviso y la energía (`comerAntes`): sesión larga y 3 horas o más sin
+  comer. Sin gramos, con una idea de lo que sueles comer. El aviso viene prendido y suena solo si aplica
+  ([`../avisos.md`](../avisos.md), «Comer antes de entrenar»). La energía ya no tiene su segunda regla; lo de durante
+  (más de 90 minutos) sigue aunque no haga falta comer antes.
+- **14, la creatina y el agua:** «Tomo creatina» con su fecha y un hábito con aviso a la hora del desayuno (se ofrece,
+  nunca se recomienda); cuatro semanas (y tres más en el control, hasta que el agua sale de su ventana) sin bajar las calorías por el salto ([`../progreso.md`](../progreso.md)). «¿Te
+  pesaste antes y después?» quedó como **tarjeta dentro de Perfil › Entrenamiento**, no como hoja aparte: los dos pesos con
+  «−» y «+», y dice cuánto tomar; no guarda nada. Con un cuidado del riñón, «otra» o un trastorno de la alimentación, ni la
+  tarjeta ni el consejo de pesarse.
+- **15, después:** las líneas de después, solo si entrenaste de verdad (Ascent, Salud o el hábito marcado); la prevista
+  sin nada que lo diga no da nada después de su hora ([`../entreno.md`](../entreno.md), 5.3). El aviso de después sigue
+  como en la 1.1, al terminar la prevista (se programa antes y Moss no corre cuando terminas); si fuiste antes, no suena. En Fuerza, con la sesión de hoy hecha, tu hora de acostarte de esta noche, la de los avisos, hasta que llega;
+  con una hora o más de deuda, que acostarte a tu hora puede ayudarte a recuperarte. No se ve en la web: Fuerza necesita
+  Ascent vinculada.
+
 ## Moss: la comida y el sueño
 
 | N.º | Lo que se lee | Para qué | Nivel, datos y lo que NO se dice |
@@ -271,10 +300,10 @@ Los que dicen «comprobado» los vi yo en el código o los corrí; los demás so
   menos de 1 % y el esfuerzo subió 11 % ([Knowles 2022](https://doi.org/10.1249/mss.0000000000003000)). Solo «puede costar
   más», sin porcentaje. Está en `es.json` (3914 y 4162 con el número; 3018 sin él), falta ver el inglés, y en la spec.
   También revisar «unas 200 a 385 kcal más» de la introducción: no vale para una falta de sueño leve.
-- **C. Energía:** no anotar la baja. Con 7 días completos, y sin nada anotado hoy a las 16:00, pasa de alta a suficiente;
+- **C. Energía** (**arreglado en la parte 3**, 11/12/2026)**:** no anotar la baja. Con 7 días completos, y sin nada anotado hoy a las 16:00, pasa de alta a suficiente;
   con sesión a las 18:40, a **baja** (lo corrió un agente). Además, usa las kcal del reloj en pesas, no le llega que te
   despertaste antes, y con una sola señal nunca es alta.
-- **D. Días a medias como enteros:** en la energía (todas las comidas menos una), en el control semanal y en la proteína
+- **D. Días a medias como enteros** (**arreglado en la parte 3**, 11/12/2026)**:** en la energía (todas las comidas menos una), en el control semanal y en la proteína
   (cualquier día con más de 0 kcal), y en «Ayer quedaste bajo en…», que sale con solo el desayuno anotado.
 - **E. La fuerza estimada no usa el RIR.** De dejar 3 en reserva a llegar al fallo con el mismo peso (6 y 9 repeticiones),
   la estimación sube 8,3 % sin ganar fuerza.

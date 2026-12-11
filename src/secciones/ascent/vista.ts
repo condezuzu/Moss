@@ -34,7 +34,7 @@ import { titularDeHoy, type Titular } from '@/dominio/recuperado';
 import {
   DESPERTO_ANTES, estadoDeLaNoche, NOCHE_CORTA, nochesCortasSeguidas, type EstadoDeLaNoche, type Noche as NocheDelRendimiento,
 } from '@/dominio/rendimiento';
-import { totalDelDia } from '@/dominio/registros';
+import { diaCompleto, totalDelDia } from '@/dominio/registros';
 import { habitualDe } from '@/dominio/sinReloj';
 import { SERIES_SEGUN, type Objetivo } from '@/dominio/sugerenciasDeHoy';
 import { calidadDeNoche, deudaDeSueno, ultimasNoches } from '@/dominio/sueno';
@@ -379,9 +379,11 @@ export function calcularTodo(h: Hoy, { e, d, sueno, persona }: Entradas): Todo {
   const conSesion = (lunes: ClaveDia) => pasadas.some((s) => s.fecha >= lunes && s.fecha < sumarDias(lunes, 7));
   const noches = new Map<ClaveDia, number>(Object.entries(d.noches));
   if (!sueno.deEjemplo) for (const n of sueno.noches) if (n.confianza.duracion !== 'baja') noches.set(n.clave, n.dormido);
+  // La proteína, solo de los días completos: uno a medias no es «poca proteína» (el error D).
+  const completo = diaCompleto(e.registros.values(), hoy, e.desayunos);
   const deLaSemana = (lunes: ClaveDia) => {
     const fechas = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i)).filter((f) => f < hoy);
-    const dias = fechas.map((f) => totalDelDia(e.registros.values(), f, false)).filter((x) => x.kcal > 0);
+    const dias = fechas.filter(completo).map((f) => totalDelDia(e.registros.values(), f, false)).filter((x) => x.kcal > 0);
     return {
       comida: { dias: dias.length, proteina: dias.length ? dias.reduce((s, x) => s + x.proteina, 0) / dias.length : 0 },
       noches: fechas.flatMap((f) => (noches.has(f) ? [noches.get(f)!] : [])),
@@ -529,7 +531,7 @@ export function calcularTodo(h: Hoy, { e, d, sueno, persona }: Entradas): Todo {
   });
   const semana = Array.from({ length: 7 }, (_, i) => sumarDias(hoy, -1 - i));
   const dormido = promedio(semana.flatMap((f) => (noches.has(f) ? [noches.get(f)!] : [])));
-  const comidos = semana.map((f) => totalDelDia(e.registros.values(), f, false)).filter((x) => x.kcal > 0);
+  const comidos = semana.filter(completo).map((f) => totalDelDia(e.registros.values(), f, false)).filter((x) => x.kcal > 0);
   const gPorKg = comidos.length >= DIAS_DE_COMIDA && pesoKg ? comidos.reduce((s, x) => s + x.proteina, 0) / comidos.length / pesoKg : null;
   const alejan: Aleja[] = [
     ...(dormido !== null && dormido < SUENO_POCO ? [{ que: 'sueno' as const, minutos: dormido }] : []),

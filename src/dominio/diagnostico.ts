@@ -123,7 +123,7 @@ export function diagnostico(x: EntradasDelDiagnostico): Diagnostico | null {
   const sesiones = x.sesion ? [x.sesion] : [];
   const lineas = sesiones.length ? lineasDelDia({ ...c, sesiones }) : [];
   // Antes de entrenar, lo de después todavía no se ve en Comida: se adelanta con la misma regla.
-  const luego = x.sesion && !x.sesion.hecha && c.ahora < x.sesion.inicio ? lineasDelDia({ ...c, sesiones, ahora: x.sesion.inicio + x.sesion.minutos }) : [];
+  const luego = x.sesion && !x.sesion.hecha && c.ahora < x.sesion.inicio ? lineasDelDia({ ...c, sesiones: [{ ...x.sesion, hecha: true }], ahora: x.sesion.inicio + x.sesion.minutos }) : [];
   const delMomento = (l: Linea): Paso['cuando'] => (l.clase === 'antesDeDormir' ? 'dormir' : l.clase === 'despues' || l.clase === 'despuesPronto' || l.clase === 'reponer' ? 'despues' : 'antes');
   const pasos: Paso[] = lineas.map((linea) => ({ cuando: delMomento(linea), linea }));
   for (const linea of luego) {
@@ -158,7 +158,7 @@ export function diagnostico(x: EntradasDelDiagnostico): Diagnostico | null {
 export const TERMINAR_ANTES_DE_DORMIR = 120;
 export const TERMINAR_MEJOR = 240;
 export const MAXIMO_DEL_FOCO = 3;
-/** El snack de antes va unos 45 minutos antes de empezar (entre 30 y 60: SNACK_PREVIO); el de la noche, una hora antes de dormir. */
+/** Lo de antes va unos 45 minutos antes de empezar; el snack de la noche, una hora antes de dormir. */
 const SNACK_ANTES = 45;
 const SNACK_DE_LA_NOCHE = 60;
 
@@ -224,11 +224,8 @@ export function focoDeHoy(x: EntradasDelFoco): Foco[] {
   const c = x.contexto;
   const s = x.sesion;
   const horaDe = (l: Linea) => {
-    // En ayunas, lo chico va antes de entrenar aunque el desayuno de siempre sea después, y no antes de despertarse.
-    if (l.clase === 'ayunasLarga') {
-      const antes = Math.min(c.horaDeComida.desayuno, l.hora - SNACK_ANTES);
-      return c.despertar !== null ? Math.max(c.despertar, antes) : antes;
-    }
+    // Lo de antes, nunca antes de despertarse.
+    if (l.clase === 'comerAntes') return c.despertar !== null ? Math.max(c.despertar, l.hora - SNACK_ANTES) : l.hora - SNACK_ANTES;
     if (l.comida !== 'snack') return c.horaDeComida[l.comida];
     if (l.clase === 'antesDeDormir') return c.dormir !== null ? c.dormir - SNACK_DE_LA_NOCHE : l.hora + 2 * 60;
     return l.hora - SNACK_ANTES;

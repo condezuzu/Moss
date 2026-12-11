@@ -5,6 +5,24 @@ Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
 
+## Comer alrededor del entreno, la parte 3 del vínculo (lista el 11/12/2026, sin publicar)
+
+La aprobaste el 11/12 («Sí, arrancá»): los puntos 8, 13, 14 y lo de después del 15, con los errores C y D
+(spec/estudio/lista-del-vinculo.md, «Parte 3»). Una sola regla para comer antes en Comida, el aviso y la energía (sesión
+larga y 3 horas o más sin comer, con una idea de lo que sueles comer; el aviso viene activado y suena solo si aplica);
+«Entrenamiento intenso» arriba de «Para hoy»; «Tomo creatina» y «¿Te pesaste antes y después?» en Perfil ›
+Entrenamiento; lo de después en Comida solo si entrenaste de verdad (el aviso de después sigue como en la 1.1: al
+terminar la sesión prevista, porque se programa antes); y en Fuerza, tu hora de acostarte de esta noche. La energía ya
+no baja por lo que falta anotar hoy. Revisada por un agente por parte, uno final y tres sobre los arreglos.
+- **Falta tu sí** para la OTA (build 8 y 1.2, production y preview).
+- **Probala en el iPhone:** Perfil › Entrenamiento (la creatina con su hábito y el pesaje); un día con sesión larga y
+  el almuerzo temprano, Comida y el aviso; ir al gimnasio antes de tu hora, marcar «Entrenar» y que Comida muestre lo de
+  después enseguida; y después de entrenar, Fuerza con tu hora de acostarte (en la web no se ve).
+- **Lo que queda como está:** la fecha de la creatina no sincroniza (queda en el teléfono); una comida que cae en el
+  viaje al gimnasio cuenta como comida de antes; con un solo dato (solo el sueño o solo la comida), tu energía llega
+  a suficiente, no a alta. El aviso de después no suena si entrenaste antes de tu hora, y si el reloj anotó una sesión
+  prevista de la mañana y marcas «Entrenar» al ir al gimnasio temprano, los avisos de la noche siguen (Comida no).
+
 ## Dormir, la parte 2 del vínculo (por aire el 10/12/2026)
 
 La aprobaste el 10/12 («Sí, arrancá»): los puntos 1, 3, 9 y 12 con el error A (spec/estudio/lista-del-vinculo.md,

@@ -1,14 +1,38 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { curvaDelDia, DIAS_ANOTADOS, energiaDeAhora, energiaDeEstosDias, energiaDelDia, enLaBarra, hoyParaLaEnergia, momentoDelDia, franjasDeLaBarra, masaMagraEstimada, type DiaDeEnergia, type EntradaDeEnergia } from './energia';
+import { curvaDelDia, DIAS_ANOTADOS, energiaDeAhora, energiaDeEstosDias, energiaDelDia, enLaBarra, hoyParaLaEnergia, kcalDeEntrenar, momentoDelDia, franjasDeLaBarra, masaMagraEstimada, type DiaDeEnergia, type EntradaDeEnergia } from './energia';
 import { sumarDias } from './fechas';
 
 const HOY = '2026-11-05';
 // Una mujer de 60 kg con 25 % de grasa: 45 kg de masa magra.
 const ELLA: Omit<EntradaDeEnergia, 'dias'> = { hoy: HOY, sexo: 'f', objetivo: 'mantener', pesoKg: 60, alturaCm: 165, grasaPct: 25 };
 /** `n` días bien anotados hacia atrás, cada uno con lo que queda por kg de masa magra (45 kg). */
-const dias = (n: number, porKg: number, entreno = 400, anotadas = 3): DiaDeEnergia[] =>
-  Array.from({ length: n }, (_, i) => ({ dia: sumarDias(HOY, -(i + 1)), kcal: porKg * 45 + entreno, entreno, anotadas }));
+const dias = (n: number, porKg: number, entreno = 400, completo = true): DiaDeEnergia[] =>
+  Array.from({ length: n }, (_, i) => ({ dia: sumarDias(HOY, -(i + 1)), kcal: porKg * 45 + entreno, entreno, completo }));
+
+describe('lo que gastaste entrenando un día (el error C)', () => {
+  // 80 kg; una hora de pesas son (5 − 1) × 80 = 320 kcal.
+  const base = { pesoKg: 80, salud: [], conReloj: true, ascent: null, metDeLoDemas: 8, minutosDeSiempre: 60, horario: 500, horarioSinPesas: 200 };
+  it('las pesas, con la cuenta de Moss y no con las calorías del reloj; lo demás, con las del reloj', () => {
+    expect(kcalDeEntrenar({ ...base, salud: [{ tipo: 50, minutos: 60, kcal: 650 }] })).toBe(320);
+    // Correr (37) con sus calorías, o sin ellas con el MET de tu deporte: (8 − 1) × 80 × 0,5.
+    expect(kcalDeEntrenar({ ...base, salud: [{ tipo: 37, minutos: 30, kcal: 300 }, { tipo: 37, minutos: 30, kcal: null }] })).toBe(300 + 280);
+  });
+
+  it('Ascent cuenta también con reloj, salvo que Salud ya tenga las pesas de ese día', () => {
+    expect(kcalDeEntrenar({ ...base, ascent: [60] })).toBe(320);
+    expect(kcalDeEntrenar({ ...base, salud: [{ tipo: 37, minutos: 30, kcal: 300 }], ascent: [60] })).toBe(620);
+    expect(kcalDeEntrenar({ ...base, salud: [{ tipo: 50, minutos: 45, kcal: 500 }], ascent: [60] })).toBe(240);
+    // Un cronómetro olvidado cuenta como la sesión de siempre.
+    expect(kcalDeEntrenar({ ...base, ascent: [600] })).toBe(320);
+  });
+
+  it('sin reloj, el horario de Perfil; con Ascent, sin sus pesas', () => {
+    expect(kcalDeEntrenar({ ...base, conReloj: false })).toBe(500);
+    expect(kcalDeEntrenar({ ...base, conReloj: false, ascent: [] })).toBe(200);
+    expect(kcalDeEntrenar({ ...base, conReloj: false, ascent: [60] })).toBe(520);
+  });
+});
 
 describe('la energía de estos días', () => {
   it('debajo de 30 kcal por kg de masa magra es baja; de 45 en adelante, alta; en el medio, suficiente', () => {
@@ -30,15 +54,13 @@ describe('la energía de estos días', () => {
     expect(e).toMatchObject({ porQue: 'anotado', dias: 5, entreno: 600, kcal: 35 * 45 + 600 });
   });
 
-  it('solo cuentan los 7 días de antes de hoy con las comidas de siempre, y hacen falta 4', () => {
+  it('solo cuentan los 7 días completos de antes de hoy, y hacen falta 4', () => {
     expect(energiaDeEstosDias({ ...ELLA, dias: dias(DIAS_ANOTADOS - 1, 35) })).toBeNull();
-    // Días con una sola comida anotada no cuentan: falta anotar, no falta comer.
-    expect(energiaDeEstosDias({ ...ELLA, dias: dias(7, 20, 400, 1) })).toBeNull();
-    // Con 5 comidas de siempre, hacen falta 4 anotadas.
-    expect(energiaDeEstosDias({ ...ELLA, comidasDeSiempre: 5, dias: dias(7, 20, 400, 3) })).toBeNull();
+    // Siete días a medias (desayuno y almuerzo) no la bajan: falta anotar, no falta comer (el error D).
+    expect(energiaDeEstosDias({ ...ELLA, dias: dias(7, 20, 400, false) })).toBeNull();
     // Hoy y lo de hace más de una semana no cuentan.
     const viejos = dias(7, 20).map((d) => ({ ...d, dia: sumarDias(d.dia, -7) }));
-    expect(energiaDeEstosDias({ ...ELLA, dias: [...viejos, { dia: HOY, kcal: 500, entreno: 0, anotadas: 3 }] })).toBeNull();
+    expect(energiaDeEstosDias({ ...ELLA, dias: [...viejos, { dia: HOY, kcal: 500, entreno: 0, completo: true }] })).toBeNull();
   });
 
   it('una señal del peso de dos semanas la pone baja aunque no haya nada anotado', () => {
@@ -115,8 +137,10 @@ describe('la energía de ahora, según la hora', () => {
   const COMIDAS = [{ hora: h('7:30'), parte: 0.2 }, { hora: h('13:00'), parte: 0.35 }, { hora: h('17:00'), parte: 0.15 }, { hora: h('21:00'), parte: 0.3 }];
   const bien = { anoche: 'normal', seguidas: false, deuda: 'baja' } as const;
   const estosDias = energiaDeEstosDias({ ...ELLA, dias: dias(7, 35).map((d) => ({ ...d, meta: d.kcal })) });
-  const ahora = (t: string, comido: number, ultima: string | null = null) =>
-    energiaDeAhora({ deEstosDias: estosDias, sueno: bien, ...DIA, ahora: h(t), hoy: { meta: 2600, comido, comidas: COMIDAS, ultima: ultima === null ? null : h(ultima) } });
+  const ahora = (t: string, comido: number, ultima: string | null = null, paraComerAntes: string[] = [], sesion = DIA.sesion) => energiaDeAhora({
+    deEstosDias: estosDias, sueno: bien, ...DIA, sesion, ahora: h(t),
+    hoy: { meta: 2600, comido, comidas: COMIDAS, ultima: ultima === null ? null : h(ultima), paraComerAntes: paraComerAntes.map(h) },
+  });
 
   it('el momento: antes y después de entrenar primero; recién despierto la primera hora; la noche, 2 h antes de la cama', () => {
     expect(['7:30', '12:00', '15:00', '18:39', '19:55', '21:54', '21:56', '22:30'].map((t) => momentoDelDia({ ...DIA, ahora: h(t) })))
@@ -126,26 +150,27 @@ describe('la energía de ahora, según la hora', () => {
   });
 
   it('lo de hoy: antes de que toque la primera comida no se juzga; desde 400 kcal por debajo de lo de esta hora, atrasado', () => {
-    const hoy = (t: string, comido: number, momento: 'dia' | 'antesDeEntrenar' = 'dia') => hoyParaLaEnergia({ ahora: h(t), meta: 2600, comido, comidas: COMIDAS, momento });
+    const hoy = (t: string, comido: number) => hoyParaLaEnergia({ ahora: h(t), meta: 2600, comido, comidas: COMIDAS });
     expect(hoy('8:00', 0)?.como).toBe('temprano');
     // A las 14:30 tocan el desayuno y el almuerzo: el 55 %, 1.430 kcal.
     expect(hoy('14:30', 1100)).toMatchObject({ como: 'alDia', esperado: 1430, falta: 330 });
     expect(hoy('14:30', 1000)).toMatchObject({ parte: 'justa', como: 'atrasado', falta: 430 });
-    expect(hoy('17:15', 600, 'antesDeEntrenar')).toMatchObject({ parte: 'baja', como: 'sinComerParaEntrenar' });
-    expect(hoyParaLaEnergia({ ahora: h('14:30'), meta: 0, comido: 0, comidas: COMIDAS, momento: 'dia' })).toBeNull();
+    expect(hoyParaLaEnergia({ ahora: h('14:30'), meta: 0, comido: 0, comidas: COMIDAS })).toBeNull();
   });
 
   it('a la mañana, lo de hoy no cuenta: con buen sueño y buenos días, alta aunque no hayas comido', () => {
     expect(ahora('7:30', 0)).toMatchObject({ estado: 'alta', momento: 'recienDespierto', hoy: { como: 'temprano' }, notas: ['inercia'] });
   });
 
-  it('a la tarde, atrasado con la comida la frena; antes de entrenar, la baja', () => {
-    expect(ahora('14:30', 600)).toMatchObject({ estado: 'suficiente', limita: ['hoy'], notas: ['bajon'] });
-    // Lo último, a las 13:20: nada en las 4 h de antes de la sesión de las 18:40.
-    expect(ahora('17:15', 600, '13:20')).toMatchObject({ estado: 'baja', limita: ['hoy'], momento: 'antesDeEntrenar', comerAntes: true });
-    expect(ahora('17:15', 1500, '15:30')).toMatchObject({ estado: 'alta', comerAntes: false });
-    // Al día, pero sin nada en las 4 h de antes de la sesión: que coma algo antes.
-    expect(ahora('17:15', 1500, '13:10')).toMatchObject({ estado: 'alta', comerAntes: true });
+  it('lo que falta anotar hoy no la mueve, ni antes de entrenar: se dice y queda comer algo antes (el error C)', () => {
+    expect(ahora('14:30', 600)).toMatchObject({ estado: 'alta', limita: [], hoy: { como: 'atrasado' }, notas: ['bajon'] });
+    // Comer antes, con la regla de Comida y del aviso: sesión larga y 3 horas o más sin comer al empezar. Desde las 13:20
+    // hasta la sesión de las 18:40 (75 minutos de pesas), más de 5 horas.
+    expect(ahora('17:15', 600, '13:20', ['7:30', '13:20'])).toMatchObject({ estado: 'alta', limita: [], momento: 'antesDeEntrenar', hoy: { como: 'atrasado' }, comerAntes: true });
+    expect(ahora('17:15', 1500, '16:00', ['7:30', '13:00', '16:00'])).toMatchObject({ estado: 'alta', comerAntes: false });
+    // Con la merienda de siempre a las 17, no hace falta; con una sesión corta, nunca.
+    expect(ahora('17:15', 1500, '13:10', ['7:30', '13:10', '17:00'])).toMatchObject({ comerAntes: false });
+    expect(ahora('17:15', 600, '13:20', ['7:30', '13:20'], { ...DIA.sesion, minutos: 40 })).toMatchObject({ comerAntes: false });
   });
 
   it('después de entrenar, la comida de después; a la noche, bajar el ritmo', () => {

@@ -181,7 +181,7 @@ describe('lo que falta', () => {
   it('sin entrenamientos en Ascent, el consejo de hoy va solo si no hay una recomendación', () => {
     expect(vista({ fuerza: null })).toMatchObject({ consejoDeHoy: true, ejercicios: null, falta: 'fuerza' });
     expect(vista().consejoDeHoy).toBe(false);
-    expect(vista({ fuerza: null, lineas: [{ comida: 'merienda', clase: 'previa', hora: 18 * 60 }] }).consejoDeHoy).toBe(false);
+    expect(vista({ fuerza: null, lineas: [{ comida: 'snack', clase: 'comerAntes', hora: 18 * 60 }] }).consejoDeHoy).toBe(false);
   });
 });
 
@@ -247,8 +247,7 @@ describe('tus ejercicios', () => {
 });
 
 describe('lo de hoy', () => {
-  const previa: Linea = { comida: 'merienda', clase: 'previa', hora: 18 * 60 };
-  const snack: Linea = { comida: 'merienda', clase: 'snackPrevio', hora: 18 * 60 };
+  const previa: Linea = { comida: 'snack', clase: 'comerAntes', hora: 18 * 60 };
   const despues: Linea = { comida: 'cena', clase: 'despues', hora: 18 * 60 };
   const con = (como: 'prevista' | 'hecha', inicio: number) => ({ sesion: { como, nombre: 'Piernas', inicio, minutos: 60, bloques: null } });
 
@@ -267,13 +266,13 @@ describe('lo de hoy', () => {
   });
 
   it('con dos sesiones por delante, la primera', () => {
-    const temprano: Linea = { comida: 'desayuno', clase: 'ayunasLarga', hora: 7 * 60 };
-    expect(hoyDeFuerza(con('prevista', 7 * 60), [{ ...previa, hora: 20 * 60 }, temprano], 6 * 60 + 30)).toMatchObject({ hora: 7 * 60, linea: temprano });
+    const temprano: Linea = { comida: 'snack', clase: 'comerAntes', hora: 7 * 60 };
+    expect(hoyDeFuerza(con('prevista', 7 * 60), [{ ...previa, hora: 20 * 60 }, temprano], 6 * 60 + 15)).toMatchObject({ hora: 7 * 60, linea: temprano });
   });
 
-  it('el snack, solo mientras queda tiempo para comerlo', () => {
-    expect(hoyDeFuerza(con('prevista', 18 * 60), [snack], 16 * 60)).toMatchObject({ linea: snack });
-    expect(hoyDeFuerza(con('prevista', 18 * 60), [snack], 17 * 60 + 45)).toBeNull();
+  it('comer antes, solo mientras queda tiempo para comerlo', () => {
+    expect(hoyDeFuerza(con('prevista', 18 * 60), [previa], 16 * 60)).toMatchObject({ linea: previa });
+    expect(hoyDeFuerza(con('prevista', 18 * 60), [previa], 17 * 60 + 45)).toBeNull();
   });
 
   it('nombra la sesión solo si es a esa hora', () => {

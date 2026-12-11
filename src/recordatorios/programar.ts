@@ -13,14 +13,13 @@ import { useEffect, useEffectEvent } from 'react';
 import { Platform } from 'react-native';
 
 import { horasDeComerDe, noSueleDe, reglasDeCuidados, type Estado } from '@/almacen/almacen';
-import { comidasHabituales, sesionesConAscent, terminasteEnAscent } from '@/dominio/alrededorDelEntreno';
+import { comidasHabituales, deLaMarca, ideaParaAntes, PRINCIPALES, sesionesConAscent, terminasteEnAscent } from '@/dominio/alrededorDelEntreno';
 import {
-  alarmasDelDespertador, avisosDeLaSemana, cuandoSuena, deLasNoches, esDeEntrenar, horasDeSueno, horaDeReloj, textoDelAviso, tituloDelAviso, yLasDeDespues, type Aviso, type Avisos, type Evento, type Notificacion,
+  alarmasDelDespertador, avisosDeLaSemana, cuandoSuena, deLasNoches, horasDeSueno, horaDeReloj, textoDelAviso, tituloDelAviso, yLasDeDespues, type Aviso, type Avisos, type Evento, type Notificacion,
   type Sueno as SuenoDeAvisos,
 } from '@/dominio/avisos';
 import type { Comida } from '@/dominio/comidas';
 import { apagaLoQueConviene, apagaLoQueFalta, metaDeAgua, type Reglas } from '@/dominio/cuidados';
-import { claveDeMarca } from '@/dominio/dias';
 import { diaDeLaSemana, diaLogico, diasEntre, minutosEnElDia, sumarDias, type ClaveDia, type DiaSemana } from '@/dominio/fechas';
 import { delDeporte, loQueConviene, QUE_CONVIENE, type DeLoQueConviene } from '@/dominio/loQueConviene';
 import { periodoDeMelatonina } from '@/dominio/melatonina';
@@ -28,7 +27,7 @@ import { edadDe } from '@/dominio/metas';
 import { pendientesPara } from '@/dominio/pendientes';
 import { avisosDelDespertar, comidasSinAnotar, deFabrica, RESPUESTAS_DEL_DESAYUNO, type DeSigueElDespertar, type RespuestaDelDesayuno } from '@/dominio/sigueElDespertar';
 import { DIAS } from '@/dominio/recordatorios';
-import { aguaDelDia, recientes, totalDelDia, vigentes } from '@/dominio/registros';
+import { aguaDelDia, diaCompleto, recientes, totalDelDia, vigentes } from '@/dominio/registros';
 import { AGUA_META_ML, bajoAlFinal, horaDeLaTarde, loQueFaltaHoy, QUE_FALTA, type FaltaConHora } from '@/dominio/loQueFalta';
 import { habitualDe, margenParaDormirte } from '@/dominio/sinReloj';
 import { avisoDelRegalo, avisoDePrueba, avisosHasta } from '@/dominio/premium';
@@ -36,6 +35,7 @@ import { despiertoDeLaNoche, deudaDeSueno, ultimasNoches } from '@/dominio/sueno
 import { accesoActual, finDelRegaloActual, hastaDelRegaloActual, hayPremium, seSabeElAcceso, suscripcionActual } from '@/lib/premium';
 import { entrenosDelDia, saludGuardada } from '@/salud/convertir';
 import { duracion, fechaLarga, metaDelDia } from '@/secciones/comida/datos';
+import { marcaDeEntrenar, sesionesConSalud } from '@/secciones/comida/sesiones';
 import { suenoDe } from '@/secciones/persona';
 import { alarmaPuesta } from '@/secciones/sueno/despertador';
 import { t } from '@/textos';
@@ -257,7 +257,8 @@ export function faltasDeHoy(e: Para, hoy: ClaveDia, ahora: number, horaDeComida:
     agua: conAgua.size >= 3 || conAgua.has(hoy)
       ? { ml: aguaDelDia(tomasHoy, hoy), mlALaTarde: aguaDelDia(tomasHoy.filter(yaAnotado), hoy) }
       : null,
-    bajoAyer: metaDeAyer ? bajoAlFinal(metaDeAyer, totalDelDia(e.registros.values(), ayer, false)) : [],
+    // Solo si ayer está completo: con el desayuno solo no quedaste bajo, faltó anotar (el error D).
+    bajoAyer: metaDeAyer && diaCompleto(e.registros.values(), hoy, e.desayunos)(ayer) ? bajoAlFinal(metaDeAyer, totalDelDia(e.registros.values(), ayer, false)) : [],
     propios: recientes(e.registros.values(), 30).filter((i) => i.fuente !== 'rapida').map((i) => ({ nombre: i.nombre, proteina: i.valores.proteina, kcal: i.valores.kcal, azucares: i.valores.azucares, alcohol: i.valores.alcohol })),
     dieta: e.perfil?.comer?.dieta, alergias: e.perfil?.comer?.alergias, sinNumeros: !e.numeros,
     // Con cuidados marcados, cada cosa según lo que apagan, y el agua con su meta; con el «sin déficit» de antes, nada.
@@ -477,17 +478,21 @@ async function programar(estado: Para, vieja: () => boolean): Promise<void> {
   const comun: Omit<DeLoQueConviene & DeSigueElDespertar, 'dia'> = {
     ajustes, sueno, horaDeComida, diaDelControl, sinNumeros: !e.numeros,
     viaje: e.entreno?.viaje, pesoKg: e.pesos[e.pesos.length - 1]?.kg ?? null, ...(e.perfil ? { edad: edadDe(e.perfil, hoy) } : {}),
-    comidasHabituales: comidasHabituales(e.registros.values(), hoy), cafeinaPorToma: cafeinaPorToma(e),
-    partidos: deporte.partidos, carrera: deporte.proximaCarrera,
+    comidasHabituales: comidasHabituales(e.registros.values(), hoy), cafeinaPorToma: cafeinaPorToma(e), idea: ideaParaAntes(e.registros.values(), hoy),
+    partidos: deporte.partidos, carrera: deporte.proximaCarrera, noSuele: PRINCIPALES.filter(noSueleDe(e)),
     // Con cuidados marcados, lo que apagan ya está apagado arriba; con el «sin déficit» de antes, todo lo de comer.
     ...(cuidados ? { sinLoDeEntrenar: cuidados.apagar.includes('antesDeEntrenar'), reflujo: cuidados.cuidados.includes('reflujo') } : { sinDeficit: !!e.perfil?.sinDeficit }),
   };
-  // Con Ascent, cuándo terminaste ahí manda. Sin cronómetro, la marca: la que Ascent pone sola lleva la hora en que Moss la vio.
+  // La marca a mano del hábito de entrenar, si Comida la da por una sesión prevista (deLaMarca): la que ya explica lo que
+  // anotaron Salud o Ascent no cuenta, como las marcas que ponen ellas solas. Lo hecho en Ascent ya está en sus sesiones.
   const terminaste = terminasteEnAscent(e.gimnasio, hoy);
-  const entrenadoHoy = e.habitos.filter(esDeEntrenar).map((h) => e.marcas.get(claveDeMarca(h.id, hoy))).find((m) => m?.hecho);
+  const deHoyEnElAlmacen = { ...e, hoy };
+  const marcaste = marcaDeEntrenar(deHoyEnElAlmacen);
+  const entrenado = marcaste !== null && deLaMarca(sesionesConSalud(deHoyEnElAlmacen), marcaste, e.entreno?.viaje) >= 0 ? marcaste : null;
   const deHoyParaConviene = {
     anotadas: new Set(deHoy.map((r) => r.comida)), eventos: eventosHoy, comido: totalDelDia(e.registros.values(), hoy, false),
-    desayuno: e.desayunos[hoy] ?? null, entrenado: terminaste ?? (entrenadoHoy ? minutosEnElDia(new Date(entrenadoHoy.momento), hoy) : null),
+    snacks: deHoy.filter((r) => r.comida === 'snack').map(minutosDe),
+    desayuno: e.desayunos[hoy] ?? null, entrenado,
     terminaste,
   };
   // La deuda del día anterior a cada día, para decir «ayer era de…»: hoy, la de ayer; mañana, la de hoy. Solo con la
@@ -502,10 +507,12 @@ async function programar(estado: Para, vieja: () => boolean): Promise<void> {
   const yaSono = llegados.some((n) => n.request.identifier === `${hoy}:deuda`) || !!programado?.some((p) => p.id === 'deuda' && !!p.dia && p.dia > hoy);
   const deudaPendiente = deudaDeHoy ? { minutos: deudaDeHoy.minutos!, sinLaNoche: !!deudaDeHoy.sinLaNoche } : yaSono ? null : undefined;
   const despertador = await despertadorPorDia(ahora, hoy);
+  // Las previstas, también hoy: lo que anota Salud llega tarde y movería avisos ya programados (o ya pasados).
+  const sesionesDe = (dia: ClaveDia) => sesionesConAscent(e.entreno, dia, e.gimnasio, hoy);
   const convieneDe = (dia: ClaveDia): Aviso[] => {
     const op = {
       ...comun, dia, deudaAntes: deudaDeAntes[dia] ?? null, conLaNoche: hayNoche(dia), despertador,
-      sesiones: sesionesConAscent(e.entreno, dia, e.gimnasio, hoy), meta: metaDelDia(e, dia), pendientes: pendientesPara(e.pendientes, dia),
+      sesiones: sesionesDe(dia), meta: metaDelDia(e, dia), pendientes: pendientesPara(e.pendientes, dia),
       ...(dia === hoy ? { ...deHoyParaConviene, ahora: minutos, deudaPendiente } : {}),
     };
     // Sin noches guardadas todavía, lo de ellas es lo que ya estaba programado: guarda su lugar con lo demás del día.
@@ -513,7 +520,7 @@ async function programar(estado: Para, vieja: () => boolean): Promise<void> {
   };
   const lista = avisosDeLaSemana({
     hoy, ahora: minutos, ajustes, habitos: e.habitos, sueno, horaDeComida, corte: e.corte,
-    sesionesDe: (dia) => sesionesConAscent(e.entreno, dia, e.gimnasio, hoy), convieneDe, terminasteHoy: terminaste,
+    sesionesDe, convieneDe, terminasteHoy: terminaste,
     faltasHoy: conFalta ? faltasDeHoy(e, hoy, minutos, horaDeComida, sueno) : [],
     marcas: e.marcas, anotadasHoy: new Set(deHoy.map((r) => r.comida)), cuandoSeAnotoHoy, eventosHoy,
     diaDelControl,

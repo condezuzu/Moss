@@ -24,7 +24,7 @@ import { fotoDeLaComida, type FotoDeComida } from '@/dominio/fotos';
 import { estadoDeMacro, type Macros } from '@/dominio/metas';
 import type { Linea } from '@/dominio/alrededorDelEntreno';
 import { sugerenciaVencida } from '@/dominio/plan';
-import { confirmar, delDia, sumarValores, totalDelDia, type Registro, type Valores } from '@/dominio/registros';
+import { confirmar, delDia, diaCompleto, sumarValores, totalDelDia, type Registro, type Valores } from '@/dominio/registros';
 import { lista, plural, t } from '@/textos';
 import { colores, letras } from '@/tema';
 import { alTocarDeNuevo, useEsLaActual } from '../arriba';
@@ -449,14 +449,18 @@ function PaginaDelDia({ e, dia }: { e: Estado; dia: ClaveDia }) {
   );
 }
 
-type Promedio = { n: number; meta: Macros | null } & Pick<Valores, 'kcal' | Macro>;
+type Promedio = { n: number; completos: boolean; meta: Macros | null } & Pick<Valores, 'kcal' | Macro>;
 /**
- * El promedio de los días que ya terminaron y tienen algo registrado, y la meta de esos mismos días
- * promediada: con la semana repartida, o con la meta de otro mes, cada día tiene la suya.
+ * El promedio de los días que ya terminaron y están completos (diaCompleto: uno a medias bajaría el promedio sin que
+ * hayas comido menos), y la meta de esos mismos días promediada: con la semana repartida, o con la meta de otro mes,
+ * cada día tiene la suya. Sin ningún día completo, el de los días con algo registrado, como antes.
  */
 function promedioDe(e: Estado, dias: ClaveDia[]): Promedio {
-  const validos = dias.filter((d) => d < e.hoy && registrosDe(e, d).some((r) => !r.planificado));
-  const p: Promedio = { n: validos.length, meta: null, kcal: 0, proteina: 0, carbohidratos: 0, grasas: 0 };
+  const conAlgo = dias.filter((d) => d < e.hoy && registrosDe(e, d).some((r) => !r.planificado));
+  const completo = diaCompleto(e.registros.values(), e.hoy, e.desayunos);
+  const completos = conAlgo.filter(completo);
+  const validos = completos.length ? completos : conAlgo;
+  const p: Promedio = { n: validos.length, completos: completos.length > 0, meta: null, kcal: 0, proteina: 0, carbohidratos: 0, grasas: 0 };
   for (const d of validos) {
     const t2 = totalDelIndice(e, d);
     p.kcal += t2.kcal / validos.length;
@@ -488,7 +492,7 @@ function CabezaDePromedio({ titulo, fechas, promedio, dias, metaSinDias }: { tit
               <Text style={estilos.promedioUnidad}>{` ${t('comida.kcal')}`}</Text>
             </Text>
           )}
-          <Text style={estilos.promedioNota}>{[meta && numeros ? t('comida.metaDe', { n: numero(meta.kcal) }) : null, t('comida.diasRegistrados', { n: promedio.n, total: dias })].filter(Boolean).join(' · ')}</Text>
+          <Text style={estilos.promedioNota}>{[meta && numeros ? t('comida.metaDe', { n: numero(meta.kcal) }) : null, t(promedio.completos ? 'comida.diasCompletos' : 'comida.diasRegistrados', { n: promedio.n, total: dias })].filter(Boolean).join(' · ')}</Text>
           <BarrasDeMacros comido={promedio} meta={meta} conEstado={false} promedio />
         </>
       ) : (

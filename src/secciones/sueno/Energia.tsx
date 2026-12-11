@@ -24,7 +24,8 @@ import { MarcaChica } from '../ascent/MarcaChica';
 import { useTitularDeAscent } from '../ascent/titularDeHoy';
 import { Icono } from '../comida/comunes';
 import { duracion, numero, useEstado, useNumeros } from '../comida/datos';
-import { useSueno } from '../ganchos';
+import { textoDeComerAntes } from '../comida/entreno';
+import { usePersona, useSueno } from '../ganchos';
 import { ACOMODA, Aparece } from '../tarjetas';
 import { Curva } from './Dibujos';
 import { energiaDeHoy, type DatosDeEnergia } from './datosDeEnergia';
@@ -58,7 +59,9 @@ export function useEnergia(): DatosDeEnergia | null {
   const s = useSueno();
   const ahora = useAhora();
   const ascent = useTitularDeAscent();
-  return useMemo(() => energiaDeHoy(e, s, ahora, ascent), [e, s, ahora, ascent]);
+  const persona = usePersona();
+  const grasa = persona.deEjemplo ? null : (persona.grasa?.estimado ?? null);
+  return useMemo(() => energiaDeHoy(e, s, ahora, ascent, grasa), [e, s, ahora, ascent, grasa]);
 }
 
 // ------------------------------------------------------------ ir a la tarjeta desde Inicio
@@ -147,7 +150,6 @@ function explicacion(d: DatosDeEnergia, conNumeros: boolean): Bloque[] {
 
   const s = en.sueno;
   const conSueno = d.dormido !== null || d.deuda !== null;
-  const sesion = en.sesion ? horaDeReloj(en.sesion.inicio) : '';
   const deSueno: string[] = [];
   // Con la noche corta, sin ir al fallo (Craven 2022; Knowles 2022): lo mismo que dice Ascent.
   if (s?.parte === 'baja' && en.entrenaHoy && en.momento !== 'despuesDeEntrenar' && en.momento !== 'noche') deSueno.push(t('inicio.energia.consejo.sinFallo'));
@@ -167,17 +169,18 @@ function explicacion(d: DatosDeEnergia, conNumeros: boolean): Bloque[] {
 
   const h = en.hoy;
   if (h) {
-    // Temprano, lo de hoy no se juzga: todavía no es hora.
-    if (h.como === 'temprano') bloques.push({ k: 'hoy', parte: null, numeros: t('inicio.energia.explica.hoy.temprano'), significa: null, conviene: [], mira: t('inicio.energia.explica.hoy.mira') });
+    // Temprano, lo de hoy no se juzga: todavía no es hora. Lo de entrenar sí va: entrenar temprano es su caso.
+    const deEntrenar = [...(en.comerAntes ? [textoDeComerAntes(d.idea)] : []), ...(en.comerDespues ? [t('inicio.energia.consejo.comerDespues')] : [])];
+    if (h.como === 'temprano') bloques.push({ k: 'hoy', parte: null, numeros: t('inicio.energia.explica.hoy.temprano'), significa: null, conviene: deEntrenar, mira: t('inicio.energia.explica.hoy.mira') });
     else {
       const deHoy: string[] = [];
-      if (h.como === 'sinComerParaEntrenar') deHoy.push(t('inicio.energia.consejo.comerAntesYa', { hora: sesion }));
-      else deHoy.push(t(h.como === 'alDia' ? 'inicio.energia.explica.hoy.conviene.alDia' : 'inicio.energia.explica.hoy.conviene.atrasado'));
-      if (en.comerAntes && en.sesion && h.como !== 'sinComerParaEntrenar') deHoy.push(t('inicio.energia.consejo.comerAntes', { hora: horaDeReloj(en.sesion.inicio - 60), sesion }));
-      if (en.comerDespues) deHoy.push(t('inicio.energia.consejo.comerDespues'));
+      deHoy.push(t(h.como === 'alDia' ? 'inicio.energia.explica.hoy.conviene.alDia' : 'inicio.energia.explica.hoy.conviene.atrasado'));
+      // Comer antes, con la misma regla y el mismo texto que Comida y el aviso.
+      deHoy.push(...deEntrenar);
+      // Sin juicio: lo de hoy no cambia tu energía (el error C).
       bloques.push({
         k: 'hoy',
-        parte: h.parte,
+        parte: null,
         numeros: conNumeros ? t('inicio.energia.explica.hoy.numeros', { comido: redondo(h.comido), esperado: redondo(h.esperado) }) : t(`inicio.energia.explica.hoy.sinNumeros.${h.como}`),
         significa: h.como !== 'atrasado' ? t(`inicio.energia.explica.hoy.como.${h.como}`)
           : conNumeros ? t('inicio.energia.explica.hoy.como.atrasado', { kcal: redondo(h.falta) }) : t('inicio.energia.explica.hoy.como.atrasadoSinNumeros'),
@@ -241,7 +244,6 @@ export function Bateria({ estado, chica }: { estado: EstadoDelBoton; chica?: boo
 const ICONO_DE_PARTE = { sueno: 'moon.zzz', comida: 'fork.knife', hoy: 'fork.knife', estosDias: 'fork.knife', musculos: 'dumbbell', hora: 'clock' } as const;
 type Clase = Parte | 'sin';
 const colorDelIcono = (c: Clase) => (c === 'bien' ? colores.oro : c === 'baja' ? '#f2b9a2' : 'rgba(239, 230, 207, 0.75)');
-const peor = (a: Clase, b: Clase): Clase => (['baja', 'justa', 'bien', 'sin'] as const).find((x) => x === a || x === b)!;
 /** Los espacios de adentro no cortan: «Hoy: vas bien» pasa entero al otro renglón. */
 const junto = (x: string) => x.replace(/ /g, ' ');
 
@@ -257,13 +259,12 @@ export function PartesDeEnergia({ datos }: { datos: DatosDeEnergia }) {
   const sueno = !s ? t('inicio.energia.como.sueno.sinDatos')
     : s.como === 'bien' ? t('inicio.energia.juicio.bien')
       : `${t(`inicio.energia.juicio.${s.parte}`)}: ${t(`inicio.energia.como.sueno.${s.como}`)}`;
-  // Temprano, lo de hoy no se juzga: va sin color.
-  const deHoy: Clase | null = !en.hoy ? null : en.hoy.como === 'temprano' ? 'sin' : en.hoy.parte;
+  // Lo de hoy no se juzga (no cambia tu energía): va sin color, y el ícono es el de estos días.
   const deEstosDias: Clase = en.comida?.parte ?? 'sin';
   const hoy = en.hoy ? t(`inicio.energia.como.hoy.${en.hoy.como}`) : null;
   const estosDias = t(`inicio.energia.como.comida.${en.comida?.como ?? 'sinDatos'}`);
   const deSueno: Clase = s?.parte ?? 'sin';
-  const deComida = deHoy ? peor(deHoy, deEstosDias) : deEstosDias;
+  const deComida = deEstosDias;
   const deMusculos: Clase | null = en.musculos ? (en.musculos === 'cargados' ? 'justa' : 'bien') : null;
   const musculos = en.musculos ? t(`inicio.energia.como.musculos.${datos.comoMusculos ?? en.musculos}`) : '';
   return (
@@ -287,10 +288,10 @@ export function PartesDeEnergia({ datos }: { datos: DatosDeEnergia }) {
           <View style={st.parteTextos}>
             <Text style={st.parteNombre} maxFontSizeMultiplier={1.3}>{t('inicio.energia.partes.comida')}</Text>
             <Text style={st.parteComo} maxFontSizeMultiplier={1.3}>
-              {hoy && deHoy && (
+              {hoy && (
                 <>
                   <Text style={st.parteDe}>{junto(`${t('inicio.energia.hoy')}: `)}</Text>
-                  <Text style={st[`parteComo_${deHoy}`]}>{junto(hoy)}</Text>
+                  <Text>{junto(hoy)}</Text>
                   <Text style={st.parteDe}>{' · '}</Text>
                 </>
               )}

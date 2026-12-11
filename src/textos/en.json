@@ -487,6 +487,7 @@
     "tuDia": "Your day",
     "promedio": "Daily average",
     "diasRegistrados": "{n} of {total} days logged",
+    "diasCompletos": "{n} of {total} full days logged",
     "sinRegistros": "Nothing logged.",
     "ahora": "Now",
     "agregar": "Add",
@@ -1168,11 +1169,11 @@
         },
         "carbohidratos": "You train for more than an hour today: put more carbs on your plate.",
         "pesarse": {
-          "texto": "You lost {kg} kg: drink about {litros} L over the next few hours.",
-          "textoConSal": "You lost {kg} kg: drink about {litros} L over the next few hours, with something salty.",
-          "sinNumeros": "You sweated a lot: drink more than usual over the next few hours.",
-          "sinNumerosConSal": "You sweated a lot: drink more than usual over the next few hours, with something salty.",
-          "masDurante": "Next time, drink more while you train."
+          "texto": "You lost {peso}: drinking about {litros} L over the next few hours may help you recover.",
+          "textoConSal": "You lost {peso}: drinking about {litros} L over the next few hours, with something salty, may help you recover.",
+          "sinNumeros": "You sweated a lot: drinking more than usual over the next few hours may help you recover.",
+          "sinNumerosConSal": "You sweated a lot: drinking more than usual over the next few hours, with something salty, may help you recover.",
+          "masDurante": "Next time, drinking a bit more while you train may help."
         },
         "alcohol": "After a game, a lot of alcohol slows your recovery and worsens your sleep.",
         "pico": "That was your longest run of the month by a lot: building up little by little protects your legs.",
@@ -1194,18 +1195,15 @@
       "listo": "It has what it needs: that day it adjusts your targets."
     },
     "energiaBaja": {
-      "titulo": "What your training asks for",
-      "texto": "In the last few weeks you've eaten quite a bit less than your training asks for. A few days like that are normal; if it continues, it can affect your energy, your performance and your health. Adding something before and after training helps. If your period has also stopped (for men, if you notice less sex drive), you've had a stress fracture or you've been low on energy for weeks, talk to a doctor or a sports dietitian.",
+      "titulo": "Intense training",
+      "texto": "These weeks it looks like you're eating less than your training asks for. Eating a bit more than usual, especially before and after training, can help you perform and recover. If your period has also stopped (for men, if you notice less sex drive), you've had a stress fracture or you've been low on energy for weeks, it can help to talk it over with a doctor or a sports dietitian.",
+      "peso": {
+        "bajaRapida": "your weight went down faster than your plan",
+        "tendencia": "your weight went down without you trying"
+      },
       "deQueSale": {
-        "bajaRapida": "Moss saw it in your weight over the last two weeks, with a lot of training.",
-        "tendencia": {
-          "conNumeros": "Moss saw it in your weight over the last {semanas} weeks, with {sesiones} sessions a week.",
-          "sinNumeros": "Moss saw it in your weight over the last few weeks and in your training."
-        },
-        "disponibilidad": {
-          "conNumeros": "Moss saw it in what you logged: about {kcal} kcal a day, and training takes about {entreno}.",
-          "sinNumeros": "Moss saw it in what you logged and in your training."
-        }
+        "conNumeros": "Moss saw it over the last two weeks: on your fully logged days you ate about {kcal} kcal, training took about {entreno}, and {peso}.",
+        "sinNumeros": "Moss saw it over the last two weeks: what you logged on your full days was low for your training, and {peso}."
       },
       "noMostrar": "Don't show again"
     },
@@ -1275,27 +1273,24 @@
         "hoy": {
           "temprano": "it's early",
           "alDia": "on track",
-          "atrasado": "you've eaten little",
-          "sinComerParaEntrenar": "eat first"
+          "atrasado": "little logged"
         }
       },
       "consejo": {
         "dormir": "Your bedtime tonight: {hora}, to wake up at {despertar}.",
         "dormirDeuda": "Going to bed at {hora} tonight helps bring your sleep debt down.",
         "sinFallo": "If you train, better not to go to failure: reps feel harder.",
-        "comerMas": "Eat a bit more these days: one more meal or a bigger portion helps.",
-        "medico": "If your period has also stopped (in men, if you notice less sex drive), you've had a stress fracture or you've felt drained for weeks, talk to a doctor or a dietitian.",
-        "comerAntesYa": "For your {hora} workout, eat something now: with carbs and some protein.",
-        "comerAntes": "Eat something before {hora}: the pre-workout meal goes 1 to 4 h before training.",
-        "comerDespues": "Now, a meal with protein: it helps you recover.",
+        "comerMas": "Eating a bit more these days may help: one more meal or a bigger portion.",
+        "medico": "If your period has also stopped (in men, if you notice less sex drive), you've had a stress fracture or you've felt drained for weeks, it's worth talking to a doctor or a dietitian.",
+        "comerDespues": "A meal with protein now can help you recover.",
         "inercia": "Feeling slow right after waking is normal: it passes in about half an hour. Your best time starts at {desde}.",
         "bajon": "Your afternoon dip, until {hasta}: it's normal, it comes from your body clock, and daylight helps.",
         "bajarElRitmo": "Bedtime is {cama}: with dim light from now on, you fall asleep more easily.",
         "aLaCama": "It's your bedtime: with dim light, sleep comes sooner.",
         "pico": "This is your best time of day, until {hasta}: use it for what takes the most focus.",
         "segundoPico": "Until {hasta}, your second good stretch of the day.",
-        "comerMasEntrena": "Eat a bit more these days, especially before and after training.",
-        "medicoEntrena": "If your period has also stopped (in men, if you notice less sex drive), you've had a stress fracture or you've felt drained for weeks, talk to a doctor or a sports dietitian."
+        "comerMasEntrena": "Eating a bit more these days may help, especially before and after training.",
+        "medicoEntrena": "If your period has also stopped (in men, if you notice less sex drive), you've had a stress fracture or you've felt drained for weeks, it's worth talking to a doctor or a sports dietitian."
       },
       "juicioDeuda": {
         "alta": "high",
@@ -1373,23 +1368,21 @@
         },
         "hoy": {
           "titulo": "Today's food",
-          "numeros": "Today you've had about {comido} kcal; by this time you usually have about {esperado}.",
+          "numeros": "Today you've logged about {comido} kcal; by this time you usually have about {esperado}.",
           "sinNumeros": {
             "alDia": "Today you've eaten what you usually have by this time, or close.",
-            "atrasado": "Today you've eaten quite a bit less than you usually have by this time.",
-            "sinComerParaEntrenar": "Today you've eaten quite a bit less than you usually have by this time."
+            "atrasado": "Today you've logged quite a bit less than you usually have by this time."
           },
           "temprano": "Your first meal's time hasn't passed yet: today doesn't count so far.",
           "como": {
             "alDia": "You're eating as usual: today's food isn't holding you back.",
-            "atrasado": "You're about {kcal} kcal short of your usual. Going many hours on little food slows your energy, even if you reach your target later.",
-            "atrasadoSinNumeros": "You're well short of your usual. Going many hours on little food slows your energy, even if you reach your target later.",
-            "sinComerParaEntrenar": "You're heading into training on little food: for the session, your energy is low."
+            "atrasado": "You've logged about {kcal} kcal less than usual by this time. If you really ate little, many hours like that can slow your energy, even if you reach your target later.",
+            "atrasadoSinNumeros": "You've logged quite a bit less than usual by this time. If you really ate little, many hours like that can slow your energy, even if you reach your target later."
           },
-          "mira": "Moss compares what you've logged today with the share of your target you've usually eaten by this time, based on your usual meals.",
+          "mira": "Moss compares what you've logged today with the share of your target you've usually eaten by this time, based on your usual meals. Since something may not be logged yet, today doesn't change your energy.",
           "conviene": {
             "alDia": "Keep to your usual meals.",
-            "atrasado": "Eat something now: a meal or a snack makes up what's missing."
+            "atrasado": "If you've already eaten, you can log it; if not, a meal or a snack can help make up what's missing."
           }
         },
         "estosDias": {
@@ -1818,7 +1811,9 @@
         "recomponer": "Adjusts so you eat what you burn, with high protein.",
         "musculo": "Adjusts so you gain slowly, {pct}% a week."
       }
-    }
+    },
+    "creatina": "You started creatine: some of the new weight may be water.",
+    "controlConCreatina": "With new creatine, the check-in doesn’t lower it: some of the weight you gained may be water."
   },
   "fuerza": {
     "metas": {
@@ -1898,14 +1893,15 @@
       "antesSinNombre": "You train at {hora}",
       "despues": "You’ve trained {sesion} today",
       "despuesSinNombre": "You’ve already trained",
-      "previa": "It may help if your {comida} has carbs and some protein.",
-      "previaLiviana": "Your {comida} is close to your workout: something light may sit better.",
-      "snackPrevio": "Eating something between {desde} and {hasta} may help. For example, fruit or bread.",
       "despuesConGramos": "I’d suggest about {p} g of protein in your {comida}.",
       "despuesSinGramos": "I’d suggest something with protein in your {comida}.",
       "reponer": "You train again at {hora}: I’d suggest adding carbs to your {comida}.",
       "antesDeDormir": "Yogurt or milk before bed also adds protein.",
-      "consejo": "If you train for over an hour and haven’t eaten in many hours, something small beforehand may help."
+      "consejo": "In a long session, if you haven’t eaten in 3 hours or more, something small beforehand may help.",
+      "cama": "Your bedtime tonight: {hora}.",
+      "camaConDeuda": "You have some sleep debt: going to bed on time, at {hora}, may help you recover.",
+      "camaALaUna": "Your bedtime tonight: {hora}.",
+      "camaConDeudaALaUna": "You have some sleep debt: going to bed on time, at {hora}, may help you recover."
     },
     "semanas": {
       "titulo": "Your last few weeks",
@@ -3174,7 +3170,7 @@
       "conviene": "What to do, and when",
       "convieneTexto": "Suggestions with their time and their reason, without opening Moss. Only the ones that apply that day, within the daily limit.",
       "antesDeEntrenar": "Eat before training",
-      "antesDeEntrenarTexto": "Half an hour before the meal that suits you best: when and how much to eat. It counts the time it takes you to get to the gym.",
+      "antesDeEntrenarTexto": "Only for a long session, if you haven’t eaten in 3 hours or more: an idea of something to eat beforehand. It counts the time it takes you to get to the gym.",
       "despuesDeEntrenar": "Protein after training",
       "despuesDeEntrenarTexto": "When you finish: how much, and at which meal.",
       "cafe": "Coffee",
@@ -3326,7 +3322,9 @@
     },
     "pasos": {
       "temprano": "{que}, earlier",
-      "tarde": "{que}, later"
+      "tarde": "{que}, later",
+      "menos": "{que}, less",
+      "mas": "{que}, more"
     },
     "borrando": "Deleting…",
     "cerrandoSesion": "Signing out…",
@@ -4848,23 +4846,9 @@
     },
     "conviene": {
       "antes": {
-        "titulo": "Your pre-workout meal",
-        "comida": {
-          "desayuno": "Breakfast at {hora}",
-          "almuerzo": "Lunch at {hora}",
-          "merienda": "Afternoon snack at {hora}",
-          "cena": "Dinner at {hora}",
-          "snack": "Something light at {hora}"
-        },
-        "adelantada": {
-          "desayuno": "Breakfast earlier, at {hora}",
-          "almuerzo": "Lunch earlier, at {hora}",
-          "merienda": "Afternoon snack earlier, at {hora}",
-          "cena": "Dinner earlier, at {hora}"
-        },
-        "todo": "{cuando}: {c} g of carbs, {p} g of protein and little fat.",
-        "sinCarbohidratos": "{cuando}: {p} g of protein, some carbs and little fat.",
-        "sinNumeros": "{cuando}: carbs, some protein and little fat."
+        "titulo": "Long session at {hora}",
+        "texto": "Eating something beforehand may help you last. {idea}",
+        "idea": "For example: {nombre}."
       },
       "despues": {
         "titulo": "Protein after your workout",
@@ -5013,16 +4997,12 @@
     }
   },
   "entreno": {
-    "previa": "You train at {hora}: this is your pre-workout meal.",
-    "previaSinNumeros": "Include carbs and some protein.",
-    "previaLiviana": "You train at {hora}: keep it light, low in fat and fiber.",
+    "comerAntes": "Long session: eating something beforehand may help you last. {idea}",
+    "ideaDeSiempre": "For example, a piece of fruit or some bread.",
+    "ideaTuya": "For example, something you often have: {nombre}.",
     "cantidades": "About {c} g of carbs and {p} g of protein.",
     "soloProteina": "About {p} g of protein.",
     "soloCarbohidratos": "About {c} g of carbs.",
-    "snackPrevio": "If you eat something before training: fruit, bread or juice, about {c} g of carbs.",
-    "snackPrevioSinNumeros": "If you eat something before training: fruit, bread or juice.",
-    "ayunasLarga": "If you train for over an hour on an empty stomach, a little something first can help: fruit or bread, about {c} g of carbs.",
-    "ayunasLargaSinNumeros": "If you train for over an hour on an empty stomach, a little something first can help: fruit or bread.",
     "despues": "After training: about {p} g of protein in this meal.",
     "despuesSinNumeros": "After training: make this meal include protein.",
     "despuesPronto": "After training without eating first: about {p} g of protein as soon as you can.",
@@ -5030,12 +5010,13 @@
     "reponer": "You train again at {hora}: add carbs now and before the session.",
     "antesDeDormir": "You are {p} g short on protein: yogurt or milk before bed counts too.",
     "antesDeDormirSinNumeros": "You are short on protein: yogurt or milk before bed counts too.",
-    "durante": "If it goes past 90 minutes, bring {a} to {b} g of carbs per hour.",
-    "duranteSinNumeros": "If it goes past 90 minutes, bring something with carbs.",
+    "durante": "If it goes past 90 minutes, {a} to {b} g of carbs per hour may help.",
+    "duranteSinNumeros": "If it goes past 90 minutes, something with carbs along the way may help.",
     "cafeina": "If you have coffee before, keep it before {hora}.",
     "porQue": {
       "titulo": "Why",
-      "antes": "Before a long session, carbs in the hours before help you perform; close to training, keep it light so it sits well. For a short session, your usual meal is enough.",
+      "antes": "In a long session (weights for over 45 minutes, or cardio for an hour or more), eating something beforehand may help you last if you haven’t eaten in 3 hours or more. If you ate more recently, your usual meal is enough.",
+      "durante": "Past 90 minutes, some carbs every hour may help you keep your pace to the end.",
       "despues": "What matters most is protein across the whole day, spread over your meals. After training, about 0.3 g per kilo in the next meal helps recovery; no need to rush unless it has been many hours without food.",
       "reponer": "With two sessions on the same day, carbs in between help you start the second one with energy.",
       "antesDeDormir": "Protein before bed counts toward the day too: 30 to 40 g, for example from yogurt or milk.",
@@ -5068,7 +5049,7 @@
         "mixta": "Mixed: soccer, HIIT"
       },
       "ver": "What to eat before and after",
-      "textoConAvisos": "With your days, your time and how long it takes you to get there, Food tells you what to eat before and after training, in the right meal. Turn it on in Reminders and it also lets you know in time.",
+      "textoConAvisos": "With your days, your time and how long it takes you to get there, Food tells you what to eat before and after training, in the right meal. The before-training reminder is on by default; you can turn on the after one in Reminders.",
       "viaje": "Time to get to the gym",
       "viajeCasa": "At home",
       "viajeTexto": "So reminders come in time: Moss counts from when you leave, not from when you start.",
@@ -5081,7 +5062,21 @@
       "carreraFecha": "When",
       "carreraTexto": "If it lasts more than an hour and a half, Moss tells you what to eat the two days before.",
       "carreraCorta": "At an hour and a half or less, there's no need to load up on carbs before.",
-      "categoria": "I compete in a weight class"
+      "categoria": "I compete in a weight class",
+      "creatina": "I take creatine",
+      "creatinaDesde": "Since",
+      "creatinaTexto": "In the first weeks, some of the weight you gain may be water: Moss won’t lower your calories for it.",
+      "creatinaNombre": "Creatine",
+      "creatinaHabito": "Add a Creatine habit, with its reminder",
+      "creatinaEnHabitos": "It’s in Habits, with its reminder.",
+      "pesarse": "Weighed in before and after?",
+      "pesarseTexto": "Enter both weights and Moss tells you how much to drink. Nothing is saved.",
+      "pesoAntes": "Before training",
+      "pesoDespues": "After",
+      "pesarsePoco": "A difference that small is normal scale noise: what you usually drink is enough.",
+      "pesarseMas": "You weigh more than before training: what you usually drink is enough.",
+      "creatinaHaceTiempo": "Over 7 weeks ago",
+      "creatinaSinAviso": "It’s in Habits. You can add a reminder there."
     },
     "nocheCorta": "You slept {h}: it’s normal to be hungrier today."
   },
@@ -5424,7 +5419,6 @@
     "dice": {
       "antesDeEntrenar": "What to eat before training",
       "despuesDeEntrenar": "Protein after training",
-      "ayunasLarga": "Training on an empty stomach",
       "deporte": "What to eat for your sport",
       "nocheCorta": "The short-night note",
       "reparto": "How your macros are split",

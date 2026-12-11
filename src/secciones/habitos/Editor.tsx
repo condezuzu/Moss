@@ -54,7 +54,7 @@ const ICONO_DE_COMIDA = { proteina: 'fork.knife', macros: 'chart.pie', registrar
 /** Los de comida que se ofrecen. «Registrar todas las comidas» volvió el 2/12/2026. */
 const DE_COMIDA: readonly MetaDeComida[] = ['proteina', 'macros', 'registrar', 'calorias'];
 const TODOS: DiaSemana[] = [0, 1, 2, 3, 4, 5, 6];
-const MAS_ESTRELLAS = Math.max(...catalogo.map((c) => c.estrellas.length));
+export const MAS_ESTRELLAS = Math.max(...catalogo.map((c) => c.estrellas.length));
 
 /** Lo que dice la meta de un dato de Salud: «8.000 pasos», «Dormir 7 h». */
 export function textoDeMeta(dato: keyof typeof METAS, meta: number): string {

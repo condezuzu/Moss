@@ -2,10 +2,10 @@
 // por qué (desde el 18/11, sugerencias y no órdenes), así no hace falta abrir Moss para saberlo. Cada uno dice una sola cosa y suena cuando hay que
 // hacerla. Salen del entreno de ese día (Perfil › Entrenamiento, con lo que tardás en llegar al gimnasio) y de
 // la hora de ir a la cama (horasDeSueno, en avisos.ts):
-// - Comer antes de entrenar: la comida de siempre que cae desde 4 h antes de empezar hasta 1 h antes de salir;
-//   si ninguna cae, algo liviano 60 a 90 minutos antes de salir. Suena media hora antes de esa comida, con los
-//   gramos de alrededorDelEntreno.ts y poca grasa. La hora de esa comida, y las que caerían justo antes de salir
-//   o en medio del entreno, ya no suenan aparte: comer apenas salís no conviene.
+// - Comer antes de entrenar (11/12/2026): con la regla de la línea de Comida y la energía (comerAntes, en
+//   alrededorDelEntreno.ts), solo con sesión larga y tres horas o más sin comer al empezar. Prendido de fábrica:
+//   los demás días no suena. Algo unos 45 minutos antes de empezar (o al salir), y el aviso media hora antes. Las
+//   comidas que caerían en medio del entreno ya no suenan aparte (con este o, sin este, con el de después).
 // - El café: una hora antes de entrenar, si todavía no le quita al sueño; si no, desde qué hora mejor sin cafeína
 //   (corteDeCafeina: desde la hora de acostarte y según la cafeína de una toma). Con tu periodo de melatonina, esa
 //   hora es la del periodo (su comienzo menos tu margen para dormirte) y el aviso lo nombra (18/11/2026).
@@ -24,7 +24,7 @@
 // cuidados de salud marcados, lo que cada uno apaga (cuidados.ts).
 // Acá van códigos; el texto sale de textoDelAviso y tituloDelAviso (avisos.ts). Las fuentes, en spec/avisos.md.
 
-import { carbohidratosPrevios, COMIDA_PREVIA, corteDeCafeina, cuenta, ENTRE_PREVIA_Y_POSTERIOR, POSTERIOR_HASTA, proteinaDeComida, type Contexto, type Entreno, type Principal, type Sesion } from './alrededorDelEntreno';
+import { alLlegar, comerAntes, deLaMarca, corteDeCafeina, cuenta, ENTRE_PREVIA_Y_POSTERIOR, horasParaComerAntes, POSTERIOR_HASTA, proteinaDeComida, type Contexto, type Entreno, type Principal, type Sesion } from './alrededorDelEntreno';
 import { avisosDelDia, FIN_DE_LO_FUERTE, horasDeSueno, type Aviso, type DelDia, type Notificacion } from './avisos';
 import { CON_HORA, horasCorridas, type Comida } from './comidas';
 import { deportesDePerfil } from './cuestionario';
@@ -39,7 +39,7 @@ export type QueConviene = (typeof QUE_CONVIENE)[number];
 
 /**
  * Lo que dice cada uno. Las horas, en minutos del día (lo de la noche puede pasar de 1440); los gramos, de a 5.
- * - antesDeEntrenar: qué comida (o algo liviano), a qué hora, si es más temprano que la de siempre y cuánto.
+ * - antesDeEntrenar: la hora de la sesión larga y, si la hay, una idea de lo que sueles comer (ideaParaAntes).
  * - despuesDeEntrenar: en qué comida y a qué hora o, sin comida cerca, antes de qué hora.
  * - cafe: antes de entrenar (a qué hora y cuánto falta para acostarte) o el corte del día: desde qué hora, la hora de
  *   acostarte y, si lo hay, el comienzo de tu periodo de melatonina, del que sale.
@@ -48,7 +48,7 @@ export type QueConviene = (typeof QUE_CONVIENE)[number];
  * - partido y carrera: la víspera del partido y dos días antes de la carrera larga; el texto no lleva números.
  */
 export type Conviene =
-  | { que: 'antesDeEntrenar'; comida: Comida; a: number; adelantada?: true; proteina?: number; carbohidratos?: number }
+  | { que: 'antesDeEntrenar'; entreno: number; idea?: string }
   | { que: 'despuesDeEntrenar'; comida?: Principal; a: number; proteina?: number }
   | { que: 'cafe'; forma: 'antes'; a: number; faltan: number }
   | { que: 'cafe'; forma: 'ultimo' | 'ultimoEntrenas'; a: number; cama: number; periodo?: number; entreno?: number }
@@ -62,15 +62,10 @@ export type Conviene =
 /** Lo que tardás en llegar al gimnasio si no se eligió, y lo que se puede elegir, en minutos. */
 export const VIAJE_DE_FABRICA = 15;
 export const VIAJES = [0, 15, 30, 45, 60] as const;
-/**
- * La comida de antes, de 1 a 4 h antes del ejercicio (ACSM 2016). Lo más cerca cuenta desde que salís (comer y
- * salir enseguida no conviene) y lo más lejos, desde que empezás: con una hora de viaje, comer 5 h antes de
- * empezar ya no es la comida de antes.
- */
+/** Comer y salir enseguida no conviene: lo que cae en la hora antes de salir o en el entreno, cae encima. */
 export const ANTES_DE_SALIR = 60;
-export const ANTES_DE_EMPEZAR = 240;
-/** Sin comida en esas horas, algo liviano entre 60 y 90 minutos antes de salir: a los 75. */
-export const ALGO_ANTES_DE_SALIR = 75;
+/** Con la regla de comer antes, algo unos 45 minutos antes de empezar (de 30 a 60), o al salir si tardas más en llegar. */
+export const ALGO_ANTES = 45;
 /** El aviso de comer suena media hora antes de esa comida: da tiempo a elegir qué. */
 export const AVISO_ANTES_DE_COMER = 30;
 /** El café para entrenar, una hora antes de empezar (ISSN 2021); el aviso, un cuarto de hora antes. */
@@ -102,8 +97,6 @@ export const RECUPERACION_FUERTE = 70;
 const POCO_SUENO = 60;
 /** Si hace mucho que no comés, la comida de después cuenta solo si cae en esta primera hora. */
 const ENSEGUIDA = 60;
-/** Algo liviano antes de entrenar no hace falta si ya comiste desde una hora antes hasta salir. */
-const YA_COMISTE = 60;
 /** Sin comida cerca después: la proteína antes de 1 h si hace mucho que no comés, de 2 h si no (ISSN 2017). */
 const SIN_COMIDA_CERCA = { pronto: 60, normal: 120 };
 
@@ -116,6 +109,10 @@ export type DeLoQueConviene = Pick<DelDia, 'dia' | 'ajustes' | 'sueno' | 'horaDe
   sesiones?: readonly Sesion[];
   /** Lo que tardás en llegar al gimnasio, en minutos (Entreno.viaje). */
   viaje?: number;
+  /** Lo que contestaste hoy a «¿Desayunas hoy?»: con «Voy directo al almuerzo», el desayuno no cuenta para comer antes. */
+  desayuno?: 'si' | 'directo' | null;
+  /** Las comidas que dijiste que no sueles hacer (el cuestionario): no cuentan para comer antes salvo anotadas. */
+  noSuele?: readonly Principal[];
   /** Cuándo entrenaste hoy, si ya se sabe (la marca del hábito de entrenar o el final de la sesión de Ascent), en minutos. */
   entrenado?: number | null;
   /** Para los gramos: la meta de ese día y, hoy, lo comido hasta ahora. Sin meta, sin números. */
@@ -126,6 +123,10 @@ export type DeLoQueConviene = Pick<DelDia, 'dia' | 'ajustes' | 'sueno' | 'horaDe
   comidasHabituales?: 3 | 4;
   /** La cafeína de una toma, en mg, si se anota seguido: con más de 200 mg el corte es antes. */
   cafeinaPorToma?: number | null;
+  /** Algo que sueles comer, para la idea de comer antes (ideaParaAntes, en alrededorDelEntreno.ts). */
+  idea?: string | null;
+  /** Hoy, a qué hora anotaste cada snack: para comer antes también cuentan (las comidas van en `eventos`). */
+  snacks?: readonly number[];
   /** «Sin déficit», el sí o no de antes: nada de comida ni de café para entrenar, ni de la última comida. */
   sinDeficit?: boolean;
   /**
@@ -184,7 +185,8 @@ export function loQueConviene(op: DeLoQueConviene): Aviso[] {
   const corridas = horasCorridas(base, anotadasHoy);
   const hora = Object.fromEntries(CON_HORA.map((c) => [c, aCuarto(corridas[c] ?? base[c])])) as Record<Principal, number>;
   const viaje = op.viaje ?? VIAJE_DE_FABRICA;
-  const entrenado = op.entrenado ?? op.eventos?.entrenamiento ?? null;
+  // Solo la marca a mano: lo que anotan Salud o Ascent ya está en las sesiones, y un entrenamiento corto no es la sesión.
+  const entrenado = op.entrenado ?? null;
   const sesiones = (op.sesiones ?? []).filter(cuenta).sort((a, b) => a.inicio - b.inicio);
   const contexto = (s: Sesion): Contexto => ({
     ahora: 0, sesiones: [s], horaDeComida: hora, anotado: {}, meta: op.meta ?? NADA, comido: op.comido ?? NADA,
@@ -194,74 +196,70 @@ export function loQueConviene(op: DeLoQueConviene): Aviso[] {
   const gramos = (g: number | null) => (op.meta && !op.sinNumeros && g !== null && g > 0 ? g : undefined);
   const lista: Aviso[] = [];
 
-  /** La comida de antes de una sesión: cuál y a qué hora, y las que caerían encima de salir o del entreno. */
+  // La regla de comer antes, la de Comida y la energía: lo no anotado, a su hora de siempre (sin correr ni redondear). Con
+  // tus horas de siempre y, aparte, con lo anotado hoy: si hoy comiste en esas horas, el aviso sobra y guarda su lugar.
+  const anotadoHoy = Object.fromEntries(Object.entries(anotadasHoy).map(([c, m]) => [c, { hora: m }]));
+  const horasDe = (conHoy: boolean) => [
+    ...horasParaComerAntes({ anotado: conHoy ? anotadoHoy : {}, horaDeComida: base as Record<Principal, number>, comidasHabituales: op.comidasHabituales ?? 3, despertar, noCome: [...(op.noSuele ?? []), ...(conHoy && op.desayuno === 'directo' ? (['desayuno'] as const) : [])] }),
+    ...(conHoy ? op.snacks ?? [] : []),
+  ];
+  /** Lo de antes de una sesión, si va: a qué hora algo, si hoy ya comiste en esas horas y las comidas que caerían en el entreno. */
   const previaDe = (s: Sesion) => {
+    const hoy = comerAntes(s, horasDe(true));
+    if (!hoy && !comerAntes(s, horasDe(false))) return null;
     const salida = s.inicio - viaje;
-    const enHora = CON_HORA.filter((c) => salida - hora[c] >= ANTES_DE_SALIR && s.inicio - hora[c] <= ANTES_DE_EMPEZAR && despierto(hora[c]));
+    const a = Math.max(despertar ?? -Infinity, aCuarto(Math.min(s.inicio - ALGO_ANTES, salida)));
+    if (a > salida) return null;
     const encima = CON_HORA.filter((c) => hora[c] > salida - ANTES_DE_SALIR && hora[c] < s.inicio + s.minutos);
-    // De las que caen bien, la más cercana a la salida.
-    const elegida = enHora.sort((a, b) => hora[b] - hora[a])[0];
-    if (elegida) return { salida, encima, comida: elegida as Comida, a: hora[elegida], adelantada: false };
-    const a = aCuarto(salida - ALGO_ANTES_DE_SALIR);
-    // Si entrenás apenas te despertás, no hay antes: lo dice la línea de la comida (en ayunas).
-    if (!despierto(a)) return null;
-    // La comida que caía encima se adelanta; si no, algo liviano.
-    return { salida, encima, comida: (encima[0] ?? 'snack') as Comida, a, adelantada: encima.length > 0 };
+    return { salida, encima, a, comio: !hoy };
   };
 
   const previas = sesiones.map(previaDe);
   const sinEntrenar = !!op.sinDeficit || !!op.sinLoDeEntrenar;
   const conLoDeAntes = prendido('antesDeEntrenar') && !sinEntrenar;
-  // Con dos sesiones, haber entrenado es de una sola: la última que ya había empezado o, si fue antes de todas, la
-  // primera. La otra sigue en pie, con sus avisos.
-  const deLaMarca = entrenado === null ? -1 : sesiones.reduce((k, x, j) => (x.inicio <= entrenado ? j : k), 0);
-  const entrenadoLa = (i: number) => (i === deLaMarca ? entrenado : null);
+  // Con dos sesiones, haber entrenado es de una sola, con la regla de Comida (deLaMarca). La otra sigue con sus avisos.
+  const llegando = alLlegar(op.viaje);
+  const noCome = [...(op.noSuele ?? []), ...(op.desayuno === 'directo' ? (['desayuno'] as const) : [])];
+  const marcada = entrenado === null ? -1 : deLaMarca(sesiones, entrenado, op.viaje);
+  // Cuándo terminaste cada sesión, si se sabe: la marca o, ya hecha (Ascent, Salud), su final.
+  const entrenadoLa = (i: number) => (i === marcada ? entrenado : sesiones[i]?.hecha ? sesiones[i].inicio + sesiones[i].minutos : null);
   sesiones.forEach((s, i) => {
     const previa = previas[i];
+    const hecha = i === marcada ? entrenado : null;
+    const antesDeTuHora = hecha !== null && hecha < s.inicio - llegando;
     const fin = s.inicio + s.minutos;
-    const hecha = entrenadoLa(i);
-    if (conLoDeAntes && previa) {
-      const c = contexto(s);
-      const minutosAntes = s.inicio - previa.a;
-      const principal = previa.comida === 'snack' ? null : previa.comida;
-      const proteina = gramos(proteinaDeComida(c, minutosAntes >= COMIDA_PREVIA[0] ? 'normal' : 'liviana'));
-      const carbohidratos = gramos(carbohidratosPrevios(c, s, minutosAntes));
-      // Algo liviano: si ya comiste cerca de esa hora, no hace falta.
-      const comioCerca = !principal && Object.values(anotadasHoy).some((m) => m !== undefined && m >= previa.a - YA_COMISTE && m <= previa.salida);
+    const conAntes = conLoDeAntes && !!previa;
+    if (conAntes && previa) {
       lista.push({
         id: `antesDeEntrenar:${i}`, tipo: 'antesDeEntrenar', minutos: desdeQueDespierta(previa.a - AVISO_ANTES_DE_COMER),
-        // Con la comida, avisosDelDia sabe si ya se anotó (o una posterior), y tocarlo abre esa comida.
-        ...(principal ? { comida: principal } : {}),
-        conviene: {
-          que: 'antesDeEntrenar', comida: previa.comida, a: previa.a, ...(previa.adelantada ? { adelantada: true as const } : {}),
-          ...(proteina ? { proteina } : {}), ...(carbohidratos ? { carbohidratos } : {}),
-        },
-        reemplaza: [...new Set([...(principal ? [`horario:${principal}`] : []), ...previa.encima.flatMap((x) => [`horario:${x}`, `comida:${x}`])])],
-        ...(hecha !== null ? { sobra: true as const, sobraDesde: hecha } : comioCerca ? { sobra: true as const } : {}),
+        conviene: { que: 'antesDeEntrenar', entreno: s.inicio, ...(op.idea ? { idea: op.idea } : {}) },
+        ...(previa.encima.length ? { reemplaza: previa.encima.flatMap((x) => [`horario:${x}`, `comida:${x}`]) } : {}),
+        ...(hecha !== null ? { sobra: true as const, sobraDesde: hecha } : previa.comio || s.hecha ? { sobra: true as const } : {}),
       });
     }
+    // Lo de después, al terminar la sesión: los avisos se programan antes y Moss no sabe a tiempo si fuiste (Comida, en
+    // cambio, lo muestra solo si entrenaste: spec/entreno.md, 5.3). Si fuiste antes de tu hora, ya no.
     if (prendido('despuesDeEntrenar') && !sinEntrenar) {
-      const posterior = CON_HORA.filter((c) => hora[c] >= fin && hora[c] <= fin + POSTERIOR_HASTA).sort((a, b) => hora[a] - hora[b])[0];
-      // Lo último que comiste antes de entrenar: la comida de antes o, sin ella, la última de siempre antes de salir.
-      const ultima = previa?.a ?? Math.max(-Infinity, ...CON_HORA.map((c) => hora[c]).filter((m) => m <= s.inicio - viaje));
+      // La comida que sigue, de las que sueles hacer.
+      const posterior = CON_HORA.filter((c) => !noCome.includes(c) && hora[c] >= fin && hora[c] <= fin + POSTERIOR_HASTA).sort((a, b) => hora[a] - hora[b])[0];
+      // Lo último que comiste antes de entrenar: la última comida de siempre antes de salir (lo de antes puede no haberse comido).
+      const ultima = Math.max(-Infinity, ...CON_HORA.map((c) => hora[c]).filter((m) => m <= s.inicio - viaje));
       const sinComer = !Number.isFinite(ultima) || (despertar !== null && ultima < despertar);
       const pronto = sinComer || (posterior ? hora[posterior] : fin + SIN_COMIDA_CERCA.normal) - ultima > ENTRE_PREVIA_Y_POSTERIOR;
       // En esa comida; si hace mucho que no comés, solo si cae enseguida.
       const enLa = posterior !== undefined && (!pronto || hora[posterior] - fin <= ENSEGUIDA) ? posterior : null;
-      // Con dos sesiones ese día, si esa comida es también la de antes de la otra, alcanza con ese aviso: ya dice a
-      // qué hora y cuánto, con los carbohidratos que piden dos sesiones seguidas.
-      const yaLoDiceElDeAntes = conLoDeAntes && !!enLa && previas.some((p, j) => j > i && p?.comida === enLa);
       const proteina = gramos(proteinaDeComida(contexto(s), pronto ? 'ayunas' : 'despues'));
-      if (!yaLoDiceElDeAntes) lista.push({
+      const mientras = conAntes || s.hecha || antesDeTuHora ? [] : CON_HORA.filter((c) => hora[c] >= s.inicio - viaje && hora[c] < fin).flatMap((c) => [`horario:${c}`, `comida:${c}`]);
+      const reemplaza = [...(enLa && hora[enLa] - fin <= ENSEGUIDA ? [`horario:${enLa}`] : []), ...mientras];
+      lista.push({
         id: `despuesDeEntrenar:${i}`, tipo: 'despuesDeEntrenar', minutos: fin,
         ...(enLa ? { comida: enLa } : {}),
         conviene: enLa
           ? { que: 'despuesDeEntrenar', comida: enLa, a: hora[enLa], ...(proteina ? { proteina } : {}) }
           : { que: 'despuesDeEntrenar', a: aCinco(fin + (pronto ? SIN_COMIDA_CERCA.pronto : SIN_COMIDA_CERCA.normal)), ...(proteina ? { proteina } : {}) },
-        // La hora de esa comida, si cae enseguida, ya la dice este.
-        ...(enLa && hora[enLa] - fin <= ENSEGUIDA ? { reemplaza: [`horario:${enLa}`] } : {}),
-        // Entrenaste antes de la hora de tu sesión: el final de la sesión ya no es el tuyo.
-        ...(hecha !== null && hecha < s.inicio ? { sobra: true as const, sobraDesde: hecha } : {}),
+        // La hora de esa comida, si cae enseguida, ya la dice este; sin lo de antes, también las que caen mientras entrenas.
+        ...(reemplaza.length ? { reemplaza } : {}),
+        ...(antesDeTuHora ? { sobra: true as const, sobraDesde: hecha } : {}),
       });
     }
   });

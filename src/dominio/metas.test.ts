@@ -393,6 +393,21 @@ describe('el control semanal', () => {
     expect(baja.metas.kcal).toBeGreaterThan(anteriores.kcal);
   });
 
+  it('las cuatro semanas desde que empezaste creatina, y hasta que esa agua sale de la ventana de 21 días, el control no baja el gasto ni la meta (el punto 14)', () => {
+    const sube = { hoy: HOY, pesadas: pesadas(desde, 60, (i) => 80 + 0.06 * i), comidas: comidas(desde, 60, () => 2500), gastoAnterior: 2700, metasAnteriores: anteriores, perfil };
+    const con = controlSemanal({ ...sube, creatinaDesde: sumarDias(HOY, -27) });
+    expect(con.motivo).toBe('control');
+    expect([con.gasto, con.metas.kcal]).toEqual([2700, anteriores.kcal]);
+    // La quinta semana, el agua sigue en la ventana; después de 4 semanas más 21 días, o con la fecha por delante, el
+    // control vuelve a medir como siempre.
+    const sin = controlSemanal(sube);
+    expect(controlSemanal({ ...sube, creatinaDesde: sumarDias(HOY, -28) }).metas.kcal).toBe(anteriores.kcal);
+    expect(controlSemanal({ ...sube, creatinaDesde: sumarDias(HOY, -49) }).metas).toEqual(sin.metas);
+    expect(controlSemanal({ ...sube, creatinaDesde: sumarDias(HOY, 1) }).metas).toEqual(sin.metas);
+    // Si el peso baja, la meta sube igual.
+    expect(controlSemanal({ ...sube, pesadas: pesadas(desde, 60, (i) => 80 - 0.06 * i), creatinaDesde: HOY }).metas.kcal).toBeGreaterThan(anteriores.kcal);
+  });
+
   it('lo calculado a ojo mueve el gasto más despacio: con todo a ojo, la mitad', () => {
     const pesado = controlSemanal({ hoy: HOY, pesadas: pesadas(desde, 60, () => 80), comidas: comidas(desde, 60, () => 2500), gastoAnterior: 2700, metasAnteriores: anteriores, perfil });
     const aOjo = controlSemanal({ hoy: HOY, pesadas: pesadas(desde, 60, () => 80), comidas: comidas(desde, 60, () => 2500).map((c) => ({ ...c, kcalEstimadas: c.kcal })), gastoAnterior: 2700, metasAnteriores: anteriores, perfil });

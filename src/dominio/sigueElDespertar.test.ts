@@ -490,6 +490,9 @@ describe('las reglas de siempre', () => {
   it('lo de fábrica (25/11/2026): la deuda, tu periodo de melatonina una hora antes y las comidas sin anotar; el horario, acostarte, las luces y bajar el ritmo, apagados', () => {
     const f = deFabrica({});
     expect([f.deuda, f.melatonina].every((x) => x?.encendido)).toBe(true);
+    // Comer antes de entrenar, prendido desde la parte 3 del vínculo: suena solo con sesión larga y 3 horas sin comer.
+    expect(f.antesDeEntrenar).toEqual({ encendido: true });
+    expect(deFabrica({ antesDeEntrenar: { encendido: false } }).antesDeEntrenar).toEqual({ encendido: false });
     // La hora de cada comida, acostarte, las luces y bajar el ritmo se prenden en Perfil › Avisos.
     expect(f.horario).toEqual([]);
     expect([f.dormir, f.luces, f.revoluciones]).toEqual([undefined, undefined, undefined]);

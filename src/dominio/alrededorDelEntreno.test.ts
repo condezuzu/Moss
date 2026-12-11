@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { carbohidratosPrevios, comidasHabituales, corteDeCafeina, horasDeCorte, larga, lineaDeNocheCorta, lineasDelDia, NOCHE_CORTA, proteinaDeComida, sesionesConAscent, sesionesDelDia, terminasteEnAscent, type Contexto, type Entreno, type Sesion } from './alrededorDelEntreno';
+import { comerAntes, comidasHabituales, deLaMarca, corteDeCafeina, horasParaComerAntes, ideaParaAntes, horasDeCorte, larga, lineaDeNocheCorta, lineasDelDia, NOCHE_CORTA, proteinaDeComida, sesionesConAscent, sesionesDelDia, terminasteEnAscent, type Contexto, type Entreno, type Sesion } from './alrededorDelEntreno';
 import type { Comida } from './comidas';
 import { entrenoParaGuardar } from './cuestionario';
 import { sumarDias } from './fechas';
@@ -72,30 +72,58 @@ describe('el corte del café', () => {
 
   it('en la línea de la comida cuenta desde la hora de ir a la cama, no desde la de dormirse', () => {
     // A la cama a las 23:00 y 20 minutos para dormirse: el corte no se corre esos 20 minutos.
-    expect(lineasDelDia(tarde({ acostarse: h('23:00'), dormir: h('23:20') }))[0].cafeinaHasta).toBe(h('14:00'));
+    // Sin merienda: desde el almuerzo pasan 6 horas, y lo de antes lleva el café.
+    const sinMerienda = (extra: Partial<Contexto>) => tarde({ comidasHabituales: 3, ...extra });
+    expect(lineasDelDia(sinMerienda({ acostarse: h('23:00'), dormir: h('23:20') }))[0].cafeinaHasta).toBe(h('14:00'));
     // Sin la hora de ir a la cama, desde la de dormirse.
-    expect(lineasDelDia(tarde({ acostarse: undefined, dormir: h('23:20') }))[0].cafeinaHasta).toBe(h('14:30'));
+    expect(lineasDelDia(sinMerienda({ acostarse: undefined, dormir: h('23:20') }))[0].cafeinaHasta).toBe(h('14:30'));
     // Un preentreno, 13,2 h antes; un té, sin corte.
-    expect(lineasDelDia(tarde({ cafeinaPorToma: 250 }))[0].cafeinaHasta).toBe(h('10:15'));
-    expect(lineasDelDia(tarde({ cafeinaPorToma: 40 }))[0].cafeinaHasta).toBeUndefined();
+    expect(lineasDelDia(sinMerienda({ cafeinaPorToma: 250 }))[0].cafeinaHasta).toBe(h('10:15'));
+    expect(lineasDelDia(sinMerienda({ cafeinaPorToma: 40 }))[0].cafeinaHasta).toBeUndefined();
   });
 });
 
 describe('antes y después de entrenar', () => {
-  it('la merienda hora y media antes es la previa liviana: 60 g de carbohidratos, 20 de proteína y el café antes de las 14:30', () => {
-    expect(lineasDelDia(tarde())).toEqual([
-      { comida: 'merienda', clase: 'previaLiviana', hora: h('19:00'), proteina: 20, carbohidratos: 60, cafeinaHasta: h('14:30') },
-    ]);
+  it('comer antes, solo con sesión larga y 3 horas o más sin comer: con la merienda de siempre a las 17:30, nada', () => {
+    expect(lineasDelDia(tarde())).toEqual([]);
+    // Sin merienda, desde el almuerzo de las 13 pasan 6 horas: algo en el snack, con el café antes de las 14:30.
+    expect(lineasDelDia(tarde({ comidasHabituales: 3 }))).toEqual([{ comida: 'snack', clase: 'comerAntes', hora: h('19:00'), cafeinaHasta: h('14:30') }]);
+    // Una sesión corta no lleva nada, aunque haga horas que no comes.
+    expect(lineasDelDia(tarde({ comidasHabituales: 3, sesiones: [{ ...PESAS, minutos: 45 }] }))).toEqual([]);
+    // La merienda anotada antes de las 16 ya no alcanza: 3 horas o más.
+    expect(lineasDelDia(tarde({ anotado: { ...tarde().anotado, merienda: { hora: h('15:45'), proteina: 10, kcal: 250 } } })).map((l) => l.clase)).toEqual(['comerAntes']);
+    // Ya hecha (Ascent sin cronómetro, o marcada al llegar): nada de antes.
+    expect(lineasDelDia(tarde({ comidasHabituales: 3, sesiones: [{ ...PESAS, hecha: true }] }))).toEqual([]);
+  });
+
+  it('lo que no sueles comer no cuenta: sin desayuno, entrenar 75 minutos a las 10 es venir de la noche', () => {
+    const manana = tarde({ ahora: h('8:00'), sesiones: [{ inicio: h('10:00'), minutos: 75, tipo: 'fuerza' }], anotado: {}, cafeinaPorToma: null });
+    expect(lineasDelDia(manana)).toEqual([]);
+    expect(lineasDelDia({ ...manana, noCome: ['desayuno'] })).toEqual([{ comida: 'snack', clase: 'comerAntes', hora: h('10:00') }]);
+  });
+
+  it('lo de después va en una comida que sueles hacer: sin merienda, la cena', () => {
+    const hecha = tarde({ ahora: h('17:05'), sesiones: [{ inicio: h('16:00'), minutos: 60, tipo: 'fuerza', hecha: true }], horaDeComida: { ...tarde().horaDeComida, cena: h('20:30') } });
+    expect(lineasDelDia(hecha).map((l) => l.comida)).toEqual(['merienda']);
+    expect(lineasDelDia({ ...hecha, noCome: ['merienda'] }).map((l) => l.comida)).toEqual(['cena']);
   });
 
   it('al terminar, la cena es la de después: 35 g de proteína, la parte de la meta', () => {
-    const despues = tarde({ ahora: h('20:00'), anotado: { ...tarde().anotado, merienda: { hora: h('17:30'), proteina: 20, kcal: 400 } } });
+    const despues = tarde({ ahora: h('20:00'), sesiones: [{ ...PESAS, hecha: true }], anotado: { ...tarde().anotado, merienda: { hora: h('17:30'), proteina: 20, kcal: 400 } } });
     expect(lineasDelDia(despues)).toEqual([{ comida: 'cena', clase: 'despues', hora: h('19:00'), proteina: 35 }]);
+  });
+
+  it('lo de después, solo si entrenaste de verdad: la prevista sin nada que lo diga da lo de antes hasta que empieza (5.3)', () => {
+    const conMerienda = (ahora: string, hecha?: true) => lineasDelDia(tarde({ ahora: h(ahora), sesiones: [{ ...PESAS, hecha }], anotado: { ...tarde().anotado, merienda: { hora: h('17:30'), proteina: 20, kcal: 400 } } }));
+    expect([conMerienda('19:50'), conMerienda('19:50', true).map((l) => l.clase)]).toEqual([[], ['despues']]);
+    // Sin sesión de verdad tampoco va lo de antes de dormir, que es de los días de entrenar.
+    const noche = tarde({ ahora: h('22:15'), anotado: { ...tarde().anotado, cena: { hora: h('21:30'), proteina: 20, kcal: 600 } }, comido: { kcal: 2000, proteina: 80, carbohidratos: 170, grasas: 60 } });
+    expect([lineasDelDia(noche), lineasDelDia({ ...noche, sesiones: [{ ...PESAS, hecha: true }] }).map((l) => l.clase)]).toEqual([[], ['antesDeDormir']]);
   });
 
   it('si después de la cena faltan 25 g o más de proteína, algo antes de dormir también cuenta', () => {
     const noche = tarde({
-      ahora: h('22:15'),
+      ahora: h('22:15'), sesiones: [{ ...PESAS, hecha: true }],
       anotado: { ...tarde().anotado, merienda: { hora: h('17:30'), proteina: 20, kcal: 400 }, cena: { hora: h('21:30'), proteina: 20, kcal: 600 } },
       comido: { kcal: 2000, proteina: 110, carbohidratos: 170, grasas: 60 },
     });
@@ -104,7 +132,7 @@ describe('antes y después de entrenar', () => {
 
   it('lo de antes de dormir dice lo que falta, sin pasarse; con un snack después de la cena, nada', () => {
     const noche = (proteina: number, snack?: number): Contexto => tarde({
-      ahora: h('22:15'),
+      ahora: h('22:15'), sesiones: [{ ...PESAS, hecha: true }],
       anotado: {
         ...tarde().anotado, merienda: { hora: h('17:30'), proteina: 20, kcal: 400 }, cena: { hora: h('21:30'), proteina: 20, kcal: 600 },
         ...(snack !== undefined ? { snack: { hora: snack, proteina: 5, kcal: 100 } } : {}),
@@ -118,26 +146,28 @@ describe('antes y después de entrenar', () => {
     expect(lineasDelDia(noche(110, h('22:00')))).toEqual([]);
   });
 
-  it('una sesión larga sin comida antes: el snack, salvo que ya se haya anotado uno en las 4 horas de antes', () => {
+  it('una sesión larga sin comida antes: el snack, salvo que ya se haya anotado uno en las 3 horas de antes', () => {
     const larga: Sesion = { inicio: h('16:00'), minutos: 90, tipo: 'resistencia' };
     const sinMerienda = (snack?: number): Contexto => tarde({
       ahora: h('12:00'), sesiones: [larga],
       horaDeComida: { desayuno: h('8:00'), almuerzo: h('11:00'), merienda: h('20:30'), cena: h('22:00') },
       anotado: { desayuno: { hora: h('8:00'), proteina: 30, kcal: 450 }, almuerzo: { hora: h('11:00'), proteina: 40, kcal: 650 }, ...(snack !== undefined ? { snack: { hora: snack, proteina: 5, kcal: 150 } } : {}) },
     });
-    expect(lineasDelDia(sinMerienda()).map((l) => [l.comida, l.clase])).toEqual([['snack', 'snackPrevio']]);
-    expect(lineasDelDia(sinMerienda(h('14:30')))).toEqual([]);
-    expect(lineasDelDia(sinMerienda(h('9:00'))).map((l) => l.clase)).toEqual(['snackPrevio']);
+    // Resistencia de 90 minutos: también lo de durante.
+    expect(lineasDelDia(sinMerienda())).toEqual([{ comida: 'snack', clase: 'comerAntes', hora: h('16:00'), durantePorHora: [30, 60], cafeinaHasta: h('14:30') }]);
+    // Con un snack poco antes, comer antes no hace falta, pero lo de durante sigue.
+    expect(lineasDelDia(sinMerienda(h('14:30')))).toEqual([{ comida: 'snack', clase: 'durante', hora: h('16:00'), durantePorHora: [30, 60], cafeinaHasta: h('14:30') }]);
+    expect(lineasDelDia(sinMerienda(h('9:00'))).map((l) => l.clase)).toEqual(['comerAntes']);
   });
 
-  it('correr en ayunas, sin peso: antes, algo chico si es larga; al terminar, proteína apenas se pueda', () => {
+  it('correr en ayunas, sin peso: antes, algo si es larga (vienes de la noche); al terminar, proteína apenas se pueda', () => {
     const correr: Sesion = { inicio: h('7:00'), minutos: 75, tipo: 'resistencia' };
     const manana = (ahora: number): Contexto => ({
       ...tarde(), ahora, sesiones: [correr], pesoKg: null, anotado: {}, comido: NADA, meta: { kcal: 2000, proteina: 100, carbohidratos: 250, grasas: 60 },
       despertar: h('6:30'), horaDeComida: { desayuno: h('9:00'), almuerzo: h('13:00'), merienda: h('17:30'), cena: h('21:00') }, cafeinaPorToma: null,
     });
-    expect(lineasDelDia(manana(h('6:40')))).toEqual([{ comida: 'desayuno', clase: 'ayunasLarga', hora: h('7:00'), carbohidratos: 30 }]);
-    expect(lineasDelDia(manana(h('8:15')))).toEqual([{ comida: 'desayuno', clase: 'despuesPronto', hora: h('7:00'), proteina: 30 }]);
+    expect(lineasDelDia(manana(h('6:40')))).toEqual([{ comida: 'snack', clase: 'comerAntes', hora: h('7:00') }]);
+    expect(lineasDelDia({ ...manana(h('8:15')), sesiones: [{ ...correr, hecha: true }] })).toEqual([{ comida: 'desayuno', clase: 'despuesPronto', hora: h('7:00'), proteina: 30 }]);
     // Corta, en ayunas, no lleva nada antes.
     expect(lineasDelDia({ ...manana(h('6:40')), sesiones: [{ ...correr, minutos: 40 }] })).toEqual([]);
   });
@@ -145,11 +175,22 @@ describe('antes y después de entrenar', () => {
   it('dos sesiones a menos de 8 horas: reponer en la comida de después y en la siguiente', () => {
     const dos: Contexto = {
       ...tarde(), ahora: h('9:00'), anotado: {}, comido: NADA,
-      sesiones: [{ inicio: h('7:00'), minutos: 120, tipo: 'resistencia' }, { inicio: h('15:00'), minutos: 90, tipo: 'mixta' }],
+      sesiones: [{ inicio: h('7:00'), minutos: 120, tipo: 'resistencia', hecha: true }, { inicio: h('15:00'), minutos: 90, tipo: 'mixta' }],
       horaDeComida: { desayuno: h('9:30'), almuerzo: h('13:00'), merienda: h('17:30'), cena: h('21:00') },
     };
     const lineas = lineasDelDia(dos);
-    expect(lineas.map((l) => [l.comida, l.clase, l.carbohidratos])).toEqual([['desayuno', 'reponer', 70], ['almuerzo', 'reponer', 70]]);
+    // Y el partido de 90 minutos, lo de durante: comer antes no hace falta, con el almuerzo dos horas antes.
+    expect(lineas.map((l) => [l.comida, l.clase, l.carbohidratos])).toEqual([['desayuno', 'reponer', 70], ['almuerzo', 'reponer', 70], ['snack', 'durante', undefined]]);
+  });
+
+  it('dos sesiones con lo de antes en el snack: va el de la que viene primero; el otro, cuando esa empieza', () => {
+    const dos: Contexto = {
+      ...tarde(), ahora: h('7:00'), anotado: {}, comido: NADA, comidasHabituales: 3, cafeinaPorToma: null,
+      sesiones: [{ inicio: h('9:00'), minutos: 100, tipo: 'resistencia' }, { inicio: h('20:00'), minutos: 60, tipo: 'fuerza' }],
+      horaDeComida: { desayuno: h('8:00'), almuerzo: h('13:00'), merienda: h('17:30'), cena: h('21:30') },
+    };
+    expect(lineasDelDia(dos).map((l) => [l.clase, l.hora])).toEqual([['durante', h('9:00')]]);
+    expect(lineasDelDia({ ...dos, ahora: h('9:30') }).map((l) => [l.clase, l.hora])).toEqual([['comerAntes', h('20:00')]]);
   });
 
   it('con «sin déficit», lo suave o sin sesiones, nada', () => {
@@ -160,6 +201,27 @@ describe('antes y después de entrenar', () => {
 
   it('una comida ya anotada no lleva línea', () => {
     expect(lineasDelDia(tarde({ anotado: { ...tarde().anotado, merienda: { hora: h('17:00'), proteina: 15, kcal: 300 } } }))).toEqual([]);
+  });
+});
+
+describe('de qué sesión es la marca del hábito de entrenar', () => {
+  const pesas: Sesion = { inicio: h('18:00'), minutos: 60, tipo: 'fuerza' };
+  it('la que empezó antes o hasta que llegas; antes de todas, la primera', () => {
+    expect(deLaMarca([pesas], h('19:10'))).toBe(0);
+    expect(deLaMarca([pesas], h('17:40'))).toBe(0);
+    // Dos sesiones: la última que empezó, y antes de todas, la primera.
+    const dos = [{ ...pesas, inicio: h('10:00') }, pesas];
+    expect([deLaMarca(dos, h('12:00')), deLaMarca(dos, h('8:00')), deLaMarca(dos, h('17:45'))]).toEqual([0, 0, 1]);
+  });
+
+  it('la que Ascent da por hecha a su hora de siempre (sin cronómetro) también, si fuiste antes', () => {
+    expect(deLaMarca([{ ...pesas, hecha: true }], h('8:00'))).toBe(0);
+  });
+
+  it('la que explica algo que ya anotó Salud, ninguna; aunque sea corto', () => {
+    const corta: Sesion = { inicio: h('7:00'), minutos: 15, tipo: 'resistencia', hecha: true };
+    expect(deLaMarca([corta, pesas], h('7:20'))).toBe(-1);
+    expect(deLaMarca([corta, pesas], h('12:00'))).toBe(1);
   });
 });
 
@@ -229,22 +291,49 @@ describe('las comidas que se suelen anotar', () => {
   });
 });
 
+describe('comer antes de entrenar: una regla para Comida, el aviso y la energía (la 13)', () => {
+  it('sesión larga y 3 horas o más sin comer al empezar; sin comida antes de empezar, vienes de la noche', () => {
+    expect(comerAntes(PESAS, [h('8:00'), h('15:59')])).toBe(true);
+    expect(comerAntes(PESAS, [h('8:00'), h('16:01')])).toBe(false);
+    // Lo de después de empezar no cuenta.
+    expect(comerAntes(PESAS, [h('8:00'), h('20:00')])).toBe(true);
+    expect(comerAntes({ ...PESAS, inicio: h('7:00') }, [h('9:00')])).toBe(true);
+    expect(comerAntes({ ...PESAS, minutos: 45 }, [])).toBe(false);
+  });
+
+  it('las horas de comer: lo anotado a su hora y lo que falta a la de siempre, sin la merienda que no sueles hacer ni lo de antes de despertarte', () => {
+    const horas = { desayuno: h('7:00'), almuerzo: h('13:00'), merienda: h('17:30'), cena: h('21:00') };
+    expect(horasParaComerAntes({ anotado: { almuerzo: { hora: h('14:10') } }, horaDeComida: horas, comidasHabituales: 4, despertar: h('6:30') }).sort((a, b) => a - b))
+      .toEqual([h('7:00'), h('14:10'), h('17:30'), h('21:00')]);
+    expect(horasParaComerAntes({ anotado: {}, horaDeComida: horas, comidasHabituales: 3, despertar: h('9:30') }).sort((a, b) => a - b))
+      .toEqual([h('13:00'), h('21:00')]);
+    // «Voy directo al almuerzo»: el desayuno de siempre no cuenta, salvo que lo anotes.
+    expect(horasParaComerAntes({ anotado: {}, horaDeComida: horas, comidasHabituales: 3, despertar: h('6:30'), noCome: ['desayuno'] })).toEqual([h('13:00'), h('21:00')]);
+    expect(horasParaComerAntes({ anotado: { desayuno: { hora: h('8:00') } }, horaDeComida: horas, comidasHabituales: 3, despertar: h('6:30'), noCome: ['desayuno'] }).sort((a, b) => a - b))
+      .toEqual([h('8:00'), h('13:00'), h('21:00')]);
+  });
+
+  it('la idea sale de lo que sueles comer, con carbohidratos y poca grasa; sin nada así, null', () => {
+    const HOY = '2026-11-16';
+    const comida = (dia: string, c: Comida, nombre: string, carbohidratos: number, grasas: number) => ({
+      id: `${dia}-${nombre}`, dia, comida: c, momento: `${dia}T17:00:00.000Z`, planificado: false, actualizado: '', fuente: 'base' as const, ref: nombre, nombre,
+      cantidad: { gramos: 100 } as const, valores: { kcal: 4 * carbohidratos + 9 * grasas, proteina: 2, carbohidratos, grasas },
+    });
+    const dias = [1, 2, 3].map((n) => sumarDias(HOY, -n));
+    expect(ideaParaAntes(dias.flatMap((d) => [comida(d, 'snack', 'Maní', 6, 14), comida(d, 'merienda', 'Banana', 23, 0.3)]), HOY)).toBe('Banana');
+    expect(ideaParaAntes(dias.map((d) => comida(d, 'snack', 'Maní', 6, 14)), HOY)).toBeNull();
+    // Un nombre largo no entra: el aviso no pasaría de 100.
+    expect(ideaParaAntes(dias.map((d) => comida(d, 'snack', 'Overnight oats with banana and peanut butter', 30, 6)), HOY)).toBeNull();
+  });
+});
+
 describe('las cantidades', () => {
-  it('la proteína de una comida: 0,3 g/kg de 20 a 40, o su parte de la meta; sin peso, 25 o 30; nunca más de lo que queda', () => {
-    expect(proteinaDeComida(tarde(), 'liviana')).toBe(20);
+  it('la proteína de la comida de después: 0,3 g/kg de 20 a 40, o su parte de la meta; sin peso, 30; nunca más de lo que queda', () => {
     expect(proteinaDeComida(tarde(), 'despues')).toBe(35);
     expect(proteinaDeComida(tarde({ pesoKg: null, comido: NADA, meta: { ...tarde().meta, proteina: 80 } }), 'ayunas')).toBe(30);
     expect(proteinaDeComida(tarde({ comido: { ...tarde().comido, proteina: 130 } }), 'despues')).toBe(10);
     // Desde los 65, 0,4 g/kg.
-    expect(proteinaDeComida(tarde({ edad: 70, comido: NADA, meta: { ...tarde().meta, proteina: 80 } }), 'normal')).toBe(30);
-  });
-
-  it('los carbohidratos de antes, solo con peso y sesión larga; la mitad de lo que queda se guarda', () => {
-    expect(carbohidratosPrevios(tarde(), PESAS, 90)).toBe(60);
-    expect(carbohidratosPrevios(tarde({ pesoKg: null }), PESAS, 90)).toBeNull();
-    expect(carbohidratosPrevios(tarde(), { ...PESAS, minutos: 40 }, 90)).toBeNull();
-    // Resistencia de 90 minutos o más: 1 g/kg por hora de anticipación, hasta 4.
-    expect(carbohidratosPrevios(tarde({ comido: NADA, meta: { ...tarde().meta, carbohidratos: 600 } }), { inicio: h('19:00'), minutos: 120, tipo: 'resistencia' }, 180)).toBe(210);
+    expect(proteinaDeComida(tarde({ edad: 70, comido: NADA, meta: { ...tarde().meta, proteina: 80 } }), 'despues')).toBe(30);
   });
 
   it('larga: fuerza de más de 45 minutos o con 10 series por músculo; resistencia de una hora', () => {
@@ -270,7 +359,7 @@ describe('con Ascent vinculada, las pesas salen de lo que haces de verdad', () =
   });
 
   it('el día que ya fuiste, la sesión de Ascent con su hora y lo que duró', () => {
-    expect(sesionesConAscent(PERFIL, '2026-12-07', ASCENT, HOY)).toEqual([{ inicio: h('7:30'), minutos: 55, tipo: 'fuerza' }]);
+    expect(sesionesConAscent(PERFIL, '2026-12-07', ASCENT, HOY)).toEqual([{ inicio: h('7:30'), minutos: 55, tipo: 'fuerza', hecha: true }]);
     expect(terminasteEnAscent(ASCENT, '2026-12-07')).toBe(h('8:25'));
     expect(terminasteEnAscent(ASCENT, HOY)).toBeNull();
   });
@@ -310,11 +399,11 @@ describe('con Ascent vinculada, las pesas salen de lo que haces de verdad', () =
   it('con dos sesiones el mismo día, cada una a su hora; terminaste, en la última', () => {
     // A la mañana 50 minutos y a la noche 40; juntas llegaban como una de 90 a las 7:00.
     const dos = { sesiones: [...ASCENT.sesiones, { ...a(HOY, '7:00', 90), porSesion: [a(HOY, '7:00', 50), a(HOY, '19:30', 40)] }] };
-    expect(sesionesConAscent(PERFIL, HOY, dos, HOY)).toEqual([{ inicio: h('7:00'), minutos: 50, tipo: 'fuerza' }, { inicio: h('19:30'), minutos: 40, tipo: 'fuerza' }]);
+    expect(sesionesConAscent(PERFIL, HOY, dos, HOY)).toEqual([{ inicio: h('7:00'), minutos: 50, tipo: 'fuerza', hecha: true }, { inicio: h('19:30'), minutos: 40, tipo: 'fuerza', hecha: true }]);
     expect(terminasteEnAscent(dos, HOY)).toBe(h('20:10'));
     // La que no se terminó, o duró menos de 5 minutos, llega con 0: no cuenta, y la otra sí.
     const corta = { sesiones: [{ ...a(HOY, '7:00', 40), porSesion: [a(HOY, '7:00', 0), a(HOY, '19:30', 40)] }] };
-    expect(sesionesConAscent(PERFIL, HOY, corta, HOY)).toEqual([{ inicio: h('19:30'), minutos: 40, tipo: 'fuerza' }]);
+    expect(sesionesConAscent(PERFIL, HOY, corta, HOY)).toEqual([{ inicio: h('19:30'), minutos: 40, tipo: 'fuerza', hecha: true }]);
     expect(terminasteEnAscent(corta, HOY)).toBe(h('20:10'));
   });
 

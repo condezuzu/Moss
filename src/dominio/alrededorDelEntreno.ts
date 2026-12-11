@@ -8,13 +8,15 @@ import type { Comida } from './comidas';
 import { deportesDe, sesionesDeUnDia, tipoDeSesion, type Deporte, type PartidoDicho, type SesionDicha } from './cuestionario';
 import { diaDeLaSemana, diasEntre, minutosEnElDia, type ClaveDia, type DiaSemana } from './fechas';
 import type { Macros } from './metas';
+import { sueles, type Registro } from './registros';
 import type { Carrera } from './segunElDeporte';
 
 /** Lo suave (yoga, estirar, caminar un rato) no cambia lo que se come. */
 export type TipoDeSesion = 'fuerza' | 'resistencia' | 'mixta' | 'suave';
 
 /** Una sesión del día, en minutos desde la medianoche. */
-export type Sesion = { inicio: number; minutos: number; tipo: TipoDeSesion; seriesPorMusculo?: number };
+/** `hecha`: se sabe que entrenaste (Salud, Ascent o el hábito de entrenar marcado); si no, es la prevista. */
+export type Sesion = { inicio: number; minutos: number; tipo: TipoDeSesion; seriesPorMusculo?: number; hecha?: boolean };
 
 export type Principal = Exclude<Comida, 'snack'>;
 
@@ -72,7 +74,7 @@ const mediana = (xs: readonly number[]) => {
 function hechasEnAscent(sesiones: readonly SesionDeAscentConHora[], dia: ClaveDia): Sesion[] {
   const d = sesiones.find((x) => x.fecha === dia);
   const cada: SesionDeAscentConHora[] = d?.porSesion?.length ? d.porSesion.map((x) => ({ ...x, fecha: dia })) : d ? [d] : [];
-  return cada.filter(conHora).map((s) => ({ inicio: minutosEnElDia(new Date(s.inicio), dia), minutos: s.minutos, tipo: 'fuerza' }));
+  return cada.filter(conHora).map((s) => ({ inicio: minutosEnElDia(new Date(s.inicio), dia), minutos: s.minutos, tipo: 'fuerza', hecha: true }));
 }
 
 /**
@@ -93,12 +95,14 @@ export function sesionesConAscent(entreno: Entreno | null, dia: ClaveDia, gimnas
   if (hechas.length) return conPesas(...hechas);
   const recientes = gimnasio.sesiones.filter((s) => s.minutos > 0 && s.fecha < hoy && diasEntre(s.fecha, hoy) <= DIAS_DE_ASCENT);
   const cronometradas = recientes.filter(conHora);
-  if (recientes.length < SESIONES_PARA_SABER || !cronometradas.length) return delHorario;
+  // Fuiste ese día sin cronómetro (o lo olvidaste): la de siempre, pero hecha.
   const fuiste = gimnasio.sesiones.some((s) => s.fecha === dia && s.minutos > 0);
+  const deAscent = (s: Sesion): Sesion => (fuiste && (s.tipo === 'fuerza' || (aMano && s.tipo === 'mixta')) ? { ...s, hecha: true } : s);
+  if (recientes.length < SESIONES_PARA_SABER || !cronometradas.length) return delHorario.map(deAscent);
   const eseDia = recientes.filter((s) => diaDeLaSemana(s.fecha) === diaDeLaSemana(dia));
   if (!fuiste && new Set(eseDia.map((s) => s.fecha)).size < 2) return otras;
   const deLaHora = eseDia.some(conHora) ? eseDia.filter(conHora) : cronometradas;
-  return conPesas({ inicio: aCinco(mediana(deLaHora.map((s) => minutosEnElDia(new Date(s.inicio), s.fecha)))), minutos: aCinco(mediana(deLaHora.map((s) => s.minutos))), tipo: 'fuerza' });
+  return conPesas({ inicio: aCinco(mediana(deLaHora.map((s) => minutosEnElDia(new Date(s.inicio), s.fecha)))), minutos: aCinco(mediana(deLaHora.map((s) => s.minutos))), tipo: 'fuerza', ...(fuiste ? { hecha: true } : {}) });
 }
 
 /** Cuándo terminaste de entrenar ese día según Ascent (con dos sesiones, la última), en minutos desde la medianoche; sin sesión con hora, null. */
@@ -126,6 +130,8 @@ export type Contexto = {
   horaDeComida: Record<Principal, number>;
   /** Lo anotado hoy de cada comida: cuándo (la primera vez; del snack, la última) y lo que suma. */
   anotado: Partial<Record<Comida, { hora: number; proteina: number; kcal: number }>>;
+  /** Las comidas que hoy no cuentan como comidas salvo anotadas: las que no sueles hacer y, con «Voy directo al almuerzo», el desayuno. */
+  noCome?: readonly Principal[];
   /** La meta del día y lo comido hasta ahora. */
   meta: Macros;
   comido: Macros;
@@ -147,7 +153,7 @@ export type Contexto = {
   sinDeficit: boolean;
 };
 
-export type Clase = 'previa' | 'previaLiviana' | 'snackPrevio' | 'ayunasLarga' | 'despues' | 'despuesPronto' | 'reponer' | 'antesDeDormir' | 'nocheCorta';
+export type Clase = 'comerAntes' | 'durante' | 'despues' | 'despuesPronto' | 'reponer' | 'antesDeDormir' | 'nocheCorta';
 
 /** Lo que se dice en una comida, en gramos de a 5; sin peso, a veces sin número. */
 export type Linea = {
@@ -163,11 +169,10 @@ export type Linea = {
   cafeinaHasta?: number;
   /** En la noche corta: cuánto se durmió, en minutos. */
   dormido?: number;
+  /** Para comer antes: algo que sueles comer (ideaParaAntes), si lo hay. */
+  idea?: string;
 };
 
-export const COMIDA_PREVIA: [number, number] = [120, 240];
-export const PREVIA_LIVIANA: [number, number] = [60, 120];
-export const SNACK_PREVIO: [number, number] = [30, 60];
 /** La primera comida hasta 4 h después del final es la de después. */
 export const POSTERIOR_HASTA = 240;
 /** Más que esto entre la comida de antes y la de después, la proteína conviene pronto (6 h si la de antes fue grande). */
@@ -204,9 +209,9 @@ export function corteDeCafeina(cama: number, mg: number | null): number | null {
 /** Como mucho tres líneas por día, y una por comida. */
 const MAXIMO_POR_DIA = 3;
 
-const PRINCIPALES: readonly Principal[] = ['desayuno', 'almuerzo', 'merienda', 'cena'];
+export const PRINCIPALES: readonly Principal[] = ['desayuno', 'almuerzo', 'merienda', 'cena'];
 /** Si dos caen en la misma comida, queda la que más importa. */
-const PRIORIDAD: readonly Clase[] = ['reponer', 'despuesPronto', 'despues', 'previa', 'previaLiviana', 'snackPrevio', 'ayunasLarga', 'antesDeDormir'];
+const PRIORIDAD: readonly Clase[] = ['reponer', 'despuesPronto', 'despues', 'comerAntes', 'durante', 'antesDeDormir'];
 
 const aCinco = (x: number) => Math.round(x / 5) * 5;
 const limitar = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -219,61 +224,73 @@ export const larga = (s: Sesion) =>
 export const muyLarga = (s: Sesion) => (s.tipo === 'resistencia' || s.tipo === 'mixta') && s.minutos >= 90;
 
 /**
- * La proteína de una comida: 0,3 g/kg (0,4 desde los 65), de 20 a 40 g, o su parte de la meta si es
- * más; sin peso, 25 g (30 después de entrenar o en ayunas, 35 desde los 65). Cerca de entrenar, solo
- * la regla: mucha proteína justo antes cae pesada. Nunca más de lo que queda del día.
+ * La proteína de la comida de después: 0,3 g/kg (0,4 desde los 65), de 20 a 40 g, o su parte de la meta si es
+ * más; sin peso, 30 g (35 desde los 65); en ayunas, al menos 25. Nunca más de lo que queda del día.
  */
-export function proteinaDeComida(c: Contexto, momento: 'normal' | 'liviana' | 'despues' | 'ayunas'): number {
+export function proteinaDeComida(c: Contexto, momento: 'despues' | 'ayunas'): number {
   const mayor = c.edad >= 65;
-  const regla = c.pesoKg !== null ? limitar(c.pesoKg * (mayor ? 0.4 : 0.3), 20, 40) : mayor ? 35 : momento === 'normal' || momento === 'liviana' ? 25 : 30;
-  const parte = momento === 'liviana' ? 0 : c.meta.proteina / c.comidasHabituales;
+  const regla = c.pesoKg !== null ? limitar(c.pesoKg * (mayor ? 0.4 : 0.3), 20, 40) : mayor ? 35 : 30;
+  const parte = c.meta.proteina / c.comidasHabituales;
   const minimo = momento === 'ayunas' ? 25 : 0;
   const queda = Math.max(0, c.meta.proteina - c.comido.proteina);
   return aCinco(Math.min(queda, Math.max(regla, parte, minimo)));
 }
 
 /**
- * Los carbohidratos de la comida de antes: solo con peso y sesión larga. Alrededor de 1 g/kg; con
- * resistencia de 90 minutos o más, 1 g/kg por cada hora de anticipación (de 1 a 4). La mitad de lo
- * que queda del día se guarda para después.
+ * Comer antes de entrenar, una sola regla para la línea de Comida, el aviso y la energía (la 13 de
+ * spec/estudio/lista-del-vinculo.md, 11/12/2026): solo con una sesión larga y tres horas o más sin comer al empezar.
+ * Ahí, comer algo antes puede ayudarte a aguantar (King 2022, en lo de más de una hora); en lo más corto, o habiendo
+ * comido, no se ve diferencia (Stratton 2024 en pesas; King 2025). `comidas`: la hora de cada comida de hoy, la
+ * anotada o la de siempre; sin ninguna antes de empezar, vienes de la noche.
  */
-export function carbohidratosPrevios(c: Contexto, s: Sesion, minutosAntes: number): number | null {
-  if (c.pesoKg === null || !larga(s)) return null;
-  const porKg = muyLarga(s) ? limitar(minutosAntes / 60, 1, 4) : 1;
-  const queda = Math.max(0, c.meta.carbohidratos - c.comido.carbohidratos);
-  return aCinco(Math.min(porKg * c.pesoKg, 0.5 * queda));
-}
+export const SIN_COMER = 180;
+/**
+ * Marcado hasta esto antes de su hora, el hábito de entrenar se marcó al llegar: es esa sesión. Convención. Si tardas más
+ * en llegar al gimnasio, hasta que sales.
+ */
+const AL_LLEGAR = 30;
+export const alLlegar = (viaje: number | undefined) => Math.max(AL_LLEGAR, viaje ?? 0);
 
-/** El snack de antes: 30 g de carbohidratos fáciles; con peso, 0,5 g/kg, de 20 a 40. */
-const carbohidratosDelSnack = (c: Contexto) => aCinco(c.pesoKg !== null ? limitar(0.5 * c.pesoKg, 20, 40) : 30);
+/** Un entrenamiento (de Salud, o la marca del hábito después de uno) a menos de esto de una sesión es esa sesión. */
+export const MISMA_SESION = 90;
+
+/**
+ * De qué sesión es el hábito de entrenar marcado a esta hora: la última prevista que empezó antes o hasta que llegas; si no
+ * hay, fuiste antes de tu hora: la primera prevista o, sin ninguna, la que Ascent da por hecha a su hora de siempre (sin
+ * cronómetro). Salvo que la marca sea de algo que Salud o Ascent ya anotaron hace poco. -1, de ninguna. La misma regla
+ * para Comida, la energía y los avisos.
+ */
+export function deLaMarca(sesiones: readonly Sesion[], cuando: number, viaje?: number): number {
+  const llegando = cuando + alLlegar(viaje);
+  const previstas = sesiones.flatMap((s, i) => (s.hecha ? [] : [i]));
+  const esa = previstas.filter((i) => sesiones[i].inicio <= llegando).at(-1);
+  if (esa !== undefined) return esa;
+  const explicada = sesiones.some((s) => s.hecha && s.inicio <= cuando && cuando - (s.inicio + s.minutos) <= MISMA_SESION);
+  return explicada ? -1 : previstas[0] ?? sesiones.findIndex((s) => s.inicio > llegando);
+}
+export const comerAntes = (s: Pick<Sesion, 'inicio' | 'minutos' | 'tipo' | 'seriesPorMusculo'>, comidas: readonly number[]) =>
+  larga(s) && !comidas.some((m) => m < s.inicio && s.inicio - m < SIN_COMER);
+
+/**
+ * Las horas de comer de hoy para la regla: lo anotado y, de lo que falta, la hora de siempre. La merienda, si la sueles
+ * hacer (comidasHabituales), y nada de antes de despertarte.
+ */
+export function horasParaComerAntes(c: { anotado: Partial<Record<Comida, { hora: number }>>; horaDeComida: Record<Principal, number>; comidasHabituales: 3 | 4; despertar: number | null; noCome?: readonly Principal[] }): number[] {
+  const deSiempre = PRINCIPALES.filter((x) => !c.anotado[x] && (x !== 'merienda' || c.comidasHabituales === 4) && !c.noCome?.includes(x)).map((x) => c.horaDeComida[x]);
+  const anotadas = Object.values(c.anotado).flatMap((a) => (a ? [a.hora] : []));
+  return [...deSiempre.filter((m) => c.despertar === null || m >= c.despertar), ...anotadas];
+}
 
 const sinAnotar = (c: Contexto, comida: Comida) => !c.anotado[comida];
 
-/** Las líneas de antes de una sesión: en la comida que cae 30 minutos a 4 horas antes, o el snack si no hay ninguna. */
+/**
+ * Lo de antes: algo en el snack, solo con la regla. Con 90 minutos o más de resistencia, también lo de durante, que va
+ * aunque no haga falta comer antes. El café, con cualquiera de las dos.
+ */
 function antes(c: Contexto, s: Sesion): Linea[] {
-  const base = { hora: s.inicio };
-  // En ayunas a la mañana: entrena antes de las 2 horas de despertarse y no comió nada desde entonces.
-  const despertar = c.despertar;
-  const comioDesdeQueDesperto = despertar !== null && Object.values(c.anotado).some((a) => a && a.hora >= despertar && a.hora <= s.inicio);
-  if (despertar !== null && s.inicio < despertar + 120 && !comioDesdeQueDesperto) {
-    return larga(s) && sinAnotar(c, 'desayuno') ? [{ ...base, comida: 'desayuno', clase: 'ayunasLarga', carbohidratos: carbohidratosDelSnack(c) }] : [];
-  }
-  const candidatas = PRINCIPALES.map((comida) => ({ comida, delta: s.inicio - c.horaDeComida[comida] })).filter((x) => x.delta >= SNACK_PREVIO[0] && x.delta <= COMIDA_PREVIA[1]);
-  const previa = candidatas.sort((a, b) => a.delta - b.delta)[0];
-  if (!previa) {
-    // Sin comida en las 4 horas de antes: si la sesión es larga, algo chico antes.
-    if (!larga(s)) return [];
-    const proxima = PRINCIPALES.filter((comida) => c.horaDeComida[comida] < s.inicio && sinAnotar(c, comida)).sort((a, b) => c.horaDeComida[b] - c.horaDeComida[a])[0];
-    // Un snack anotado en las 4 horas de antes ya es lo de antes.
-    if (!proxima && c.anotado.snack && c.anotado.snack.hora >= s.inicio - COMIDA_PREVIA[1]) return [];
-    return [{ ...base, comida: proxima ?? 'snack', clase: 'snackPrevio', carbohidratos: carbohidratosDelSnack(c) }];
-  }
-  if (!sinAnotar(c, previa.comida)) return [];
-  const carbohidratos = carbohidratosPrevios(c, s, previa.delta);
-  const linea: Linea =
-    previa.delta >= COMIDA_PREVIA[0] ? { ...base, comida: previa.comida, clase: 'previa', proteina: proteinaDeComida(c, 'normal'), ...(carbohidratos !== null ? { carbohidratos } : {}) }
-      : previa.delta >= PREVIA_LIVIANA[0] ? { ...base, comida: previa.comida, clase: 'previaLiviana', proteina: proteinaDeComida(c, 'liviana'), ...(carbohidratos !== null ? { carbohidratos } : {}) }
-        : { ...base, comida: previa.comida, clase: 'snackPrevio', carbohidratos: carbohidratosDelSnack(c) };
+  const algoAntes = comerAntes(s, horasParaComerAntes(c));
+  if (!algoAntes && !muyLarga(s)) return [];
+  const linea: Linea = { comida: 'snack', clase: algoAntes ? 'comerAntes' : 'durante', hora: s.inicio };
   if (muyLarga(s)) linea.durantePorHora = DURANTE;
   // El café de antes de entrenar, si se toma seguido y cae tarde para el sueño.
   const cama = c.acostarse ?? c.dormir;
@@ -284,10 +301,28 @@ function antes(c: Contexto, s: Sesion): Linea[] {
   return [linea];
 }
 
+/**
+ * Lo que se toma como idea para antes: con carbohidratos y poca grasa, y no una comida entera. Con un nombre de hasta 30
+ * letras, como en loQueFalta.ts: el aviso no pasa de 100 (el texto fijo tiene unas 60).
+ */
+const IDEA = { carbohidratos: 15, grasas: 10, kcal: 400, largo: 30 };
+/**
+ * Una idea para comer antes, de lo que sueles comer (sueles, en registros.ts): en el snack, la merienda o el desayuno,
+ * lo primero que tenga carbohidratos y poca grasa. Sin nada así, null: el texto dice una fruta o pan.
+ */
+export function ideaParaAntes(registros: Iterable<Registro>, hoy: ClaveDia): string | null {
+  const todos = [...registros];
+  for (const comida of ['snack', 'merienda', 'desayuno'] as const) {
+    const i = sueles(todos, comida, hoy).find((x) => x.fuente !== 'rapida' && x.valores.carbohidratos >= IDEA.carbohidratos && x.valores.grasas <= IDEA.grasas && x.valores.kcal <= IDEA.kcal && x.nombre.length <= IDEA.largo);
+    if (i) return i.nombre;
+  }
+  return null;
+}
+
 /** La línea de después: en la primera comida hasta 4 horas después del final. */
 function despues(c: Contexto, s: Sesion, todas: readonly Sesion[]): Linea[] {
   const fin = s.inicio + s.minutos;
-  const posterior = PRINCIPALES.filter((comida) => c.horaDeComida[comida] >= fin - 15 && c.horaDeComida[comida] <= fin + POSTERIOR_HASTA)
+  const posterior = PRINCIPALES.filter((comida) => !c.noCome?.includes(comida) && c.horaDeComida[comida] >= fin - 15 && c.horaDeComida[comida] <= fin + POSTERIOR_HASTA)
     .sort((a, b) => c.horaDeComida[a] - c.horaDeComida[b])[0];
   if (!posterior || !sinAnotar(c, posterior)) return [];
   const base = { hora: s.inicio, comida: posterior };
@@ -340,17 +375,21 @@ export function lineaDeNocheCorta(d: { dormido: number | null; anotadas: Readonl
  */
 export function lineasDelDia(c: Contexto): Linea[] {
   if (c.sinDeficit) return [];
-  const sesiones = c.sesiones.filter(cuenta).sort((a, b) => a.inicio - b.inicio);
+  // Lo de después, solo si entrenaste de verdad (spec/entreno.md, 5.3): la prevista cuenta hasta que empieza, para lo de antes.
+  const sesiones = c.sesiones.filter((s) => cuenta(s) && (s.hecha || c.ahora < s.inicio)).sort((a, b) => a.inicio - b.inicio);
   if (!sesiones.length) return [];
   const todas: Linea[] = [];
   for (const s of sesiones) {
-    if (c.ahora < s.inicio) todas.push(...antes(c, s));
+    // La que ya se hizo (Ascent sin cronómetro, o marcada al llegar) no tiene lo de antes.
+    if (c.ahora < s.inicio && !s.hecha) todas.push(...antes(c, s));
     const fin = s.inicio + s.minutos;
     if (c.ahora >= fin - 15 && c.ahora <= fin + POSTERIOR_HASTA) todas.push(...despues(c, s, sesiones));
   }
   todas.push(...antesDeDormir(c));
   const porComida = new Map<Comida, Linea>();
-  for (const l of todas.sort((a, b) => PRIORIDAD.indexOf(a.clase) - PRIORIDAD.indexOf(b.clase))) {
+  // Lo de antes de dos sesiones cae en el snack: va el de la que viene primero; el otro sale cuando esa empieza.
+  const rango = (l: Linea) => PRIORIDAD.indexOf(l.clase === 'durante' ? 'comerAntes' : l.clase);
+  for (const l of todas.sort((a, b) => rango(a) - rango(b) || a.hora - b.hora)) {
     if (!porComida.has(l.comida)) porComida.set(l.comida, l);
   }
   const orden = (l: Linea) => (l.comida === 'snack' ? l.hora : c.horaDeComida[l.comida]);

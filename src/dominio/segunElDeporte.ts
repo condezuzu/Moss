@@ -45,6 +45,19 @@ export const PERDIDA_PARA_TOMAR_DURANTE = 0.02;
 /** Algo salado con más de 2 h o mucho sudor: más de lo típico, que es ≈ 1,3 L por hora (derivado). */
 export const SESION_CON_SAL = 120;
 export const MUCHO_SUDOR = 1.5;
+
+/**
+ * Lo sudado entre dos pesadas, la de antes y la de después de entrenar: lo perdido, cuánto tomar y si con algo salado y
+ * más durante la próxima vez. Con menos de medio kilo, null. `aguaEntre` es lo que tomaste entre las dos, en ml.
+ */
+export function loSudado(p: { antesKg: number; despuesKg: number; minutos: number; aguaEntre?: number }): { kg: number; litros: number; conSal: boolean; masDurante: boolean } | null {
+  // El tope, sin redondear: en libras, 1 lb (0,45 kg) redondeaba a 0,5 kg y pasaba.
+  if (p.antesKg - p.despuesKg < PERDIDA_MINIMA) return null;
+  const kg = aDecimo(p.antesKg - p.despuesKg);
+  // El sudor de la sesión es lo perdido más lo que tomaste entre las dos pesadas.
+  const sudorPorHora = (kg + (p.aguaEntre ?? 0) / 1000) / Math.max(1 / 60, p.minutos / 60);
+  return { kg, litros: aDecimo(kg * LITROS_POR_KILO), conSal: p.minutos > SESION_CON_SAL || sudorPorHora >= MUCHO_SUDOR, masDurante: kg / p.antesKg > PERDIDA_PARA_TOMAR_DURANTE };
+}
 /** 5. Un gramo de alcohol por kilo o más en las 12 h después de jugar (≈ 5 latas de cerveza para 70 kg). */
 export const ALCOHOL_POR_KILO = 1;
 export const HORAS_DEL_ALCOHOL = 12 * 60;
@@ -63,17 +76,16 @@ export const NOCHES_CORTAS = 3;
 export const PICO = 1.1;
 export const DIAS_DEL_PICO = 30;
 /**
- * 10. La energía baja, con una de estas señales durante dos semanas (derivado; pesa más el peso que lo anotado):
- * mantener o subir con la tendencia un 1 % abajo en 3 semanas y 3 sesiones por semana o más; bajar más de un 1 %
- * por semana con mucha carga (5 h por semana o más, derivado); o, con la masa magra, (kcal comidas − kcal de
- * entrenar) / masa magra debajo de 30 en mujeres o de 25 en hombres, con 6 de 7 días anotados.
+ * 10. «Entrenamiento intenso» (la 8 de spec/estudio/lista-del-vinculo.md, cambiada el 11/12/2026): dos señales que
+ * coinciden en cada una de las dos últimas semanas (convención). Lo anotado: con 5 de 7 días completos o más,
+ * (kcal comidas − kcal de entrenar) / masa magra debajo de 30 en mujeres o de 25 en hombres. Y el peso: queriendo
+ * bajar, más de un 1 % por semana, más rápido que cualquier ritmo de Moss (el más rápido es 0,75 %); si no, más de un
+ * 0,25 % por semana sin buscarlo.
  */
-export const BAJA_EN_TRES_SEMANAS = 0.01;
-export const SESIONES_POR_SEMANA = 3;
 export const BAJA_POR_SEMANA = 0.01;
-export const MUCHA_CARGA = 300;
+export const BAJA_SIN_QUERER = 0.0025;
 export const DISPONIBILIDAD: Record<Sexo, number> = { f: 30, m: 25 };
-export const DIAS_ANOTADOS = 6;
+export const DIAS_ANOTADOS = 5;
 /** 11. El hierro y el calcio, de 14 días con al menos 10 bien anotados (lo anotado llega a 3/4 de la meta, derivado). */
 export const DIAS_DE_MINERALES = 14;
 export const DIAS_BIEN_ANOTADOS = 10;
@@ -120,13 +132,17 @@ export type EntradaDelDeporte = {
   carga?: { semana: number; anteriores: readonly number[] } | null;
   /** Lo que corriste, salida por salida, con el día y los km (de Salud). */
   corridas?: readonly { dia: ClaveDia; km: number }[];
-  /** Para la energía baja: el objetivo, la tendencia del peso de cada día y, si se sabe, lo comido y la masa magra. */
+  /** Para «Entrenamiento intenso»: el objetivo, la tendencia del peso de cada día y, si se sabe, lo comido y la masa magra. */
   energia?: {
     objetivo: Objetivo;
     tendencia: ReadonlyMap<ClaveDia, number>;
-    /** Cada día anotado de las dos últimas semanas: lo comido y lo que gastó entrenando, en kcal. */
+    /** Los días en que te pesaste: la tendencia sola sigue de largo entre pesadas, y eso no es que bajaste. */
+    pesadas: readonly ClaveDia[];
+    /** Cada día completo (diaCompleto en registros.ts) de las dos semanas antes de hoy: lo comido y lo que gastó entrenando, en kcal. */
     dias?: readonly { dia: ClaveDia; kcal: number; entreno: number }[];
     masaMagra?: number | null;
+    /** Si la masa magra sale de tu grasa medida: sin eso, la tarjeta no dice números (lista del vínculo, 8). */
+    magraMedida?: boolean;
   } | null;
   /** Ya se dijo y se tocó «No mostrar más»: la energía baja no vuelve. */
   energiaBajaDicha?: boolean;
@@ -145,7 +161,7 @@ export type SenalDeEnergia = 'bajaRapida' | 'tendencia' | 'disponibilidad';
  * - carrera: en cuántos días (1 o 2); esos días, la meta sin déficit.
  * - pesarse: lo perdido, cuánto tomar, si con algo salado y si la próxima vez conviene tomar más durante.
  * - minerales: si el hierro, el calcio o los dos.
- * - energiaBaja: de qué señal sale; con números, las semanas y las sesiones o las kcal de cada día.
+ * - energiaBaja: cómo bajó el peso; con números (y la masa magra medida), las kcal de cada día y las de entrenar.
  */
 export type ConsejoDelDeporte =
   | { que: 'partido'; donde: 'paraHoy'; tema: 'carbohidratos'; cuando: 'hoy' | 'manana' | 'entrePartidos'; sinDeficit: true }
@@ -158,7 +174,7 @@ export type ConsejoDelDeporte =
   | { que: 'partidoDeNoche'; donde: 'sueno'; tema: 'sueno' }
   | { que: 'cargaYSueno'; donde: 'sueno'; tema: 'sueno' }
   | { que: 'dormirMas'; donde: 'sueno'; tema: 'sueno' }
-  | { que: 'energiaBaja'; donde: 'tarjeta'; tema: 'energia'; senal: SenalDeEnergia; semanas?: number; sesiones?: number; kcal?: number; entreno?: number };
+  | { que: 'energiaBaja'; donde: 'tarjeta'; tema: 'energia'; senal: Exclude<SenalDeEnergia, 'disponibilidad'>; kcal?: number; entreno?: number };
 
 /** Lo que con «sin déficit» no se dice: es de comer (los carbohidratos, el alcohol, el hierro y el calcio). */
 const DE_COMER: ReadonlySet<ConsejoDelDeporte['que']> = new Set(['partido', 'carrera', 'carbohidratos', 'alcohol', 'minerales']);
@@ -207,49 +223,36 @@ function partido(hoy: ClaveDia, partidos: readonly Partido[]): 'hoy' | 'manana' 
 const finDe = (p: Partido) => (p.hora != null ? p.hora + (p.minutos ?? DURACION_DE_PARTIDO) : null);
 
 // ------------------------------------------------------------ la energía baja
-/** Las sesiones por semana y los minutos por semana del cuestionario: cada día de cada sesión cuenta una vez. */
-const porSemana = (e: Pick<EntrenoDicho, 'sesiones'>) => ({
-  sesiones: e.sesiones.reduce((t, s) => t + new Set(s.dias).size, 0),
-  minutos: e.sesiones.reduce((t, s) => t + new Set(s.dias).size * s.minutos, 0),
-});
+type Energia = { senal: Exclude<SenalDeEnergia, 'disponibilidad'>; kcal: number; entreno: number };
 
-type Energia = { senal: SenalDeEnergia; semanas?: number; sesiones?: number; kcal?: number; entreno?: number };
-
-/** La señal de energía baja de estas dos semanas, si hay alguna: primero la del peso, que pesa más que lo anotado. */
+/**
+ * La señal de «Entrenamiento intenso» de estas dos semanas (la regla 10), solo si coinciden lo anotado y el peso; nunca
+ * por un día sin anotar (`dias` son solo los completos). `senal` dice cómo bajó el peso: más rápido que tu plan
+ * ('bajaRapida') o sin buscarlo ('tendencia'); `kcal` y `entreno`, lo de esos días en promedio.
+ */
 export function senalDeEnergia(e: EntradaDelDeporte): Energia | null {
   const x = e.energia;
-  if (!x || !e.entreno) return null;
+  const magra = x?.masaMagra ?? 0;
+  if (!x || !e.entreno || !(magra > 0) || !x.dias) return null;
   const t = (atras: number) => x.tendencia.get(sumarDias(e.hoy, -atras)) ?? null;
-  /** Cuánto bajó la tendencia, en parte del peso, de hace `desde` días a hace `hasta` días. */
-  const bajo = (desde: number, hasta: number) => {
-    const a = t(desde);
+  /** Cuánto bajó la tendencia en la semana que termina hace `hasta` días, en parte del peso; sin pesarte esa semana, null. */
+  const bajo = (hasta: number) => {
+    const a = t(hasta + 7);
     const b = t(hasta);
-    return a !== null && b !== null && a > 0 ? (a - b) / a : null;
+    const desde = sumarDias(e.hoy, -(hasta + 7));
+    const pesada = x.pesadas.some((p) => p > desde && p <= sumarDias(e.hoy, -hasta));
+    return pesada && a !== null && b !== null && a > 0 ? (a - b) / a : null;
   };
-  const { sesiones, minutos } = porSemana(e.entreno);
-  // Más de un 1 % por semana con mucha carga, en cada una de las dos últimas semanas.
-  if (minutos >= MUCHA_CARGA && [0, 7].every((d) => (bajo(d + 7, d) ?? 0) > BAJA_POR_SEMANA)) return { senal: 'bajaRapida' };
-  // Mantener o subir, y la tendencia un 1 % abajo en 3 semanas: hoy, hace una semana y hace dos.
-  if (x.objetivo !== 'bajar' && sesiones >= SESIONES_POR_SEMANA && [0, 7, 14].every((d) => (bajo(d + 21, d) ?? 0) >= BAJA_EN_TRES_SEMANAS)) {
-    return { senal: 'tendencia', semanas: 3, sesiones };
-  }
-  // Lo anotado, con la masa magra: cada una de las dos semanas, con 6 de 7 días. Si el peso subió, lo anotado
-  // no cierra (falta anotar): pesa más el peso.
-  const magra = x.masaMagra ?? 0;
-  const anotados = x.dias;
-  if (magra > 0 && anotados) {
-    const semana = (desde: number) => anotados.filter((d) => diasEntre(d.dia, e.hoy) >= desde && diasEntre(d.dia, e.hoy) < desde + 7);
-    const bloques = [semana(0), semana(7)];
-    const hoyKg = t(0);
-    const antesKg = t(14);
-    const subio = hoyKg !== null && antesKg !== null && hoyKg > antesKg;
-    const queda = (b: typeof bloques[number]) => promedio(b.map((d) => d.kcal - d.entreno)) / magra;
-    if (!subio && bloques.every((b) => b.length >= DIAS_ANOTADOS) && bloques.every((b) => queda(b) < DISPONIBILIDAD[e.sexo])) {
-      const todos = bloques.flat();
-      return { senal: 'disponibilidad', kcal: promedio(todos.map((d) => d.kcal)), entreno: promedio(todos.map((d) => d.entreno)) };
-    }
-  }
-  return null;
+  const queriendo = x.objetivo === 'bajar';
+  if (![0, 7].every((d) => (bajo(d) ?? 0) > (queriendo ? BAJA_POR_SEMANA : BAJA_SIN_QUERER))) return null;
+  const dias = x.dias;
+  // Las dos semanas antes de hoy, que está a medio anotar.
+  const semana = (desde: number) => dias.filter((d) => diasEntre(d.dia, e.hoy) >= desde && diasEntre(d.dia, e.hoy) < desde + 7);
+  const bloques = [semana(1), semana(8)];
+  const queda = (b: typeof bloques[number]) => promedio(b.map((d) => d.kcal - d.entreno)) / magra;
+  if (!bloques.every((b) => b.length >= DIAS_ANOTADOS && queda(b) < DISPONIBILIDAD[e.sexo])) return null;
+  const todos = bloques.flat();
+  return { senal: queriendo ? 'bajaRapida' : 'tendencia', kcal: promedio(todos.map((d) => d.kcal)), entreno: promedio(todos.map((d) => d.entreno)) };
 }
 
 // ------------------------------------------------------------ las once reglas
@@ -266,16 +269,9 @@ export function segunElDeporte(e: EntradaDelDeporte): ConsejoDelDeporte[] {
   // 4. Pesarse antes y después: lo que se perdió, en las próximas horas (lo más urgente).
   const ps = e.pesadas;
   if (ps && ps.despues.minutos - ps.antes.minutos < PESADAS_A_MENOS_DE && ps.antes.minutos <= ps.sesion.inicio && ps.despues.minutos >= ps.sesion.inicio + ps.sesion.minutos) {
-    const perdido = aDecimo(ps.antes.kg - ps.despues.kg);
-    const litros = aDecimo(perdido * LITROS_POR_KILO);
-    // El sudor de la sesión es lo perdido más lo que tomaste entre las dos pesadas.
-    const sudorPorHora = (perdido + (ps.aguaEntre ?? 0) / 1000) / Math.max(1 / 60, ps.sesion.minutos / 60);
-    if (perdido >= PERDIDA_MINIMA && (ps.aguaDespues ?? 0) / 1000 < litros) {
-      lista.push({
-        que: 'pesarse', donde: 'paraHoy', tema: 'agua', ...(conNumeros ? { kg: perdido, litros } : {}),
-        conSal: ps.sesion.minutos > SESION_CON_SAL || sudorPorHora >= MUCHO_SUDOR,
-        masDurante: perdido / ps.antes.kg > PERDIDA_PARA_TOMAR_DURANTE,
-      });
+    const s = loSudado({ antesKg: ps.antes.kg, despuesKg: ps.despues.kg, minutos: ps.sesion.minutos, aguaEntre: ps.aguaEntre });
+    if (s && (ps.aguaDespues ?? 0) / 1000 < s.litros) {
+      lista.push({ que: 'pesarse', donde: 'paraHoy', tema: 'agua', ...(conNumeros ? { kg: s.kg, litros: s.litros } : {}), conSal: s.conSal, masDurante: s.masDurante });
     }
   }
   // 2. La carrera de más de 90 minutos: los dos días antes.
@@ -343,13 +339,13 @@ export function segunElDeporte(e: EntradaDelDeporte): ConsejoDelDeporte[] {
     lista.push({ que: 'dormirMas', donde: 'sueno', tema: 'sueno' });
   }
 
-  // 10. La energía baja, una sola vez. Sin números con «Mostrar números» apagado o con «sin déficit».
+  // 10. «Entrenamiento intenso», hasta que se toque «No mostrar más». Sin números con «Mostrar números» apagado, con
+  // «sin déficit» o sin la masa magra medida.
   if (energia && !e.energiaBajaDicha) {
-    const numeros = conNumeros && !e.sinDeficit;
+    const numeros = conNumeros && !e.sinDeficit && !!e.energia?.magraMedida;
     lista.push({
       que: 'energiaBaja', donde: 'tarjeta', tema: 'energia', senal: energia.senal,
-      ...(numeros && energia.semanas ? { semanas: energia.semanas, sesiones: energia.sesiones } : {}),
-      ...(numeros && energia.kcal !== undefined ? { kcal: aCincuenta(energia.kcal), entreno: aCincuenta(energia.entreno ?? 0) } : {}),
+      ...(numeros ? { kcal: aCincuenta(energia.kcal), entreno: aCincuenta(energia.entreno) } : {}),
     });
   }
 
@@ -363,10 +359,12 @@ export function segunElDeporte(e: EntradaDelDeporte): ConsejoDelDeporte[] {
 }
 
 // ------------------------------------------------------------ las palabras
-/** Lo que hace falta para escribir un consejo: las palabras del idioma y un número con sus decimales. */
+/** Lo que hace falta para escribir un consejo: las palabras del idioma, un número con sus decimales y un peso con su unidad. */
 export type ParaElTextoDelDeporte = {
   t: (clave: string, valores?: Record<string, string | number>) => string;
   numero: (n: number, decimales: number) => string;
+  /** Sin decir, en kilos. */
+  peso?: (kg: number) => string;
 };
 
 const DEPORTE = 'inicio.paraHoy.deporte';
@@ -384,7 +382,7 @@ export function textoDelDeporte(c: ConsejoDelDeporte, h: ParaElTextoDelDeporte):
     case 'pesarse': {
       const sal = c.conSal ? 'ConSal' : '';
       const base = c.kg !== undefined && c.litros !== undefined
-        ? de(`pesarse.texto${sal}`, { kg: h.numero(c.kg, 1), litros: h.numero(c.litros, 1) })
+        ? de(`pesarse.texto${sal}`, { peso: h.peso ? h.peso(c.kg) : `${h.numero(c.kg, 1)} kg`, litros: h.numero(c.litros, 1) })
         : de(`pesarse.sinNumeros${sal}`);
       return c.masDurante ? `${base} ${de('pesarse.masDurante')}` : base;
     }
@@ -404,14 +402,13 @@ export function textoDelDeporte(c: ConsejoDelDeporte, h: ParaElTextoDelDeporte):
 }
 
 /**
- * La tarjeta de la energía baja: el título, el texto de 5.12 y de qué sale. Del peso nunca dice cuánto: solo
- * que lo vio ahí (nada del peso como meta); con números, las sesiones o lo comido y lo de entrenar.
+ * La tarjeta «Entrenamiento intenso»: el título, el texto y de qué sale. Del peso nunca dice cuánto: solo cómo bajó
+ * (nada del peso como meta); con números, lo comido y lo de entrenar.
  */
 export function tarjetaDeEnergia(c: Extract<ConsejoDelDeporte, { que: 'energiaBaja' }>, h: ParaElTextoDelDeporte): { titulo: string; texto: string; deQueSale: string } {
-  const sale = `inicio.energiaBaja.deQueSale.${c.senal}`;
-  const deQueSale = c.senal === 'bajaRapida' ? h.t(sale)
-    : c.senal === 'tendencia' && c.semanas !== undefined && c.sesiones !== undefined ? h.t(`${sale}.conNumeros`, { semanas: c.semanas, sesiones: c.sesiones })
-      : c.senal === 'disponibilidad' && c.kcal !== undefined && c.entreno !== undefined ? h.t(`${sale}.conNumeros`, { kcal: h.numero(c.kcal, 0), entreno: h.numero(c.entreno, 0) })
-        : h.t(`${sale}.sinNumeros`);
+  const peso = h.t(`inicio.energiaBaja.peso.${c.senal}`);
+  const deQueSale = c.kcal !== undefined && c.entreno !== undefined
+    ? h.t('inicio.energiaBaja.deQueSale.conNumeros', { peso, kcal: h.numero(c.kcal, 0), entreno: h.numero(c.entreno, 0) })
+    : h.t('inicio.energiaBaja.deQueSale.sinNumeros', { peso });
   return { titulo: h.t('inicio.energiaBaja.titulo'), texto: h.t('inicio.energiaBaja.texto'), deQueSale };
 }
