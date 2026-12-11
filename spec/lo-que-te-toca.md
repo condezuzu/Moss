@@ -1,9 +1,21 @@
-# Lo que te toca a vos (al 10/12/2026)
+# Lo que te toca a vos (al 11/12/2026)
 
 Todo lo que no puedo hacer yo: aprobar, decidir, entrar con tus cuentas, tocar el iPhone y lo de Ascent.
 Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar hecho: no lo puedo ver desde acá.
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
+
+## El código MOSS14 (creado el 11/12/2026)
+
+Lo pediste el 11/12 («si hacelo», con MOSS14, 2 semanas, solo nuevos, sin sumar la prueba de 7 días y 25.000 canjes).
+- **MOSS14**, en la suscripción **mensual**: 2 semanas gratis y después el precio mensual; solo para quien nunca se
+  suscribió; en lugar de la prueba de 7 días (14 días en total, no 21); 25.000 canjes, sin vencimiento. Enlace para
+  canjear: https://apps.apple.com/redeem?ctx=offercodes&id=6828034537&code=MOSS14 (también se escribe en App Store ›
+  tu foto › Canjear tarjeta o código).
+- **En el plan anual no puede ser el mismo:** Apple no deja repetir un código en dos ofertas de la app. La oferta
+  anual («MOSS14 anual», igual que la mensual) quedó creada sin códigos: **falta decidir** si lleva uno propio o se
+  apaga.
+- **Probalo** con un Apple ID que nunca se haya suscrito a Moss (el tuyo tiene el regalo).
 
 ## Comer alrededor del entreno, la parte 3 del vínculo (lista el 11/12/2026, sin publicar)
 
@@ -264,8 +276,8 @@ aplicadas con tu sí:
 - Decidir: sumar a la privacidad (docs/ y el sitio) dos líneas sobre lo mínimo de tus noches que queda en el teléfono;
   guardar también la hora en que terminó el entreno de hoy; sumar a la base creatina, colágeno, caseína y matcha.
 - Los parches de Expo que pedía expo-doctor: en la build 1.2 (arriba de todo).
-- En espera, como dijiste: la build 10 (1.1.1) y su ficha, y el código de oferta con el póster (piden tu sesión de
-  Apple).
+- En espera, como dijiste: la build 10 (1.1.1) y su ficha, y el póster (piden tu sesión de Apple). El código de oferta
+  ya está: MOSS14, desde el 11/12 (arriba de todo).
 
 ### Después, el mismo 28/11: el pago, la deuda y los despertares
 

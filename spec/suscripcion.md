@@ -402,6 +402,14 @@ semanas gratis**:
   Con «No», son 14 días y después el precio normal, no 21.
 - **Para canjear dentro de la app:** `canjearCodigo` ya está (arriba, «Cómo llega»); falta el botón
   «Canjear código», y lo pendiente para la próxima build.
+- **Creado el 11/12/2026** (por la API, con `asc3/codigo-crear.cjs`): **MOSS14** en la mensual (oferta
+  278ee30f-e04e-44ce-bbf4-6299eab884bc): 2 semanas gratis (TWO_WEEKS, FREE_TRIAL), solo nuevos (NEW), en lugar de la
+  prueba (REPLACE_INTRO_OFFERS), 25.000 canjes, sin vencimiento. Enlace:
+  https://apps.apple.com/redeem?ctx=offercodes&id=6828034537&code=MOSS14. Lo que se aprendió:
+  - El nombre de la oferta no se repite entre ofertas, y un código propio tampoco: **un código sirve para un solo
+    plan**. La oferta anual («MOSS14 anual», cb64c26d-d919-4761-9383-87ad65dfccc3, igual) quedó sin códigos.
+  - Las ofertas gratis también llevan un precio por territorio (solo el territorio, sin punto de precio): los 174.
+  - La de 2 semanas sí está (lo de «a confirmar» de arriba).
 
 ## Fuentes (consultadas el 2/11/2026)
 
