@@ -407,7 +407,8 @@ semanas gratis**:
   prueba (REPLACE_INTRO_OFFERS), 25.000 canjes, sin vencimiento. Enlace:
   https://apps.apple.com/redeem?ctx=offercodes&id=6828034537&code=MOSS14. Lo que se aprendió:
   - El nombre de la oferta no se repite entre ofertas, y un código propio tampoco: **un código sirve para un solo
-    plan**. La oferta anual («MOSS14 anual», cb64c26d-d919-4761-9383-87ad65dfccc3, igual) quedó sin códigos.
+    plan**. La oferta anual («MOSS14 anual», cb64c26d-d919-4761-9383-87ad65dfccc3, igual) quedó sin códigos y se
+    apagó el mismo día (`asc3/oferta-apagar.cjs`): una oferta apagada no se vuelve a prender.
   - Las ofertas gratis también llevan un precio por territorio (solo el territorio, sin punto de precio): los 174.
   - La de 2 semanas sí está (lo de «a confirmar» de arriba).
 

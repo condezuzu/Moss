@@ -13,8 +13,8 @@ Lo pediste el 11/12 («si hacelo», con MOSS14, 2 semanas, solo nuevos, sin suma
   canjear: https://apps.apple.com/redeem?ctx=offercodes&id=6828034537&code=MOSS14 (también se escribe en App Store ›
   tu foto › Canjear tarjeta o código).
 - **En el plan anual no puede ser el mismo:** Apple no deja repetir un código en dos ofertas de la app. La oferta
-  anual («MOSS14 anual», igual que la mensual) quedó creada sin códigos: **falta decidir** si lleva uno propio o se
-  apaga.
+  anual («MOSS14 anual») quedó sin códigos y la apagué el 11/12, como dijiste («Apagarla»). Quien canjea MOSS14
+  puede pasarse al anual después, desde Tu suscripción.
 - **Probalo** con un Apple ID que nunca se haya suscrito a Moss (el tuyo tiene el regalo).
 
 ## Comer alrededor del entreno, la parte 3 del vínculo (lista el 11/12/2026, sin publicar)
