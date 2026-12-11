@@ -17,7 +17,7 @@ Lo pediste el 11/12 («si hacelo», con MOSS14, 2 semanas, solo nuevos, sin suma
   puede pasarse al anual después, desde Tu suscripción.
 - **Probalo** con un Apple ID que nunca se haya suscrito a Moss (el tuyo tiene el regalo).
 
-## Comer alrededor del entreno, la parte 3 del vínculo (lista el 11/12/2026, sin publicar)
+## Comer alrededor del entreno, la parte 3 del vínculo (por aire el 11/12/2026)
 
 La aprobaste el 11/12 («Sí, arrancá»): los puntos 8, 13, 14 y lo de después del 15, con los errores C y D
 (spec/estudio/lista-del-vinculo.md, «Parte 3»). Una sola regla para comer antes en Comida, el aviso y la energía (sesión
@@ -26,7 +26,8 @@ larga y 3 horas o más sin comer, con una idea de lo que sueles comer; el aviso 
 Entrenamiento; lo de después en Comida solo si entrenaste de verdad (el aviso de después sigue como en la 1.1: al
 terminar la sesión prevista, porque se programa antes); y en Fuerza, tu hora de acostarte de esta noche. La energía ya
 no baja por lo que falta anotar hoy. Revisada por un agente por parte, uno final y tres sobre los arreglos.
-- **Falta tu sí** para la OTA (build 8 y 1.2, production y preview).
+- **Por aire el 11/12** con tu «Sí, publicá la parte 3»: build 8 (`ota-build8` 327a752) production 0c2c0ce4, preview
+  4c402861; 1.2 (`mejoras-1.1` 1fdd8af) production ae555413, preview aea54b31. Comprobado en lo que sirve EAS.
 - **Probala en el iPhone:** Perfil › Entrenamiento (la creatina con su hábito y el pesaje); un día con sesión larga y
   el almuerzo temprano, Comida y el aviso; ir al gimnasio antes de tu hora, marcar «Entrenar» y que Comida muestre lo de
   después enseguida; y después de entrenar, Fuerza con tu hora de acostarte (en la web no se ve).
