@@ -5,7 +5,7 @@ Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
 
-## Las vitaminas y los minerales del día (listas el 12/12/2026, sin publicar)
+## Las vitaminas y los minerales del día (por aire el 12/12/2026)
 
 Lo aprobaste el 11/12 («Sí, arrancá»): en «Todo lo de hoy», al tocar las calorías en Inicio, debajo de la tabla, las
 cuatro que más llevas con su % del día y «Ver todo», por grupos, con la fibra, los azúcares, las saturadas y el sodio.
@@ -13,7 +13,9 @@ Si algo de lo anotado no las trae, una línea lo dice («Sale de 4 de tus 5 alim
 referencia y lo que pide mirar primero (en el embarazo, el folato, el hierro y la cafeína). Con los números ocultos no
 están. Inicio no cambia y anotar no suma toques. Revisada por un agente (un arreglo: lo escaneado con solo grasas o
 cafeína no cuenta como «trae vitaminas»).
-- **Falta tu sí** para la OTA (build 8 y 1.2, production y preview).
+- **Por aire el 12/12** con tu «Sí, publicalas»: build 8 (`ota-build8` 22deab7) production b31870cf, preview c2b24cd0;
+  1.2 (`mejoras-1.1` 7d7cb7d) production 4d8666a6, preview fc1f21e3. Comprobado en lo que sirve EAS.
+- **Probalo en el iPhone:** anotar algo, tocar las calorías en Inicio y «Ver todo».
 - **Lo que queda como está:** el sodio, la fibra y las saturadas van sin %, también con un cuidado que les pone tope
   (la presión, el riñón, el colesterol); la ventana de cada alimento sigue sin las referencias del cuidado.
 
