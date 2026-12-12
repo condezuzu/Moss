@@ -1,9 +1,21 @@
-# Lo que te toca a vos (al 11/12/2026)
+# Lo que te toca a vos (al 12/12/2026)
 
 Todo lo que no puedo hacer yo: aprobar, decidir, entrar con tus cuentas, tocar el iPhone y lo de Ascent.
 Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar hecho: no lo puedo ver desde acá.
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
+
+## Las vitaminas y los minerales del día (listas el 12/12/2026, sin publicar)
+
+Lo aprobaste el 11/12 («Sí, arrancá»): en «Todo lo de hoy», al tocar las calorías en Inicio, debajo de la tabla, las
+cuatro que más llevas con su % del día y «Ver todo», por grupos, con la fibra, los azúcares, las saturadas y el sodio.
+Si algo de lo anotado no las trae, una línea lo dice («Sale de 4 de tus 5 alimentos de hoy…»). Con un cuidado, su
+referencia y lo que pide mirar primero (en el embarazo, el folato, el hierro y la cafeína). Con los números ocultos no
+están. Inicio no cambia y anotar no suma toques. Revisada por un agente (un arreglo: lo escaneado con solo grasas o
+cafeína no cuenta como «trae vitaminas»).
+- **Falta tu sí** para la OTA (build 8 y 1.2, production y preview).
+- **Lo que queda como está:** el sodio, la fibra y las saturadas van sin %, también con un cuidado que les pone tope
+  (la presión, el riñón, el colesterol); la ventana de cada alimento sigue sin las referencias del cuidado.
 
 ## El código MOSS14 (creado el 11/12/2026)
 
