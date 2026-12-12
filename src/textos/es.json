@@ -793,6 +793,7 @@
       "grupos": {
         "vitaminas": "Vitaminas",
         "minerales": "Minerales",
+        "carbohidratos": "Carbohidratos",
         "grasas": "Grasas",
         "otros": "Otros"
       },
@@ -821,7 +822,8 @@
         "vitaminaB12": "Vitamina B12",
         "cafeina": "Cafeína"
       },
-      "referencia": "El % es de lo recomendado por día para tu edad y sexo (las Academias Nacionales de Estados Unidos). Es una guía, no una meta."
+      "referencia": "El % es de lo recomendado por día para tu edad y sexo (las Academias Nacionales de Estados Unidos). Es una guía, no una meta.",
+      "referenciaConCuidado": "El % es de lo recomendado por día para tu edad y sexo y, en lo que cambia con tu cuidado, de lo que pide. Es una guía, no una meta."
     },
     "reportar": {
       "boton": "Reportar un error",
@@ -1127,7 +1129,8 @@
         "arco": "Arco",
         "barra": "Barra",
         "macros": "Macros"
-      }
+      },
+      "microsDe": "Sale de {n} de tus {total} alimentos de hoy: los demás no traen vitaminas ni minerales, así que puede ser más."
     },
     "paraHoy": {
       "comidas": {

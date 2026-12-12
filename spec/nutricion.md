@@ -132,6 +132,15 @@ con una segunda fuente y con controles automáticos sobre toda la base.
   Nacionales de Estados Unidos (RDA o AI), por sexo, edad, embarazo y lactancia; de
   la cafeína, un tope de 400 mg (200 en el embarazo y la lactancia). Son una guía:
   Moss no pide llegar a cada una.
+
+  Se ven en la ventana de cada alimento y, desde el 11/12/2026 (lo pediste: que no
+  estén en la vista, que se vean al tocar), en «Todo lo de hoy», al tocar las calorías
+  en Inicio: debajo de la tabla, las cuatro que más llevas con su % del día y «Ver
+  todo», por grupos, con la fibra, los azúcares, las saturadas y el sodio del día. Si
+  algo de lo anotado hoy no las trae (las cadenas, las marcas, la carga rápida), una
+  línea lo dice: si no, los % parecerían bajos. Con un cuidado, su referencia
+  (`referenciaConCuidados`) y lo que pide mirar primero, aunque sea poco. Con los
+  números ocultos no están.
 - **Verificado:** cada curado se compara con una segunda tabla oficial
   (`spec/fuentes.md`, `npm run alimentos:comparar`, `alimentos/verificacion.txt`).
   - Coincide si nada se aleja más de un 10 %. Si se aleja, se revisa: o la

@@ -13,7 +13,8 @@ import type { Detalle } from '@/comida/detalle';
 import { VERSION_DE_LA_BASE } from '@/comida/version-de-la-base';
 import { comoDejaElDia, MACROS as MACROS_DEL_DIA } from '@/dominio/dejaElDia';
 import type { Macros } from '@/dominio/metas';
-import { destacados, GRUPOS, referenciaDe, UNIDAD, type Micro, type Micros, type ParaQuien } from '@/dominio/micronutrientes';
+import { destacados, GRUPOS, referenciaDe, UNIDAD, type Micro, type Micros, type ParaQuien, type ReferenciaDe } from '@/dominio/micronutrientes';
+import type { Secundarios } from '@/dominio/registros';
 import { idioma, t } from '@/textos';
 import { colores, letras } from '@/tema';
 import { CabezaQueBaja, useBajarParaCerrar } from '../arrastre';
@@ -104,17 +105,29 @@ export function ComoDeja({ antes, esto, meta, numeros = true }: { antes: Macros;
 
 // ------------------------------------------------------------ vitaminas y minerales
 const cifra = (n: number) => (n === 0 ? '0' : numero(n, n < 1 ? 2 : n < 10 ? 1 : 0));
-function parteDelDiaTexto(micro: Micro, cantidad: number, persona: ParaQuien): string {
-  const r = referenciaDe(micro, persona);
+function parteDelDiaTexto(micro: Micro, cantidad: number, referencia: ReferenciaDe): string {
+  const r = referencia(micro);
   if (!r) return '';
   const n = numero(Math.round((cantidad / ('meta' in r ? r.meta : r.tope)) * 100));
   return t('meta' in r ? 'comida.micros.delDia' : 'comida.micros.delMaximo', { n });
 }
 
-/** Lo que más aporta, para la edad y el sexo de la persona, y todo al tocar «Ver todo». */
-export function Micronutrientes({ micros, persona }: { micros: Micros; persona: ParaQuien }) {
+type DelDia = 'fibra' | 'azucares' | 'saturadas' | 'sodio';
+/** Lo de todo el día, cada uno en su grupo: la fibra y los azúcares aparte, el sodio con los minerales y las saturadas con las grasas. */
+const DEL_DIA_EN: Partial<Record<Grupo, readonly DelDia[]>> = { carbohidratos: ['fibra', 'azucares'], minerales: ['sodio'], grasas: ['saturadas'] };
+type Grupo = keyof typeof GRUPOS | 'carbohidratos';
+const ORDEN: readonly Grupo[] = ['vitaminas', 'minerales', 'carbohidratos', 'grasas', 'otros'];
+
+/**
+ * Lo que más aporta, para la edad y el sexo de la persona, y todo al tocar «Ver todo». Con un cuidado, su referencia
+ * y lo que pide mirar primero; en Todo lo de hoy, también la fibra, los azúcares, el sodio y las saturadas del día.
+ */
+export function Micronutrientes({ micros, persona, referencia = (m) => referenciaDe(m, persona), mirar = [], secundarios, nota, conCuidado = false }: {
+  micros: Micros; persona: ParaQuien; referencia?: ReferenciaDe; mirar?: readonly Micro[]; secundarios?: Secundarios; nota?: string; conCuidado?: boolean;
+}) {
   const [todo, setTodo] = useState(false);
-  const lo = destacados(micros, persona).slice(0, 4);
+  const lo = destacados(micros, persona, 0.1, referencia, mirar).slice(0, 4);
+  const primero = (a: Micro, b: Micro) => (mirar.includes(a) ? mirar.indexOf(a) : mirar.length) - (mirar.includes(b) ? mirar.indexOf(b) : mirar.length);
   return (
     <>
       <Etiqueta estilo={estilos.etiqueta}>{t('comida.micros.titulo')}</Etiqueta>
@@ -122,7 +135,7 @@ export function Micronutrientes({ micros, persona }: { micros: Micros; persona: 
         {lo.map((d) => (
           <View key={d.micro} style={estilos.chip}>
             <Text style={estilos.chipNombre}>{t(`comida.micros.nombres.${d.micro}`)}</Text>
-            <Text style={estilos.chipParte}>{t('comida.porcentaje', { n: numero(Math.round(d.parte * 100)) })}</Text>
+            <Text style={estilos.chipParte}>{d.parte === null ? `${cifra(d.cantidad)} ${UNIDAD[d.micro]}` : t('comida.porcentaje', { n: numero(Math.round(d.parte * 100)) })}</Text>
           </View>
         ))}
         {!lo.length && <Text style={estilos.poco}>{t('comida.micros.poco')}</Text>}
@@ -130,28 +143,42 @@ export function Micronutrientes({ micros, persona }: { micros: Micros; persona: 
           <Text style={estilos.ver}>{t(todo ? 'comida.micros.verMenos' : 'comida.micros.verTodo')}</Text>
         </Pressable>
       </View>
+      {nota && <Text style={estilos.nota}>{nota}</Text>}
       {todo && (
         <Aparece>
-          {Object.entries(GRUPOS).map(([grupo, claves]) => {
-            const filas = (claves as readonly Micro[]).filter((k) => micros[k] != null);
-            if (!filas.length) return null;
+          {ORDEN.map((grupo) => {
+            const filas = (grupo === 'carbohidratos' ? [] : (GRUPOS[grupo] as readonly Micro[])).filter((k) => micros[k] != null).sort(primero);
+            const delDia = secundarios ? (DEL_DIA_EN[grupo] ?? []).filter((k) => secundarios[k] != null) : [];
+            if (!filas.length && !delDia.length) return null;
             return (
               <View key={grupo}>
-                <Text style={estilos.grupo}>{t(`comida.micros.grupos.${grupo as keyof typeof GRUPOS}`)}</Text>
+                <Text style={estilos.grupo}>{t(`comida.micros.grupos.${grupo}`)}</Text>
+                {grupo === 'grasas' && delDia.map((k) => <FilaDelDia key={k} que={k} cantidad={secundarios![k]!} />)}
                 {filas.map((k) => (
                   <View key={k} style={estilos.microFila}>
                     <Text style={estilos.microNombre}>{t(`comida.micros.nombres.${k}`)}</Text>
                     <Text style={estilos.microCantidad}>{`${cifra(micros[k]!)} ${UNIDAD[k]}`}</Text>
-                    <Text style={estilos.microParte}>{parteDelDiaTexto(k, micros[k]!, persona)}</Text>
+                    <Text style={estilos.microParte}>{parteDelDiaTexto(k, micros[k]!, referencia)}</Text>
                   </View>
                 ))}
+                {grupo !== 'grasas' && delDia.map((k) => <FilaDelDia key={k} que={k} cantidad={secundarios![k]!} />)}
               </View>
             );
           })}
-          <Text style={estilos.nota}>{t('comida.micros.referencia')}</Text>
+          <Text style={estilos.nota}>{t(conCuidado ? 'comida.micros.referenciaConCuidado' : 'comida.micros.referencia')}</Text>
         </Aparece>
       )}
     </>
+  );
+}
+
+function FilaDelDia({ que, cantidad }: { que: DelDia; cantidad: number }) {
+  return (
+    <View style={estilos.microFila}>
+      <Text style={estilos.microNombre}>{t(`comida.secundarios.${que}`)}</Text>
+      <Text style={estilos.microCantidad}>{`${cifra(cantidad)} ${que === 'sodio' ? 'mg' : 'g'}`}</Text>
+      <Text style={estilos.microParte} />
+    </View>
   );
 }
 

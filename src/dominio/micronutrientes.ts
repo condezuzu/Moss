@@ -143,19 +143,27 @@ export function parteDelDia(micro: Micro, cantidad: number, p: ParaQuien): numbe
   return cantidad / ('meta' in r ? r.meta : r.tope);
 }
 
+/** La referencia de cada uno: de fábrica, la de la persona; con un cuidado, la suya (referenciaConCuidados). */
+export type ReferenciaDe = (micro: Micro) => Referencia | null;
+
 /**
  * Lo que vale la pena ver de un alimento o de un día: lo que aporta al menos `desde` de la
  * referencia (un 10 %, de entrada), de lo que más aporta a lo que menos. La cafeína se ve siempre
- * que haya.
+ * que haya. Lo que un cuidado pide mirar va primero aunque sea poco, y sin referencia va sin parte.
  */
-export function destacados(micros: Micros, p: ParaQuien, desde = 0.1): { micro: Micro; cantidad: number; parte: number }[] {
+export function destacados(
+  micros: Micros, p: ParaQuien, desde = 0.1, referencia: ReferenciaDe = (m) => referenciaDe(m, p), mirar: readonly Micro[] = [],
+): { micro: Micro; cantidad: number; parte: number | null }[] {
+  const orden = (m: Micro) => (mirar.includes(m) ? mirar.indexOf(m) : mirar.length);
   return MICROS.flatMap((micro) => {
     const cantidad = micros[micro];
     if (cantidad == null || cantidad <= 0) return [];
-    const parte = parteDelDia(micro, cantidad, p);
+    const r = referencia(micro);
+    const parte = r ? cantidad / ('meta' in r ? r.meta : r.tope) : null;
+    if (mirar.includes(micro)) return [{ micro, cantidad, parte }];
     if (parte === null) return [];
     return micro === 'cafeina' || parte >= desde ? [{ micro, cantidad, parte }] : [];
-  }).sort((a, b) => b.parte - a.parte);
+  }).sort((a, b) => orden(a.micro) - orden(b.micro) || (b.parte ?? 0) - (a.parte ?? 0));
 }
 
 /** Los micronutrientes por un factor (100 g a una cantidad); lo que no se sabe sigue sin saberse. */

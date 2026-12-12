@@ -793,6 +793,7 @@
       "grupos": {
         "vitaminas": "Vitamins",
         "minerales": "Minerals",
+        "carbohidratos": "Carbs",
         "grasas": "Fats",
         "otros": "Other"
       },
@@ -821,7 +822,8 @@
         "vitaminaB12": "Vitamin B12",
         "cafeina": "Caffeine"
       },
-      "referencia": "The % is of the daily recommendation for your age and sex (the US National Academies). It is a guide, not a goal."
+      "referencia": "The % is of the daily recommendation for your age and sex (the US National Academies). It is a guide, not a goal.",
+      "referenciaConCuidado": "The % is of the daily recommendation for your age and sex and, where your condition changes it, of what it calls for. It is a guide, not a goal."
     },
     "reportar": {
       "boton": "Report a problem",
@@ -1127,7 +1129,8 @@
         "arco": "Arc",
         "barra": "Bar",
         "macros": "Macros"
-      }
+      },
+      "microsDe": "From {n} of your {total} foods today: the others don't list vitamins or minerals, so it may be more."
     },
     "paraHoy": {
       "comidas": {

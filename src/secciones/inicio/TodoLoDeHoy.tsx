@@ -1,24 +1,31 @@
 // Todo lo de hoy (lo pediste el 30/10/2026; galeria/src/inicio.js): al tocar la luna, una hoja con cómo ver las
 // calorías, lo de hoy con lo que falta, lo que Moss sabe de ti y de dónde, lo que le falta y, abajo de todo, cómo
-// lo estima. Saberlo da seguridad. Con los números ocultos, sin calorías ni gramos.
+// lo estima. Saberlo da seguridad. Con los números ocultos, sin calorías ni gramos. Debajo de lo de hoy, plegadas, las
+// vitaminas y los minerales de lo anotado (lo pediste el 11/12/2026), con lo de tu cuidado primero.
 
 import * as Haptics from 'expo-haptics';
 import { Fragment, useMemo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { elAlmacen } from '@/almacen';
 import { ESTILOS_DE_KCAL, reglasDeCuidados } from '@/almacen/almacen';
 import { piesYPulgadas } from '@/dominio/cantidades';
+import { referenciaConCuidados } from '@/dominio/cuidados';
 import { edadDe, estadoDeMacro, objetivoPermitido } from '@/dominio/metas';
+import { GRUPOS, type ParaQuien } from '@/dominio/micronutrientes';
 import { faltaParaEstimar } from '@/dominio/progreso';
+import { delDia } from '@/dominio/registros';
 import { idioma, lista, plural, t } from '@/textos';
 import { colores, letras } from '@/tema';
+import { Micronutrientes } from '../comida/AntesDeSumar';
 import { Icono, MACROS, NombreDeMacro } from '../comida/comunes';
 import { cifraDePeso, duracion, fechaDiaMes, metaDelDia, numero, sistemaDe, textoDePeso, totalDe, useEstado } from '../comida/datos';
 import { usePersona, useSueno } from '../ganchos';
 import { HojaModal } from '../HojaModal';
 import { Muestra } from '../kcal/Kcal';
 import { ritmoDelPlan } from '../persona';
+import { ACOMODA } from '../tarjetas';
 import { justo } from './comunes';
 import { entradaDeParaHoy } from './consejos';
 
@@ -91,6 +98,12 @@ function Contenido({ alVerComida }: { alVerComida: () => void }) {
     if (noche) sabe.push([t('inicio.bloques.sueno'), duracion(noche.dormido), noche.fuente.tipo !== 'moss' ? t('inicio.todo.origen.aparato', { aparato: noche.fuente.nombre }) : deMoss]);
   }
 
+  // Lo anotado hoy que trae vitaminas y minerales: las cadenas, las marcas y la carga rápida no suelen, y sin decirlo los % parecerían bajos.
+  // Las grasas o la cafeína solas no cuentan: muchos productos escaneados traen solo eso.
+  const deHoy = delDia(e.registros.values(), e.hoy).filter((r) => !r.planificado);
+  const conMicros = deHoy.filter((r) => [...GRUPOS.vitaminas, ...GRUPOS.minerales].some((k) => r.valores.micros?.[k] != null)).length;
+  const persona: ParaQuien | null = perfil ? { sexo: perfil.sexo, edad: edadDe(perfil, e.hoy), pesoKg: e.pesos[e.pesos.length - 1]?.kg ?? null } : null;
+
   // Lo que le falta a Moss para estimar mejor (faltaParaEstimar, la regla de Progreso).
   const sinReloj = s.deEjemplo || s.noches.every((n) => n.fuente.tipo === 'moss');
   const falta = perfil && !p.deEjemplo
@@ -149,54 +162,70 @@ function Contenido({ alVerComida }: { alVerComida: () => void }) {
         </View>
       )}
       {frases.length > 0 && <Text style={st.frase}>{frases.join(' ')}</Text>}
-      <Pressable onPress={alVerComida} style={({ pressed }) => [st.enlace, pressed && st.apretado]} accessibilityRole="link" hitSlop={8}>
-        <Text style={st.enlaceTexto}>{t('inicio.todo.verComida')}</Text>
-        <Icono nombre="chevron.right" tam={12} peso="semibold" />
-      </Pressable>
+      {numeros && persona && comido.micros && conMicros > 0 && (
+        <View style={st.micros}>
+          <Micronutrientes
+            micros={comido.micros}
+            persona={persona}
+            referencia={reglas ? (m) => referenciaConCuidados(m, persona, reglas) : undefined}
+            mirar={reglas?.mirar}
+            secundarios={comido}
+            conCuidado={!!reglas?.cuidados.length}
+            nota={conMicros < deHoy.length ? t('inicio.todo.microsDe', { n: numero(conMicros), total: numero(deHoy.length) }) : undefined}
+          />
+        </View>
+      )}
+      {/* Lo de abajo se corre suave cuando las vitaminas se abren o se cierran. */}
+      <Animated.View layout={ACOMODA}>
+        <Pressable onPress={alVerComida} style={({ pressed }) => [st.enlace, pressed && st.apretado]} accessibilityRole="link" hitSlop={8}>
+          <Text style={st.enlaceTexto}>{t('inicio.todo.verComida')}</Text>
+          <Icono nombre="chevron.right" tam={12} peso="semibold" />
+        </Pressable>
 
-      {sabe.length > 0 && (
-        <>
-          <Text style={st.grupo}>{t('inicio.todo.sabe')}</Text>
-          <View style={st.lista}>
-            {sabe.map(([nombre, valor, origen], i) => (
-              <View key={nombre} style={[st.dato, i > 0 && st.datoConBorde]}>
-                <View style={st.datoTextos}>
-                  <Text style={st.datoNombre}>{nombre}</Text>
-                  <Text style={st.datoOrigen}>{origen}</Text>
+        {sabe.length > 0 && (
+          <>
+            <Text style={st.grupo}>{t('inicio.todo.sabe')}</Text>
+            <View style={st.lista}>
+              {sabe.map(([nombre, valor, origen], i) => (
+                <View key={nombre} style={[st.dato, i > 0 && st.datoConBorde]}>
+                  <View style={st.datoTextos}>
+                    <Text style={st.datoNombre}>{nombre}</Text>
+                    <Text style={st.datoOrigen}>{origen}</Text>
+                  </View>
+                  <Text style={st.datoValor}>{valor}</Text>
                 </View>
-                <Text style={st.datoValor}>{valor}</Text>
+              ))}
+            </View>
+          </>
+        )}
+
+        <Text style={st.grupo}>{t('inicio.todo.falta')}</Text>
+        {falta.length ? (
+          <View style={st.faltas}>
+            {falta.map((x) => (
+              <View key={x.que} style={st.falta}>
+                <View style={st.rombo} />
+                <Text style={st.faltaTexto}>
+                  {'fecha' in x && x.fecha ? plural(`inicio.todo.faltaItems.${x.que as 'pesadas' | 'comida'}`, x.n, { fecha: fechaDiaMes(x.fecha) }) : t(`inicio.todo.faltaItems.${x.que as 'pesoMeta' | 'medidas' | 'reloj'}`)}
+                </Text>
               </View>
             ))}
           </View>
-        </>
-      )}
+        ) : (
+          <Text style={st.frase}>{t('inicio.todo.faltaNada')}</Text>
+        )}
 
-      <Text style={st.grupo}>{t('inicio.todo.falta')}</Text>
-      {falta.length ? (
-        <View style={st.faltas}>
-          {falta.map((x) => (
-            <View key={x.que} style={st.falta}>
-              <View style={st.rombo} />
-              <Text style={st.faltaTexto}>
-                {'fecha' in x && x.fecha ? plural(`inicio.todo.faltaItems.${x.que as 'pesadas' | 'comida'}`, x.n, { fecha: fechaDiaMes(x.fecha) }) : t(`inicio.todo.faltaItems.${x.que as 'pesoMeta' | 'medidas' | 'reloj'}`)}
-              </Text>
+        <Text style={st.grupo}>{t('inicio.todo.como')}</Text>
+        {COMO.map((k) => (
+          <Fragment key={k}>
+            <View style={st.como}>
+              <Text style={st.comoTitulo}>{t(`inicio.todo.comoEstima.${k}.titulo`)}</Text>
+              <Text style={st.comoTexto}>{t(`inicio.todo.comoEstima.${k}.texto`)}</Text>
             </View>
-          ))}
-        </View>
-      ) : (
-        <Text style={st.frase}>{t('inicio.todo.faltaNada')}</Text>
-      )}
-
-      <Text style={st.grupo}>{t('inicio.todo.como')}</Text>
-      {COMO.map((k) => (
-        <Fragment key={k}>
-          <View style={st.como}>
-            <Text style={st.comoTitulo}>{t(`inicio.todo.comoEstima.${k}.titulo`)}</Text>
-            <Text style={st.comoTexto}>{t(`inicio.todo.comoEstima.${k}.texto`)}</Text>
-          </View>
-        </Fragment>
-      ))}
-      <Text style={st.pie}>{t('inicio.todo.pie')}</Text>
+          </Fragment>
+        ))}
+        <Text style={st.pie}>{t('inicio.todo.pie')}</Text>
+      </Animated.View>
     </>
   );
 }
@@ -224,6 +253,7 @@ const st = StyleSheet.create({
   celdaFuerte: { fontFamily: letras.numeroMedio, color: colores.pergamino },
   cumplido: { color: colores.salvia },
   pasado: { color: colores.oroClaro },
+  micros: { marginHorizontal: 4 },
   frase: { marginTop: 10, marginHorizontal: 4, fontFamily: letras.textoLiviano, fontSize: 13.5, lineHeight: 20, color: 'rgba(239, 230, 207, 0.82)' },
   enlace: { flexDirection: 'row', alignItems: 'center', gap: 3, alignSelf: 'flex-start', marginTop: 12, marginHorizontal: 4 },
   enlaceTexto: { fontFamily: letras.texto, fontSize: 13, color: colores.oroClaro, ...justo('texto', 13, 15) },
