@@ -78,6 +78,16 @@ describe('lo que vale la pena ver', () => {
     expect(destacados({ cafeina: 40 }, EL)).toEqual([{ micro: 'cafeina', cantidad: 40, parte: 0.1 }]);
     expect(destacados({ cafeina: 10 }, EL).map((d) => d.micro)).toEqual(['cafeina']);
   });
+
+  it('con un cuidado: lo que pide mirar va primero aunque sea poco, y sin referencia va sin parte', () => {
+    const dia = { vitaminaC: 150, hierro: 1, folato: 20, potasio: 1200, calcio: 50 };
+    const conLaSuya = (m: Parameters<typeof referenciaDe>[0]) => (m === 'potasio' ? null : referenciaDe(m, ELLA));
+    const lista = destacados(dia, ELLA, 0.1, conLaSuya, ['folato', 'hierro', 'potasio']);
+    expect(lista.map((d) => d.micro)).toEqual(['folato', 'hierro', 'potasio', 'vitaminaC']);
+    expect(lista[2]).toEqual({ micro: 'potasio', cantidad: 1200, parte: null });
+    // Sin referencia y sin que se pida mirar, no está: el potasio sin cuidado tampoco salta por sí solo.
+    expect(destacados(dia, ELLA, 0.1, conLaSuya).map((d) => d.micro)).toEqual(['vitaminaC']);
+  });
 });
 
 describe('las cuentas', () => {
