@@ -1,9 +1,40 @@
-# Lo que te toca a vos (al 12/12/2026)
+# Lo que te toca a vos (al 13/12/2026)
 
 Todo lo que no puedo hacer yo: aprobar, decidir, entrar con tus cuentas, tocar el iPhone y lo de Ascent.
 Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar hecho: no lo puedo ver desde acá.
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
+
+## El error H, la búsqueda en los dos idiomas y la app en inglés (13/12/2026, esperan tu sí para la OTA)
+
+Lo pediste el 13/12 («arregla el error…»). Revisado por un agente (dos arreglos: «Para hoy» también dejó de pedir anotar,
+y en inglés las palabras cortas mientras escribes).
+- **El error H:** con un trastorno de la alimentación marcado, Moss no pide anotar las comidas: ni los avisos (de
+  fábrica ni elegidos; su tarjeta sale de Perfil › Avisos) ni «No anotaste el almuerzo» en «Para hoy». Perfil ›
+  Cuidados lo dice en «Deja de decirte» («Que anotes cada comida»). El horario de comidas, si lo prendiste, sigue.
+- **Buscar en cualquier idioma:** con la app en español ya andaba («bacon» y «beacon» dan Panceta; «panceta», lo de
+  español primero). Ahora también al revés: con la app en inglés, «pollo» da chicken (antes, un pescado), «huevo» Egg y
+  «manzana» Apple. En inglés, con menos de cinco letras, lo que empieza así en inglés va antes («pan» da Pancakes y
+  «col», Cola), y la palabra en español enseguida.
+- **Lo que queda en español con la app en inglés:** recorrí las seis secciones en inglés tocando 40 botones de cada una
+  y no apareció nada en español; los textos y los avisos están traducidos. Lo que sí queda: **lo que anotaste**, que
+  guarda el nombre del idioma en que lo anotaste (si anotaste «Pechuga de pollo» y pasas a inglés, sigue así), y **los
+  nombres de los widgets** en la lista para agregarlos («Hoy», «Anotar», «Agua», «Tu noche»), que van en la build.
+  Lo primero se puede arreglar por aire: te lo pregunto aparte.
+
+## La parte 4 del vínculo, Ascent (el plan, 13/12/2026, para aprobar)
+
+En spec/estudio/lista-del-vinculo.md, «Parte 4». Primero los errores que cambian números que ya ves (E: la fuerza
+estimada con el RIR; F: el plazo de una meta solo hasta unas 12 semanas; G: las dos apps con las mismas cuentas,
+las mancuernas ×2 en Ascent; B: sin los números de Craven) y después lo que se lee en Fuerza: «busca 9» en Próxima vez,
+cuánto subes por mes con su rango, una sola cosa para cambiar en un ejercicio estancado y volver más liviano después de
+una pausa. Lo de antes de entrenar (15) va en Ascent. **Para decidir:** si Ascent trae prendidos de fábrica las
+repeticiones y el RIR en las cuentas nuevas (sin ellos no hay 17, 25, 26 ni 27). Con tu sí, le paso a la sesión de
+Ascent su parte.
+
+## El código de 50 % los primeros 3 meses (lo pediste el 13/12, para el video)
+
+Pendiente, al final de la tanda: falta que entres a Apple (la sesión venció) y los detalles que te pregunto.
 
 ## Las vitaminas y los minerales del día (por aire el 12/12/2026)
 

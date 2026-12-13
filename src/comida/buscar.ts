@@ -222,9 +222,14 @@ export function puntaje(c: Candidato, escrito: string, op: Opciones, curado: boo
   if (p <= 11 && /^,?\s*(con|with|in|en salsa)\b/.test(t.slice(comparado.length))) p += 6;
   // Con una marca nombrada, un genérico que solo empieza igual va después: «halls» no es Hallaca.
   if (otraMarca && !c.marca && encontrado !== null && encontrado >= 10) p += 12;
-  // Escrito en el otro idioma, lo genérico que coincide de verdad compite: con la app en español, «chicken breast» es la
-  // pechuga y no una marca de afuera. Lo demás del otro idioma, al final.
-  if (c.idioma !== op.idioma) p += op.idioma === 'es' && curado && !c.marca && !otraMarca && encontrado !== null && encontrado <= 5 ? 2 : 100;
+  // Escrito en el otro idioma, lo genérico que coincide de verdad compite, con la app en español o en inglés (13/12/2026):
+  // «bacon» es la panceta y, en inglés, «pollo» es el chicken y no el pollock. Tu idioma gana el empate: «panceta» da
+  // primero lo que se llama así. En inglés, con menos de cinco letras, lo que empieza así va antes: mientras se escribe,
+  // «pan» es Pancakes antes que el pan y «col», Cola antes que el repollo. Lo demás del otro idioma, al final.
+  if (c.idioma !== op.idioma) {
+    const compite = curado && !c.marca && !otraMarca && encontrado !== null && encontrado <= 5;
+    p += !compite ? 100 : op.idioma === 'en' && q.length < 5 ? 11 : 2;
+  }
   if (!curado) p += 8;
   // Un producto de marca, después de lo genérico. Llamado justo como lo escrito con un nombre de tu región, enseguida:
   // «merengadas» en Uruguay son las galletitas, no «merengada», la malteada de Venezuela.

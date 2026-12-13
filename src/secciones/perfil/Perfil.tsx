@@ -924,6 +924,7 @@ function Avisos({ e, alCerrar }: { e: Estado; alCerrar: () => void }) {
   const mas = [...MAS_AVISOS, ...AVISOS_DEL_DEPORTE.filter(([q]) => (q === 'partido' ? deporte.partido : deporte.carrera))]
     .filter(([q]) => !(reglas && (QUE_CONVIENE as readonly string[]).includes(q) && apagaLoQueConviene(q as QueConviene, reglas)));
   const conPesarse = !reglas?.apagar.includes('pesarse');
+  const conAnotar = !reglas?.apagar.includes('anotar');
   // Cada tarjeta se acomoda cuando la de arriba crece (las pastillas de dormir, el horario, el permiso).
   return (
     <HojaModal abierta titulo={t('perfil.avisos.titulo')} alCerrar={alCerrar}>
@@ -1033,11 +1034,11 @@ function Avisos({ e, alCerrar }: { e: Estado; alCerrar: () => void }) {
       {mas.map(([q, icono, color]) => (
         <TarjetaDeAviso key={q} icono={icono} color={color} titulo={t(`perfil.avisos.${q}`)} texto={t(`perfil.avisos.${q}Texto`)} {...suelto(q)} />
       ))}
-      <TarjetaDeAviso icono="bell" color="rosa" titulo={t('perfil.recordatoriosLlave')} texto={t('perfil.recordatoriosTexto')} prendido={prendida('comidas', !!comidas?.length)} alCambiar={encender}>
+      {conAnotar && <TarjetaDeAviso icono="bell" color="rosa" titulo={t('perfil.recordatoriosLlave')} texto={t('perfil.recordatoriosTexto')} prendido={prendida('comidas', !!comidas?.length)} alCambiar={encender}>
         <View style={st.comidas}>
           {COMIDAS_QUE_AVISAN.map((c) => <Pastilla key={c} texto={t(`comida.comidas.${c}`)} elegida={!!comidas?.includes(c)} alTocar={() => alternar(c)} />)}
         </View>
-      </TarjetaDeAviso>
+      </TarjetaDeAviso>}
       <TarjetaDeAviso
         icono="bolt" color="violeta" titulo={t('perfil.avisos.falta')} texto={t('perfil.avisos.faltaTexto')}
         prendido={prendida('falta', conLoQueFalta(a))}

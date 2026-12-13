@@ -195,6 +195,10 @@ Prendidas de fábrica desde el 25/11/2026: sin elegir, el desayuno, el almuerzo 
 siempre (45 minutos, no después de las 23:30), y solo si esa comida no está anotada: «No olvides anotar lo que
 comiste en la cena». Si no abres Moss en una semana, paran solas.
 
+**Con un trastorno de la alimentación marcado no suenan** (13/12/2026, el error H de spec/estudio/lista-del-vinculo.md):
+ni las de fábrica ni las elegidas, y su tarjeta no está en Perfil › Avisos; Perfil › Cuidados lo dice en «Deja de
+decirte» («Que anotes cada comida»). El horario de comidas, que no pide anotar, sigue si lo prendiste.
+
 ## Si vas muy bajo en algo
 
 Un aviso aparte, corto y concreto: qué te falta y una idea de qué comer. «Te

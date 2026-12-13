@@ -135,6 +135,26 @@ describe('buscar alimentos', () => {
     expect((await primero('cafe de olla', en)).id).toBe(idDe('Café de olla'));
   });
 
+  it('escrito en el otro idioma también encuentra, con lo de tu idioma primero (13/12/2026)', async () => {
+    const en = { idioma: 'en', region: 'US' } as const;
+    // Con la app en español: «bacon» (y «beacon», con el error) es la panceta, y «panceta» da primero la que se llama así.
+    expect((await primero('bacon')).nombre).toMatch(/^Panceta/);
+    expect((await primero('beacon')).nombre).toMatch(/^Panceta/);
+    expect((await primero('panceta')).nombre).toBe('Panceta');
+    // Con la app en inglés, lo mismo al revés, con el nombre en inglés.
+    expect((await buscar('panceta', en)).slice(0, 3).map((r) => r.nombre)).toContain('Bacon');
+    expect((await primero('pollo', en)).nombre).toMatch(/chicken/i);
+    expect((await primero('huevo', en)).nombre).toBe('Egg');
+    expect((await primero('manzana', en)).nombre).toBe('Apple');
+    expect((await primero('arroz', en)).nombre).toMatch(/rice/i);
+    // En inglés, mientras se escribe una palabra corta, lo que empieza así va primero, y la del español enseguida.
+    expect((await primero('papa', en)).nombre).toBe('Papaya');
+    expect((await buscar('pan', en)).slice(0, 4).map((r) => r.nombre)).toContain('Pancakes');
+    expect((await buscar('col', en)).slice(0, 3).map((r) => r.nombre)).toContain('Cola');
+    expect((await primero('lima', en)).nombre).toMatch(/^Lima bean/);
+    expect((await buscar('papa', en)).slice(0, 4).map((r) => r.nombre).some((n) => /potato/i.test(n))).toBe(true);
+  });
+
   it('con errores de tipeo también encuentra', async () => {
     expect(await primero('frutila')).toMatchObject({ id: idDe('Fresas'), nombre: 'Frutillas' });
     expect((await primero('manzaan')).id).toBe(idDe('Manzana'));
