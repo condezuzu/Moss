@@ -567,7 +567,7 @@ describe('los cuidados de salud, en los avisos', () => {
     expect(programadas.every((p) => !/cálculo|reflujo|riñ|kidney|reflux|stone/i.test(`${p.content.title} ${p.content.body}`))).toBe(true);
   });
 
-  it('con reflujo, la última comida grande viene prendida, y lo elegido se respeta; con un trastorno de la alimentación, pesarte no suena', async () => {
+  it('con reflujo, la última comida grande viene prendida, y lo elegido se respeta; con un trastorno de la alimentación, ni pesarte ni anotar las comidas', async () => {
     expect(avisosDe(con(['reflujo'])).ultimaComida).toEqual({ encendido: true });
     expect(avisosDe(con([])).ultimaComida).toBeUndefined();
     expect(avisosDe(con(['reflujo'], { avisos: { ultimaComida: { encendido: false } } })).ultimaComida).toEqual({ encendido: false });
@@ -581,6 +581,16 @@ describe('los cuidados de salud, en los avisos', () => {
     expect(programadas.some((p) => p.content.data.tipo === 'pesarse')).toBe(true);
     await programarAvisos(con(['tca'], { avisos: pesarse, despertares }));
     expect(programadas.some((p) => p.content.data.tipo === 'pesarse')).toBe(false);
+    // Anotar las comidas (el error H): de fábrica o elegidas, con un trastorno de la alimentación no suenan.
+    jest.setSystemTime(a(10));
+    for (const recordatorios of [null, ['almuerzo', 'cena']]) {
+      const comidas = { avisos: APAGADO, recordatorios } as unknown as Partial<Estado>;
+      await programarAvisos(con([], comidas));
+      expect(programadas.some((p) => p.content.data.tipo === 'comida')).toBe(true);
+      await programarAvisos(con(['tca'], comidas));
+      expect(programadas.some((p) => p.content.data.tipo === 'comida')).toBe(false);
+      expect(comidasQueAvisan(con(['tca'], comidas))).toEqual([]);
+    }
   });
 
   it('la línea de qué comer al entrenar, en Comida: cada una según lo marcado; con el «sin déficit» de antes, ninguna', () => {

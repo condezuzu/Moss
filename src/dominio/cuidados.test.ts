@@ -284,6 +284,18 @@ describe('los riñones', () => {
     expect(paraHoy({ ...dia, apaga: (c) => apagaConsejo(c, r) })).toEqual([{ tipo: 'anotar', comidas: ['merienda'] }, { tipo: 'muchaGrasa', proxima: 'cena' }, { tipo: 'agua', vasos: 8 }]);
   });
 
+  it('con un trastorno de la alimentación, «Para hoy» no pide anotar (el error H)', () => {
+    const r = reglas(['tca']);
+    const dia: EntradaDeParaHoy = {
+      ahora: 18 * 60, meta: { kcal: 2000, proteina: 100, carbohidratos: 250, grasas: 67 }, comido: { kcal: 0, proteina: 0, carbohidratos: 0, grasas: 0 },
+      sinAnotar: ['desayuno', 'almuerzo'], anotadas: 0, proxima: 'cena', agua: { ml: 2000, meta: 2000 },
+    };
+    expect(paraHoy(dia).map((c) => c.tipo)).toEqual(['nadaAnotado']);
+    expect(paraHoy({ ...dia, apaga: (c) => apagaConsejo(c, r) })).toEqual([]);
+    expect(apagaConsejo({ tipo: 'anotar', comidas: ['almuerzo'] }, r)).toBe(true);
+    expect(apagaConsejo({ tipo: 'anotar', comidas: ['almuerzo'] }, reglas([]))).toBe(false);
+  });
+
   it('con el riñón y cálculos, el agua es del equipo: Moss no la pide', () => {
     const r = reglas(['renal', 'calculos']);
     expect(r.agua).toBe('noPedir');

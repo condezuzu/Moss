@@ -202,6 +202,52 @@ Los puntos 8, 13, 14 y lo de después del 15, con los errores C y D, como se apr
   con una hora o más de deuda, que acostarte a tu hora puede ayudarte a recuperarte. No se ve en la web: Fuerza necesita
   Ascent vinculada.
 
+## Parte 4: Ascent (el plan, 13/12/2026, para aprobar)
+
+Los puntos 15 (antes), 17, 21 y 25 a 28, con los errores B, E, F y G. **Nada de la parte 4 está hecho en Ascent** (su
+`git log`, mirado el 13/12). Lo de entrenar se lee en Ascent; Moss arregla las cuentas compartidas y lo suyo en Fuerza.
+Tres archivos son el mismo en las dos apps (`progresoCompartido.ts`, `puntajeMuscular.ts` y `sugerenciasDeHoy.ts`, en
+`src/dominio` y en `nucleo`): lo que cambia ahí se hace en Moss con sus tests y se le pasa igual a la sesión de Ascent.
+
+**Primero, los errores** (cambian números que ya se ven):
+- **E, la fuerza estimada con el RIR:** Epley con repeticiones + RIR, con tope de 10 (como el 16); sin RIR, como hoy. Una
+  sola función, `e1rm`, para todo: hoy hay tres (tope 10, tope 20 en `musculos.ts` y `conAscent.ts`, y sin tope en
+  `planDeLaMeta.ts`). Así, pasar de dejar 3 en reserva a llegar al fallo con el mismo peso ya no sube la fuerza un 8 %.
+- **F, las metas:** el plazo con su rango solo hasta unas 12 semanas (convención, por Latella 2024: la subida se frena);
+  más lejos, sin fecha: «a más de 3 meses: el ritmo suele frenarse, así que no se sabe cuándo». «Realista» pasa de 52
+  semanas a 12. El plan semana a semana (`planDeLaMeta.ts`), también hasta 12.
+- **G, lo mismo en las dos apps:** Moss saca su detector de estancamiento viejo (`conAscent.ts`) y usa el compartido, con
+  el umbral de Ajustes de Ascent; el plazo, en semanas en las dos. En Ascent (su sesión): las mancuernas ×2 en su
+  tendencia (hoy, con dos mancuernas, el nivel le sale a la mitad y el plazo mucho más largo) y el mismo umbral.
+- **B, los números de Craven:** fuera «en 77 estudios, −3 % y −10 %» y «~10 % más» (`ascent.base.noche`,
+  `ascent.baseDe.musculos`; en Ascent, su `textos.ts`): queda «con poco sueño, las repeticiones pueden costar más». «Unas
+  200 a 385 kcal más» (la introducción y el «por qué» de la noche corta) no vale para una falta de sueño leve: pasa a
+  «puede darte más hambre», sin número.
+
+**Después, lo que se lee:**
+- **17, busca una más:** en Fuerza › Tus músculos, «Próxima vez» dice «La última vez, 60 kg × 8: busca 9», y al llegar al
+  tope de tu rutina, el peso siguiente (como hoy). Con la noche corta o el músculo cargado, «repite 60 kg × 8». Sin
+  repeticiones anotadas, «Sin información suficiente», sin pedirlas ahí. La comida no cuenta: la de ayer no cambia lo
+  que levantas hoy.
+- **25, cuánto subes:** en Tus ejercicios, debajo de cada uno, «Sube entre 0,5 y 2 % por mes» (el rango del 80 % que ya
+  calcula `tendenciaDeFuerza`) o «Todavía no se sabe» (menos de 6 sesiones en 6 semanas). «Se está frenando», solo si el
+  ritmo de las últimas 6 semanas queda entero debajo del rango de las 12 anteriores (hacen falta 18 semanas).
+- **26, cambia una cosa:** un ejercicio estancado muestra una sola razón, la primera, como «Prueba cambiar solo esto»:
+  «Sin subida clara; haces menos series que antes». Las otras quedan en «Por qué puedes estar estancado».
+- **27:** ya está («en 5 a 12 semanas»); queda con el arreglo de F.
+- **28, volver después de una pausa:** con 14 días o más sin un ejercicio, «Próxima vez» y el plan de su meta empiezan
+  más liviano: un 5 % menos de 2 a 4 semanas y un 10 % después (convención; que se pierde más con más tiempo es firme,
+  Bosquet 2013), con «ajusta con la primera serie».
+- **21:** la mitad de Moss está desde la parte 1. «En Ascent puedes ver qué cambió» se saca hasta que Ascent lo tenga.
+- **15, antes de entrenar:** en Ascent (su sesión), una tarjeta con tres salidas, «como siempre», «más suave» o «decide
+  con la primera serie», con la regla compartida (`sugerenciasDeHoy`: noche de 6 h o menos y músculo cargado ±1 día; el
+  cardio antes de piernas, cuando llegue de Salud). En Moss no cambia: lo de antes va en Ascent.
+
+**Para la sesión de Ascent,** con tu sí: el 15, su mitad del 17 («La última vez» con «busca una más»), el 21 (qué cambió
+en el entreno), del 25 al 28 en su sección de Moss, las mancuernas ×2, el umbral y los tres archivos compartidos como
+queden en Moss. **Lo que no sale sin datos:** en Ascent las repeticiones y el RIR vienen apagados de fábrica; sin ellos no
+hay 17, 25, 26 ni 27. Para decidir: si Ascent los prende de fábrica en las cuentas nuevas.
+
 ## Moss: la comida y el sueño
 
 | N.º | Lo que se lee | Para qué | Nivel, datos y lo que NO se dice |
@@ -310,7 +356,8 @@ Los que dicen «comprobado» los vi yo en el código o los corrí; los demás so
 - **F. Las metas suponen siempre el mismo ritmo** y aceptan plazos de 52 semanas como realistas.
 - **G. Un mismo ejercicio puede dar distinto en Moss y en Ascent:** con mancuernas (Ascent usa el número de una y la meta
   está en total), el umbral de «estancado» y otros (los encontró un agente).
-- **H. Con un trastorno de la alimentación marcado, siguen los avisos para anotar comidas** (lo corrió un agente).
+- **H. Con un trastorno de la alimentación marcado, siguen los avisos para anotar comidas** (lo corrió un agente; **arreglado
+  el 13/12/2026**, antes de la parte 6, como pediste: no suenan, ni los de fábrica ni los elegidos).
 
 **Lo que falta de fábrica:** en Ascent las **repeticiones y el RIR vienen apagados**, y no se distingue la entrada en
 calor ni se guarda el descanso entre series. Sin repeticiones no salen la 16, la 17 como está escrita, la 19 comparada

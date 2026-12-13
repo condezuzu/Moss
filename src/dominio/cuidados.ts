@@ -65,10 +65,10 @@ export type PersonaDelCuidado = { sexo: Sexo; edad: number; alturaCm: number; pe
  * Lo que Moss dice y un cuidado puede apagar o prender. En la app: lo de comer antes y después de entrenar
  * (loQueConviene y las líneas de alrededorDelEntreno), entrenar en ayunas, lo de comer según el deporte
  * (segunElDeporte y el diagnóstico de Ascent), la noche corta, el reparto de «Para hoy», lo que falta de
- * proteína o de calorías, el agua, la barra que tiembla al pasarse, pesarse, la última comida y, nuevos y a
- * decidir (D13), la sal y las saturadas de «Para hoy».
+ * proteína o de calorías, el agua, la barra que tiembla al pasarse, los avisos para anotar las comidas, pesarse, la
+ * última comida y, nuevos y a decidir (D13), la sal y las saturadas de «Para hoy».
  */
-export const LO_QUE_DICE = ['antesDeEntrenar', 'despuesDeEntrenar', 'deporte', 'nocheCorta', 'reparto', 'faltaProteina', 'faltaCalorias', 'agua', 'pasado', 'pesarse', 'ultimaComida', 'sal', 'saturadas'] as const;
+export const LO_QUE_DICE = ['antesDeEntrenar', 'despuesDeEntrenar', 'deporte', 'nocheCorta', 'reparto', 'faltaProteina', 'faltaCalorias', 'agua', 'pasado', 'anotar', 'pesarse', 'ultimaComida', 'sal', 'saturadas'] as const;
 export type LoQueDice = (typeof LO_QUE_DICE)[number];
 
 /** Lo que Moss pone a la vista en lo que se anota y se busca. La listeria y el mercurio van por una lista curada de alimentos (la base no los tiene). */
@@ -299,10 +299,10 @@ function parteDe(c: Cuidado, d: DatosDelCuidado, p: PersonaDelCuidado, hoy: Clav
       return { marcar: ['alcohol', 'azucaradas'], profesional: 'sugerido' };
     case 'tca':
       // Levinson 2017, Simpson 2017, Anderberg 2025: contar puede hacer daño. Sin déficit, el control que no baja,
-      // los números ocultos, sin «pasado», sin pesarse y sin peso meta (D9).
+      // los números ocultos, sin «pasado», sin avisos para anotar las comidas (el error H), sin pesarse y sin peso meta (D9).
       return {
         ritmoMaximo: 'ninguno', control: 'nuncaBaja', proteina: { max: PROTEINA_DE_MANTENER }, estilosSin: ['keto'],
-        apagar: [...COMO_HOY, 'pasado', 'pesarse'], numerosOcultos: true, pesoMeta: false, profesional: 'necesario',
+        apagar: [...COMO_HOY, 'pasado', 'anotar', 'pesarse'], numerosOcultos: true, pesoMeta: false, profesional: 'necesario',
       };
     case 'glp1': {
       // La guía conjunta de 2025 (ACLM, ASN, OMA y TOS): proteína de 1,2 g/kg sobre el peso real y, con obesidad,
@@ -501,6 +501,7 @@ export function apagaConsejo(c: ConsejoDeHoy, r: Pick<Reglas, 'apagar'>): boolea
     case 'pocaProteina': return no('reparto') || no('faltaProteina');
     case 'faltaProteina': return no('faltaProteina');
     case 'agua': return no('agua');
+    case 'anotar': case 'nadaAnotado': return no('anotar');
     default: return false;
   }
 }

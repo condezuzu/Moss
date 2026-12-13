@@ -179,8 +179,12 @@ export function avisosDe(e: Pick<Estado, 'avisos' | 'respuestas' | 'cuidados' | 
   return conLoDeFabrica(e.avisos, noSueleDe(e), cuidadosDe(e));
 }
 
-/** Las comidas que avisan si no las anotaste: las elegidas o, sin elegir, las de fábrica (comidasSinAnotar). */
-export const comidasQueAvisan = (e: Pick<Estado, 'recordatorios' | 'respuestas'>) => comidasSinAnotar(e.recordatorios, noSueleDe(e));
+/**
+ * Las comidas que avisan si no las anotaste: las elegidas o, sin elegir, las de fábrica (comidasSinAnotar). Con un
+ * cuidado que las apaga (un trastorno de la alimentación), ninguna, aunque se hayan elegido.
+ */
+export const comidasQueAvisan = (e: Pick<Estado, 'recordatorios' | 'respuestas' | 'cuidados' | 'perfil' | 'pesos' | 'hoy'>) =>
+  cuidadosDe(e)?.apagar.includes('anotar') ? [] : comidasSinAnotar(e.recordatorios, noSueleDe(e));
 
 /** La cafeína de una toma, si se anotó al menos tres de los últimos 14 días: la mediana, en mg. */
 export function cafeinaPorToma(e: Pick<Estado, 'registros' | 'hoy'>): number | null {

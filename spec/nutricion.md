@@ -335,8 +335,11 @@ detalles, separados con « · »:
 - **Todas menos una (8/12/2026):** en la hoja de agregar, si nada tiene todas las palabras ni se les parece (los errores
   de tipeo van antes), sale lo que tiene todas menos una: «oreo blancas» da las Oreo Golden. Hasta 5 palabras, y lo que
   queda tiene que tener una de 3 letras o más. No corre en «Decir lo que comí» ni al pegar una receta (`casiTodas`).
-- **En inglés con la app en español (8/12/2026):** un genérico curado que coincide de verdad casi no pierde por el idioma
-  («chicken breast» da la pechuga); lo de marca y lo que coincide a medias siguen atrás.
+- **En inglés con la app en español (8/12/2026), y al revés (13/12/2026; en inglés, con menos de cinco letras, lo que empieza así va antes: mientras se escribe, «pan» da Pancakes antes que el pan y «col», Cola antes que el repollo):** un genérico curado que coincide de verdad casi
+  no pierde por el idioma («chicken breast» y «bacon» dan la pechuga y la panceta; con la app en inglés, «pollo» da el
+  chicken y no el pollock, y «panceta», el bacon); lo de tu idioma gana el empate («panceta» da primero la panceta), y lo
+  de marca y lo que coincide a medias siguen atrás. Se probó un castigo más grande, para que lo que empieza igual en tu
+  idioma ganara siempre: con él, en español, «egg» daba el arrollado primavera antes que el huevo.
 
 ### Las marcas y las cadenas (2/11/2026)
 
