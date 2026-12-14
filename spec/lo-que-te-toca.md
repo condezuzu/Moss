@@ -5,6 +5,21 @@ Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
 
+## Los avisos de comida, la parte 6 del vínculo (aprobada el 30/11 y el 14/12, «Sí, arrancá»; por aire el 14/12)
+
+El desayuno pregunta «¿Ya anotaste el desayuno?» 30 minutos después de despertarte; mientras Moss no sabe que te
+despertaste, deja uno en silencio a tu hora de siempre (sin sonido, fuera del máximo). El almuerzo y la cena se corren con
+tu despertar (hasta hora y media, de 5:00 a 23:45) y nunca preguntan antes de su hora; lo anotado desde un aviso va a la
+hora de esa comida. El snack, solo si por la tarde te falta más de la mitad de la meta (hasta 300 kcal) y no anotaste
+snack ni cena. En el máximo, las comidas entran antes que los hábitos, y Perfil › Avisos trae «Automático» (de fábrica) y,
+sin permiso, una línea que lo pide. Revisado dos veces por un agente (el plan y lo hecho, en
+`spec/estudio/lista-del-vinculo.md`, «Parte 6»).
+- **Por aire el 14/12** con tu «Sí, publicala»: build 8 (`ota-build8` 6288cc9) production e2ecafc3, preview 6bd8c005;
+  1.2 (`mejoras-1.1` e1cb41a) production 12f9438a, preview a4fef4b6.
+- **Para decidir:** si cenas a las 23:30 o más tarde, ya no hay «¿Ya anotaste la cena?» (antes preguntaba a esa hora,
+  antes o justo al cenar). Lo dejé así para que nunca pregunte antes de que comas; si prefieres que pregunte igual, se cambia.
+- La línea del permiso en Perfil › Avisos no se ve en la web (ahí siempre hay permiso): se mira en el iPhone.
+
 ## El error H, la búsqueda en los dos idiomas y la app en inglés (13/12/2026, por aire el 14/12, con la parte 4)
 
 Lo pediste el 13/12 («arregla el error…»). Revisado por un agente (dos arreglos: «Para hoy» también dejó de pedir anotar,
