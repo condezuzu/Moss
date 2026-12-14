@@ -480,6 +480,7 @@ La gente registra 4 a 6 veces por día: cada toque cuenta. Las reglas:
 
 - **Un solo botón para registrar,** siempre a mano: el «+» del medio de la barra (cambio 9). Abre una hoja con «Agregar comida» (la búsqueda de siempre), el peso, la carga rápida y las medidas. En Comida, la comida que falta tiene su propio «Agregar».
 - **La carga rápida del «+»** (2/11/2026, para aprobar; lo pediste así): «Tu cena de siempre» de un toque (la de la hora, con lo que lleva y sus kcal, y deshacer) y el agua; debajo, **lo que sueles comer a esta hora** (lo que más anotaste en esa comida en dos semanas, con la última cantidad) en vez de los recientes, que al almuerzo eran el desayuno; y las comidas guardadas. «Calorías y macros» sale del «+» (nadie lo entendía) y queda en la hoja de registro. **Las «comidas precargadas»** que propusiste («tocas desayuno y se carga el desayuno») ya son esto: tu comida de siempre sale sola de lo que anotas, sin armarla; las que quieras fijar a mano son las comidas guardadas. Por eso no va un tercer concepto.
+- **Anotar en otra comida** (14/12/2026, lo pediste: «muy tarde, cuando ya comí todo, empiezo a registrar todo lo del día» y todo iba a la merienda): en el «+», debajo de «Agregar comida» (que sigue en la comida de la hora), «Anotar en otra comida ›» se despliega con las otras comidas; tocar una abre la búsqueda en esa. Son 3 toques, los mismos que con las pastillas de la hoja de registro, pero a la vista desde el «+». Lo de otra comida anotado tarde queda a su hora de siempre si pasó hace más de una hora (`momentoDe`); el snack, a la hora en que lo anotas. Para anotar el día entero de una vez está «Decir lo que comí» («de desayuno…, en el almuerzo…»): cada cosa va a su comida.
 - **La hoja de registro abre lista para escribir:**
   - con el teclado arriba;
   - con la comida elegida por la hora, que se cambia con un toque (`src/dominio/comidas.ts`):
@@ -512,6 +513,7 @@ pasó de 2 a 5. Con el «+» en la barra (cambio 9, D17):
 | Lo que sueles comer a esta hora, desde el «+» (2/11) | **2**: el «+» y el alimento (registra directo, con su última cantidad y deshacer). Antes eran los recientes, con los mismos toques |
 | Algo de siempre (sugerencia de la hora o favorito) | **6**: el «+», agregar comida, el «+» de la fila, sumar, listo y agregar; **5** desde Comida |
 | Buscar y agregar con su porción | **6** y escribir (**5** desde Comida) |
+| En otra comida que la de la hora (14/12) | **3** hasta la búsqueda: el «+», «Anotar en otra comida» y la comida (antes, lo mismo con las pastillas de la hoja de registro); después, como buscar |
 | Buscar y elegir otra cantidad | **7** y escribir: el «+», agregar comida, el «+» de la fila, la porción, sumar, listo y agregar |
 | Varios alimentos de una vez | **3 + 2 por alimento** y escribir |
 | Armar un plato y guardarlo para la próxima | lo anterior **+ 1** y un nombre |

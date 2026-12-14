@@ -22,6 +22,15 @@ y en inglés las palabras cortas mientras escribes).
   nombres de los widgets** en la lista para agregarlos («Hoy», «Anotar», «Agua», «Tu noche»), que van en la build.
   Lo primero se puede arreglar por aire: te lo pregunto aparte.
 
+## Anotar en otra comida (lo pediste el 14/12; espera tu sí para la OTA)
+
+En el «+», debajo de «Agregar comida» (que sigue en la comida de la hora), «Anotar en otra comida ›» se despliega
+con las otras comidas; tocar una abre la búsqueda en esa. 3 toques, los mismos que con las pastillas de arriba de la
+búsqueda, pero a la vista. Revisado por un agente (arreglos: lo de abajo ya no rebota al desplegar, también en «Cómo
+medir»; la fila llega a 44 pt; empieza plegado aunque abras el «+» enseguida). En un iPhone SE, con mucho en el «+»,
+Medidas queda un poco más abajo y hay que deslizar. Para anotar el día entero de una vez sirve «Decir lo que comí»
+(«de desayuno…, en el almuerzo…, de cena…»): cada cosa va a su comida.
+
 ## La pantalla de «hay una versión nueva» (lo pediste el 14/12)
 
 Como en Clash Royale: después de la carga, en vez de entrar, «Hay una versión nueva de Moss» con «Actualizar», que abre la

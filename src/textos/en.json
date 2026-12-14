@@ -1483,7 +1483,15 @@
     "quitarVaso": "Remove the last glass",
     "accionAnotar": "Log food",
     "accionEscanear": "Scan a barcode",
-    "accionAgua": "Water"
+    "accionAgua": "Water",
+    "otraComida": "Add to another meal",
+    "anotarEn": {
+      "desayuno": "Add to breakfast",
+      "almuerzo": "Add to lunch",
+      "merienda": "Add to afternoon snack",
+      "cena": "Add to dinner",
+      "snack": "Add to snack"
+    }
   },
   "cuerpo": {
     "sitios": {

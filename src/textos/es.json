@@ -1483,7 +1483,15 @@
     "quitarVaso": "Quitar el último vaso",
     "accionAnotar": "Anotar comida",
     "accionEscanear": "Escanear un código",
-    "accionAgua": "Agua"
+    "accionAgua": "Agua",
+    "otraComida": "Anotar en otra comida",
+    "anotarEn": {
+      "desayuno": "Anotar en el desayuno",
+      "almuerzo": "Anotar en el almuerzo",
+      "merienda": "Anotar en la merienda",
+      "cena": "Anotar en la cena",
+      "snack": "Anotar en el snack"
+    }
   },
   "cuerpo": {
     "sitios": {
