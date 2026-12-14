@@ -258,6 +258,36 @@ en el entreno), del 25 al 28 en su sección de Moss, las mancuernas ×2, el umbr
 queden en Moss. **Lo que no sale sin datos:** en Ascent las repeticiones y el RIR vienen apagados de fábrica; sin ellos no
 hay 17, 25, 26 ni 27. Para decidir: si Ascent los prende de fábrica en las cuentas nuevas.
 
+## Parte 5: el consejo del día (plan del 14/12/2026, espera tu sí)
+
+**Dónde:** al final de «Para hoy», en Inicio, debajo de lo tuyo de hoy: una sola línea, con «Consejo general» chico arriba,
+sin números que parezcan tuyos. La misma todo el día. Si ocultaste «Para hoy», no sale. No suma toques.
+
+**Cuál** (`src/dominio/consejoDelDia.ts`, puro y con tests): de los consejos de arriba («Los consejos (34)»), solo los que
+tu resumen de los últimos días hace útiles. Cada app lo suyo: los del entreno quedan para Ascent.
+- **Comida:**
+  - si recién empiezas (menos de 3 días con algo anotado), «guarda tu comida más repetida»;
+  - si anotabas y llevas 2 días o más sin nada, «puedes volver con tu próxima comida, sin completar los días que faltan»;
+  - si casi todo lo de la semana lo guardaste horas después de comerlo, «anotar apenas terminas cuesta menos que
+    acordarte a la noche». La hora de guardado es aproximada: editarlo la cambia.
+- **Sueño, con noches de Salud:**
+  - si la hora de despertarte varía más de una hora, «levantarte a la misma hora, también el fin de semana»;
+  - si pasas mucho rato despierto en la cama (con el tiempo en cama o los despertares de 3 noches de la semana),
+    «acuéstate con sueño; si no te duermes, puedes levantarte y volver después», o «si te despiertas de noche, mejor no
+    mirar la hora»;
+  - si la calidad viene baja 3 o más noches por semana durante 3 semanas, que puede valer la pena consultarlo.
+- **Peso:** con un objetivo de bajar o subir y sin pesarte hace 7 días, «si te pesas, mejor al despertar; la tendencia dice
+  más que el número del día».
+- **Cuándo no:**
+  - con un trastorno de la alimentación, nada de anotar comida ni de pesarse (como el error H);
+  - en el embarazo, la lactancia o con menos de 18 años, nada del peso;
+  - a mujeres de 18 a 22, no empujar a pesarse.
+- **Cuántos:** uno por día. Si aplican varios, rota de un día al otro, y el mismo no va más de dos días seguidos. Si no
+  aplica ninguno, no sale nada: nada obvio ni de relleno (a confirmar).
+
+**Pasos:** las reglas con sus tests; la línea en «Para hoy» (entra con un fundido, como las otras); los textos en es y en;
+tests, tipos, lint y exportar; capturas web de cada caso; un agente que lo revisa; commit y ota-build8. Por aire, con tu sí.
+
 ## Moss: la comida y el sueño
 
 | N.º | Lo que se lee | Para qué | Nivel, datos y lo que NO se dice |

@@ -85,6 +85,16 @@ cafeína no cuenta como «trae vitaminas»).
 - **Lo que queda como está:** el sodio, la fibra y las saturadas van sin %, también con un cuidado que les pone tope
   (la presión, el riñón, el colesterol); la ventana de cada alimento sigue sin las referencias del cuidado.
 
+## El código MOSS50 (lo pediste el 14/12; falta crearlo)
+
+Para el video: **MOSS50** en la **mensual**, como elegiste el 14/12: primero la semana gratis de siempre y después 3 meses
+a la mitad (US$ 4,99, y en cada país el equivalente de Apple), y después el precio normal. Para quien nunca se suscribió y
+para quien la dejó, 25.000 canjes, sin vencimiento. El anual queda sin código (un código sirve para un solo plan). Lo crea
+`asc3/codigo50-crear.cjs` (sin `--crear`, solo muestra la mitad en cada país contra el precio de hoy). **Falta:** entrar a
+Apple con `entrar.cjs`. El 14/12 no dejó: el primer intento dio contraseña incorrecta y los dos siguientes los frenó Apple
+(-900007, por los intentos seguidos); quedamos en probar en un rato. Enlace, cuando exista:
+https://apps.apple.com/redeem?ctx=offercodes&id=6828034537&code=MOSS50
+
 ## El código MOSS14 (creado el 11/12/2026)
 
 Lo pediste el 11/12 («si hacelo», con MOSS14, 2 semanas, solo nuevos, sin sumar la prueba de 7 días y 25.000 canjes).
