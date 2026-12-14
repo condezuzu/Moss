@@ -1,13 +1,15 @@
 // «Para hoy», al final de Inicio (lo pediste el 2/11/2026), en vez del saludo de arriba: hasta tres comentarios
 // cortos de la comida, una idea cada uno, con lo del deporte primero (paraHoy.ts). Sin nada que decir, una línea
 // tranquila. Lo que falta anotar se anota de ahí mismo, en esa comida. Arriba de todo, «Lo que hay que hacer hoy»:
-// los pendientes que anotaste anoche (Pendientes.tsx).
+// los pendientes que anotaste anoche (Pendientes.tsx). Abajo de todo, el consejo del día (consejoDelDia.ts), marcado
+// «Consejo general»: no es un dato tuyo.
 
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInUp, FadeOut, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 import type { SFSymbol } from 'expo-symbols';
 
+import { usePesoUnico } from '@/almacen/ascent';
 import type { ConsejoDeHoy } from '@/dominio/paraHoy';
 import type { Tema } from '@/dominio/segunElDeporte';
 import { t } from '@/textos';
@@ -15,9 +17,10 @@ import { colores, letras } from '@/tema';
 import { COLOR_DE_MACRO, Icono } from '../comida/comunes';
 import { comidaDeAhora, useEstado } from '../comida/datos';
 import { abrirRegistro } from '../comida/registro';
+import { useSueno } from '../ganchos';
 import { ACOMODA } from '../tarjetas';
 import { bloques, Cabeza, justo } from './comunes';
-import { consejosDeHoy, textoDelConsejo } from './consejos';
+import { consejoDelDiaDe, consejosDeHoy, textoDelConsejo } from './consejos';
 import { EntrenamientoIntenso, useEntrenamientoIntenso } from './EntrenamientoIntenso';
 import { LoQueHayQueHacer, pendientesDeHoy } from './Pendientes';
 
@@ -47,6 +50,9 @@ export function ParaHoy() {
   const hoy = useMemo(() => consejosDeHoy(e, ahora), [e, ahora]);
   const reducido = useReducedMotion();
   const intenso = useEntrenamientoIntenso();
+  const sueno = useSueno();
+  const pesos = usePesoUnico(e.pesos);
+  const delDia = useMemo(() => consejoDelDiaDe(e, sueno, pesos), [e, sueno, pesos]);
   const titulo = t('inicio.bloques.consejos');
   if (!hoy) return null;
   // Arriba de todo, lo que anotaste anoche (17/11): con el aviso de anotar lo pendiente activado y algo para hoy.
@@ -100,6 +106,21 @@ export function ParaHoy() {
           );
         })
       )}
+      {delDia && (
+        <Animated.View
+          key={delDia}
+          entering={FadeIn.duration(400).delay(180).reduceMotion(ReduceMotion.Never)}
+          exiting={FadeOut.duration(200).reduceMotion(ReduceMotion.Never)}
+          layout={ACOMODA}
+          style={st.general}
+          // VoiceOver lo lee de una vez, con lo que es: «Consejo general».
+          accessible
+          accessibilityLabel={`${t('fuerza.general')}. ${t(`inicio.paraHoy.delDia.${delDia}`)}`}
+        >
+          <Text style={st.generalRotulo} maxFontSizeMultiplier={1.4}>{t('fuerza.general')}</Text>
+          <Text style={st.generalTexto}>{t(`inicio.paraHoy.delDia.${delDia}`)}</Text>
+        </Animated.View>
+      )}
     </View>
   );
 }
@@ -113,4 +134,7 @@ const st = StyleSheet.create({
   accionTexto: { fontFamily: letras.textoMedio, fontSize: 12.5, color: colores.oroClaro, ...justo('texto', 12.5) },
   apretado: { opacity: 0.6, transform: [{ scale: 0.96 }] },
   nada: { fontFamily: letras.textoLiviano, fontSize: 13.5, lineHeight: 19.5, color: 'rgba(239, 230, 207, 0.6)' },
+  general: { marginTop: 4, paddingTop: 10, borderTopWidth: 1, borderColor: 'rgba(239, 230, 207, 0.06)', gap: 3 },
+  generalRotulo: { fontFamily: letras.textoMedio, fontSize: 11, letterSpacing: 0.4, color: 'rgba(239, 230, 207, 0.45)' },
+  generalTexto: { fontFamily: letras.textoLiviano, fontSize: 13.5, lineHeight: 19.5, color: 'rgba(239, 230, 207, 0.72)' },
 });

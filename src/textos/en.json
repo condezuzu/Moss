@@ -1185,6 +1185,16 @@
           "calcio": "Your calcium is running low: dairy, sardines, tofu or almonds get you closer.",
           "ambos": "Your iron and calcium are running low: meat, legumes, dairy and leafy greens get you closer. If you feel very tired, ask for a ferritin test."
         }
+      },
+      "delDia": {
+        "guardarLaMasRepetida": "Try starting with the meal you repeat most and saving it: next time it takes one tap.",
+        "volverSinCompletar": "You can pick up again with your next meal: there’s no need to fill in the days you missed.",
+        "anotarAlTerminar": "Logging right after you eat is usually easier than remembering everything at night.",
+        "consultar": "If you’ve been sleeping poorly several nights a week for weeks, it may be worth talking to a health professional.",
+        "acostarteConSueno": "Try going to bed when you feel sleepy; if you don’t fall asleep after a while, you can get up and go back to bed later.",
+        "noMirarLaHora": "If you wake up at night, not checking the time can help you fall back asleep.",
+        "mismaHora": "Getting up at a similar time every day, weekends included, helps sleepiness arrive at a steadier time.",
+        "pesarteAlDespertar": "If you weigh yourself, it’s best right after waking up and using the bathroom: the trend says more than any single day."
       }
     },
     "control": {

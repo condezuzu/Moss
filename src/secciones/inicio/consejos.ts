@@ -1,13 +1,15 @@
 // «Para hoy» con lo guardado: arma la entrada de la regla (src/dominio/paraHoy.ts), con lo del deporte primero
 // (src/dominio/segunElDeporte.ts), y dice cada consejo en palabras, como la galería (galeria/src/inicio.js).
 
-import { reglasDeCuidados, type Estado } from '@/almacen/almacen';
+import { objetivoDeAhora, reglasDeCuidados, type Estado } from '@/almacen/almacen';
 import type { Entreno } from '@/dominio/alrededorDelEntreno';
 import { comidasHabituales } from '@/dominio/alrededorDelEntreno';
 import { CON_HORA, type Comida } from '@/dominio/comidas';
 import { deportesDe } from '@/dominio/cuestionario';
+import { consejoDelDia, type ConsejoDelDia } from '@/dominio/consejoDelDia';
+import type { ClaveDia } from '@/dominio/fechas';
 import { apagaConsejo, metaDeAgua } from '@/dominio/cuidados';
-import { tendencia } from '@/dominio/control';
+import { tendencia, type Peso } from '@/dominio/control';
 import { DESPUES_DE_SU_HORA, masaMagraEstimada } from '@/dominio/energia';
 import { diasEntre, minutosEnElDia, sumarDias } from '@/dominio/fechas';
 import { edadDe } from '@/dominio/metas';
@@ -16,6 +18,8 @@ import { diaCompleto, totalDelDia, vigentes, type Registro } from '@/dominio/reg
 import { segunElDeporte, textoDelDeporte, type ConsejoDelDeporte, type EntradaDelDeporte } from '@/dominio/segunElDeporte';
 import { idioma, t, type Clave } from '@/textos';
 import { horasDeComer, metaDelDia, numero } from '../comida/datos';
+import type { Sueno } from '../persona';
+import { sinJuzgarElPeso } from '../progreso/vistaDeFuerza';
 import { entrenoDelDia } from '../sueno/entrenoDelDia';
 
 /** La meta de agua de Inicio: ocho vasos de 250 ml. */
@@ -121,6 +125,43 @@ export function entrenamientoIntenso(e: Estado, grasaPct: number | null): Extrac
 export function consejosDeHoy(e: Estado, ahora: Date): { lista: ConsejoDeHoy[]; anotadas: number } | null {
   const entrada = entradaDeParaHoy(e, ahora);
   return entrada ? { lista: paraHoy(entrada), anotadas: entrada.anotadas } : null;
+}
+
+/** El que salió hoy: no cambia en el día (consejoDelDia). */
+let elegido: { dia: ClaveDia; consejo: ConsejoDelDia } | null = null;
+
+/**
+ * El consejo del día con lo guardado (consejoDelDia.ts): lo anotado (y cuánto después de su hora se guardó cada comida, en
+ * los 7 días antes de hoy: editarla cambia esa hora, así que es aproximado), las noches de verdad (las de ejemplo no
+ * cuentan), las pesadas (con Ascent, las de las dos), el objetivo de ahora y los cuidados.
+ */
+export function consejoDelDiaDe(e: Estado, sueno: Sueno, pesos: readonly Peso[]): ConsejoDelDia | null {
+  const comidos = vigentes(e.registros.values()).filter((r) => !r.planificado && r.dia <= e.hoy);
+  const desde = sumarDias(e.hoy, -7);
+  const marcados = e.cuidados?.marcados ?? [];
+  // Por comida y no por alimento: una comida guardada de 8 cosas cuenta una vez. Lo que armó el plan y se confirmó después, no.
+  const demoras = new Map<string, number>();
+  for (const r of comidos) {
+    if (r.dia < desde || r.dia >= e.hoy || r.plan) continue;
+    const k = `${r.dia}·${r.comida}`;
+    const m = (Date.parse(r.actualizado) - Date.parse(r.momento)) / 60_000;
+    demoras.set(k, Math.min(demoras.get(k) ?? Infinity, m));
+  }
+  const consejo = consejoDelDia({
+    hoy: e.hoy,
+    diasAnotados: new Set(comidos.map((r) => r.dia)),
+    demoras: [...demoras.values()],
+    noches: sueno.deEjemplo ? [] : sueno.noches,
+    necesidad: sueno.necesidad,
+    pesadas: pesos.map((p) => p.fecha),
+    objetivo: e.perfil ? objetivoDeAhora(e) : null,
+    sexo: e.perfil?.sexo ?? null,
+    edad: e.perfil ? edadDe(e.perfil, e.hoy) : null,
+    tca: marcados.includes('tca'),
+    callarElPeso: sinJuzgarElPeso(e) || marcados.includes('embarazo') || marcados.includes('lactancia'),
+  }, elegido?.dia === e.hoy ? elegido.consejo : null);
+  if (consejo) elegido = { dia: e.hoy, consejo };
+  return consejo;
 }
 
 /** «el almuerzo», «el almuerzo y la cena», «el desayuno, el almuerzo y la cena»; en inglés, con «or». */
