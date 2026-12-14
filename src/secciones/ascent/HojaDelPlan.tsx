@@ -34,10 +34,10 @@ export function planDe(x: MetaConProyeccion, s: Sistema): (PlanDeLaMeta & { lado
   if (s === 'imperial') {
     // En libras redondas: Ascent las guarda en kilos con centésimas (215 lb son 97,52 kg).
     const lb = (kg: number) => Math.round((kg / d / KG_POR_LIBRA) * 2) / 2;
-    const plan = planDeLaMeta({ kilos: lb(x.ultima.kilos), reps: x.ultima.reps, meta: { kilos: lb(x.meta.kilos), reps: x.meta.reps }, tope: x.tope, siguiente: (l) => l + 5 });
+    const plan = planDeLaMeta({ kilos: lb(x.ultima.kilos), reps: x.ultima.reps, meta: { kilos: lb(x.meta.kilos), reps: x.meta.reps }, tope: x.tope, siguiente: (l) => l + 5, pausa: x.ultima.dias, confirmada: x.ultima.confirmada });
     return { ...plan, semanas: plan.semanas.map((y) => ({ ...y, kilos: y.kilos * KG_POR_LIBRA })), lado };
   }
-  return { ...planDeLaMeta({ kilos: x.ultima.kilos / d, reps: x.ultima.reps, meta: { kilos: x.meta.kilos / d, reps: x.meta.reps }, tope: x.tope }), lado };
+  return { ...planDeLaMeta({ kilos: x.ultima.kilos / d, reps: x.ultima.reps, meta: { kilos: x.meta.kilos / d, reps: x.meta.reps }, tope: x.tope, pausa: x.ultima.dias, confirmada: x.ultima.confirmada }), lado };
 }
 
 function fechaCorta(f: ClaveDia): string {
@@ -56,6 +56,7 @@ export function HojaDelPlan({ x, sistema, hoy, alCerrar }: { x: MetaConProyeccio
           <Text style={st.resumen}>
             {plan.llega ? plural('fuerza.plan.resumen', n, { fecha: fechaCorta(sumarDias(hoy, 7 * n)) }) : t('fuerza.plan.lejos', { n })}
           </Text>
+          {plan.liviano && x.ultima && <Text style={st.texto}>{t('fuerza.metas.volver', { n: Math.floor(x.ultima.dias / 7) })}</Text>}
           {p?.estado === 'enCamino' && p.semanas[1] !== null && (
             <Text style={st.texto}>{p.semanas[1] === p.semanas[0] ? plural('fuerza.plan.ritmoExacto', p.semanas[0]) : t('fuerza.plan.ritmo', { de: p.semanas[0], a: p.semanas[1] })}</Text>
           )}

@@ -51,7 +51,7 @@ export const suenoCorto = (noche: Noche | null, ultimas3: readonly number[]) =>
 
 /**
  * El rendimiento de hoy, en una línea y solo con la noche corta: «la fuerza máxima casi no cambia; las
- * repeticiones pueden costar más» (en los estudios, −2,85 % y −9,85 %: Craven 2022). Sin Δ, sin «± 3,3 %»
+ * repeticiones pueden costar más» (Craven 2022; su número sale de pocos estudios y es inestable, así que no se dice). Sin Δ, sin «± 3,3 %»
  * y sin categorías: los multiplicadores de antes salían de subgrupos con intervalos que cruzan el cero.
  */
 export const lineaDelRendimiento = (noche: Noche | null, ultimas3: readonly number[]): 'suenoCorto' | null => (suenoCorto(noche, ultimas3) ? 'suenoCorto' : null);

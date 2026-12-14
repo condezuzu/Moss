@@ -232,7 +232,7 @@ describe('tus ejercicios', () => {
     const soloDominadas = { ...sola.h, sesiones: sola.h.sesiones.map((s) => ({ ...s, bloques: s.bloques.filter((b) => b.id === 'dominadas') })) };
     const v = calcularFuerza(soloDominadas, { ...sola, lineas: [] });
     expect(v.semanas!.fuerza).toBe('noSeSabe');
-    expect(v.ejercicios).toEqual([{ e: expect.objectContaining({ id: 'dominadas' }), estado: 'sinSubida', serie: null }]);
+    expect(v.ejercicios).toEqual([{ e: expect.objectContaining({ id: 'dominadas' }), estado: 'sinSubida', serie: null, ritmo: null, frena: false }]);
     expect(v.falta).toBeNull();
   });
 

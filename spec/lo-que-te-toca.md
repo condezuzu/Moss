@@ -22,15 +22,28 @@ y en inglés las palabras cortas mientras escribes).
   nombres de los widgets** en la lista para agregarlos («Hoy», «Anotar», «Agua», «Tu noche»), que van en la build.
   Lo primero se puede arreglar por aire: te lo pregunto aparte.
 
-## La parte 4 del vínculo, Ascent (el plan, 13/12/2026, para aprobar)
+## La parte 4 del vínculo, Ascent (lo de Moss, hecho el 13/12/2026; espera tu sí para la OTA)
 
-En spec/estudio/lista-del-vinculo.md, «Parte 4». Primero los errores que cambian números que ya ves (E: la fuerza
-estimada con el RIR; F: el plazo de una meta solo hasta unas 12 semanas; G: las dos apps con las mismas cuentas,
-las mancuernas ×2 en Ascent; B: sin los números de Craven) y después lo que se lee en Fuerza: «busca 9» en Próxima vez,
-cuánto subes por mes con su rango, una sola cosa para cambiar en un ejercicio estancado y volver más liviano después de
-una pausa. Lo de antes de entrenar (15) va en Ascent. **Para decidir:** si Ascent trae prendidos de fábrica las
-repeticiones y el RIR en las cuentas nuevas (sin ellos no hay 17, 25, 26 ni 27). Con tu sí, le paso a la sesión de
-Ascent su parte.
+Lo aprobaste el 13/12 («arranca»). En spec/estudio/lista-del-vinculo.md, «Parte 4». En Fuerza:
+- **Los números que ya veías:** la fuerza estimada cuenta las repeticiones que te sobraban, hasta 10 en total (llegar al
+  fallo con el mismo peso ya no la sube); el plazo de una meta, solo hasta 12 semanas («A más de 12 semanas: … Una meta
+  intermedia sí se puede estimar») y su plan, también; sin los números de Craven ni «200 a 385 kcal» (queda «puede darte más hambre»).
+- **Próxima vez** (Tus músculos, al tocar un músculo): «La última vez, 72,5 kg × 9: busca 10»; al tope de tu rutina dos
+  veces con el mismo peso, el peso siguiente (también 12 al fallo con tope 10; una serie más liviana al final o una semana
+  de descarga no cuentan); con la noche corta o el músculo cargado, «Hoy: repite…»; sin repeticiones, «Sin información
+  suficiente». El plan de cada meta sigue la misma regla: una semana más en el tope antes de subir.
+- **Tus ejercicios** (Más de tu entrenamiento): «Sube entre 4,1 y 4,7 % por mes» y, si venía subiendo y se frena, «; se
+  está frenando» (con 18 semanas de sesiones: del 1/1 a fines de abril no aparece, porque Moss trae de Ascent las del año).
+- **Un estancado** muestra una sola cosa: «Prueba cambiar solo esto: volver a unas 7 series duras de pecho por semana,
+  como cuando subía». Las demás razones siguen en «Por qué puedes estar estancado». Con un cuidado que le pone tope a la
+  proteína (el riñón, los cálculos), la proteína no aparece como razón ni como lo que aleja una meta.
+- **Después de una pausa** de 2 semanas o más, la meta y su plan empiezan más ligero (−5 %, y −10 % desde 4 semanas):
+  «Después de 3 semanas sin hacerlo, empieza más ligero: ajusta con la primera serie». Si con el redondeo de la barra el
+  peso queda igual (20 a 25 kg), no lo dice.
+- **Revisada por tres agentes** (unos 20 arreglos: entre ellos, 80×10 con 2 en reserva ya cuenta para la fuerza
+  estimada, que antes salía de la entrada en calor, y el plan y «Próxima vez» ya no dicen cosas distintas).
+- **Para decidir:** si Ascent trae prendidos de fábrica las repeticiones y el RIR en las cuentas nuevas (sin ellos no hay
+  «busca 9», cuánto subes ni la cosa para cambiar).
 
 ## El código de 50 % los primeros 3 meses (lo pediste el 13/12, para el video)
 

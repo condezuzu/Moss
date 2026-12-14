@@ -267,10 +267,11 @@ La regla de hoy (`src/dominio/estancados.ts`): 8 semanas de tendencia, con el um
 
 - `proyeccionDeMeta` (en `progresoCompartido.ts`): con la tendencia de 12 semanas del ejercicio y su rango, cuándo
   llegas al 1RM estimado de la meta, del ritmo rápido al lento. Con menos de 6 sesiones, «se puede calcular con 6»;
-  si ni el ritmo rápido sube, «así no llega»; realista si al ritmo lento llegas en 52 semanas o menos.
+  si ni el ritmo rápido sube, «así no llega»; a más de 12 semanas (`SEMANAS_REALISTA`), «lejos», sin fecha: con el
+  tiempo la subida se frena (13/12/2026, la parte 4 del vínculo).
 - Cada meta dice: tu nivel de hoy contra la meta, cuándo llegas, qué hacer (la próxima sesión de ese ejercicio),
   qué comer (1,6 g de proteína por kilo) y lo que la puede alejar (dormir menos de 6 h de promedio en la última
-  semana, o menos de 1,6 g por kilo con 4 días anotados).
+  semana, o menos de 1,6 g por kilo con 4 días anotados; con un cuidado que le pone tope a la proteína, eso no).
 
 ## 5. Lo que hace falta de cada app
 

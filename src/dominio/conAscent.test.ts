@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import {
-  bloquesDeLaRutina, cargaAntesDe, cuentaComoEntreno, diasDeLaRutina, entrenadoSegunAscent, entrenoEl, estancamiento, finoDe, grupoDe, gruposDelDia, gruposDeLaSesion, horasSinComer, leerAjustesDeAscent, leerRutinaDeAscent, metaConAscentDe, metaDelDiaConAscent, pesoUnico, SEMANAS_SIN_SUBIR, semanaDesde, semanasParaComparar, sesionesConBloques, type MarcaDeAscent, type SesionDeAscent,
+  bloquesDeLaRutina, cargaAntesDe, cuentaComoEntreno, diasDeLaRutina, entrenadoSegunAscent, entrenoEl, finoDe, grupoDe, gruposDelDia, gruposDeLaSesion, horasSinComer, leerAjustesDeAscent, leerRutinaDeAscent, metaConAscentDe, metaDelDiaConAscent, pesoUnico, semanaDesde, sesionesConBloques, type MarcaDeAscent, type SesionDeAscent,
 } from './conAscent';
 import { grupoDelAnio } from './progresoCompartido';
 import { musculosDe } from './musculos';
@@ -81,29 +81,6 @@ describe('la carga para la recuperación', () => {
 });
 
 describe('por qué no subes', () => {
-  const hoy = '2026-10-26';
-  const banca = [marca('Press banca', '2026-08-31', 70), marca('Press banca', '2026-09-14', 75), marca('Press banca', '2026-09-28', 80), marca('Press banca', '2026-10-12', 77.5), marca('Press banca', '2026-10-24', 80)];
-
-  it('la marca quieta: la mejor tiene el umbral de Ascent (6 semanas de fábrica) o más y se siguió intentando', () => {
-    expect(SEMANAS_SIN_SUBIR).toBe(6);
-    // La mejor es de hace 4 semanas y hubo otra después: con 6, todavía no; con 3 (si se eligió en Ascent), sí.
-    expect(estancamiento(banca, hoy)).toBeNull();
-    expect(estancamiento(banca, hoy, 3)).toMatchObject({ ejercicio: 'Press banca', semanas: 4, mejor: { fecha: '2026-09-28' } });
-    expect(estancamiento(banca, '2026-11-12')).toMatchObject({ semanas: 6 });
-  });
-
-  it('con menos de 3 marcas, o si se dejó de anotar, no está estancado', () => {
-    expect(estancamiento(banca.slice(0, 2), hoy)).toBeNull();
-    expect(estancamiento(banca.slice(0, 3), '2026-11-30')).toBeNull();
-  });
-
-  it('las semanas: las que subía antes de la mejor y las del estancamiento hasta esta', () => {
-    const e = estancamiento(banca, hoy, 3)!;
-    const s = semanasParaComparar([...banca, marca('Sentadilla', '2026-09-02', 100), marca('Sentadilla', '2026-09-09', 105)], e, hoy, '2026-08-01');
-    expect(s.con).toEqual(['2026-09-07', '2026-09-14', '2026-09-28']);
-    expect(s.sin).toEqual(['2026-10-05', '2026-10-12', '2026-10-19', '2026-10-26']);
-  });
-
   it('lo de Moss de una semana sale de lo dormido y lo comido de esos días', () => {
     const noches = new Map([['2026-10-19', 420], ['2026-10-20', 480], ['2026-10-30', 300]]);
     const comidas = new Map([['2026-10-19', { kcal: 2000, proteina: 120 }]]);

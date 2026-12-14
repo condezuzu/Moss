@@ -76,6 +76,41 @@ export function tendenciaDeFuerza(todos: readonly PuntoDeFuerza[], o: { hoy: num
   return { estado, sesiones: n, semanas, porMes: porMesDe(b), rango: [porMesDe(b - Z_80 * ee), porMesDe(b + Z_80 * ee)], sigma, nivel, ajuste, puntos };
 }
 
+/** Las semanas recientes que se comparan con las 12 de antes para ver si la subida se frena: hacen falta 18 en total. */
+export const SEMANAS_DEL_FRENO = 6;
+/** Para el tramo reciente: 5 sesiones o más, de 4 semanas o más de la primera a la última. */
+const SESIONES_DEL_FRENO = 5;
+const SEMANAS_MINIMAS_DEL_FRENO = 4;
+
+/** El ritmo de unas sesiones, en % por semana, con su rango del 80 %; null con menos de `sesiones` o `semanas`. */
+function rangoDelRitmo(puntos: readonly PuntoDeFuerza[], sesiones: number, semanas: number): [number, number] | null {
+  const n = puntos.length;
+  if (n < sesiones || puntos[n - 1].t - puntos[0].t < semanas) return null;
+  const ys = puntos.map((p) => Math.log(p.e1rm));
+  const tMedio = puntos.reduce((s, p) => s + p.t, 0) / n;
+  const yMedio = ys.reduce((s, y) => s + y, 0) / n;
+  let sxx = 0, sxy = 0;
+  puntos.forEach((p, i) => { sxx += (p.t - tMedio) ** 2; sxy += (p.t - tMedio) * (ys[i] - yMedio); });
+  const b = sxy / sxx;
+  const sse = puntos.reduce((s, p, i) => s + (ys[i] - yMedio - b * (p.t - tMedio)) ** 2, 0);
+  const ee = Math.sqrt(sse / Math.max(1, n - 2)) / Math.sqrt(sxx);
+  return [100 * (b - Z_80 * ee), 100 * (b + Z_80 * ee)];
+}
+
+/**
+ * Si la subida se está frenando: venía subiendo (el rango de las 12 semanas de antes, entero arriba de 0) y el rango del
+ * ritmo de las últimas 6 queda entero por debajo. Con cada tramo corto, el rango es ancho y casi nunca lo dice: mejor
+ * callar que asustar. Sin 18 semanas de sesiones (la primera, hace 17 o más), no.
+ */
+export function seEstaFrenando(todos: readonly PuntoDeFuerza[], hoy: number): boolean {
+  const puntos = todos.filter((p) => p.e1rm > 0).sort((a, b) => a.t - b.t);
+  if (!puntos.length || puntos[0].t > hoy - (SEMANAS_DEL_FRENO + SEMANAS_DE_LA_TENDENCIA - 1)) return false;
+  const entre = (desde: number, hasta: number) => puntos.filter((p) => p.t > desde && p.t <= hasta);
+  const ahora = rangoDelRitmo(entre(hoy - SEMANAS_DEL_FRENO, hoy), SESIONES_DEL_FRENO, SEMANAS_MINIMAS_DEL_FRENO);
+  const antes = rangoDelRitmo(entre(hoy - SEMANAS_DEL_FRENO - SEMANAS_DE_LA_TENDENCIA, hoy - SEMANAS_DEL_FRENO), SESIONES_MINIMAS, SEMANAS_MINIMAS_DE_HISTORIA);
+  return !!ahora && !!antes && antes[0] > 0 && ahora[1] < antes[0];
+}
+
 /** La tendencia en un momento, en kg, con su rango del 80 % (para dibujarla). */
 export function nivelEn(a: Ajuste, t: number): { nivel: number; abajo: number; arriba: number } {
   const y = a.yMedio + a.b * (t - a.tMedio);
@@ -260,15 +295,19 @@ export const COLORES_DEL_ANIO = { pecho: '#419ec6', piernas: '#a77e33', espalda:
 
 // ------------------------------------------------------------ metas
 
-/** Hasta un año al ritmo más lento del rango es una meta realista. */
-export const SEMANAS_REALISTA = 52;
-/** Más de 5 años al ritmo lento no es un plazo: el final queda abierto. */
-export const SEMANAS_TOPE = 260;
+/**
+ * Hasta dónde se dice cuándo llegas: unas 12 semanas, una convención. Más lejos, suponer el mismo ritmo ya no vale: la
+ * subida se frena con el tiempo (en powerlifters, 7,5 a 12,5 % el primer año y ~20 % a los 10: Latella 2024).
+ */
+export const SEMANAS_REALISTA = 12;
 
 export type ProyeccionDeMeta =
   | { estado: 'lograda' }
   | { estado: 'noSeSabe' }
   | { estado: 'noSube' }
+  /** Ni al ritmo rápido llega en 12 semanas: no se sabe cuándo. */
+  | { estado: 'lejos' }
+  /** Al ritmo lento, null si pasa las 12 semanas o no sube (el final queda abierto); realista, si llega en 12 o menos. */
   | { estado: 'enCamino'; semanas: [number, number | null]; realista: boolean };
 
 /**
@@ -276,8 +315,8 @@ export type ProyeccionDeMeta =
  * más rápido al más lento del rango del 80 % (Rhea 2003, Swinton 2024 y Latella 2020: cada uno sube distinto). Con
  * menos de 6 sesiones no se sabe. Si la tendencia dice «sin subida clara», o ni el ritmo rápido llega a +0,3 % por semana
  * (el mismo corte), así no llega: con datos planos, el ritmo sale de un error de redondeo y daría millones de semanas.
- * Si al ritmo lento no sube, o tardaría más de 5 años, el final queda abierto (null). Realista si al ritmo lento llega
- * en un año o menos.
+ * Si ni al ritmo rápido llega en 12 semanas, está lejos y no se dice cuándo. Si al ritmo lento no sube, o pasa las 12
+ * semanas, el final queda abierto (null).
  */
 export function proyeccionDeMeta(t: Pick<TendenciaDeFuerza, 'sesiones' | 'nivel' | 'rango'> & { estado?: EstadoDeLaFuerza }, meta: number): ProyeccionDeMeta {
   if (t.nivel !== null && t.nivel >= meta) return { estado: 'lograda' };
@@ -286,9 +325,11 @@ export function proyeccionDeMeta(t: Pick<TendenciaDeFuerza, 'sesiones' | 'nivel'
   if (t.estado === 'sinSubidaClara' || rapido < porMesDe(SIN_SUBIDA_POR_SEMANA / 100)) return { estado: 'noSube' };
   const nivel = t.nivel;
   const semanas = (porMes: number) => Math.ceil((Math.log(meta / nivel) / Math.log(1 + porMes / 100)) * SEMANAS_POR_MES);
+  const desde = semanas(rapido);
+  if (desde > SEMANAS_REALISTA) return { estado: 'lejos' };
   const lenta = lento > 0 ? semanas(lento) : null;
-  const hasta = lenta !== null && lenta <= SEMANAS_TOPE ? lenta : null;
-  return { estado: 'enCamino', semanas: [semanas(rapido), hasta], realista: hasta !== null && hasta <= SEMANAS_REALISTA };
+  const hasta = lenta !== null && lenta <= SEMANAS_REALISTA ? lenta : null;
+  return { estado: 'enCamino', semanas: [desde, hasta], realista: hasta !== null };
 }
 
 /** Con menos de 10 series duras por semana del músculo, sumar puede ayudar; es una convención, no un umbral medido (Pelland 2026). */

@@ -11,9 +11,9 @@ import {
   caloriasSegunElDia, costoDeSesion, frecuenciaPorDia, metaConEntrenamiento, promedioDeSesiones, proteinaDespuesDeEntrenar, semanaDeMoss,
   SEMANAS_DE_HISTORIA, sesionesAnteriores, tamanoDeSesion, type DiaConEntrenamiento, type SemanaDeMoss, type Sesion,
 } from './entrenamiento';
-import { diaDeLaSemana, diasEntre, lunesDe, sumarDias, type ClaveDia, type DiaSemana } from './fechas';
+import { diaDeLaSemana, diasEntre, sumarDias, type ClaveDia, type DiaSemana } from './fechas';
 import type { Macros, Sexo } from './metas';
-import { claveDelEjercicio, esGrupoFino, grupoDelEjercicio, GRUPOS_FINOS, unRmDeAscent, type Bloque, type Carga, type GrupoDeAscent, type GrupoFino, type SesionConBloques } from './musculos';
+import { claveDelEjercicio, esGrupoFino, grupoDelEjercicio, GRUPOS_FINOS, type Bloque, type Carga, type GrupoDeAscent, type GrupoFino, type SesionConBloques } from './musculos';
 
 /** `rir`: las repeticiones que quedaban, si se anotaron en Ascent («al fallo» es 0). */
 export type SerieDeAscent = { kilos: number | null; reps: number | null; rir?: number | null };
@@ -268,64 +268,6 @@ export function cargaAntesDe(sesiones: readonly Sesion[], dia: ClaveDia): { kilo
 }
 
 // ------------------------------------------------------------ por qué no subes
-
-/**
- * El umbral de fábrica de Ascent: 6 semanas sin subir (sus Ajustes dejan elegir 2, 3, 6 u 8). Antes eran 3:
- * con el ruido de cada día, a quien sube un 1 % por mes le decía «estancado» el 63 % de las veces; con 6, el
- * 38 %. Con menos de 3 marcas no hay tendencia, hay puntos.
- */
-export const SEMANAS_SIN_SUBIR = 6;
-export const MARCAS_MINIMAS = 3;
-
-/** El 1RM de una marca como lo cuenta Ascent (Epley; con una repetición, el peso). */
-export const unRm = (m: Pick<MarcaDeAscent, 'kilos' | 'reps'>) => unRmDeAscent(m);
-
-export type Estancado = { ejercicio: string; semanas: number; mejor: MarcaDeAscent };
-
-const semanasEntre = (desde: ClaveDia, hasta: ClaveDia) => Math.floor(diasEntre(desde, hasta) / 7);
-
-/**
- * El ejercicio estancado, como lo detecta Ascent (nucleo/estancamiento.ts, «la marca quieta»): con 3
- * marcas o más, la mejor tiene el umbral de semanas o más (6 de fábrica) y después hubo al menos otra (se
- * siguió intentando y no subió). Si hace ese tiempo que no aparece, no está estancado: se dejó. Con
- * varios, el que lleva más tiempo así.
- */
-export function estancamiento(marcas: readonly MarcaDeAscent[], hoy: ClaveDia, umbral = SEMANAS_SIN_SUBIR): Estancado | null {
-  const porEjercicio = new Map<string, MarcaDeAscent[]>();
-  for (const m of marcas) porEjercicio.set(m.ejercicio, [...(porEjercicio.get(m.ejercicio) ?? []), m]);
-  let peor: Estancado | null = null;
-  for (const [ejercicio, suyas] of porEjercicio) {
-    if (suyas.length < MARCAS_MINIMAS) continue;
-    const ordenadas = [...suyas].sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0));
-    if (semanasEntre(ordenadas[ordenadas.length - 1].fecha, hoy) >= umbral) continue;
-    const mejor = ordenadas.reduce((a, b) => (unRm(b) > unRm(a) ? b : a));
-    const semanas = semanasEntre(mejor.fecha, hoy);
-    if (semanas < umbral || !ordenadas.some((m) => m.fecha > mejor.fecha)) continue;
-    if (!peor || semanas > peor.semanas) peor = { ejercicio, semanas, mejor };
-  }
-  return peor;
-}
-
-/**
- * Las semanas para comparar, de lunes a domingo: las del estancamiento (desde la siguiente a la de la
- * mejor marca hasta esta) y las de antes en que alguna marca subió, es decir, le ganó a la mejor que
- * había de su ejercicio. Las de antes de `desde` (sin datos de Moss) no se miran.
- */
-export function semanasParaComparar(marcas: readonly MarcaDeAscent[], estancado: Estancado, hoy: ClaveDia, desde: ClaveDia): { con: ClaveDia[]; sin: ClaveDia[] } {
-  const inicioSin = sumarDias(lunesDe(estancado.mejor.fecha), 7);
-  const sin: ClaveDia[] = [];
-  for (let l = inicioSin; l <= lunesDe(hoy); l = sumarDias(l, 7)) sin.push(l);
-  const mejores = new Map<string, number>();
-  const con = new Set<ClaveDia>();
-  for (const m of [...marcas].sort((a, b) => (a.fecha < b.fecha ? -1 : 1))) {
-    const antes = mejores.get(m.ejercicio);
-    if (antes === undefined || unRm(m) > antes) mejores.set(m.ejercicio, unRm(m));
-    if (antes === undefined || unRm(m) <= antes) continue;
-    const lunes = lunesDe(m.fecha);
-    if (lunes < inicioSin && lunes >= lunesDe(desde)) con.add(lunes);
-  }
-  return { con: [...con].sort(), sin };
-}
 
 /** Lo de Moss de la semana que empieza ese lunes: lo dormido cada noche y lo comido cada día. */
 export function semanaDesde(lunes: ClaveDia, noches: ReadonlyMap<ClaveDia, number>, comidas: ReadonlyMap<ClaveDia, { kcal: number; proteina: number }>, gasto: number): SemanaDeMoss {

@@ -5,7 +5,7 @@
 // conAscent.ts); acá solo se juntan los datos. Con la rutina de Ascent (moss.ascent_rutina), la sesión de hoy es la
 // de la rutina y los estancados siguen sus multiarticulares; sin ella, los de las últimas cuatro semanas.
 
-import { metaVigente, type Estado } from '@/almacen/almacen';
+import { metaVigente, reglasDeCuidados, type Estado } from '@/almacen/almacen';
 import type { DeAscent } from '@/almacen/ascent';
 import {
   bloquesDeLaRutina, diasDeEntrenar, diasDeLaRutina, entrenadoSegunAscent, finoDe, grupoDe, gruposDelDia, gruposDeLaSesion, metaConAscentDe, sesionesConBloques, type MarcaDeAscent,
@@ -15,6 +15,7 @@ import {
   grupoDelAnio, type GrupoDelAnio, estaEstancado, razonesDeEstancamiento, UMBRAL_DE_ASCENT, type RazonesDeEstancamiento, type SemanaDeEntreno, tendenciaDeFuerza, type TendenciaDeFuerza, DIAS_DE_COMIDA, PROTEINA_POR_KG, proyeccionDeMeta, SUENO_POCO, type ProyeccionDeMeta,
   SEMANAS_DE_LA_TENDENCIA, SEMANAS_MINIMAS_DE_HISTORIA, SESIONES_MINIMAS,
 } from '@/dominio/progresoCompartido';
+import { proteinaConCuidados } from '@/dominio/cuidados';
 import { calidadParaRecuperar } from '@/dominio/entrenamiento';
 import { puntosDelEjercicio, semanaDeEntreno, semanasParaLasRazones } from '@/dominio/estancados';
 import { musculosParaLaFatiga } from '@/dominio/fatiga';
@@ -245,8 +246,11 @@ export type Falta = { que: 'sesiones' | 'semanas'; n: number } | { que: NoCuenta
  */
 export type MetaConProyeccion = {
   meta: MetaDeFuerza; e: Pick<Bloque, 'id' | 'ejercicio'>; nivel: number | null; objetivo: number; proyeccion: ProyeccionDeMeta; falta: Falta | null; alcanzada: boolean; carga?: Carga;
-  /** Lo de la última vez, para el plan (planDeLaMeta): el peso más alto, en total, y las repeticiones que hiciste con él en todas las series. */
-  ultima: { kilos: number; reps: number } | null;
+  /**
+   * Lo de la última vez, para el plan (planDeLaMeta): el peso más alto, en total, las repeticiones que hiciste con él en
+   * todas las series, los días que pasaron desde entonces y si «Próxima vez» ya sube (`confirmada`).
+   */
+  ultima: { kilos: number; reps: number; dias: number; confirmada: boolean } | null;
   /** Las repeticiones del objetivo en tu rutina de Ascent; sin ellas, null. */
   tope: number | null;
 };
@@ -392,6 +396,9 @@ export function calcularTodo(h: Hoy, { e, d, sueno, persona }: Entradas): Todo {
   const promedio = (xs: number[]) => (xs.length >= 3 ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
   const baja = !persona.deEjemplo && persona.cambio7 !== null && pesoKg ? (-persona.cambio7 / pesoKg) * 100 : null;
   const experiencia = e.respuestas?.experiencia;
+  // Con un cuidado que le pone tope a la proteína (el riñón, los cálculos), «más proteína» no es una razón.
+  const reglas = pesoKg ? reglasDeCuidados(e, pesoKg) : null;
+  const conTope = !!reglas && !!pesoKg && proteinaConCuidados(PROTEINA_POR_KG * pesoKg, pesoKg, reglas) < PROTEINA_POR_KG * pesoKg;
   const estancados = fuerza.flatMap(({ e: x, t }) => {
     const ultima = ultimaMarca(x);
     if (!ultima) return [];
@@ -410,7 +417,7 @@ export function calcularTodo(h: Hoy, { e, d, sueno, persona }: Entradas): Todo {
       sueno: { antes: promedio(s.antes.flatMap((l) => deLaSemana(l).noches)), ahora: promedio(moss.flatMap((m) => m.noches)) },
       anios: experiencia ? ANIOS[experiencia] : null,
     });
-    return [{ e: x, ultima, sinMarca, musculo, antes, ahora: ahoraS, r }];
+    return [{ e: x, ultima, sinMarca, musculo, antes, ahora: ahoraS, r: conTope ? { ...r, razones: r.razones.filter((y) => y.que !== 'proteina') } : r }];
   });
 
   // Tu año (rehecho el 2/12/2026): desde tu primera sesión de las que llegan (las de este año; en enero, las de 12
@@ -510,12 +517,18 @@ export function calcularTodo(h: Hoy, { e, d, sueno, persona }: Entradas): Todo {
   };
   for (const y of h.rutina?.dias.flatMap((x) => x.ejercicios) ?? []) if (!CATALOGO[y.id] && !propios.has(y.id)) propios.set(y.id, { ejercicio: y.nombre, grupo: grupoDe(y) });
   /** Lo de la última sesión de verdad con el ejercicio: el peso más alto y las repeticiones que llegaste con él en todas sus series. */
-  const ultimaVez = (id: string): MetaConProyeccion['ultima'] => {
-    const bloques = [...h.sesiones].reverse().map((s) => s.bloques.filter((b) => b.id === id && !b.copiada)).find((bs) => bs.length) ?? [];
+  const ultimaVez = (id: string, tope: number | null): MetaConProyeccion['ultima'] => {
+    const reales = h.sesiones.map((s) => s.bloques.filter((b) => b.id === id && !b.copiada)).filter((bs) => bs.length);
+    const bloques = reales.at(-1) ?? [];
     const series = bloques.flatMap((b) => b.series).filter((x) => x.peso > 0 && x.reps !== null);
     if (!series.length) return null;
     const kilos = Math.max(...series.map((x) => x.peso));
-    return { kilos, reps: Math.min(...series.filter((x) => x.peso === kilos).map((x) => x.reps!)) };
+    // Lo copiado con «Registrar el día» no cuenta para el peso, pero sí como que lo hiciste.
+    const fecha = [...h.sesiones].reverse().find((s) => s.bloques.some((b) => b.id === id))!.fecha;
+    // Si «Próxima vez» ya sube (la segunda vez en el tope), el plan también: que digan lo mismo.
+    const sesiones = reales.map((bs) => ({ series: bs.flatMap((b) => b.series.map((z) => ({ reps: z.reps, rir: z.rir ?? null, peso: z.peso }))) }));
+    const confirmada = proximaSesion({ sesiones, tope, nocheCortaHoy: false }).decision === 'subir';
+    return { kilos, reps: Math.min(...series.filter((x) => x.peso === kilos).map((x) => x.reps!)), dias: diasEntre(fecha, hoy), confirmada };
   };
   const metas = d.metas.map((meta): MetaConProyeccion => {
     const x = { id: meta.ejercicio, ejercicio: nombreDe(meta.ejercicio) };
@@ -523,10 +536,10 @@ export function calcularTodo(h: Hoy, { e, d, sueno, persona }: Entradas): Todo {
     const objetivo = e1rm(meta.kilos, meta.reps) ?? meta.kilos;
     const proyeccion = proyeccionDeMeta(t, objetivo);
     const porQue = proyeccion.estado === 'noSeSabe' ? noCuenta(x) : null;
+    const tope = h.rutina?.dias.flatMap((y) => y.ejercicios).find((y) => y.id === meta.ejercicio)?.reps ?? null;
     return {
       meta, e: x, nivel: t.nivel, objetivo, proyeccion, falta: proyeccion.estado !== 'noSeSabe' ? null : porQue ? { que: porQue } : faltaParaEstimar(t),
-      alcanzada: metaAlcanzada(meta, h.sesiones), carga: cargaDe(meta.ejercicio), ultima: ultimaVez(meta.ejercicio),
-      tope: h.rutina?.dias.flatMap((y) => y.ejercicios).find((y) => y.id === meta.ejercicio)?.reps ?? null,
+      alcanzada: metaAlcanzada(meta, h.sesiones), carga: cargaDe(meta.ejercicio), ultima: ultimaVez(meta.ejercicio, tope), tope,
     };
   });
   const semana = Array.from({ length: 7 }, (_, i) => sumarDias(hoy, -1 - i));
@@ -535,7 +548,7 @@ export function calcularTodo(h: Hoy, { e, d, sueno, persona }: Entradas): Todo {
   const gPorKg = comidos.length >= DIAS_DE_COMIDA && pesoKg ? comidos.reduce((s, x) => s + x.proteina, 0) / comidos.length / pesoKg : null;
   const alejan: Aleja[] = [
     ...(dormido !== null && dormido < SUENO_POCO ? [{ que: 'sueno' as const, minutos: dormido }] : []),
-    ...(gPorKg !== null && gPorKg < PROTEINA_POR_KG ? [{ que: 'proteina' as const, gPorKg }] : []),
+    ...(gPorKg !== null && gPorKg < PROTEINA_POR_KG && !conTope ? [{ que: 'proteina' as const, gPorKg }] : []),
   ];
   const paraMetas = [
     ...Object.entries(CATALOGO).map(([id, c]) => ({ id, ejercicio: id, grupo: c.grupo as GrupoDeAscent | undefined })),
@@ -574,6 +587,8 @@ export type EjercicioDeLaSemana = {
   /** El peso más alto de la última sesión con el ejercicio (0, con el del cuerpo), en total, y cómo se anotó esa vez. */
   peso: number;
   carga?: Carga;
+  /** Lo de la última vez con repeticiones: el peso más alto, en total, y las menos que hiciste con él; sin ellas, null. */
+  ultima: { kilos: number; reps: number } | null;
 };
 /** `total`: los días desde su última sesión hasta que esté listo (para el reloj). */
 export type Fatigado = { musculo: Musculo; dias: number; listo: ClaveDia; total: number; fatiga: EstadoDeFatiga };
@@ -618,7 +633,7 @@ function fatigaEnDias(x: { sesiones: readonly SesionConFecha[]; hoy: ClaveDia; a
     const parte = b.id ? PARTES[b.id] : undefined;
     return {
       principal: m.principal, ayuda: m.ayudan, ...(parte ? { parte } : {}), objetivo: (b.id && topeDe.get(b.id)) || null,
-      series: b.series.filter((x) => esDeTrabajo(x, uno)).map((x) => ({ reps: x.reps, rir: x.rir ?? null })),
+      series: b.series.filter((x) => esDeTrabajo(x, uno)).map((x) => ({ reps: x.reps, rir: x.rir ?? null, peso: x.peso })),
     };
   };
   const primera = x.sesiones[0]?.fecha;
@@ -691,12 +706,18 @@ export function calcularTusMusculos(h: Hoy): TusMusculos {
     // el peso. Como en Ascent, la próxima vez sale de las sesiones de verdad.
     const deVerdad = (y: Bloque) => claveDelEjercicio(y) === k && !y.copiada;
     const sesiones = h.sesiones.map((s) => ({ series: s.bloques.filter(deVerdad).flatMap((y) => hechoDe(y)?.series ?? []) })).filter((s) => s.series.length);
-    const ultimos = [...h.sesiones].reverse().find((s) => s.bloques.some(deVerdad))?.bloques.filter(deVerdad) ?? [];
+    // La última con series de trabajo, como proximaSesion: una semana de descarga (menos del 60 %) no cuenta.
+    const ultimos = [...h.sesiones].reverse().map((s) => s.bloques.filter(deVerdad)).find((bs) => bs.some((y) => (hechoDe(y)?.series.length ?? 0) > 0)) ?? [];
     const peso = Math.max(0, ...ultimos.flatMap((y) => y.series.map((z) => z.peso)));
+    // Lo de la última vez, como lo mira proximaSesion: las series de trabajo con repeticiones, del peso más alto.
+    const conReps = ultimos.flatMap((y) => hechoDe(y)?.series ?? []).filter((z) => z.reps !== null);
+    const kilos = Math.max(0, ...conReps.map((z) => z.peso ?? 0));
+    const ultima = conReps.length ? { kilos, reps: Math.min(...conReps.filter((z) => (z.peso ?? 0) === kilos).map((z) => z.reps!)) } : null;
     const fatigadoHoy = deHoy.has(k) && x.principal.some((m) => (musculos.find((y) => y.musculo === m)?.dias ?? 0) > 0);
     return {
       e: { id: b.id, ejercicio: b.ejercicio }, principal: x.principal as Musculo[], ayudan: x.ayuda as Musculo[], parte: (x.parte as Parte | undefined) ?? null, tope: x.objetivo ?? null,
-      duras, alFallo, rir, peso, carga: ultimos.at(-1)?.carga, proxima: proximaSesion({ sesiones, tope: x.objetivo ?? null, nocheCortaHoy: nocheCorta && deHoy.has(k), fatigadoHoy }),
+      duras, alFallo, rir, peso, carga: ultimos.at(-1)?.carga, ultima,
+      proxima: proximaSesion({ sesiones, tope: x.objetivo ?? null, nocheCortaHoy: nocheCorta && deHoy.has(k), fatigadoHoy }),
     };
   });
 

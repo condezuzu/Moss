@@ -408,10 +408,8 @@ const sinTildes = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u03
 /** Cómo se reconoce el mismo ejercicio en dos sesiones: por el id o, sin id, por el nombre. */
 export const claveDelEjercicio = (b: { id?: string; ejercicio: string }) => b.id ?? sinTildes(b.ejercicio);
 
-
-/** El 1RM de una marca como lo cuenta Ascent (un_rm): con una repetición, el peso; con más, Epley (sus marcas van hasta 20). */
+/** Solo para la galería congelada, que todavía la llama: el 1RM de una marca como lo cuenta Ascent (hasta 20 repeticiones). */
 export const unRmDeAscent = (m: { kilos: number; reps: number }) => (m.reps <= 1 ? m.kilos : m.kilos * (1 + m.reps / 30));
-
 
 /**
  * El esfuerzo de una serie (con el 1RM estimado y la serie de trabajo de puntajeMuscular.ts, compartidas con Ascent): 1 si es de trabajo (o si no se sabe: sin repeticiones o sin 1RM) y 0 la
@@ -426,7 +424,7 @@ export function esfuerzoDeSerie(serie: Serie, unoRM: number | null): number {
 export function mejorDeLasSeries(series: readonly Serie[]): number | null {
   let mejor: number | null = null;
   for (const x of series) {
-    const v = x.reps === null ? null : e1rm(x.peso, x.reps);
+    const v = x.reps === null ? null : e1rm(x.peso, x.reps, x.rir);
     if (v !== null && (mejor === null || v > mejor)) mejor = v;
   }
   return mejor;

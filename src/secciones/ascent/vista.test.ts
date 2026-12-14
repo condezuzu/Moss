@@ -355,7 +355,7 @@ describe('para elegir el ejercicio de una meta', () => {
 });
 
 describe('lo copiado con «Registrar el día», en la próxima vez', () => {
-  it('no cuenta como una segunda sesión en el tope: con una sola de verdad, todavía no se sabe si subir', () => {
+  it('no cuenta como una segunda sesión en el tope: con una sola de verdad, se repite antes de subir', () => {
     const series = Array.from({ length: 4 }, () => ({ kilos: 100, reps: 8, rir: null }));
     const sesion = (fecha: string, copiada: boolean) => ({ fecha, series: 4, kilos: 3200, minutos: 50, inicio: `${fecha}T21:00:00.000Z`, ejercicios: [{ id: 'sentadilla', nombre: 'Sentadilla', musculos: ['piernas'], series, ...(copiada ? { copiada: true } : {}) }] });
     const d = { sesiones: [sesion('2026-11-18', false), sesion('2026-11-23', true)], marcas: [], rutina, siente: null } as unknown as DeAscent;
@@ -363,7 +363,8 @@ describe('lo copiado con «Registrar el día», en la próxima vez', () => {
     const sueno = { deEjemplo: false, noches: [noche], necesidad: 480 } as unknown as Sueno;
     const h = calcularHoy({ e, d, sueno, persona: {} as Persona, ahora: new Date(2026, 10, 25, 9, 0) });
     const sentadilla = calcularTusMusculos(h).ejercicios.find((x) => x.e.id === 'sentadilla');
-    expect(sentadilla?.proxima).toEqual({ decision: 'noSeSabe', razon: 'pocasSesiones' });
+    expect(sentadilla?.proxima).toEqual({ decision: 'repetir', razon: 'confirmar' });
+    expect(sentadilla?.ultima).toEqual({ kilos: 100, reps: 8 });
     // La copiada sí cuenta para la fatiga: el lunes, sin reserva anotada, 2 días; el miércoles ya está.
     expect(h.f.peor).toBe('recuperado');
   });

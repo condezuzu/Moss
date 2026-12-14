@@ -11,7 +11,7 @@ import { diasEntre, sumarDias, type ClaveDia } from '@/dominio/fechas';
 import { edadDe, MAYORIA_DE_EDAD, objetivoPermitido } from '@/dominio/metas';
 import { CARGA_DE_FABRICA, claveDelEjercicio, esMultiarticular, type Bloque } from '@/dominio/musculos';
 import { viabilidad } from '@/dominio/progreso';
-import { SEMANAS_DE_LA_TENDENCIA, type PuntoDeFuerza } from '@/dominio/progresoCompartido';
+import { SEMANAS_DE_LA_TENDENCIA, SEMANAS_DEL_FRENO, seEstaFrenando, tendenciaDeFuerza, type PuntoDeFuerza } from '@/dominio/progresoCompartido';
 import {
   cambioDePeso, cambioDePesoEntre, cierreDe, cinturaReciente, coincidencias, estadoDelEjercicio, fuerzaEnConjunto, fuerzaPorSemana, kilosPorSemana, pesoPorSemana,
   resumenDeKilos, suenoPorSemana, ventana, type CambioDePeso, type Cierre, type Coincidencias, type EstadoDelEjercicio, type EstadoEnConjunto, type ResumenDeKilos,
@@ -38,7 +38,11 @@ export type SemanasDeFuerza = {
   carriles: Carril[];
 };
 /** `serie`: null si los kilos no son todo lo que se levanta. */
-export type EjercicioDeFuerza = { e: Pick<Bloque, 'id' | 'ejercicio'>; estado: EstadoDelEjercicio; serie: SerieSemanal | null };
+/**
+ * `ritmo`: cuánto sube por mes, en %, con el rango del 80 % de la tendencia (null si no se sabe). `frena`: el ritmo de las
+ * últimas 6 semanas queda entero debajo del de las 12 de antes (seEstaFrenando).
+ */
+export type EjercicioDeFuerza = { e: Pick<Bloque, 'id' | 'ejercicio'>; estado: EstadoDelEjercicio; serie: SerieSemanal | null; ritmo: [number, number] | null; frena: boolean };
 export type VistaDeFuerza = {
   hoy: HoyDeFuerza | null;
   /** Sin nada que mostrar hoy y sin entrenamientos: un consejo, si los cuidados lo permiten. */
@@ -181,12 +185,19 @@ export function calcularFuerza(h: Hoy, { e, d, sueno, persona, lineas }: Entrada
   const carriles = llenos.map((c) => ({ ...c, serie: c.serie.slice(primera) }));
   const hay = (clave: ClaveDeCarril) => carriles.some((c) => c.clave === clave);
 
+  // El freno mira 18 semanas: las 6 últimas contra las 12 de antes.
+  const paraElFreno = h.sesiones.filter((s) => s.fecha > sumarDias(hoy, -7 * (SEMANAS_DE_LA_TENDENCIA + SEMANAS_DEL_FRENO)) && s.fecha <= hoy);
   const conEstado = ejercicios
     .map((x) => ({ ...x, estado: estadoDelEjercicio(x.puntos, h.entrenado, !x.conElCuerpo) }))
     .sort((a, b) => b.puntos.length - a.puntos.length)
     .filter((x) => x.estado !== 'noSeSabe')
     .slice(0, MAXIMO_DE_EJERCICIOS)
-    .map((x) => ({ e: x.e, estado: x.estado, serie: x.conElCuerpo ? null : fuerzaPorSemana([x.puntos], SEMANAS_DE_LA_TENDENCIA) }));
+    .map((x) => ({
+      e: x.e, estado: x.estado, serie: x.conElCuerpo ? null : fuerzaPorSemana([x.puntos], SEMANAS_DE_LA_TENDENCIA),
+      // Con el peso del cuerpo, los kilos del lastre no son todo lo que se levanta: su % por mes engañaría.
+      ritmo: x.conElCuerpo ? null : tendenciaDeFuerza(x.puntos, { hoy: 0, entrenado: h.entrenado }).rango,
+      frena: !x.conElCuerpo && seEstaFrenando(puntosDelEjercicio(paraElFreno, x.e, hoy), 0),
+    }));
 
   // Recién vinculada, los datos de Ascent todavía no llegaron: no se sabe qué falta. Y «anota las repeticiones» va solo si
   // es eso: con series de más de 10, por ejemplo, la fuerza tampoco se estima.
