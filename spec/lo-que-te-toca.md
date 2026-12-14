@@ -37,7 +37,7 @@ Medidas queda un poco más abajo y hay que deslizar. Para anotar el día entero 
 
 Al final de «Para hoy», en Inicio: un consejo general por día, marcado «Consejo general», solo si tu resumen lo hace útil
 (la comida, el sueño o el peso; el plan, en `spec/estudio/lista-del-vinculo.md`, «Parte 5»). Si no aplica ninguno, no sale
-nada. Programado, con sus tests y capturas web, y revisado por un agente. **Falta tu sí para publicarlo por aire.**
+nada. Programado, con sus tests y capturas web, y revisado por un agente. **Por aire el 14/12** (build 8: production 98af9c3f, preview b68d98ab; 1.2: production c12fdacd, preview dc42c1e7), junto con la pantalla de «hay una versión nueva», apagada.
 
 ## La pantalla de «hay una versión nueva» (lo pediste el 14/12)
 
