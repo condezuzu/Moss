@@ -22,7 +22,7 @@ y en inglés las palabras cortas mientras escribes).
   nombres de los widgets** en la lista para agregarlos («Hoy», «Anotar», «Agua», «Tu noche»), que van en la build.
   Lo primero se puede arreglar por aire: te lo pregunto aparte.
 
-## Anotar en otra comida (lo pediste el 14/12; espera tu sí para la OTA)
+## Anotar en otra comida (lo pediste el 14/12; por aire el 14/12)
 
 En el «+», debajo de «Agregar comida» (que sigue en la comida de la hora), «Anotar en otra comida ›» se despliega
 con las otras comidas; tocar una abre la búsqueda en esa. 3 toques, los mismos que con las pastillas de arriba de la
@@ -30,6 +30,8 @@ búsqueda, pero a la vista. Revisado por un agente (arreglos: lo de abajo ya no 
 medir»; la fila llega a 44 pt; empieza plegado aunque abras el «+» enseguida). En un iPhone SE, con mucho en el «+»,
 Medidas queda un poco más abajo y hay que deslizar. Para anotar el día entero de una vez sirve «Decir lo que comí»
 («de desayuno…, en el almuerzo…, de cena…»): cada cosa va a su comida.
+- **Por aire el 14/12** con tu «si publicalo»: build 8 (`ota-build8` 04333ac) production 4b6d4987, preview b3d9e446;
+  1.2 (`mejoras-1.1` 706d796) production 13d09791, preview 41abc579; comprobado en el paquete servido.
 
 ## La pantalla de «hay una versión nueva» (lo pediste el 14/12)
 
