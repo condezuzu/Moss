@@ -27,6 +27,11 @@ export type Pedido = {
    * visor (el panel «foto») para sacar otra en su lugar o, con `paraComida`, sumarle una a una comida ya anotada.
    */
   foto?: { anotar?: string; reemplazar?: string; paraComida?: { comida: Comida; minutos: number } };
+  /**
+   * Desde el aviso de una comida sin anotar: su hora de ese día, en minutos. Lo que se anota de esa comida va a esa hora
+   * y no a la del aviso, que llega después (si no, la hora de siempre se atrasaba sola).
+   */
+  hora?: number;
 };
 
 let actual: (Pedido & { vez: number }) | null = null;

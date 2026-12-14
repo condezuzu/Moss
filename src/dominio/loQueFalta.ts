@@ -34,6 +34,8 @@ export type Falta = {
   forma: number;
   /** Sin números: «Mostrar números» está apagado. */
   sinNumeros?: true;
+  /** El snack de la tarde (snackDeLaTarde): dice para qué, sin cuánto. */
+  snack?: true;
 };
 
 export type FaltaConHora = { minutos: number; falta: Falta };
@@ -200,6 +202,32 @@ function ideasPara(que: 'proteina' | 'calorias', cuanto: number, lugar: number, 
   const segunda = entran.find((o) => o.valor >= ALCANZA * queda) ?? [...entran].sort((a, b) => b.valor - a.valor)[0];
   if (!segunda) return { ideas: [primera.idea], alcanza: false };
   return { ideas: [primera.idea, segunda.idea], alcanza: primera.valor + segunda.valor >= ALCANZA * cuanto };
+}
+
+/**
+ * El snack de la tarde (lo pediste el 30/11/2026): los snacks no avisan, salvo que a la tarde te falte más de la mitad de
+ * tus calorías del día, que no entra en una cena normal (cerca de un tercio del día; el umbral es una convención). Va con
+ * los avisos de las comidas, a la hora de lo de la tarde, con una idea del tamaño de un snack: lo que falta menos un tercio,
+ * y no más de 300 kcal (un snack y no otra comida; también una convención).
+ * Que no esté anotado no quiere decir que no comiste: solo con las comidas de antes (`antes`) anotadas. Nunca con
+ * «sin déficit» ni con las calorías apagadas por un cuidado.
+ */
+export const PARTE_PARA_EL_SNACK = 0.5;
+export const SNACK_KCAL = 300;
+export function snackDeLaTarde(d: DeHoy & { antes: readonly Comida[] }): FaltaConHora | null {
+  if (d.sinDeficit || d.apagado?.includes('calorias') || !d.antes.length || d.antes.some((c) => d.anotadas[c] === undefined)) return null;
+  // Con un snack o la cena ya anotados, no viene al caso.
+  if (d.anotadas.snack !== undefined || d.anotadas.cena !== undefined) return null;
+  const tarde = horaDeLaTarde(d.horaDeCena);
+  const faltan = d.meta.kcal - d.comido.kcal;
+  if (d.ahora >= tarde + ESPERA_DE_LA_TARDE || faltan <= PARTE_PARA_EL_SNACK * d.meta.kcal) return null;
+  const n = Math.abs(diasEntre('2026-01-05', d.dia));
+  const cuanto = Math.min(SNACK_KCAL, aCincuenta(faltan - d.meta.kcal / 3));
+  const ideas = ideasPara('calorias', cuanto, faltan, n, d);
+  return {
+    minutos: tarde,
+    falta: { que: 'calorias', snack: true, cuanto, ideas: ideas?.ideas.slice(0, 1) ?? [], alcanza: ideas?.alcanza ?? false, forma: n, ...(d.sinNumeros ? { sinNumeros: true as const } : {}) },
+  };
 }
 
 /** Lo que Moss avisaría hoy, con su hora. El teléfono lo vuelve a armar cada vez que se anota algo. */

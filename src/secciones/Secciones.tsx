@@ -21,7 +21,7 @@ import { CON_ASCENT } from '@/lib/banderas';
 import { contestoApple } from '@/lib/premium';
 import { t } from '@/textos';
 import { colores, letras } from '@/tema';
-import { useAlTocarUnAviso } from '@/recordatorios/programar';
+import { programarAvisos, useAlTocarUnAviso } from '@/recordatorios/programar';
 import { ponerSeccionActual, tocarDeNuevo } from './arriba';
 import { Ascent, pedirLaHojaDeVincular } from './Ascent';
 import { SeccionVisible } from './animados';
@@ -356,13 +356,15 @@ export default function Secciones() {
       case 'despuesDeEntrenar':
       case 'ultimaComida':
         cerrarCapas(true);
-        abrirRegistro({ ...(a.comida ? { comida: a.comida } : {}), ...(a.dia ? { dia: a.dia } : {}) });
+        abrirRegistro({ ...(a.comida ? { comida: a.comida } : {}), ...(a.dia ? { dia: a.dia } : {}), ...(a.tipo === 'comida' && a.hora !== undefined ? { hora: a.hora } : {}) });
+        // El aviso del desayuno ya preguntó (desayunoTocado): lo que se programó antes del toque no vuelve a preguntar.
+        if (a.tipo === 'comida' && a.comida === 'desayuno') almacenListo().then(() => programarAvisos(elAlmacen().estado())).catch(() => {});
         return;
       // Lo que falta: para anotar lo que propone. El agua, en el «+», que siempre la tiene (en Inicio puede no estar).
       case 'falta':
         cerrarCapas(a.que !== 'agua');
         if (a.que === 'agua') abrirHoja('menu', false);
-        else abrirRegistro({});
+        else abrirRegistro(a.comida ? { comida: a.comida } : {});
         return;
       case 'pesarse':
         cerrarCapas(false);

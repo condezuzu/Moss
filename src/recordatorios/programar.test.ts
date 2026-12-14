@@ -19,7 +19,11 @@ import { nochesParaGuardar, type LoDeSalud } from '@/salud/convertir';
 type Disparador = { type: string; date?: Date; year?: number; month?: number; day?: number; hour?: number; minute?: number };
 /** Lo programado, con la fecha en que suena (de un disparador de calendario o de fecha). */
 const programadas: {
-  identifier?: string; content: { title: string; body: string; data: { tipo: string; que?: string; dia?: string; sinLaNoche?: true }; categoryIdentifier?: string }; trigger: { date: Date }; tipo: string;
+  identifier?: string; trigger: { date: Date }; tipo: string;
+  content: {
+    title: string; body: string; categoryIdentifier?: string; sound?: false; interruptionLevel?: string;
+    data: { tipo: string; que?: string; dia?: string; sinLaNoche?: true; comida?: string; hora?: number };
+  };
 }[] = [];
 /** Los avisos que ya llegaron (el centro de notificaciones) y los que Moss sacó de ahí. */
 let mockLlegados: { date: number; request: { identifier: string; content: { data: Record<string, unknown> } } }[] = [];
@@ -264,6 +268,27 @@ describe('los avisos que se programan', () => {
     // Con otro aviso elegido, tampoco.
     await programarAvisos(estado({ registros: new Map([registro('desayuno', 8, 20, 400)]) }));
     expect(faltasDeHoy()).toEqual([]);
+  });
+
+  it('el snack de la tarde: con las comidas que avisan, si a la tarde falta más de la mitad del día; nunca con un trastorno de la alimentación', async () => {
+    jest.setSystemTime(a(15));
+    const comidas = new Map([registro('desayuno', 8, 20, 300), registro('almuerzo', 13, 30, 500)]);
+    const snack = () => programadas.filter((p) => p.trigger.date.getDate() === 2 && p.content.data.tipo === 'falta').map((p) => [p.trigger.date.getHours() * 60 + p.trigger.date.getMinutes(), p.content.data.comida, p.content.body]);
+    // 800 de 2200, con el desayuno y el almuerzo anotados: a las 19, y tocarlo anota un snack. Lo que falta está apagado.
+    await programarAvisos(estado({ recordatorios: ['desayuno', 'almuerzo', 'cena'], registros: comidas }));
+    expect(snack()).toEqual([[19 * 60, 'snack', expect.stringMatching(/^You still have a lot left for today’s goal: .+ now can help, so dinner doesn’t have to cover it all\.$/)]]);
+    // Sin el almuerzo anotado, no: que no esté anotado no quiere decir que no comiste.
+    await programarAvisos(estado({ recordatorios: ['desayuno', 'almuerzo', 'cena'], registros: new Map([registro('desayuno', 8, 20, 300)]) }));
+    expect(snack()).toEqual([]);
+    // Con las comidas sin anotar apagadas, tampoco.
+    await programarAvisos(estado({ recordatorios: [], registros: comidas }));
+    expect(snack()).toEqual([]);
+    // Con un trastorno de la alimentación, nunca.
+    const persona = { perfil: { sexo: 'f', nacimiento: 1994, alturaCm: 165, actividad: 'algo' }, pesos: [{ fecha: '2026-11-01', kg: 62 }] };
+    await programarAvisos(estado({ recordatorios: ['desayuno', 'almuerzo', 'cena'], registros: comidas, ...persona } as unknown as Partial<Estado>));
+    expect(snack()).toHaveLength(1);
+    await programarAvisos(estado({ recordatorios: ['desayuno', 'almuerzo', 'cena'], registros: comidas, ...persona, cuidados: { marcados: ['tca'], datos: {} } } as unknown as Partial<Estado>));
+    expect(snack()).toEqual([]);
   });
 
   it('a la noche no repite lo que dijo a la tarde, aunque después se anote algo con una hora de antes', async () => {
@@ -744,11 +769,15 @@ describe('el día que sigue tu despertar, en el teléfono', () => {
     await programarAvisos(nuevo());
     expect(dice('pesarse')).toEqual([]);
     expect(dice('habito')).toEqual([]);
-    expect(dice('comida').map((p) => p.content.body)).not.toContain(t('recordatorios.sinAnotar.desayuno'));
-    // A las 10:05 Moss sabe que te despertaste a las 10: pesarte y meditar, desde ahí.
+    // «¿Ya anotaste el desayuno?» queda programado a tu hora de siempre, pero llega en silencio: no despierta a nadie.
+    const desayuno = () => dice('comida').filter((p) => p.content.body === t('recordatorios.sinAnotar.desayuno'))
+      .map((p) => [hora(p), p.content.sound ?? null, p.content.interruptionLevel ?? null]);
+    expect(desayuno()).toEqual([[8 * 60, false, 'passive']]);
+    // A las 10:05 Moss sabe que te despertaste a las 10: pesarte, meditar y el desayuno, desde ahí, y el desayuno con sonido.
     jest.setSystemTime(a(10, 5));
     await programarAvisos(nuevo({ [HOY]: { despertar: 10 * 60, sabido: 10 * 60 + 5 } }));
     expect([hora(dice('pesarse')[0]), hora(dice('habito')[0])]).toEqual([10 * 60 + 15, 11 * 60]);
+    expect(desayuno()).toEqual([[10 * 60 + 35, null, null]]);
   });
 
   it('la noche sale de tu despertar y el periodo se informa: su aviso dice su hora y el de acostarte, la de Sueño', async () => {
@@ -830,11 +859,35 @@ describe('el día que sigue tu despertar, en el teléfono', () => {
     expect(dice('horario').some((p) => p.content.body === t('recordatorios.horario.desayuno'))).toBe(false);
   });
 
+  it('el desayuno en silencio: si llegó mientras dormías, pregunta otra vez con sonido; si llegó contigo despierto, ya preguntó', async () => {
+    const nuevo = (despertares: Estado['despertares']) => estado({ recordatorios: null, habitos: [], despertares } as unknown as Partial<Estado>);
+    const llegado = (cuando: Date) => ({ date: cuando.getTime(), request: { identifier: `${HOY}:comida:desayuno`, content: { data: { tipo: 'comida', comida: 'desayuno', dia: HOY, silencioso: true } } } });
+    const desayuno = () => dice('comida').filter((p) => p.content.data.comida === 'desayuno').map((p) => [hora(p), p.content.interruptionLevel ?? null, p.content.data.hora]);
+    // Llegó a las 8 y te despertaste a las 10: a las 10:30 pregunta con sonido, con el mismo identificador. Lo que anotes
+    // desde ahí va a las 10:30, la hora del desayuno de hoy.
+    jest.setSystemTime(a(10, 5));
+    mockLlegados = [llegado(a(8))];
+    mockSacados.length = 0;
+    await programarAvisos(nuevo({ [HOY]: { despertar: 10 * 60, sabido: 10 * 60 + 5 } }));
+    expect(desayuno()).toEqual([[10 * 60 + 30, null, 10 * 60 + 30]]);
+    // Llegó a las 8 y te despertaste a las 7:30: ya lo viste, y no vuelve; tampoco si lo tocaste y ya no está.
+    for (const llegaron of [[llegado(a(8))], []]) {
+      programadas.length = 0;
+      jest.setSystemTime(a(8, 10));
+      mockLlegados = llegaron;
+      await programarAvisos(nuevo({ [HOY]: { despertar: 7 * 60 + 30, sabido: 8 * 60 + 5 } }));
+      expect(desayuno()).toEqual([]);
+    }
+    expect(mockSacados).toEqual([]);
+    mockLlegados = [];
+  });
+
   it('«Voy directo al almuerzo»: ni la pregunta ni la hora del desayuno, y el almuerzo dice adónde va lo del desayuno', async () => {
     jest.setSystemTime(a(9));
     await programarAvisos(conNoches({ despertares: { [HOY]: { despertar: 7 * 60 + 30, sabido: 7 * 60 + 40 } }, desayunos: { [HOY]: 'directo' } }));
     expect(dice('desayuno')).toEqual([]);
-    const almuerzo = dice('horario').find((p) => hora(p) === 13 * 60);
+    // Te despertaste media hora más tarde que siempre: el almuerzo, también.
+    const almuerzo = dice('horario').find((p) => hora(p) === 13 * 60 + 30);
     expect(almuerzo?.content.title).toMatch(/kcal/);
     expect(almuerzo?.content.body).toBe(t('recordatorios.despertar.comida.texto', { lista: t('recordatorios.despertar.y', { a: t('recordatorios.despertar.a.almuerzo'), b: t('recordatorios.despertar.a.cena') }) }));
   });
@@ -846,9 +899,9 @@ describe('el día que sigue tu despertar, en el teléfono', () => {
       conNoches({ noches: conLaDeHoy, despertares: { [HOY]: { despertar: 7 * 60 + 30, sabido: 7 * 60 + 40 } }, avisos, pendientes } as unknown as Partial<Estado>);
     await programarAvisos(con([pendiente('1', 'Llamar al dentista'), pendiente('2', 'Pagar la luz', true), pendiente('3', 'Comprar el regalo'), pendiente('4', 'Lo de mañana', false, sumarDias(HOY, 1))]));
     const aviso = dice('pendientes')[0];
-    // La deuda a las 7:42 (Moss lo supo antes de las 7:45, con la noche), la pregunta a las 8:02 (sin pesarte) y la lista,
-    // a las 8:22, con lo de hoy sin tachar.
-    expect([hora(dice('desayuno')[0]), hora(aviso)]).toEqual([8 * 60 + 2, 8 * 60 + 22]);
+    // La deuda a las 7:42 (Moss lo supo antes de las 7:45, con la noche), la pregunta a las 8:30 (desayunas una hora después
+    // de despertarte, y hoy te despertaste a las 7:30) y la lista, a las 8:50, con lo de hoy sin tachar.
+    expect([hora(dice('desayuno')[0]), hora(aviso)]).toEqual([8 * 60 + 30, 8 * 60 + 50]);
     expect([aviso.content.title, aviso.content.body]).toEqual([t('recordatorios.despertar.pendientes.titulo'), '· Llamar al dentista\n· Comprar el regalo']);
     // El de la noche, con el mismo interruptor. Lo de mañana espera a tu despertar de mañana, como todo lo de la mañana.
     expect(dice('descarga')).toHaveLength(1);
@@ -993,15 +1046,16 @@ describe('mientras Salud no se puede leer: las noches guardadas en el teléfono 
     expect(deHoy('deuda').map((p) => [hora(p), p.content.title])).toEqual([[7 * 60 + 45, SIN_LA_NOCHE()]]);
     const noche = deLasNoches().filter((x) => !x.startsWith(`${HOY}:deuda`));
     expect(noche.length).toBeGreaterThan(20);
-    // 6:31, de fondo y bloqueado: con las noches guardadas, lo de las noches igual; la mañana, desde que se supo.
+    // 6:31, de fondo y bloqueado: con las noches guardadas, lo de las noches igual; la mañana, desde que se supo. La pregunta
+    // del desayuno, a las 7:30 (una hora después de despertarte, como siempre): la deuda se aparta a las 7:50.
     await programarA(a(6, 31), conAnillo({ ...deFondo(), despertares }));
-    expect(deHoy('deuda').map((p) => [hora(p), p.content.title])).toEqual([[7 * 60 + 45, SIN_LA_NOCHE()]]);
+    expect(deHoy('deuda').map((p) => [hora(p), p.content.title])).toEqual([[7 * 60 + 50, SIN_LA_NOCHE()]]);
     expect(deLasNoches().filter((x) => !x.startsWith(`${HOY}:deuda`))).toEqual(noche);
     expect(['pesarse', 'desayuno', 'pendientes'].map((tipo) => deHoy(tipo).length)).toEqual([1, 1, 1]);
     const manana = ['pesarse', 'desayuno', 'pendientes'].map((tipo) => hora(deHoy(tipo)[0]));
     // 6:45 abres Moss y Salud ya tiene la noche de hoy: la deuda dice la de hoy, en su lugar; lo demás, donde estaba.
     await programarA(a(6, 45), conAnillo({ ...leida(hasta(HOY)), despertares }));
-    expect(deHoy('deuda').map((p) => [hora(p), p.content.title === SIN_LA_NOCHE()])).toEqual([[7 * 60 + 45, false]]);
+    expect(deHoy('deuda').map((p) => [hora(p), p.content.title === SIN_LA_NOCHE()])).toEqual([[7 * 60 + 50, false]]);
     expect(['pesarse', 'desayuno', 'pendientes'].map((tipo) => hora(deHoy(tipo)[0]))).toEqual(manana);
     // A las 9 sonó una vez cada uno, y no queda nada más de la mañana.
     await programarA(a(9), conAnillo({ ...leida(hasta(HOY)), despertares }));

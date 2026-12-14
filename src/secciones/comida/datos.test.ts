@@ -3,7 +3,7 @@
 
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-import { comidaDeAhora, duracion } from './datos';
+import { comidaDeAhora, duracion, momentoDe } from './datos';
 
 const mockEstado = { hoy: '2026-11-25', corte: 240, registros: new Map(), respuestas: null, horasDeComer: { cena: 19 * 60 } as Record<string, number> };
 jest.mock('@/almacen', () => ({ elAlmacen: () => ({ estado: () => mockEstado }) }));
@@ -23,6 +23,24 @@ describe('la comida de ahora', () => {
     expect(a(18, 50)).toBe('cena');
     expect(a(16, 0)).toBe('merienda');
     expect(a(11, 0)).toBe('snack');
+  });
+});
+
+describe('la hora de lo anotado desde el aviso de una comida', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+  const hora = (iso: string | undefined) => (iso ? new Date(iso).getHours() * 60 + new Date(iso).getMinutes() : null);
+
+  it('va a la hora de esa comida, no a la del aviso, que llega después; nunca después de ahora', () => {
+    jest.useFakeTimers({ now: new Date(2026, 10, 25, 20, 0) });
+    const aviso = { dia: '2026-11-25', comida: 'cena' as const, minutos: 19 * 60 };
+    // El aviso de la cena llegó a las 19:45 y anotas a las 20: la cena, a las 19.
+    expect(hora(momentoDe(mockEstado as never, '2026-11-25', 'cena', aviso))).toBe(19 * 60);
+    // Otra comida, sin el aviso: como siempre.
+    expect(momentoDe(mockEstado as never, '2026-11-25', 'merienda', aviso)).not.toBe(momentoDe(mockEstado as never, '2026-11-25', 'cena', aviso));
+    // Si su hora todavía no llegó, ahora.
+    expect(hora(momentoDe(mockEstado as never, '2026-11-25', 'cena', { ...aviso, minutos: 21 * 60 }))).toBe(20 * 60);
   });
 });
 

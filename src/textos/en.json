@@ -2934,7 +2934,7 @@
     "version": "Moss {v}",
     "encendidos": "On",
     "recordatoriosLlave": "Remind me to log meals",
-    "recordatoriosTexto": "A little after your usual time, and only if you haven’t logged that meal yet. If you don’t open Moss for a week, they stop on their own.",
+    "recordatoriosTexto": "A little after your usual time (breakfast, after you wake up), and only if you haven’t logged that meal yet. If you’re far from your goal in the afternoon, it suggests a snack. If you don’t open Moss for a week, they stop on their own.",
     "recordatoriosSinPermiso": "To remind you, Moss needs permission for notifications: turn it on in the iPhone’s Settings.",
     "recordatoriosComidas": "Which meals",
     "calidades": {
@@ -3210,7 +3210,7 @@
       "lucesTexto": "An hour and a half before bed: low, warm light.",
       "recuperacion": "Your recovery",
       "recuperacionTexto": "When you wake up on training days: whether to train hard or take it easy.",
-      "maximoTextoConviene": "Moss never reminds you more times than this in one day. If there are more, bedtime, your training and your habits come first; what counts back from bedtime comes last.",
+      "maximoTextoConviene": "Moss never reminds you more times than this in one day. If there are more, bedtime, your training, your meals and your habits come first; what counts back from bedtime comes last.",
       "partido": "The day before a game",
       "partidoTexto": "At lunchtime: carbs at every meal, today and tomorrow.",
       "carrera": "Before a long race",
@@ -3242,7 +3242,8 @@
       "horasTexto": "These are your meal times: at first, the ones from your day; then they adjust on their own to what you log. Any you change yourself stays fixed.",
       "horasCambiar": "Change your meal times",
       "horaAMano": "set by you",
-      "noSueles": "Usually skipped"
+      "noSueles": "Usually skipped",
+      "automatico": "Automatic"
     },
     "cambiarCuenta": "Switch account",
     "cambiarCuentaTexto": "This session closes and you sign in with another account. What’s on this phone is deleted; your data stays in your account.",
@@ -4791,11 +4792,11 @@
     "meVoyADormir": "Going to bed",
     "buenasNoches": "Good night. Moss noted the time.",
     "sinAnotar": {
-      "desayuno": "Don't forget to log what you had for breakfast",
-      "almuerzo": "Don't forget to log what you had for lunch",
-      "merienda": "Don't forget to log your afternoon snack",
-      "cena": "Don't forget to log what you had for dinner",
-      "snack": "Don't forget to log your snack"
+      "desayuno": "Have you logged breakfast yet?",
+      "almuerzo": "Have you logged lunch yet?",
+      "merienda": "Have you logged your afternoon snack yet?",
+      "cena": "Have you logged dinner yet?",
+      "snack": "Have you logged your snack yet?"
     },
     "falta": {
       "y": "{a} and {b}",
@@ -4876,6 +4877,10 @@
         "0": "{vasos} glasses of water to go: have one now.",
         "1": "You're low on water today: have a glass now.",
         "2": "A glass of water now would do you good."
+      },
+      "snack": {
+        "conIdea": "You still have a lot left for today’s goal: {idea} now can help, so dinner doesn’t have to cover it all.",
+        "sinIdea": "You still have a lot left for today’s goal: a snack now can help, so dinner doesn’t have to cover it all."
       }
     },
     "horario": {

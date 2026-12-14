@@ -288,6 +288,75 @@ tu resumen de los últimos días hace útiles. Cada app lo suyo: los del entreno
 **Pasos:** las reglas con sus tests; la línea en «Para hoy» (entra con un fundido, como las otras); los textos en es y en;
 tests, tipos, lint y exportar; capturas web de cada caso; un agente que lo revisa; commit y ota-build8. Por aire, con tu sí.
 
+## Parte 6: los avisos de comida (plan del 14/12/2026, aprobado ese día: «Sí, arrancá»)
+
+Lo que pediste el 30/11: «pasan los 30 minutos después de despertarme y ahí me dice: ¿ya registraste el desayuno?»; lo
+mismo con el almuerzo y la cena; y los snacks, sin aviso, salvo que falten tantas calorías que no entren en la cena.
+
+**Lo nuevo:**
+- **El desayuno sigue tu despertar.** «¿Ya anotaste el desayuno?» suena a la distancia de siempre entre despertarte y
+  desayunar. Esa distancia sale de lo que anotas; si es menos de 30 minutos o no se sabe, 30 minutos. Moss sabe que te
+  despertaste cuando la abres, cuando paras su despertador o la alarma, con «Me desperté», o con la noche de Salud si
+  corre de fondo. «¿Desayunas hoy?», si prendiste la hora del desayuno, va a esa misma hora.
+- **Si Moss todavía no sabe que te despertaste**, el aviso queda programado de antes, a tu hora de siempre, y llega en
+  silencio: en iOS es «pasivo», está en la pantalla bloqueada cuando la miras, pero no suena ni prende la pantalla. Así
+  llega siempre y no despierta a nadie (el 16/11 elegiste no despertar a nadie). Si Moss se entera antes, lo cambia por
+  el de tu despertar, con sonido.
+- **El almuerzo y la cena se corren con tu despertar.** Si te despertaste una hora más tarde, sus avisos van una hora más
+  tarde, hasta 90 minutos para cada lado. El tope es porque el almuerzo suele depender del trabajo; los 90 minutos son
+  una convención. Lo que anotas los sigue corriendo como hoy.
+- **El texto pregunta**: «¿Ya anotaste el almuerzo?», en lugar de «No olvides anotar lo que comiste en el almuerzo».
+- **Los snacks no avisan**, con una excepción: a la tarde, si te falta más de la mitad de tus calorías del día (una cena
+  normal es cerca de un tercio), un aviso: «Te falta bastante para tu meta de hoy: un snack ahora puede ayudarte, así la
+  cena no tiene que cubrir todo», con una idea de las de lo que falta. Suena dos horas antes de tu cena y nunca antes de
+  las 16:30. Viene prendido de fábrica y, con los números apagados, no los dice.
+  - Solo sale si anotaste las comidas de antes: que no esté anotado no quiere decir que no comiste.
+  - Nunca con un trastorno de la alimentación ni con «sin déficit».
+
+**Los errores de hoy:**
+- Con las horas de fábrica y despertándote a las 9:30, el desayuno no sonó ningún día de la semana. Lo arregla lo de
+  arriba.
+- **Los demás avisos les sacaban el lugar.** Los de comida pasan a importar como la hora de cada comida: antes que las
+  luces, la melatonina o bajar el ritmo. Con el máximo lleno, queda afuera uno de esos y no el almuerzo.
+- **El máximo elegido a mano no volvía al automático.** Se suma la pastilla «Automático» en Perfil › Avisos.
+- **Sin permiso, Perfil mostraba los avisos prendidos.** Al abrir Avisos, si iOS los tiene apagados, una línea arriba lo
+  dice y abre Ajustes.
+- **La hora aprendida se atrasaba sola** si anotabas al llegar el aviso. Lo que anotas desde el aviso de una comida
+  guarda la hora de esa comida, no la del aviso.
+
+**Por aire:** todo. Lo único que no: que Salud despierte a Moss apenas termina la noche, que pide la próxima build.
+
+**Cómo lo verifico:**
+- Un test por regla, entre ellos despertarte a las 9:30 con las horas de fábrica: el desayuno tiene que sonar los 7 días.
+- Una semana simulada con los avisos de noche prendidos y el máximo lleno.
+- Los textos, en es y en.
+- Capturas de Perfil › Avisos en la web de la app.
+- Una revisión con un agente.
+
+**Hecho (14/12/2026), con lo que se decidió al armarlo:**
+- La comida que además avisa a su hora (la hora de cada comida prendida) deja su «¿Ya anotaste…?» como respaldo en el
+  máximo: si no, con un máximo de 2, el desayuno sonaba dos veces y el almuerzo ninguna.
+- Una comida y un hábito a la misma hora valen lo mismo: queda a su hora el que va primero, y el otro se corre 5 minutos.
+- El desayuno en silencio va aparte del máximo y no corre a nadie: no suena.
+- La idea del snack es de snack: hasta 300 kcal (convención). Tocar el aviso abre Anotar en Snack, y anotar un snack lo
+  saca de la pantalla bloqueada. Va con las comidas sin anotar, no con «Si voy muy bajo en algo»: por eso viene prendido.
+- Con el despertar, también se corre lo que se arma desde él: un despertar media hora antes adelanta «¿Desayunas hoy?», y
+  la deuda se aparta si quedan cerca.
+- Lo que encontró la revisión, ya arreglado:
+  - Si el desayuno en silencio ya preguntó sale de las horas (su hora fija, tu despertar y cuándo lo supo Moss), no del
+    centro de notificaciones: tocarlo lo saca de ahí, y volvía a preguntar con sonido. Tocar el aviso del desayuno
+    también cuenta (mientras Moss sigue abierta): con solo el teléfono, abrir Moss desde él pone ahí tu despertar.
+  - Dar el permiso desde Perfil › Avisos programa los avisos enseguida.
+  - Con la hora del desayuno prendida, «¿Desayunas hoy?» no pregunta si el de silencio ya preguntó.
+  - Lo corrido por el despertar no pasa de las 23:45 (ni baja de las 5:00), y nada pregunta antes de la hora de su comida.
+  - El snack no avisa con un snack o la cena ya anotados.
+  - En Perfil › Avisos, si iOS todavía no preguntó, tocar la línea pide el permiso; si ya se negó, abre Ajustes. Se vuelve
+    a mirar al volver a Moss.
+- Queda así, poco probable: si el de silencio de hoy nunca se programó (Moss sin abrir varios días, o el aviso prendido
+  después de su hora) y Moss se entera de tu despertar después de esa hora, lo da por llegado y no pregunta.
+- **Para decidir:** con la cena a las 23:30 o más tarde (o a las 22:30 y un despertar una hora tarde), no hay «¿Ya anotaste
+  la cena?»: antes preguntaba a las 23:30, a la hora de cenar o antes. Ninguna comida avisa pasadas las 23:30.
+
 ## Moss: la comida y el sueño
 
 | N.º | Lo que se lee | Para qué | Nivel, datos y lo que NO se dice |

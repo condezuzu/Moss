@@ -28,7 +28,7 @@ import { pendientesPara } from '@/dominio/pendientes';
 import { avisosDelDespertar, comidasSinAnotar, deFabrica, RESPUESTAS_DEL_DESAYUNO, type DeSigueElDespertar, type RespuestaDelDesayuno } from '@/dominio/sigueElDespertar';
 import { DIAS } from '@/dominio/recordatorios';
 import { aguaDelDia, diaCompleto, recientes, totalDelDia, vigentes } from '@/dominio/registros';
-import { AGUA_META_ML, bajoAlFinal, horaDeLaTarde, loQueFaltaHoy, QUE_FALTA, type FaltaConHora } from '@/dominio/loQueFalta';
+import { AGUA_META_ML, bajoAlFinal, horaDeLaTarde, loQueFaltaHoy, QUE_FALTA, snackDeLaTarde, type DeHoy, type FaltaConHora } from '@/dominio/loQueFalta';
 import { habitualDe, margenParaDormirte } from '@/dominio/sinReloj';
 import { avisoDelRegalo, avisoDePrueba, avisosHasta } from '@/dominio/premium';
 import { despiertoDeLaNoche, deudaDeSueno, ultimasNoches } from '@/dominio/sueno';
@@ -47,6 +47,12 @@ if (hayAvisos) {
   Notifications.setNotificationHandler({
     handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
   });
+}
+
+/** Si iOS deja avisar, sin preguntar. Sin avisos en este teléfono (la web), sí: no hay nada que pedir. */
+export async function hayPermisoDeAvisos(): Promise<boolean> {
+  if (!hayAvisos) return true;
+  return (await Notifications.getPermissionsAsync().catch(() => null))?.granted ?? true;
 }
 
 export async function pedirPermisoDeAvisos(): Promise<boolean> {
@@ -236,8 +242,26 @@ export const algunAviso = (e: Pick<Estado, 'avisos' | 'recordatorios'>) =>
 
 /** Lo que Moss avisaría hoy de lo que falta, con lo anotado hasta ahora. Lo planificado cuenta: si la cena lo resuelve, nada. */
 export function faltasDeHoy(e: Para, hoy: ClaveDia, ahora: number, horaDeComida: (c: Comida) => number, sueno = suenoParaAvisos(e)): FaltaConHora[] {
+  const d = deHoyParaLoQueFalta(e, hoy, ahora, horaDeComida, sueno);
+  return d ? loQueFaltaHoy(d) : [];
+}
+
+/**
+ * El snack de la tarde (snackDeLaTarde): va con los avisos de las comidas, así que no suena si no avisan (apagados o con un
+ * trastorno de la alimentación). Las comidas de antes son el desayuno y el almuerzo, salvo las que en tu día dicen «No
+ * suelo» y el desayuno si contestaste «Voy directo al almuerzo».
+ */
+export function snackDeHoy(e: Para, hoy: ClaveDia, ahora: number, horaDeComida: (c: Comida) => number, sueno = suenoParaAvisos(e)): FaltaConHora | null {
+  if (!comidasQueAvisan(e).length) return null;
+  const d = deHoyParaLoQueFalta(e, hoy, ahora, horaDeComida, sueno);
+  const noSuele = noSueleDe(e);
+  const antes = (['desayuno', 'almuerzo'] as const).filter((c) => !noSuele(c) && !(c === 'desayuno' && e.desayunos[hoy] === 'directo'));
+  return d && snackDeLaTarde({ ...d, antes });
+}
+
+function deHoyParaLoQueFalta(e: Para, hoy: ClaveDia, ahora: number, horaDeComida: (c: Comida) => number, sueno: SuenoDeAvisos | null): DeHoy | null {
   const meta = metaDelDia(e, hoy);
-  if (!meta) return [];
+  if (!meta) return null;
   const registros = vigentes(e.registros.values()).filter((r) => r.dia === hoy);
   const anotados = registros.filter((r) => !r.planificado);
   const anotadas: Partial<Record<Comida, number>> = {};
@@ -253,7 +277,7 @@ export function faltasDeHoy(e: Para, hoy: ClaveDia, ahora: number, horaDeComida:
   const conAgua = new Set(vigentes(e.agua.values()).filter((x) => x.dia >= sumarDias(hoy, -7)).map((x) => x.dia));
   const tomasHoy = vigentes(e.agua.values()).filter((x) => x.dia === hoy);
   const cuidados = cuidadosDe(e);
-  return loQueFaltaHoy({
+  return {
     dia: hoy, ahora, meta, comido: totalDelDia(registros, hoy, true), comidoALaTarde: totalDelDia(registros.filter((r) => r.planificado || yaAnotado(r)), hoy, true), anotadas,
     planeadas: new Set(registros.filter((r) => r.planificado).map((r) => r.comida)),
     horaDeCena, acostarse: sueno ? horasDeSueno(hoy, sueno).acostarse : null,
@@ -269,7 +293,7 @@ export function faltasDeHoy(e: Para, hoy: ClaveDia, ahora: number, horaDeComida:
     ...(cuidados
       ? { apagado: QUE_FALTA.filter((q) => apagaLoQueFalta(q, cuidados)), metaDeAgua: metaDeAgua(cuidados, AGUA_META_ML), reflujo: cuidados.cuidados.includes('reflujo') }
       : { sinDeficit: !!e.perfil?.sinDeficit }),
-  });
+  };
 }
 
 /**
@@ -349,7 +373,7 @@ async function sacarLosQueYaNoDicenNada(e: Para): Promise<Notifications.Notifica
 }
 
 /** Lo que lleva cada aviso programado: lo que abre al tocarlo y, en la deuda que todavía no sabe la noche, eso. */
-type DatosDelAviso = Pick<AlTocarUnAviso, 'tipo' | 'comida' | 'dia' | 'que'> & {
+type DatosDelAviso = Pick<AlTocarUnAviso, 'tipo' | 'comida' | 'dia' | 'que' | 'hora'> & {
   /** La deuda que suena sin saber cómo fue la noche (dice la de ayer): si Moss la sabe antes, va la de siempre en su lugar. */
   sinLaNoche?: true;
 };
@@ -497,7 +521,7 @@ async function programar(estado: Para, vieja: () => boolean): Promise<void> {
     anotadas: new Set(deHoy.map((r) => r.comida)), eventos: eventosHoy, comido: totalDelDia(e.registros.values(), hoy, false),
     snacks: deHoy.filter((r) => r.comida === 'snack').map(minutosDe),
     desayuno: e.desayunos[hoy] ?? null, entrenado,
-    terminaste,
+    terminaste, desayunoTocado: desayunoTocadoEl === hoy,
   };
   // La deuda del día anterior a cada día, para decir «ayer era de…»: hoy, la de ayer; mañana, la de hoy. Solo con la
   // noche de ese día: sin ella (el anillo todavía no sincronizó) diría un número que no es. De pasado mañana, no se sabe.
@@ -524,8 +548,8 @@ async function programar(estado: Para, vieja: () => boolean): Promise<void> {
   };
   const lista = avisosDeLaSemana({
     hoy, ahora: minutos, ajustes, habitos: e.habitos, sueno, horaDeComida, corte: e.corte,
-    sesionesDe, convieneDe, terminasteHoy: terminaste,
-    faltasHoy: conFalta ? faltasDeHoy(e, hoy, minutos, horaDeComida, sueno) : [],
+    sesionesDe, convieneDe, terminasteHoy: terminaste, desayunoTocadoHoy: desayunoTocadoEl === hoy,
+    faltasHoy: [...(conFalta ? faltasDeHoy(e, hoy, minutos, horaDeComida, sueno) : []), ...[snackDeHoy(e, hoy, minutos, horaDeComida, sueno)].filter((f) => f !== null)],
     marcas: e.marcas, anotadasHoy: new Set(deHoy.map((r) => r.comida)), cuandoSeAnotoHoy, eventosHoy,
     diaDelControl,
     pesadoHoy: e.pesos.some((p) => p.fecha === hoy),
@@ -572,8 +596,11 @@ async function programar(estado: Para, vieja: () => boolean): Promise<void> {
           data: {
             tipo: aviso.tipo, dia: n.dia, ...(aviso.comida ? { comida: aviso.comida } : {}), ...(aviso.falta ? { que: aviso.falta.que } : {}),
             ...(aviso.despertar?.que === 'deuda' && aviso.despertar.ahora === null ? { sinLaNoche: true as const } : {}),
+            ...(aviso.hora !== undefined ? { hora: aviso.hora } : {}),
           } satisfies DatosDelAviso,
           ...(aviso.tipo === 'dormir' ? { categoryIdentifier: CATEGORIA_DORMIR } : aviso.tipo === 'desayuno' ? { categoryIdentifier: CATEGORIA_DESAYUNO } : {}),
+          // Sin sonar ni prender la pantalla: queda en la pantalla bloqueada para cuando la mires.
+          ...(aviso.silencioso ? { sound: false, interruptionLevel: 'passive' as const } : {}),
         },
         // A la hora del reloj y no «dentro de tantos segundos» (eso hace DATE en iOS): quien viaja a otra
         // zona horaria, o pasa el cambio de hora sin abrir Moss, lo recibe a la hora que dice.
@@ -611,24 +638,31 @@ export type AlTocarUnAviso = {
   tipo: Aviso['tipo'] | 'prueba'; comida?: Comida; dia?: ClaveDia; que?: string; meVoyADormir?: { id: string; en: number };
   /** Lo que se contestó con un botón de «¿Desayunas hoy?». */
   desayuno?: RespuestaDelDesayuno;
+  /** En el de una comida sin anotar, su hora de ese día, en minutos (Aviso.hora): lo que se anota va a esa hora. */
+  hora?: number;
 };
 
 /**
  * Tocar un aviso abre lo suyo (la comida para anotarla, Hábitos, el peso o el sueño), también si
  * abrió Moss desde cero. Lo ya abierto se borra, así no vuelve a abrirse la próxima vez.
  */
+/** El día en que tocaste el aviso del desayuno (DelDia.desayunoTocado): basta con lo de esta vez que Moss está abierta. */
+let desayunoTocadoEl: ClaveDia | null = null;
+
 export function useAlTocarUnAviso(abrir: (a: AlTocarUnAviso) => void) {
   const alTocar = useEffectEvent((respuesta: Notifications.NotificationResponse | null) => {
     const datos = respuesta?.notification.request.content.data as Partial<AlTocarUnAviso> | undefined;
     if (!datos?.tipo) return;
     Notifications.clearLastNotificationResponse();
     const dia = typeof datos.dia === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(datos.dia) ? datos.dia : undefined;
+    if (datos.tipo === 'comida' && datos.comida === 'desayuno' && dia) desayunoTocadoEl = dia;
     // La hora del toque es la de irte a la cama: la del aviso puede ser de hace un rato.
     const meVoyADormir = respuesta?.actionIdentifier === ME_VOY_A_DORMIR ? { id: `${respuesta.notification.request.identifier}:${ME_VOY_A_DORMIR}`, en: Date.now() } : undefined;
     const desayuno = RESPUESTAS_DEL_DESAYUNO.find((r) => respuesta?.actionIdentifier === accionDelDesayuno(r));
     abrir({
       tipo: datos.tipo, ...(datos.comida ? { comida: datos.comida } : {}), ...(dia ? { dia } : {}), ...(typeof datos.que === 'string' ? { que: datos.que } : {}),
       ...(meVoyADormir ? { meVoyADormir } : {}), ...(desayuno ? { desayuno } : {}),
+      ...(typeof datos.hora === 'number' && Number.isFinite(datos.hora) ? { hora: datos.hora } : {}),
     });
   });
   useEffect(() => {
