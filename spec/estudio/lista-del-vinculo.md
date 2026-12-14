@@ -258,7 +258,7 @@ en el entreno), del 25 al 28 en su sección de Moss, las mancuernas ×2, el umbr
 queden en Moss. **Lo que no sale sin datos:** en Ascent las repeticiones y el RIR vienen apagados de fábrica; sin ellos no
 hay 17, 25, 26 ni 27. Para decidir: si Ascent los prende de fábrica en las cuentas nuevas.
 
-## Parte 5: el consejo del día (plan del 14/12/2026, espera tu sí)
+## Parte 5: el consejo del día (aprobada el 14/12/2026, «Sí, arrancá»; programada el mismo día)
 
 **Dónde:** al final de «Para hoy», en Inicio, debajo de lo tuyo de hoy: una sola línea, con «Consejo general» chico arriba,
 sin números que parezcan tuyos. La misma todo el día. Si ocultaste «Para hoy», no sale. No suma toques.

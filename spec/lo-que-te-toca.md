@@ -33,6 +33,12 @@ Medidas queda un poco más abajo y hay que deslizar. Para anotar el día entero 
 - **Por aire el 14/12** con tu «si publicalo»: build 8 (`ota-build8` 04333ac) production 4b6d4987, preview b3d9e446;
   1.2 (`mejoras-1.1` 706d796) production 13d09791, preview 41abc579; comprobado en el paquete servido.
 
+## El consejo del día, la parte 5 del vínculo (aprobada el 14/12, «Sí, arrancá»)
+
+Al final de «Para hoy», en Inicio: un consejo general por día, marcado «Consejo general», solo si tu resumen lo hace útil
+(la comida, el sueño o el peso; el plan, en `spec/estudio/lista-del-vinculo.md`, «Parte 5»). Si no aplica ninguno, no sale
+nada. Programado, con sus tests y capturas web, y revisado por un agente. **Falta tu sí para publicarlo por aire.**
+
 ## La pantalla de «hay una versión nueva» (lo pediste el 14/12)
 
 Como en Clash Royale, hecha el 14/12 con tu «si armala» (apagada): después de la carga, el logo sube y aparecen «Hay una

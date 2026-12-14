@@ -1185,6 +1185,16 @@
           "calcio": "Tu calcio está bajo: lácteos, sardinas, tofu o almendras te acercan.",
           "ambos": "Tu hierro y tu calcio están bajos: carne, legumbres, lácteos y hojas verdes te acercan. Si notas mucho cansancio, pide un análisis de ferritina."
         }
+      },
+      "delDia": {
+        "guardarLaMasRepetida": "Te recomiendo empezar por la comida que más repites y guardarla: la próxima vez se anota de un toque.",
+        "volverSinCompletar": "Puedes volver con tu próxima comida: no hace falta completar los días que faltan.",
+        "anotarAlTerminar": "Anotar al terminar de comer suele costar menos que acordarte de todo por la noche.",
+        "consultar": "Si duermes mal varias noches por semana desde hace semanas, puede valer la pena consultarlo con un profesional de la salud.",
+        "acostarteConSueno": "Te recomiendo acostarte cuando tengas sueño; si no te duermes en un rato, puedes levantarte y volver a la cama después.",
+        "noMirarLaHora": "Si te despiertas de noche, no mirar la hora puede ayudarte a volver a dormirte.",
+        "mismaHora": "Levantarte a una hora parecida todos los días, también el fin de semana, ayuda a que el sueño llegue a una hora más fija.",
+        "pesarteAlDespertar": "Si te pesas, mejor al despertar y después de ir al baño: la tendencia dice más que el número de un día."
       }
     },
     "control": {
