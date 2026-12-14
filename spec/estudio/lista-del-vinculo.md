@@ -357,6 +357,45 @@ mismo con el almuerzo y la cena; y los snacks, sin aviso, salvo que falten tanta
 - **Para decidir:** con la cena a las 23:30 o más tarde (o a las 22:30 y un despertar una hora tarde), no hay «¿Ya anotaste
   la cena?»: antes preguntaba a las 23:30, a la hora de cenar o antes. Ninguna comida avisa pasadas las 23:30.
 
+## Parte 7: los bugs (plan del 14/12/2026, para aprobar)
+
+**De dónde se parte.** De los 20 del recorrido de usuario nuevo (`spec/bugs.md`), están arreglados los 20 (el 3/12) y lo
+que quedaba del pago con la letra grande. Quedan dos cosas que no son de código: la primera apertura, que usa la build (la
+1.2, en revisión, trae todo), y «cake» y «tortilla» en inglés, que no tienen un básico claro. Desde el 3/12 entraron 40
+commits (las partes 1 a 6, buscar en los dos idiomas, anotar en otra comida, las vitaminas): ahí es donde más puede haber
+bugs nuevos, y nadie recorrió la app entera desde entonces.
+
+**1. Buscar, sin tocar el código** (seis agentes a la vez, cada uno en su parte; en la app web, de 320×568 a 440×956, en
+español y en inglés, con la letra grande simulada, y en el código lo que la web no muestra):
+- **A. Alguien nuevo:** la entrada hasta el pago y el primer día de cada sección, sin datos.
+- **B. Progreso:** Cuerpo y Fuerza, sin Ascent, con Ascent y vinculada (partes 1 y 4).
+- **C. Sueño:** la hora de acostarte, el periodo, la deuda, la energía y el despertador (parte 2).
+- **D. Comida:** comer antes y después de entrenar, anotar en otra comida, buscar en los dos idiomas y las vitaminas
+  (parte 3).
+- **E. Inicio y los avisos:** «Para hoy», el consejo del día y los avisos de comida, con días simulados (despertar
+  temprano y tarde, solo el teléfono, la hora de comidas prendida, un trastorno de la alimentación) (partes 5 y 6).
+- **F. Lo visual en todo:** texto cortado o encimado, lo que aparece de golpe o salta, en las seis secciones y sus hojas
+  (con `herramientas/recorrer-pantallas.mjs`). Es lo que más te molesta.
+
+Cada hallazgo vuelve con cómo reproducirlo; lo compruebo yo antes de anotarlo en `spec/bugs.md`, por gravedad.
+
+**2. Arreglar de una todo lo claro**, como el 25/11: en grupos que no comparten archivos, con un test para cada regla y
+capturas a 320 y 393 para lo visual. No se arregla, y te lo junto al final con una propuesta para cada uno: lo que es
+para decidir, lo que pide una migración y lo que pide una build.
+
+**3. Revisar:** un agente por grupo y uno final sobre todo junto. Después, todo lo de siempre (tests, tipos, lint, el
+export, Supabase) y el recorrido de las seis secciones otra vez, mirando las capturas.
+
+**4. Subir:** `mejoras-1.1` y, en `ota-build8`, lo que valga para la build 8. Por aire, con tu sí.
+
+**Lo que no se puede probar sin un iPhone:** la compra, Salud, los avisos de verdad, VoiceOver, el teclado ni los
+widgets: eso se revisa en el código.
+
+**Para decidir, que siguen abiertos** (no son bugs; van juntos al final): las horas en 12 h y los separadores por país;
+la siesta (30 o 20 minutos); el aviso de las luces (90 minutos o 3 h); el texto de las gafas; embarazada, «Mantener tus
+74,5 kg»; con un trastorno de la alimentación, las calorías en grande en el resultado y «A mano» en Metas; Sleep Cycle y
+AutoSleep; y la cena a las 23:30 o más tarde.
+
 ## Moss: la comida y el sueño
 
 | N.º | Lo que se lee | Para qué | Nivel, datos y lo que NO se dice |
