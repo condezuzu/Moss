@@ -202,7 +202,17 @@ Los puntos 8, 13, 14 y lo de después del 15, con los errores C y D, como se apr
   con una hora o más de deuda, que acostarte a tu hora puede ayudarte a recuperarte. No se ve en la web: Fuerza necesita
   Ascent vinculada.
 
-## Parte 4: Ascent (el plan, 13/12/2026, para aprobar)
+## Parte 4: Ascent (aprobada el 13/12/2026, «arranca»; la parte de Moss, hecha)
+
+**Lo que quedó en Moss (13/12):** E, F, B y la mitad de G; el 17 (`proximaSesion`: «La última vez, 60 kg × 8: busca 9»,
+«repite» con la noche corta, el músculo cargado o al tope una sola vez, el peso siguiente al tope dos veces y «Sin
+información suficiente»), el 25 (el rango por mes en Tus ejercicios y `seEstaFrenando`; con el peso del cuerpo, sin %),
+el 26 (`unaCosa` en Estancados: la primera razón, con lo que conviene probar; bajar rápido o la definición no son algo que
+cambiar) y el 28 (`pesoAlVolver` en la meta y su plan, con «ajusta con la primera serie»; en «Próxima vez» de Moss no llega,
+porque Tus músculos muestra los ejercicios de la semana, y en Ascent sí, antes de entrenar). El plan de la meta repite
+una semana en el tope antes de subir, como «Próxima vez». «Se está frenando» pide 18 semanas: del 1/1 a fines de abril no
+aparece, porque Moss trae de Ascent las sesiones del año (o de 12 semanas, en enero). El 21 no
+tenía nada que sacar: «En Ascent puedes ver qué cambió» ya no se mostraba. Lo de Ascent, en su sesión.
 
 Los puntos 15 (antes), 17, 21 y 25 a 28, con los errores B, E, F y G. **Nada de la parte 4 está hecho en Ascent** (su
 `git log`, mirado el 13/12). Lo de entrenar se lee en Ascent; Moss arregla las cuentas compartidas y lo suyo en Fuerza.

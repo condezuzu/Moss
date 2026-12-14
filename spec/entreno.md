@@ -43,7 +43,8 @@ numeradas [n], con autores, año, revista y enlace.
    [1][3][4][12].
 4. **Los carbohidratos después** solo importan si hay otra sesión exigente
    dentro de las 8 h [3][4][14].
-5. **El sueño:** dormir poco hace comer 200 a 385 kcal más por día y baja el
+5. **El sueño:** dormir poco hace comer 200 a 385 kcal más por día (la app, desde el 13/12/2026, solo «puede darte
+   más hambre»: el número no vale para una falta de sueño leve) y baja el
    rendimiento, pero nadie probó que comer distinto lo compense. Lo útil es la
    hora de corte de la cafeína y, en días de entrenamiento, completar la
    proteína antes de dormir si falta [28][29][32][33][36][39].

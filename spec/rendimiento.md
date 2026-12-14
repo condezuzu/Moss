@@ -36,7 +36,8 @@ apagada con `CON_ASCENT`, y la galería ya muestra lo nuevo.
   hasta que decidas.
 - **El rendimiento esperado (Δ con ± 3,3 %).** Pasa a una línea, solo con la noche
   corta: «la fuerza máxima casi no cambia; las repeticiones pueden costar más»
-  (`lineaDelRendimiento()` en `rendimiento.ts`; Craven 2022: −2,85 % y −9,85 %).
+  (`lineaDelRendimiento()` en `rendimiento.ts`; Craven 2022: −2,85 % y −9,85 %, que desde el 13/12/2026 no se dicen en
+  la app: salen de 5 estudios y 62 hombres, y el resultado es inestable).
 - **La probabilidad de marca.** No está calibrada: cuando decía 49 %, la marca
   salía el 15 % de las veces, y decir la frecuencia de siempre acierta más (Brier
   0,135 contra 0,183). Ahora: **cerca de tu marca** si tu nivel de hoy (la

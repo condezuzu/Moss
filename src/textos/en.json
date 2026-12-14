@@ -443,7 +443,7 @@
       },
       "juntos": {
         "titulo": "Food and sleep, together",
-        "texto": "Sleeping too little makes people eat about 200 to 385 more kcal a day. Food apps can’t see your night and sleep apps can’t see your plate. Moss sees both."
+        "texto": "Sleeping too little can make you hungrier. Food apps can’t see your night and sleep apps can’t see your plate. Moss sees both."
       },
       "precio": {
         "titulo": "Try it free for {n} days",
@@ -1822,9 +1822,11 @@
       "proxima": "Next up",
       "paso": "{paso} on every set",
       "siLlegas": "If you hit it, then {paso}. If not, repeat it.",
+      "siLlegasRepite": "If you hit it, repeat it once more to confirm, then go up.",
       "siLlegasLaCumples": "If you hit it, you reach your goal.",
       "sinUltima": "Once you log {ejercicio} with weight and reps in Ascent, your plan shows up.",
-      "planCompleto": "Full plan"
+      "planCompleto": "Full plan",
+      "volver": "After {n} weeks without it, start lighter: adjust with the first set."
     },
     "plan": {
       "titulo": "Plan: {ejercicio}",
@@ -1832,7 +1834,7 @@
         "uno": "{n} week if you hit it every week: until {fecha}.",
         "otros": "{n} weeks if you hit it every week: until {fecha}."
       },
-      "lejos": "At this pace your goal is more than a year away: here are the first {n} weeks.",
+      "lejos": "Following the plan, your goal is more than {n} weeks away: here are the first {n}.",
       "ritmo": "At your pace these weeks, between {de} and {a} weeks.",
       "ritmoExacto": {
         "uno": "At your pace these weeks, in {n} week.",
@@ -1848,7 +1850,7 @@
       "semana": "Week {n}",
       "tuMeta": "your goal",
       "base": [
-        "Double progression: add one rep a week up to the top of your Ascent routine (or two more than your goal), then add weight and go back down. It's what the American College of Sports Medicine recommends (ACSM, 2009): add load once you can do one or two extra reps.",
+        "Double progression: add one rep a week up to the top of your Ascent routine (or two more than your goal), and after two weeks in a row at the top, add weight and go back down. It's what the American College of Sports Medicine recommends (ACSM, 2009): add load once you can do one or two extra reps.",
         "Weight goes up by 2.5\u00a0kg (by 1 below 20), the same step Ascent's «Next time» uses.",
         "Dropping 10% after two weeks without hitting it is a Moss rule, not a measured number: it helps you not get stuck at the same weight.",
         "The weeks assume you hit it every time: it's the shortest path, not a promise."
@@ -1974,7 +1976,11 @@
     "ejercicios": {
       "titulo": "Your exercises",
       "ventana": "Last 12 weeks",
-      "todavia": "With more workouts, you’ll see how each one is doing here."
+      "todavia": "With more workouts, you’ll see how each one is doing here.",
+      "sube": "Up {a} to {b}% a month",
+      "baja": "Down {a} to {b}% a month",
+      "entre": "{estado}: {a} to {b}% a month",
+      "frena": "{ritmo}; it's slowing down"
     },
     "enAscent": "Your training, in Ascent",
     "masDeAscent": "Your muscles, goals, and year",
@@ -3286,7 +3292,7 @@
         },
         "ascent": {
           "titulo": "Your training, with Ascent",
-          "texto": "The Ascent section combines your sets from Ascent with your sleep and food, and relies on the strongest research available. Sleeping 6 hours or less lowers maximal strength only a little but reduces repetitions much more (Craven et al., 2022, pooling 77 studies); your strength also varies by about 3–5% from one day to the next for no particular reason (Grgic et al., 2020), and doing more sets per week brings more progress, though with diminishing returns (Pelland et al., 2026). Because the validity of wearable “recovery” scores hasn't been shown (Doherty et al., 2025), Moss doesn't give you a percentage: it shows your data, tells you when something is out of the ordinary, and says when there isn't enough data yet to know. It's guidance, not a diagnosis.",
+          "texto": "The Ascent section combines your sets from Ascent with your sleep and food, and relies on the strongest research available. Sleeping 6 hours or less lowers maximal strength only a little, and reps may feel harder (Craven et al., 2022); your strength also varies by about 3–5% from one day to the next for no particular reason (Grgic et al., 2020), and doing more sets per week brings more progress, though with diminishing returns (Pelland et al., 2026). Because the validity of wearable “recovery” scores hasn't been shown (Doherty et al., 2025), Moss doesn't give you a percentage: it shows your data, tells you when something is out of the ordinary, and says when there isn't enough data yet to know. It's guidance, not a diagnosis.",
           "fuentes": "Craven et al., 2022 · Grgic et al., 2020 · Pelland et al., 2026 · Doherty et al., 2025"
         },
         "metas": {
@@ -4178,13 +4184,25 @@
       },
       "comunes": "These weeks, for all of them",
       "soloComunes": "Nothing else specific to this exercise: see above.",
-      "lista": "Stalled"
+      "lista": "Stalled",
+      "cambia": {
+        "prueba": "Try changing just one thing: {que}.",
+        "series": "get back to about {n} hard {musculo} sets a week, like when it was going up",
+        "frecuencia": "train it {n} times a week, like when it was going up",
+        "frecuenciaUna": "train it once a week, like when it was going up",
+        "pesadas": "add heavy sets of 6 reps or fewer",
+        "proteina": "get to about 1.6 g of protein per kilo",
+        "sueno": "get back to sleeping about {h}, like when it was going up",
+        "suenoSinAntes": "sleep a bit more",
+        "bajando": "You're losing more than 1% of your weight a week: holding steady is already a good result.",
+        "definicion": "While cutting, holding steady is already a good result."
+      }
     },
     "base": {
       "titulo": "What it's based on",
       "porcentaje": "Why there's no percentage: no recovery score from watches or rings has been validated against performance (Doherty 2025), and a sum compensates: with nights of 4.5 to 6 hours, it almost always said “good”. So the weakest link decides, and you see your data.",
       "titular": "The headline: first, what changes today's session. What you train, if it's still loaded; your night, if it was 6 hours or less, if you woke up an hour early or if two of your last three were short (Craven 2022; Kong 2025; Knowles 2018); and how you say you feel, from 0 to 10 (Laurent 2011).",
-      "noche": "A short night: maximal strength barely changes and reps may feel harder (across 77 studies, −3% and −10%: Craven 2022). Not going to failure is enough: you don't need it to gain strength (Grgic 2022). Night quality is shown but doesn't count: almost no study measured it.",
+      "noche": "A short night: maximal strength barely changes and reps may feel harder (Craven 2022). Not going to failure is enough: you don't need it to gain strength (Grgic 2022). Night quality is shown but doesn't count: almost no study measured it.",
       "musculos": "Your muscles: from your sets in Ascent, each muscle as the main one or as a helper, and how long it takes to come back, longer for legs and with more sets (Belcher 2019; Bartolomei 2017). It's said in days because it can be off by one, and soreness doesn't count: strength comes back sooner (Soares 2015).",
       "fuerza": "Your strength: each exercise's 12-week trend, with the estimated 1RM of your best set each session and its 80% range. Strength varies ~3% from day to day for no reason (Grgic 2020): with fewer weeks or sessions, it's too early to tell.",
       "marca": "Personal bests: close means your level today (the trend) is within how much your strength varies from day to day. No probability: no study predicts the day of a best, and saying how often you hit one is more accurate.",
@@ -4368,13 +4386,20 @@
       "rir": "{de} to {a} left in the tank",
       "rirUno": "{n} left in the tank",
       "proxima": {
-        "faltaElTope": "Next time: {peso}, until you do {tope} and feel you could do 2 more.",
-        "sueno": "Today: {peso}, no increase, because you slept little.",
-        "sinObjetivo": "Next time: {peso}.",
-        "pocasSesiones": "Next time: {peso}. One more session and you'll know whether to add.",
+        "sueno": "Today: repeat {ultima}, because you slept little.",
+        "sinObjetivo": "Next time: {ultima}, or one more rep.",
         "subirA": "Next time: go up to {kg} kg.",
         "subirSinPeso": "Next time: do one more rep in each set.",
-        "fatiga": "Today: {peso}, no increase: it's still recovering."
+        "fatiga": "Today: repeat {ultima}: it's still recovering.",
+        "unaMas": "Last time, {ultima}: go for {mas}.",
+        "confirmar": "Next time: repeat {ultima}. Once you get it twice in a row with 2 to spare, go up.",
+        "sinReps": "Not enough information.",
+        "reps": {
+          "uno": "1 rep",
+          "otros": "{n} reps"
+        },
+        "faltaElTope": "Next time: {peso}, until you do {tope} and feel you could do 2 more.",
+        "pocasSesiones": "Next time: {peso}. One more session and you'll know whether to add."
       },
       "rutina": {
         "titulo": "Your routine",
@@ -4432,7 +4457,7 @@
         "Add weight when every set hits the top with 2 to spare, two sessions in a row.",
         "Reps left are estimated within one rep (Halperin 2021): never decided by one set.",
         "Food doesn't hold it back: a deficit doesn't take strength you've gained (Murphy and Koehler 2022).",
-        "After 6 h of sleep or less, reps cost ~10% more (Craven 2022): that day, no added weight.",
+        "After 6 h of sleep or less, reps may feel harder (Craven 2022): that day, no added weight.",
         "Your routine: each large muscle twice a week or more (Schoenfeld 2016).",
         "Push–pull balance isn't scored: there's no evidence behind it."
       ],
@@ -4511,6 +4536,7 @@
         "uno": "At the pace of your last 12 weeks, in {n} week or more.",
         "otros": "At the pace of your last 12 weeks, in {n} weeks or more."
       },
+      "lejos": "More than 12 weeks away: progress slows over time, so there’s no telling when you’ll get there. An intermediate goal can be estimated.",
       "lejana": "It's a distant goal: set an intermediate one.",
       "comer": "To get there: eat about {g} g of protein a day.",
       "alejaSueno": "It could slip: you sleep {h} on average.",
@@ -5025,7 +5051,7 @@
       "medico": "This is general guidance for healthy people. It is not medical advice.",
       "noMostrar": "Don’t show again",
       "volver": "You can turn it back on in Profile › Training.",
-      "nocheCorta": "Sleeping too little makes you hungrier: in studies, people eat about 200 to 385 more kcal that day. It’s normal, and there’s nothing to make up for: your target doesn’t change.",
+      "nocheCorta": "Sleeping too little can make you hungrier that day. It’s normal, and there’s nothing to make up for: your target doesn’t change.",
       "fuentesNocheCorta": "Sources: Al Khatib et al. (2017); Fenton et al. (2021); Zhu et al. (2019)."
     },
     "perfil": {

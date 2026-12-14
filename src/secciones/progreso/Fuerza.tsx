@@ -220,13 +220,32 @@ function Semanas({ v, u, ancho, visible }: { v: VistaDeFuerza; u: U; ancho: numb
   );
 }
 
+/** El % por mes con un decimal si hace falta («0,5», «2»); con signo para un rango que cruza el cero. */
+const porMes = (v: number) => numero(Math.round(Math.abs(v) * 10) / 10, Math.round(Math.abs(v) * 10) % 10 ? 1 : 0);
+const conSigno = (v: number) => (porMes(v) === '0' ? '0' : `${v > 0 ? '+' : '−'}${porMes(v)}`);
+
+/**
+ * Cómo viene un ejercicio: cuánto sube por mes con su rango y, si se frena, eso; sin rango, su estado. Manda el estado
+ * (estadoDelEjercicio): «Baja» pide más seguridad que el rango solo, así que con otro estado va el rango con signo.
+ * «Se está frenando», solo si todavía sube: quieto o bajando, ya se ve.
+ */
+function ritmoDe(x: EjercicioDeFuerza): string {
+  const estado = t(`fuerza.estados.${x.estado}`);
+  const [a, b] = x.ritmo ?? [0, 0];
+  const ritmo = !x.ritmo || (conSigno(a) === '0' && conSigno(b) === '0') ? estado
+    : x.estado === 'sube' && porMes(a) !== '0' && a > 0 ? t('fuerza.ejercicios.sube', { a: porMes(a), b: porMes(b) })
+    : x.estado === 'baja' && porMes(b) !== '0' && b < 0 ? t('fuerza.ejercicios.baja', { a: porMes(b), b: porMes(a) })
+    : t('fuerza.ejercicios.entre', { estado, a: conSigno(a), b: conSigno(b) });
+  return x.frena && x.estado === 'sube' ? t('fuerza.ejercicios.frena', { ritmo }) : ritmo;
+}
+
 function Ejercicios({ lista, visible }: { lista: EjercicioDeFuerza[]; visible: boolean }) {
   return (
     <Parte titulo={t('fuerza.ejercicios.titulo')} derecha={t('fuerza.ejercicios.ventana')} estilo={st.enHoja}>
       {!lista.length && <Text style={st.hoyTexto}>{t('fuerza.ejercicios.todavia')}</Text>}
       {lista.map((x, i) => {
         const nombre = nombreDelEjercicio(x.e);
-        const estado = t(`fuerza.estados.${x.estado}`);
+        const estado = ritmoDe(x);
         return (
           <View key={x.e.id ?? x.e.ejercicio} style={[st.fila, i > 0 && st.filaSigue]} accessible accessibilityLabel={`${nombre}: ${estado}`}>
             <View style={st.filaTextos}>

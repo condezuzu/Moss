@@ -5,7 +5,7 @@ import en from '../textos/en.json';
 import compartido from './catalogoMuscular.json';
 import {
   caidaInicial, CARGA_DE_FABRICA, CATALOGO, cuandoListo, dosisDeLaSesion, esfuerzoDeSerie, esMultiarticular, estadoDe, grupoDelEjercicio, listoEn, mejorE1rm, MUSCULOS, musculosDe, musculosTrabajados, peorEstado,
-  OTROS_DE_ASCENT, PARTES, porLasSeries, residual, unRmDeAscent, type GrupoDeAscent, type SesionConBloques,
+  OTROS_DE_ASCENT, PARTES, porLasSeries, residual, type GrupoDeAscent, type SesionConBloques,
 } from './musculos';
 import { e1rm } from './puntajeMuscular';
 
@@ -181,8 +181,6 @@ describe('el 1RM estimado y las series de trabajo', () => {
     expect(e1rm(100, 5)).toBeCloseTo(116.67, 2);
     expect(e1rm(60, 15)).toBeNull();
     expect(e1rm(0, 5)).toBeNull();
-    expect(unRmDeAscent({ kilos: 100, reps: 1 })).toBe(100);
-    expect(unRmDeAscent({ kilos: 60, reps: 15 })).toBeCloseTo(90, 5);
   });
 
   it('cuenta toda serie de trabajo, con el 60 % del 1RM estimado o más; la entrada en calor no', () => {

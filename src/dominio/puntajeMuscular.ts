@@ -2,8 +2,8 @@
 // Este archivo se copia tal cual en las dos apps: no importa nada y sus casos están en
 // puntajeMuscular.casos.json, que corren las pruebas de las dos. Si lo cambias, cámbialo en las dos.
 
-/** Una serie de trabajo (sin las de entrada en calor). `rir`: las repeticiones que quedaban; «al fallo» es 0. */
-export type SerieHecha = { reps: number | null; rir?: number | null };
+/** Una serie de trabajo (sin las de entrada en calor). `rir`: las repeticiones que quedaban; «al fallo» es 0. `peso`: el de la serie, para la doble progresión (sin él, todas iguales). */
+export type SerieHecha = { reps: number | null; rir?: number | null; peso?: number };
 /** Un ejercicio hecho: sus músculos según el catálogo compartido y sus series de trabajo. */
 export type EjercicioHecho = {
   principal: readonly string[];
@@ -35,16 +35,22 @@ export const dentroDeLaSemana = (fecha: string, hoy: string) => {
 };
 
 /**
- * El 1RM estimado con Epley, de 1 a 10 repeticiones (más, se equivoca mucho: Reynolds 2006). Con una repetición, el
- * peso: es lo levantado. Sin peso o fuera de rango, null.
+ * El 1RM estimado con Epley, con las repeticiones hechas más las que quedaban (el RIR): con el mismo peso, dejar 3 en
+ * reserva o llegar al fallo es la misma fuerza (antes subía un 8 % sin ganarla). Sin RIR, las hechas: un RIR vacío no
+ * es 0. De 1 a 10 hechas (más, se equivoca mucho: Reynolds 2006) y, con las que quedaban, hasta 10 en total: 10 con 2
+ * en reserva cuenta como 10. Con una sola en total, el peso. Sin peso o fuera de rango, null.
  */
-export const e1rm = (peso: number, reps: number | null) => (reps != null && peso > 0 && reps >= 1 && reps <= 10 ? (reps === 1 ? peso : peso * (1 + reps / 30)) : null);
+export const e1rm = (peso: number, reps: number | null, rir?: number | null) => {
+  if (reps == null || peso <= 0 || reps < 1 || reps > 10) return null;
+  const total = Math.min(10, reps + Math.max(0, rir ?? 0));
+  return total === 1 ? peso : peso * (1 + total / 30);
+};
 
 /** El mejor 1RM estimado de unas series (las del ejercicio en los últimos DIAS_DEL_E1RM días); sin ninguna, null. */
-export function mejorE1rm(series: readonly { peso: number; reps: number | null }[]): number | null {
+export function mejorE1rm(series: readonly { peso: number; reps: number | null; rir?: number | null }[]): number | null {
   let mejor: number | null = null;
   for (const x of series) {
-    const v = e1rm(x.peso, x.reps);
+    const v = e1rm(x.peso, x.reps, x.rir);
     if (v !== null && (mejor === null || v > mejor)) mejor = v;
   }
   return mejor;
@@ -160,29 +166,55 @@ export const SESIONES_PARA_SUBIR = 2;
 
 export type SesionDelEjercicio = { series: readonly SerieHecha[] };
 export type Proxima =
+  /** Al tope dos veces: el peso siguiente (pesoSiguiente). */
   | { decision: 'subir' }
-  | { decision: 'mantener'; razon: 'faltaElTope' | 'sueno' | 'fatiga' | 'sinObjetivo' }
-  | { decision: 'noSeSabe'; razon: 'pocasSesiones' };
+  /** El mismo peso con una repetición más que la última vez. */
+  | { decision: 'unaMas' }
+  /** Lo mismo que la última vez: dormiste poco, un músculo suyo todavía se recupera o llegaste al tope una sola vez. */
+  | { decision: 'repetir'; razon: 'sueno' | 'fatiga' | 'confirmar' }
+  /** Después de una pausa con el ejercicio, más liviano (pesoAlVolver). */
+  | { decision: 'volver'; dias: number }
+  /** Sin las repeticiones del objetivo en la rutina no se sabe cuándo subir el peso. */
+  | { decision: 'mantener'; razon: 'sinObjetivo' }
+  /** La última vez, sin repeticiones anotadas. */
+  | { decision: 'noSeSabe'; razon: 'sinReps' };
 
 /**
- * La doble progresión: sube cuando todas las series de las dos últimas sesiones llegan al tope del rango con RIR 2
- * o más (sin RIR anotado, alcanza con el tope). La comida no frena: el déficit no le quita fuerza a lo ganado
- * (spec/estudio/musculos-recuperacion.md, 6). `nocheCortaHoy`: si hoy toca este ejercicio después de una noche de
- * 6 h o menos (o de despertarte 1 h antes): ese día no se sube; `fatigadoHoy`, lo mismo si un músculo suyo todavía se
- * recupera. `sesiones`, de la más vieja a la más nueva.
+ * La doble progresión: una repetición más por sesión con el mismo peso y, cuando todas las series de las dos últimas
+ * sesiones llegan al tope del rango con RIR 2 o más (sin RIR anotado, alcanza con el tope), el peso siguiente. La
+ * comida no cuenta: el déficit no le quita fuerza a lo ganado (spec/estudio/musculos-recuperacion.md, 6).
+ * `nocheCortaHoy`: si hoy toca este ejercicio después de una noche de 6 h o menos (o de despertarte 1 h antes): ese
+ * día se repite lo de la última vez; `fatigadoHoy`, lo mismo si un músculo suyo todavía se recupera.
+ * `diasSinElEjercicio`: desde 14, se vuelve más liviano. `sesiones`, de la más vieja a la más nueva.
  */
-export function proximaSesion(p: { sesiones: readonly SesionDelEjercicio[]; tope: number | null; nocheCortaHoy: boolean; fatigadoHoy?: boolean }): Proxima {
-  // Sin las repeticiones del objetivo en la rutina no hay doble progresión: se mantiene.
+export function proximaSesion(p: {
+  sesiones: readonly SesionDelEjercicio[]; tope: number | null; nocheCortaHoy: boolean; fatigadoHoy?: boolean; diasSinElEjercicio?: number;
+}): Proxima {
+  const dias = p.diasSinElEjercicio ?? 0;
+  if (dias >= DIAS_DE_PAUSA) return { decision: 'volver', dias };
+  const hechas = p.sesiones.filter((s) => s.series.length > 0);
+  const ultima = hechas.at(-1);
+  if (!ultima || ultima.series.every((x) => x.reps == null)) return { decision: 'noSeSabe', razon: 'sinReps' };
+  if (p.nocheCortaHoy) return { decision: 'repetir', razon: 'sueno' };
+  // Si hoy toca y alguno de sus músculos todavía se recupera, no se busca más: que no diga «más» y «recupérate» a la vez.
+  if (p.fatigadoHoy) return { decision: 'repetir', razon: 'fatiga' };
   if (p.tope == null) return { decision: 'mantener', razon: 'sinObjetivo' };
-  const ultimas = p.sesiones.filter((s) => s.series.length > 0).slice(-SESIONES_PARA_SUBIR);
-  if (ultimas.length < SESIONES_PARA_SUBIR) return { decision: 'noSeSabe', razon: 'pocasSesiones' };
   const tope = p.tope;
-  const llega = ultimas.every((s) => s.series.every((x) => x.reps != null && x.reps >= tope && (x.rir == null || x.rir >= RIR_PARA_SUBIR)));
-  if (!llega) return { decision: 'mantener', razon: 'faltaElTope' };
-  if (p.nocheCortaHoy) return { decision: 'mantener', razon: 'sueno' };
-  // Si hoy toca y alguno de sus músculos todavía se recupera, hoy no se sube: que no diga «sube» y «recupérate» a la vez.
-  if (p.fatigadoHoy) return { decision: 'mantener', razon: 'fatiga' };
-  return { decision: 'subir' };
+  // Se miran las series con repeticiones del peso más alto de la sesión: una más liviana al final no frena la subida.
+  // Con reserva: las hechas más las que quedaban llegan a 2 más que el tope (12 al fallo con tope 10 también).
+  const alTope = (s: SesionDelEjercicio, conReserva: boolean) => {
+    const conReps = s.series.filter((x) => x.reps != null);
+    const arriba = Math.max(...conReps.map((x) => x.peso ?? 0));
+    const pesadas = conReps.filter((x) => (x.peso ?? 0) === arriba);
+    return pesadas.length > 0 && pesadas.every((x) => x.reps! >= tope && (!conReserva || x.rir == null || x.reps! + x.rir >= tope + RIR_PARA_SUBIR));
+  };
+  const ultimas = hechas.slice(-SESIONES_PARA_SUBIR);
+  // Las dos con el mismo peso: recién subido, una sesión en el tope no alcanza para volver a subir.
+  const arribaDe = (s: SesionDelEjercicio) => Math.max(...s.series.filter((x) => x.reps != null).map((x) => x.peso ?? 0));
+  if (ultimas.length === SESIONES_PARA_SUBIR && ultimas.every((s) => alTope(s, true) && arribaDe(s) === arribaDe(ultima))) return { decision: 'subir' };
+  // Al tope una sola vez (o sin 2 en reserva): se repite, porque el RIR erra ±1 y nunca se decide por una sesión.
+  if (alTope(ultima, false)) return { decision: 'repetir', razon: 'confirmar' };
+  return { decision: 'unaMas' };
 }
 
 // ------------------------------------------------------------------ la fatiga, en días
@@ -243,4 +275,18 @@ export const estadoDeFatiga = (dias: number): EstadoDeFatiga => (dias >= 2 ? 'ca
 export function pesoSiguiente(kg: number): number | null {
   if (kg <= 0) return null;
   return kg >= 20 ? kg + 2.5 : kg + 1;
+}
+
+/**
+ * Después de una pausa con el ejercicio se vuelve más liviano: que se pierde más cuanto más tiempo es firme (Bosquet
+ * 2013); cuánto, con margen. Los cortes son convención: desde 14 días, un 5 % menos, y desde 28, un 10 %.
+ */
+export const DIAS_DE_PAUSA = 14;
+const DIAS_DE_PAUSA_LARGA = 28;
+
+/** El peso para volver después de `dias` sin el ejercicio, redondeado al paso de la barra (`paso`); sin pausa, el mismo. */
+export function pesoAlVolver(kilos: number, dias: number, paso: number): number {
+  if (dias < DIAS_DE_PAUSA || kilos <= 0 || paso <= 0) return kilos;
+  const menos = kilos * (dias < DIAS_DE_PAUSA_LARGA ? 0.95 : 0.9);
+  return Math.min(kilos, Math.max(paso, Math.round(menos / paso) * paso));
 }

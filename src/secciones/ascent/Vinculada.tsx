@@ -13,7 +13,7 @@ import { reglasDeCuidados } from '@/almacen/almacen';
 import { deAscent, falloDeMeta, useAscent, type FalloDeMeta, type MetaPedida } from '@/almacen/ascent';
 import { horasDeSueno } from '@/dominio/avisos';
 import type { Sistema } from '@/dominio/cantidades';
-import { POCAS_PESADAS, PROTEINA_POR_KG, type Razon } from '@/dominio/progresoCompartido';
+import { POCAS_PESADAS, PROTEINA_POR_KG, SUENO_POCO, type Razon } from '@/dominio/progresoCompartido';
 import { musculosPrincipales } from '@/dominio/fatiga';
 import { diaDeLaSemana, diasEntre, lunesDe, sumarDias, type ClaveDia } from '@/dominio/fechas';
 
@@ -35,7 +35,7 @@ import { C, GRUPOS_DEL_ANIO, useAcento } from './colores';
 import { Anillo, Cuerpo, Parte as ParteDeCerca, Reloj, type EstadoDibujado } from './Dibujos';
 import { HojaDelPlan, planDe, textoDelPaso } from './HojaDelPlan';
 import { HojaDeMeta, type Borrador } from './HojaDeMeta';
-import { conMayuscula, enFrase, enLaUnidad, enLista, ladoDe, nivelEn, nombreDelEjercicio, nombreDelMusculo, pesoEn, siguienteEn, tx, type Lado } from './palabras';
+import { conMayuscula, enFrase, enLaUnidad, enLista, ladoDe, nivelEn, nombreDelEjercicio, nombreDelMusculo, pesoEn, siguienteEn, tx } from './palabras';
 import { Cambia, Desplegable, Etiqueta, Flecha, Fundido, Nota, Parte, Una, Escala, Enlace } from './piezas';
 import {
   calcularTodo, calcularTusMusculos, METAS_EN_MOSS, METAS_TOPE, objetivoDeHoy, type EjercicioDeLaSemana, type Estancado, type Falta, type Hoy, type MetaConProyeccion, type MusculoDeLaSemana, type Todo,
@@ -210,8 +210,6 @@ const enLaBarra = (n: number) => (Math.min(TOPE_DE_SERIES, Math.max(0, n)) / TOP
 const series = (n: number) => numero(n, 1);
 /** Un peso redondo cuando lo es («60»), con un decimal cuando no («62,5»). */
 const cifra = (v: number) => numero(v, v % 1 ? 1 : 0);
-/** Un peso de Ascent (en kg) en la unidad de cada uno: «62,5 kg» o «137,5 lb»; el de un lado, «27,5 kg por mancuerna». */
-const conUnidad = (kg: number, s: Sistema, lado: Lado = null) => enLaUnidad(`${cifra(pesoEn(kg, s))} kg`, s, lado);
 
 export function TusMusculos({ tm, hoy, debajo }: { tm: DeTusMusculos; hoy?: ReactNode; debajo?: ReactNode }) {
   const { width } = useWindowDimensions();
@@ -390,10 +388,15 @@ function FilaDelEjercicio({ x, musculo, ayuda, sistema }: { x: EjercicioDeLaSema
   const lado = ladoDe({ id: x.e.id, carga: x.carga });
   const kg = lado ? x.peso / 2 : x.peso;
   const siguiente = siguienteEn(kg, sistema);
-  const peso = x.peso > 0 ? conUnidad(kg, sistema, lado) : t('ascent.tus.mismoPeso');
+  /** «60 kg × 8» en la unidad en que se carga (`v`, ya en ella); con el peso del cuerpo, «12 repeticiones». */
+  const paso = (v: number, reps: number) => (v > 0 ? `${enLaUnidad(`${cifra(v)} kg`, sistema, lado)} × ${reps}` : plural('ascent.tus.proxima.reps', reps));
+  const u = x.ultima;
+  const ultima = u ? paso(pesoEn(lado ? u.kilos / 2 : u.kilos, sistema), u.reps) : '';
   const proxima = p.decision === 'subir'
     ? (siguiente === null ? t('ascent.tus.proxima.subirSinPeso') : enLaUnidad(t('ascent.tus.proxima.subirA', { kg: cifra(siguiente) }), sistema, lado))
-    : p.decision === 'noSeSabe' ? t('ascent.tus.proxima.pocasSesiones', { peso }) : tx(`ascent.tus.proxima.${p.razon}`, { tope: x.tope ?? '', peso });
+    : p.decision === 'unaMas' && u ? t('ascent.tus.proxima.unaMas', { ultima, mas: u.reps + 1 })
+    : (p.decision === 'repetir' || p.decision === 'mantener') && u ? tx(`ascent.tus.proxima.${p.razon}`, { ultima })
+    : t('ascent.tus.proxima.sinReps');
   return (
     <View style={st.ej}>
       <View style={st.ejCab}>
@@ -404,7 +407,9 @@ function FilaDelEjercicio({ x, musculo, ayuda, sistema }: { x: EjercicioDeLaSema
         <Text style={st.ejDatos}>{t('ascent.tus.ayuda', { musculo: nombreDelMusculo(musculo).toLowerCase() })}</Text>
       ) : (
         <View style={st.ejProxima}>
-          <Text style={[st.ejFlecha, { color: p.decision === 'subir' ? a.claro : C.sub }]}>{p.decision === 'subir' ? '↑' : '='}</Text>
+          <Text style={[st.ejFlecha, { color: p.decision === 'subir' || p.decision === 'unaMas' ? a.claro : C.sub }]}>
+            {p.decision === 'subir' || p.decision === 'unaMas' ? '↑' : '='}
+          </Text>
           <Text style={st.ejProximaTexto}>{proxima}</Text>
         </View>
       )}
@@ -470,6 +475,20 @@ export function Fatigados({ tm, estilo }: { tm: DeTusMusculos; estilo?: StylePro
 const v1 = (n: number) => numero(Math.round(n * 10) / 10, Math.round(n * 10) % 10 ? 1 : 0);
 const horasDe = (min: number) => duracion(Math.round(min / 5) * 5);
 
+/**
+ * Lo primero que conviene probar en un estancado: su primera razón, la más sólida, sola. Las demás quedan en «Por qué
+ * puedes estar estancado». Bajar rápido o estar en definición no es algo que cambiar: se dice que mantenerse ya alcanza.
+ */
+function unaCosa(x: Razon, est: Estancado): string {
+  if (x.que === 'bajando' || x.que === 'definicion') return t(`ascent.estancados.cambia.${x.que}`);
+  const que = x.que === 'series' ? t('ascent.estancados.cambia.series', { n: Math.round(x.antes), musculo: nombreDelMusculo(est.musculo).toLowerCase() })
+    : x.que === 'frecuencia' ? (v1(x.antes) === '1' ? t('ascent.estancados.cambia.frecuenciaUna') : t('ascent.estancados.cambia.frecuencia', { n: v1(x.antes) }))
+    // Volver a lo de antes, solo si antes dormías más y no poco: si no, «dormir algo más».
+    : x.que === 'sueno' ? (x.antes !== null && x.antes > x.ahora && x.antes >= SUENO_POCO ? t('ascent.estancados.cambia.sueno', { h: horasDe(x.antes) }) : t('ascent.estancados.cambia.suenoSinAntes'))
+    : t(`ascent.estancados.cambia.${x.que}`);
+  return t('ascent.estancados.cambia.prueba', { que });
+}
+
 export function Estancados({ todo }: { todo: Todo }) {
   const est = todo.estancados;
   const sistema = sistemaDe(useEstado());
@@ -485,6 +504,7 @@ export function Estancados({ todo }: { todo: Todo }) {
             <View key={nombreDelEjercicio(e.e)} style={[st.estancEj, i === 0 && st.sinBorde]}>
               <Text style={st.estancNombre}>{nombreDelEjercicio(e.e)}</Text>
               <Text style={st.estancDato}>{t('ascent.estancados.dato', { n: e.sinMarca, marca })}</Text>
+              {e.r.razones.length > 0 && <Text style={st.estancCambia}>{unaCosa(e.r.razones[0], e)}</Text>}
             </View>
           );
         })
@@ -736,12 +756,15 @@ function FilaDeMeta({ x, todo, primera, sistema, alEditar, alVerPlan }: {
   // Lo que sigue es el primer paso del plan: lo que conviene la próxima vez y, si llegas, el de después.
   const plan = x.alcanzada ? null : planDe(x, sistema);
   const [uno, dos] = plan?.semanas ?? [];
+  // Después de una pausa, el plan empieza más liviano (pesoAlVolver): se dice por qué, en semanas.
+  const pausa = plan?.liviano && x.ultima ? Math.floor(x.ultima.dias / 7) : null;
   const linea = x.alcanzada ? t('ascent.metas.alcanzada')
     : p.estado === 'lograda' ? t('ascent.metas.nivelPasa')
     : p.estado === 'enCamino'
       ? (p.semanas[1] === null ? plural('ascent.metas.enCaminoAbierto', p.semanas[0])
         : p.semanas[1] === p.semanas[0] ? plural('ascent.metas.enCaminoExacto', p.semanas[0])
-        : t('ascent.metas.enCamino', { de: p.semanas[0], a: p.semanas[1] })) + (p.realista ? '' : ' ' + t('ascent.metas.lejana'))
+        : t('ascent.metas.enCamino', { de: p.semanas[0], a: p.semanas[1] }))
+      : p.estado === 'lejos' ? t('ascent.metas.lejos')
       : p.estado === 'noSube' ? t('ascent.metas.noSube') : null;
   const kg = cifra(pesoEn(deLado(x.meta.kilos), sistema));
   const porciento = parte === null ? null : Math.round(parte * 100);
@@ -770,7 +793,11 @@ function FilaDeMeta({ x, todo, primera, sistema, alEditar, alVerPlan }: {
             <View style={[st.metaPaso, { borderLeftColor: a.claro }]}>
               <Text style={st.metaPasoEtq}>{t('fuerza.metas.proxima')}</Text>
               <Text style={st.metaPasoTexto}>{t('fuerza.metas.paso', { paso: textoDelPaso(uno.kilos, uno.reps, sistema, plan!.lado) })}</Text>
-              <Text style={st.metaHacer}>{dos ? t('fuerza.metas.siLlegas', { paso: textoDelPaso(dos.kilos, dos.reps, sistema, plan!.lado) }) : t('fuerza.metas.siLlegasLaCumples')}</Text>
+              <Text style={st.metaHacer}>
+                {pausa !== null ? t('fuerza.metas.volver', { n: pausa })
+                  : dos && dos.kilos === uno.kilos && dos.reps === uno.reps ? t('fuerza.metas.siLlegasRepite')
+                  : dos ? t('fuerza.metas.siLlegas', { paso: textoDelPaso(dos.kilos, dos.reps, sistema, plan!.lado) }) : t('fuerza.metas.siLlegasLaCumples')}
+              </Text>
             </View>
           ) : !x.ultima && <Text style={st.metaHacer}>{t('fuerza.metas.sinUltima', { ejercicio: nombreDelEjercicio(x.e) })}</Text>}
           {todo.alejan.map((y) => (
@@ -1114,6 +1141,7 @@ const st = StyleSheet.create({
   estancEj: { paddingTop: 14, paddingBottom: 8, borderTopWidth: 1, borderTopColor: C.lineaSuave },
   estancNombre: { fontFamily: letras.texto, fontSize: 15.5, lineHeight: 19, color: C.tinta },
   estancDato: { marginTop: 4, fontFamily: letras.texto, fontSize: 12.5, color: C.sub, fontVariant: ['tabular-nums'] },
+  estancCambia: { marginTop: 6, fontFamily: letras.texto, fontSize: 14, lineHeight: 19, color: C.tinta },
   razones: { marginTop: 12, gap: 14 },
   razon: { gap: 6 },
   razonCab: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 },

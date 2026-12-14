@@ -795,7 +795,30 @@
       }
     },
     {
-      "que": "meta realista: de 24 a 47 semanas",
+      "que": "meta realista: de 5 a 10 semanas",
+      "funcion": "proyeccionDeMeta",
+      "entrada": [
+        {
+          "sesiones": 10,
+          "nivel": 90,
+          "rango": [
+            1,
+            2
+          ]
+        },
+        92
+      ],
+      "salida": {
+        "estado": "enCamino",
+        "semanas": [
+          5,
+          10
+        ],
+        "realista": true
+      }
+    },
+    {
+      "que": "ni al ritmo rápido llega en 12 semanas: lejos, no se sabe cuándo (24 a 47 semanas antes)",
       "funcion": "proyeccionDeMeta",
       "entrada": [
         {
@@ -809,16 +832,11 @@
         100
       ],
       "salida": {
-        "estado": "enCamino",
-        "semanas": [
-          24,
-          47
-        ],
-        "realista": true
+        "estado": "lejos"
       }
     },
     {
-      "que": "meta lejana: el ritmo lento no sube",
+      "que": "el ritmo lento no sube: final abierto",
       "funcion": "proyeccionDeMeta",
       "entrada": [
         {
@@ -829,12 +847,12 @@
             2
           ]
         },
-        100
+        92
       ],
       "salida": {
         "estado": "enCamino",
         "semanas": [
-          24,
+          5,
           null
         ],
         "realista": false
@@ -935,7 +953,7 @@
       }
     },
     {
-      "que": "al ritmo lento tardaría más de 5 años: final abierto",
+      "que": "al ritmo lento pasa las 12 semanas: final abierto",
       "funcion": "proyeccionDeMeta",
       "entrada": [
         {
@@ -946,12 +964,12 @@
             3
           ]
         },
-        100
+        92
       ],
       "salida": {
         "estado": "enCamino",
         "semanas": [
-          16,
+          4,
           null
         ],
         "realista": false
@@ -1394,6 +1412,364 @@
           "apunta": 1.6
         }
       ]
+    },
+    {
+      "que": "sube 12 semanas y en las 6 últimas se queda quieto: se está frenando",
+      "funcion": "seEstaFrenando",
+      "entrada": [
+        [
+          {
+            "t": -17.5,
+            "e1rm": 100.5
+          },
+          {
+            "t": -16.5,
+            "e1rm": 103.52
+          },
+          {
+            "t": -15.5,
+            "e1rm": 102.01
+          },
+          {
+            "t": -14.5,
+            "e1rm": 101.64
+          },
+          {
+            "t": -13.5,
+            "e1rm": 105.64
+          },
+          {
+            "t": -12.5,
+            "e1rm": 107.34
+          },
+          {
+            "t": -11.5,
+            "e1rm": 105.22
+          },
+          {
+            "t": -10.5,
+            "e1rm": 106.46
+          },
+          {
+            "t": -9.5,
+            "e1rm": 110.74
+          },
+          {
+            "t": -8.5,
+            "e1rm": 110.84
+          },
+          {
+            "t": -7.5,
+            "e1rm": 108.94
+          },
+          {
+            "t": -6.5,
+            "e1rm": 111.85
+          },
+          {
+            "t": -5.5,
+            "e1rm": 115
+          },
+          {
+            "t": -4.5,
+            "e1rm": 112.5
+          },
+          {
+            "t": -3.5,
+            "e1rm": 110.56
+          },
+          {
+            "t": -2.5,
+            "e1rm": 113.56
+          },
+          {
+            "t": -1.5,
+            "e1rm": 114.73
+          },
+          {
+            "t": -0.5,
+            "e1rm": 111.43
+          }
+        ],
+        0
+      ],
+      "salida": true
+    },
+    {
+      "que": "sube parejo las 18 semanas: no se frena",
+      "funcion": "seEstaFrenando",
+      "entrada": [
+        [
+          {
+            "t": -17.5,
+            "e1rm": 100.5
+          },
+          {
+            "t": -16.5,
+            "e1rm": 103.52
+          },
+          {
+            "t": -15.5,
+            "e1rm": 102.01
+          },
+          {
+            "t": -14.5,
+            "e1rm": 101.64
+          },
+          {
+            "t": -13.5,
+            "e1rm": 105.64
+          },
+          {
+            "t": -12.5,
+            "e1rm": 107.34
+          },
+          {
+            "t": -11.5,
+            "e1rm": 105.22
+          },
+          {
+            "t": -10.5,
+            "e1rm": 106.46
+          },
+          {
+            "t": -9.5,
+            "e1rm": 110.74
+          },
+          {
+            "t": -8.5,
+            "e1rm": 110.84
+          },
+          {
+            "t": -7.5,
+            "e1rm": 108.94
+          },
+          {
+            "t": -6.5,
+            "e1rm": 111.85
+          },
+          {
+            "t": -5.5,
+            "e1rm": 115.58
+          },
+          {
+            "t": -4.5,
+            "e1rm": 114.21
+          },
+          {
+            "t": -3.5,
+            "e1rm": 113.36
+          },
+          {
+            "t": -2.5,
+            "e1rm": 117.6
+          },
+          {
+            "t": -1.5,
+            "e1rm": 120.01
+          },
+          {
+            "t": -0.5,
+            "e1rm": 117.73
+          }
+        ],
+        0
+      ],
+      "salida": false
+    },
+    {
+      "que": "sin 18 semanas de sesiones no se dice",
+      "funcion": "seEstaFrenando",
+      "entrada": [
+        [
+          {
+            "t": -9.5,
+            "e1rm": 110.74
+          },
+          {
+            "t": -8.5,
+            "e1rm": 110.84
+          },
+          {
+            "t": -7.5,
+            "e1rm": 108.94
+          },
+          {
+            "t": -6.5,
+            "e1rm": 111.85
+          },
+          {
+            "t": -5.5,
+            "e1rm": 115
+          },
+          {
+            "t": -4.5,
+            "e1rm": 112.5
+          },
+          {
+            "t": -3.5,
+            "e1rm": 110.56
+          },
+          {
+            "t": -2.5,
+            "e1rm": 113.56
+          },
+          {
+            "t": -1.5,
+            "e1rm": 114.73
+          },
+          {
+            "t": -0.5,
+            "e1rm": 111.43
+          }
+        ],
+        0
+      ],
+      "salida": false
+    },
+    {
+      "que": "doce semanas planas y seis bajando: no venía subiendo, así que no «se frena»",
+      "funcion": "seEstaFrenando",
+      "entrada": [
+        [
+          {
+            "t": -17.5,
+            "e1rm": 100.5
+          },
+          {
+            "t": -16.5,
+            "e1rm": 102
+          },
+          {
+            "t": -15.5,
+            "e1rm": 99
+          },
+          {
+            "t": -14.5,
+            "e1rm": 98.5
+          },
+          {
+            "t": -13.5,
+            "e1rm": 101.5
+          },
+          {
+            "t": -12.5,
+            "e1rm": 100
+          },
+          {
+            "t": -11.5,
+            "e1rm": 98
+          },
+          {
+            "t": -10.5,
+            "e1rm": 101
+          },
+          {
+            "t": -9.5,
+            "e1rm": 99.5
+          },
+          {
+            "t": -8.5,
+            "e1rm": 101.5
+          },
+          {
+            "t": -7.5,
+            "e1rm": 99
+          },
+          {
+            "t": -6.5,
+            "e1rm": 100.5
+          },
+          {
+            "t": -5.5,
+            "e1rm": 100.47
+          },
+          {
+            "t": -4.5,
+            "e1rm": 95.57
+          },
+          {
+            "t": -3.5,
+            "e1rm": 95.57
+          },
+          {
+            "t": -2.5,
+            "e1rm": 95.07
+          },
+          {
+            "t": -1.5,
+            "e1rm": 90.87
+          },
+          {
+            "t": -0.5,
+            "e1rm": 91.79
+          }
+        ],
+        0
+      ],
+      "salida": false
+    },
+    {
+      "que": "con 13 semanas de sesiones no se compara: hacen falta 18",
+      "funcion": "seEstaFrenando",
+      "entrada": [
+        [
+          {
+            "t": -12.5,
+            "e1rm": 100.25
+          },
+          {
+            "t": -11.5,
+            "e1rm": 102.01
+          },
+          {
+            "t": -10.5,
+            "e1rm": 101.5
+          },
+          {
+            "t": -9.5,
+            "e1rm": 102.26
+          },
+          {
+            "t": -8.5,
+            "e1rm": 104.84
+          },
+          {
+            "t": -7.5,
+            "e1rm": 105.1
+          },
+          {
+            "t": -6.5,
+            "e1rm": 105.09
+          },
+          {
+            "t": -5.5,
+            "e1rm": 107.75
+          },
+          {
+            "t": -4.5,
+            "e1rm": 106.95
+          },
+          {
+            "t": -3.5,
+            "e1rm": 108.02
+          },
+          {
+            "t": -2.5,
+            "e1rm": 106.68
+          },
+          {
+            "t": -1.5,
+            "e1rm": 107.48
+          },
+          {
+            "t": -0.5,
+            "e1rm": 108.29
+          }
+        ],
+        0
+      ],
+      "salida": false
     }
   ]
 }

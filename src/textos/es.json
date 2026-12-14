@@ -443,7 +443,7 @@
       },
       "juntos": {
         "titulo": "Comida y sueño, juntos",
-        "texto": "Dormir poco hace comer unas 200 a 385 kcal más por día. Las apps de comida no ven tu noche y las de sueño no ven tu plato. Moss ve las dos."
+        "texto": "Dormir poco puede darte más hambre. Las apps de comida no ven tu noche y las de sueño no ven tu plato. Moss ve las dos."
       },
       "precio": {
         "titulo": "Pruébala {n} días, gratis",
@@ -1822,9 +1822,11 @@
       "proxima": "Lo que sigue",
       "paso": "{paso} en todas las series",
       "siLlegas": "Si llegas, después {paso}. Si no, repítelo.",
+      "siLlegasRepite": "Si llegas, repítelo una vez más para confirmarlo y después sube.",
       "siLlegasLaCumples": "Si llegas, cumples tu meta.",
       "sinUltima": "Cuando anotes {ejercicio} con peso y repeticiones en Ascent, aparece tu plan.",
-      "planCompleto": "Plan completo"
+      "planCompleto": "Plan completo",
+      "volver": "Después de {n} semanas sin hacerlo, empieza más ligero: ajusta con la primera serie."
     },
     "plan": {
       "titulo": "Plan: {ejercicio}",
@@ -1832,7 +1834,7 @@
         "uno": "{n} semana si llegas cada semana: hasta el {fecha}.",
         "otros": "{n} semanas si llegas cada semana: hasta el {fecha}."
       },
-      "lejos": "Tu meta queda a más de un año a este ritmo: aquí van las primeras {n} semanas.",
+      "lejos": "Siguiendo el plan, tu meta queda a más de {n} semanas: aquí van las primeras {n}.",
       "ritmo": "Con tu ritmo de estas semanas, entre {de} y {a} semanas.",
       "ritmoExacto": {
         "uno": "Con tu ritmo de estas semanas, en {n} semana.",
@@ -1848,7 +1850,7 @@
       "semana": "Semana {n}",
       "tuMeta": "tu meta",
       "base": [
-        "Doble progresión: se suma una repetición por semana hasta el tope de tu rutina de Ascent (o dos más que tu meta) y, al llegar, se sube el peso y se vuelve a las de abajo. Es lo que recomienda el Colegio Americano de Medicina del Deporte (ACSM, 2009): subir la carga cuando haces una o dos repeticiones de más.",
+        "Doble progresión: se suma una repetición por semana hasta el tope de tu rutina de Ascent (o dos más que tu meta) y, después de dos semanas seguidas en el tope, se sube el peso y se vuelve a las de abajo. Es lo que recomienda el Colegio Americano de Medicina del Deporte (ACSM, 2009): subir la carga cuando haces una o dos repeticiones de más.",
         "El peso sube de a 2,5\u00a0kg (de a 1 por debajo de 20), el mismo paso que usa la «Próxima vez» de Ascent.",
         "Bajar un 10\u00a0% después de dos semanas sin llegar es una regla de Moss, no un dato medido: ayuda a no quedarte trabado en el mismo peso.",
         "Las semanas suponen que llegas cada vez: es el camino más corto, no una promesa."
@@ -1974,7 +1976,11 @@
     "ejercicios": {
       "titulo": "Tus ejercicios",
       "ventana": "Últimas 12 semanas",
-      "todavia": "Con más sesiones, verás aquí cómo viene cada uno."
+      "todavia": "Con más sesiones, verás aquí cómo viene cada uno.",
+      "sube": "Sube entre {a} y {b} % por mes",
+      "baja": "Baja entre {a} y {b} % por mes",
+      "entre": "{estado}: entre {a} y {b} % por mes",
+      "frena": "{ritmo}; se está frenando"
     },
     "enAscent": "Tu entrenamiento, en Ascent",
     "masDeAscent": "Tus músculos, tus metas y tu año",
@@ -3286,7 +3292,7 @@
         },
         "ascent": {
           "titulo": "Tu entrenamiento, con Ascent",
-          "texto": "La parte de Ascent cruza tus series de Ascent con tu sueño y tu comida, y usa lo que muestran los estudios más sólidos. Dormir 6 horas o menos baja poco la fuerza máxima y bastante más las repeticiones (Craven y otros, 2022, que reunieron 77 estudios); tu fuerza cambia de un día a otro alrededor de un 3 a 5 % sin ningún motivo (Grgic y otros, 2020), y hacer más series por semana trae más progreso, aunque cada vez menos (Pelland y otros, 2026). Como la validez de las puntuaciones de «recuperación» de relojes y anillos no está demostrada (Doherty y otros, 2025), Moss no te da un porcentaje: te muestra tus datos, te avisa cuando algo sale de lo común y te dice cuándo todavía no hay datos suficientes para saberlo. Es orientativo, no un diagnóstico.",
+          "texto": "La parte de Ascent cruza tus series de Ascent con tu sueño y tu comida, y usa lo que muestran los estudios más sólidos. Dormir 6 horas o menos baja poco la fuerza máxima, y las repeticiones pueden costar más (Craven y otros, 2022); tu fuerza cambia de un día a otro alrededor de un 3 a 5 % sin ningún motivo (Grgic y otros, 2020), y hacer más series por semana trae más progreso, aunque cada vez menos (Pelland y otros, 2026). Como la validez de las puntuaciones de «recuperación» de relojes y anillos no está demostrada (Doherty y otros, 2025), Moss no te da un porcentaje: te muestra tus datos, te avisa cuando algo sale de lo común y te dice cuándo todavía no hay datos suficientes para saberlo. Es orientativo, no un diagnóstico.",
           "fuentes": "Craven y otros, 2022 · Grgic y otros, 2020 · Pelland y otros, 2026 · Doherty y otros, 2025"
         },
         "metas": {
@@ -4178,13 +4184,25 @@
       },
       "comunes": "En estas semanas, para todos",
       "soloComunes": "Nada más propio de este ejercicio: lo de arriba.",
-      "lista": "Estancados"
+      "lista": "Estancados",
+      "cambia": {
+        "prueba": "Prueba cambiar solo esto: {que}.",
+        "series": "volver a unas {n} series duras de {musculo} por semana, como cuando subía",
+        "frecuencia": "hacerlo {n} veces por semana, como cuando subía",
+        "frecuenciaUna": "hacerlo 1 vez por semana, como cuando subía",
+        "pesadas": "sumar series pesadas, de 6 repeticiones o menos",
+        "proteina": "llegar a unos 1,6 g de proteína por kilo",
+        "sueno": "volver a dormir unas {h}, como cuando subía",
+        "suenoSinAntes": "dormir algo más",
+        "bajando": "Bajas más de un 1 % de tu peso por semana: que se mantenga ya es un buen resultado.",
+        "definicion": "En definición, que se mantenga ya es un buen resultado."
+      }
     },
     "base": {
       "titulo": "En qué se basa",
       "porcentaje": "Por qué no hay un porcentaje: ninguna puntuación de recuperación de relojes o anillos está validada contra el rendimiento (Doherty 2025), y una suma compensa: con noches de 4 h 30 a 6 h, casi siempre daba «bien». Por eso manda lo más flojo y ves tus datos.",
       "titular": "El titular: primero lo que hoy cambia la sesión. Lo que entrenas, si todavía está cargado; la noche, si fue de 6 h o menos, si te despertaste una hora antes o si dos de tus últimas tres fueron cortas (Craven 2022; Kong 2025; Knowles 2018); y lo que dices de cómo te sientes, de 0 a 10 (Laurent 2011).",
-      "noche": "La noche corta: la fuerza máxima casi no cambia y las repeticiones pueden costar más (en 77 estudios, −3 % y −10 %: Craven 2022). Sin ir al fallo basta: para ganar fuerza no hace falta llegar (Grgic 2022). La calidad de la noche se muestra, pero no cuenta: casi ningún estudio la midió.",
+      "noche": "La noche corta: la fuerza máxima casi no cambia y las repeticiones pueden costar más (Craven 2022). Sin ir al fallo basta: para ganar fuerza no hace falta llegar (Grgic 2022). La calidad de la noche se muestra, pero no cuenta: casi ningún estudio la midió.",
       "musculos": "Tus músculos: con tus series de Ascent, cada músculo como principal o como ayuda, y cuánto tarda en volver, más en las piernas y con más series (Belcher 2019; Bartolomei 2017). Se dice en días porque puede variar uno, y el dolor no cuenta: la fuerza vuelve antes (Soares 2015).",
       "fuerza": "Tu fuerza: la tendencia de cada ejercicio en 12 semanas, con el 1RM estimado de tu mejor serie de cada sesión y su rango del 80 %. De un día a otro la fuerza cambia ~3 % sin motivo (Grgic 2020): con menos semanas o sesiones, todavía no se puede saber.",
       "marca": "La marca: cerca es tu nivel de hoy (la tendencia) a menos de lo que cambia tu fuerza de un día a otro. Sin probabilidad: ningún estudio predice el día de una marca, y decir cada cuánto haces marca acierta más.",
@@ -4368,13 +4386,20 @@
       "rir": "te quedaban {de} a {a}",
       "rirUno": "te quedaban {n}",
       "proxima": {
-        "faltaElTope": "Próxima vez: {peso}, hasta hacer {tope} y sentir que podrías 2 más.",
-        "sueno": "Hoy: {peso}, sin subir, porque dormiste poco.",
-        "sinObjetivo": "Próxima vez: {peso}.",
-        "pocasSesiones": "Próxima vez: {peso}. Con una sesión más se sabe si subir.",
+        "sueno": "Hoy: repite {ultima}, porque dormiste poco.",
+        "sinObjetivo": "Próxima vez: {ultima}, o una repetición más.",
         "subirA": "Próxima vez: sube a {kg} kg.",
         "subirSinPeso": "Próxima vez: haz una repetición más en cada serie.",
-        "fatiga": "Hoy: {peso}, sin subir: todavía se recupera."
+        "fatiga": "Hoy: repite {ultima}: todavía se recupera.",
+        "unaMas": "La última vez, {ultima}: busca {mas}.",
+        "confirmar": "Próxima vez: repite {ultima}. Cuando te salga dos veces seguidas con 2 de sobra, sube.",
+        "sinReps": "Sin información suficiente.",
+        "reps": {
+          "uno": "1 repetición",
+          "otros": "{n} repeticiones"
+        },
+        "faltaElTope": "Próxima vez: {peso}, hasta hacer {tope} y sentir que podrías 2 más.",
+        "pocasSesiones": "Próxima vez: {peso}. Con una sesión más se sabe si subir."
       },
       "rutina": {
         "titulo": "Tu rutina",
@@ -4432,7 +4457,7 @@
         "Sube el peso con todas las series al tope y 2 de sobra, dos sesiones seguidas.",
         "Lo que sobra se estima con error de una repetición (Halperin 2021): nunca por una serie.",
         "La comida no frena: el déficit no le quita fuerza a lo ganado (Murphy y Koehler 2022).",
-        "Tras dormir 6 h o menos, las repeticiones cuestan ~10 % más (Craven 2022): ese día, no sube.",
+        "Tras dormir 6 h o menos, las repeticiones pueden costar más (Craven 2022): ese día, no sube.",
         "Tu rutina: cada músculo grande 2 veces por semana o más (Schoenfeld 2016).",
         "Empujar y tirar parejos no entra en la nota: no tiene respaldo."
       ],
@@ -4511,6 +4536,7 @@
         "uno": "Al ritmo de tus últimas 12 semanas, en {n} semana o más.",
         "otros": "Al ritmo de tus últimas 12 semanas, en {n} semanas o más."
       },
+      "lejos": "A más de 12 semanas: con el tiempo la subida se frena, así que no se sabe cuándo llegas. Una meta intermedia sí se puede estimar.",
       "lejana": "Es una meta lejana: ponte una intermedia.",
       "comer": "Para llegar: come unos {g} g de proteína por día.",
       "alejaSueno": "La puede alejar: duermes {h} en promedio.",
@@ -5025,7 +5051,7 @@
       "medico": "Es una guía general para personas sanas. No es un consejo médico.",
       "noMostrar": "No mostrar más",
       "volver": "Se vuelve a activar en Perfil › Entrenamiento.",
-      "nocheCorta": "Dormir poco da más hambre: en los estudios, la gente come unas 200 a 385 kcal más ese día. Es normal, y no hay nada que compensar: tu meta no cambia.",
+      "nocheCorta": "Dormir poco puede darte más hambre ese día. Es normal, y no hay nada que compensar: tu meta no cambia.",
       "fuentesNocheCorta": "Fuentes: Al Khatib y otros (2017); Fenton y otros (2021); Zhu y otros (2019)."
     },
     "perfil": {

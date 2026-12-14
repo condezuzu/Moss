@@ -1,7 +1,7 @@
 {
   "nota": "Los casos de puntajeMuscular.ts, iguales en Moss y en Ascent. Cada uno: la función, lo que recibe y lo que tiene que dar.",
   "casos": [
-    { "que": "en el tope, pero hoy un músculo suyo todavía se recupera: mantiene", "funcion": "proximaSesion", "entrada": [{ "sesiones": [{ "series": [{ "reps": 10 }] }, { "series": [{ "reps": 10 }] }], "tope": 10, "nocheCortaHoy": false, "fatigadoHoy": true }], "salida": { "decision": "mantener", "razon": "fatiga" } },
+    { "que": "en el tope, pero hoy un músculo suyo todavía se recupera: repite", "funcion": "proximaSesion", "entrada": [{ "sesiones": [{ "series": [{ "reps": 10 }] }, { "series": [{ "reps": 10 }] }], "tope": 10, "nocheCortaHoy": false, "fatigadoHoy": true }], "salida": { "decision": "repetir", "razon": "fatiga" } },
     { "que": "subir 80 kg: 82,5", "funcion": "pesoSiguiente", "entrada": [80], "salida": 82.5 },
     { "que": "subir 10 kg: 11", "funcion": "pesoSiguiente", "entrada": [10], "salida": 11 },
     { "que": "con el peso del cuerpo no hay peso que subir", "funcion": "pesoSiguiente", "entrada": [0], "salida": null },
@@ -30,6 +30,13 @@
     { "que": "con una repetición, el peso", "funcion": "e1rm", "entrada": [120, 1], "salida": 120 },
     { "que": "más de 10 repeticiones no se estima", "funcion": "e1rm", "entrada": [60, 12], "salida": null },
     { "que": "sin repeticiones no se estima", "funcion": "e1rm", "entrada": [60, null], "salida": null },
+    { "que": "con RIR, las hechas más las que quedaban: 6 con 3 en reserva es lo mismo que 9 al fallo", "funcion": "e1rm", "entrada": [90, 6, 3], "salida": 117 },
+    { "que": "al fallo, las hechas", "funcion": "e1rm", "entrada": [90, 9, 0], "salida": 117 },
+    { "que": "sin RIR, las hechas: un RIR vacío no es 0", "funcion": "e1rm", "entrada": [90, 6, null], "salida": 108 },
+    { "que": "con RIR, hasta 10 en total: 8 con 3 en reserva cuenta como 10", "funcion": "e1rm", "entrada": [60, 8, 3], "salida": 80 },
+    { "que": "más de 10 hechas no se estima, aunque haya reserva", "funcion": "e1rm", "entrada": [60, 12, 2], "salida": null },
+    { "que": "una con 2 en reserva son tres", "funcion": "e1rm", "entrada": [100, 1, 2], "salida": 110.00000000000001 },
+    { "que": "el mejor de unas series, con su RIR", "funcion": "mejorE1rm", "entrada": [[{ "peso": 100, "reps": 2, "rir": 4 }, { "peso": 100, "reps": 3 }]], "salida": 120 },
     { "que": "el mejor de unas series", "funcion": "mejorE1rm", "entrada": [[{ "peso": 90, "reps": 5 }, { "peso": 100, "reps": 2 }, { "peso": 60, "reps": 15 }]], "salida": 106.66666666666667 },
     { "que": "el 60 % es de trabajo", "funcion": "esDeTrabajo", "entrada": [{ "peso": 60, "reps": 8 }, 100], "salida": true },
     { "que": "menos del 60 % es entrada en calor", "funcion": "esDeTrabajo", "entrada": [{ "peso": 50, "reps": 8 }, 100], "salida": false },
@@ -113,16 +120,16 @@
       "salida": { "decision": "subir" }
     },
     {
-      "que": "una serie con RIR 1: mantiene",
+      "que": "al tope, pero una serie con RIR 1: repite para confirmarlo",
       "funcion": "proximaSesion",
       "entrada": [{ "sesiones": [{ "series": [{ "reps": 12, "rir": 2 }] }, { "series": [{ "reps": 12, "rir": 1 }, { "reps": 12, "rir": 2 }] }], "tope": 12, "nocheCortaHoy": false }],
-      "salida": { "decision": "mantener", "razon": "faltaElTope" }
+      "salida": { "decision": "repetir", "razon": "confirmar" }
     },
     {
-      "que": "en el tope, pero hoy toca después de una noche corta: ese día mantiene",
+      "que": "en el tope, pero hoy toca después de una noche corta: ese día repite",
       "funcion": "proximaSesion",
       "entrada": [{ "sesiones": [{ "series": [{ "reps": 10 }] }, { "series": [{ "reps": 10 }] }], "tope": 10, "nocheCortaHoy": true }],
-      "salida": { "decision": "mantener", "razon": "sueno" }
+      "salida": { "decision": "repetir", "razon": "sueno" }
     },
     {
       "que": "en el tope y comiendo de menos: sube igual (la comida no frena)",
@@ -131,16 +138,82 @@
       "salida": { "decision": "subir" }
     },
     {
-      "que": "una sola sesión: no se sabe",
+      "que": "al tope una sola vez: repite para confirmarlo",
       "funcion": "proximaSesion",
       "entrada": [{ "sesiones": [{ "series": [{ "reps": 12, "rir": 3 }] }], "tope": 12, "nocheCortaHoy": false }],
-      "salida": { "decision": "noSeSabe", "razon": "pocasSesiones" }
+      "salida": { "decision": "repetir", "razon": "confirmar" }
     },
     {
       "que": "sin repeticiones objetivo en la rutina: mantiene",
       "funcion": "proximaSesion",
       "entrada": [{ "sesiones": [{ "series": [{ "reps": 12 }] }, { "series": [{ "reps": 12 }] }], "tope": null, "nocheCortaHoy": false }],
       "salida": { "decision": "mantener", "razon": "sinObjetivo" }
-    }
+    },
+    {
+      "que": "por debajo del tope, aunque sea una sola sesión: una repetición más",
+      "funcion": "proximaSesion",
+      "entrada": [{ "sesiones": [{ "series": [{ "reps": 8 }, { "reps": 8 }] }], "tope": 10, "nocheCortaHoy": false }],
+      "salida": { "decision": "unaMas" }
+    },
+    {
+      "que": "por debajo del tope después de una noche corta: repite",
+      "funcion": "proximaSesion",
+      "entrada": [{ "sesiones": [{ "series": [{ "reps": 8 }] }], "tope": 10, "nocheCortaHoy": true }],
+      "salida": { "decision": "repetir", "razon": "sueno" }
+    },
+    {
+      "que": "la última vez sin repeticiones anotadas: no se sabe",
+      "funcion": "proximaSesion",
+      "entrada": [{ "sesiones": [{ "series": [{ "reps": 8 }] }, { "series": [{ "reps": null }, { "reps": null }] }], "tope": 10, "nocheCortaHoy": false }],
+      "salida": { "decision": "noSeSabe", "razon": "sinReps" }
+    },
+    {
+      "que": "14 días sin el ejercicio: vuelve más liviano, antes que todo lo demás",
+      "funcion": "proximaSesion",
+      "entrada": [{ "sesiones": [{ "series": [{ "reps": 10 }] }, { "series": [{ "reps": 10 }] }], "tope": 10, "nocheCortaHoy": true, "diasSinElEjercicio": 14 }],
+      "salida": { "decision": "volver", "dias": 14 }
+    },
+    {
+      "que": "sin tope en la rutina, la noche corta igual repite",
+      "funcion": "proximaSesion",
+      "entrada": [{ "sesiones": [{ "series": [{ "reps": 8 }] }], "tope": null, "nocheCortaHoy": true }],
+      "salida": { "decision": "repetir", "razon": "sueno" }
+    },
+    {
+      "que": "una serie más liviana al final no frena: cuentan las del peso más alto",
+      "funcion": "proximaSesion",
+      "entrada": [{ "sesiones": [{ "series": [{ "reps": 10, "peso": 60 }, { "reps": 10, "peso": 60 }, { "reps": 8, "peso": 50 }] }, { "series": [{ "reps": 10, "peso": 60 }, { "reps": 10, "peso": 60 }, { "reps": 8, "peso": 50 }] }], "tope": 10, "nocheCortaHoy": false }],
+      "salida": { "decision": "subir" }
+    },
+    {
+      "que": "recién subido el peso, una sesión en el tope no vuelve a subir: se confirma",
+      "funcion": "proximaSesion",
+      "entrada": [{ "sesiones": [{ "series": [{ "reps": 10, "peso": 60 }] }, { "series": [{ "reps": 10, "peso": 60 }] }, { "series": [{ "reps": 10, "peso": 62.5 }] }], "tope": 10, "nocheCortaHoy": false }],
+      "salida": { "decision": "repetir", "razon": "confirmar" }
+    },
+    {
+      "que": "una serie sin repeticiones anotadas no cuenta: las otras, al tope",
+      "funcion": "proximaSesion",
+      "entrada": [{ "sesiones": [{ "series": [{ "reps": 10 }, { "reps": 10 }, { "reps": null }] }], "tope": 10, "nocheCortaHoy": false }],
+      "salida": { "decision": "repetir", "razon": "confirmar" }
+    },
+    {
+      "que": "12 al fallo con tope 10, dos veces: también son 2 de más, sube",
+      "funcion": "proximaSesion",
+      "entrada": [{ "sesiones": [{ "series": [{ "reps": 12, "rir": 0 }] }, { "series": [{ "reps": 12, "rir": 0 }] }], "tope": 10, "nocheCortaHoy": false }],
+      "salida": { "decision": "subir" }
+    },
+    {
+      "que": "13 días sin el ejercicio: como siempre",
+      "funcion": "proximaSesion",
+      "entrada": [{ "sesiones": [{ "series": [{ "reps": 8 }] }], "tope": 10, "nocheCortaHoy": false, "diasSinElEjercicio": 13 }],
+      "salida": { "decision": "unaMas" }
+    },
+    { "que": "volver a los 13 días: el mismo peso", "funcion": "pesoAlVolver", "entrada": [60, 13, 2.5], "salida": 60 },
+    { "que": "volver a los 14 días: un 5 % menos, a la barra", "funcion": "pesoAlVolver", "entrada": [60, 14, 2.5], "salida": 57.5 },
+    { "que": "volver a los 30 días: un 10 % menos", "funcion": "pesoAlVolver", "entrada": [60, 30, 2.5], "salida": 55 },
+    { "que": "volver con una mancuerna de 12: de a kilo", "funcion": "pesoAlVolver", "entrada": [12, 40, 1], "salida": 11 },
+    { "que": "un peso chico: nunca menos que un paso ni más que antes", "funcion": "pesoAlVolver", "entrada": [2, 40, 2.5], "salida": 2 },
+    { "que": "sin paso, el mismo peso", "funcion": "pesoAlVolver", "entrada": [60, 20, 0], "salida": 60 }
   ]
 }

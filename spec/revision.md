@@ -343,7 +343,8 @@ pide cada una y dónde está, en [`suscripcion.md`](suscripcion.md), «La pantal
 - **3.1.2(c):** lo que recibe por el precio, en «Incluye todo Moss»; el título, la duración y el precio, a la vista;
   lo que se cobra es lo más destacado, y lo equivalente va abajo y en chico.
 - **Lo que dice la pantalla tiene que existir:** el aviso del día 5 (`avisoDePrueba`) y la línea de la noche corta
-  (`lineaDeNocheCorta`). «200 a 385 kcal» sale de metaanálisis ([`entreno.md`](entreno.md), 3.1).
+  (`lineaDeNocheCorta`). Desde el 13/12/2026 dice «puede darte más hambre», sin el «200 a 385 kcal», que no vale para una
+  falta de sueño leve (el error B de [`estudio/lista-del-vinculo.md`](estudio/lista-del-vinculo.md)).
 - **RIESGO a mirar: la cuenta antes de comprar** (5.1.1(v)). Apple rechaza a veces pedir registrarse para comprar
   algo que no depende de una cuenta. Moss ya pide cuenta para todo, y lo justifica lo mismo que abajo: la cuenta
   sincroniza, restaura en un teléfono nuevo y vincula con Ascent. Lo dicen las notas de «f». Lo pediste en este
