@@ -1480,7 +1480,15 @@
     },
     "vasoQuitado": "One less glass of water",
     "mantenerParaQuitar": "Touch and hold to remove the last glass",
-    "quitarVaso": "Remove the last glass"
+    "quitarVaso": "Remove the last glass",
+    "otraComida": "Add to another meal",
+    "anotarEn": {
+      "desayuno": "Add to breakfast",
+      "almuerzo": "Add to lunch",
+      "merienda": "Add to afternoon snack",
+      "cena": "Add to dinner",
+      "snack": "Add to snack"
+    }
   },
   "cuerpo": {
     "sitios": {

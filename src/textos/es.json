@@ -1480,7 +1480,15 @@
     },
     "vasoQuitado": "Un vaso de agua menos",
     "mantenerParaQuitar": "Mantén presionado para quitar el último vaso",
-    "quitarVaso": "Quitar el último vaso"
+    "quitarVaso": "Quitar el último vaso",
+    "otraComida": "Anotar en otra comida",
+    "anotarEn": {
+      "desayuno": "Anotar en el desayuno",
+      "almuerzo": "Anotar en el almuerzo",
+      "merienda": "Anotar en la merienda",
+      "cena": "Anotar en la cena",
+      "snack": "Anotar en el snack"
+    }
   },
   "cuerpo": {
     "sitios": {

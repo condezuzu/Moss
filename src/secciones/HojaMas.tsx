@@ -3,8 +3,9 @@
 // rápida (tu comida de siempre de esta hora y el agua, lo que sueles comer a esta hora y las comidas
 // guardadas, que un toque registra en la comida de esta hora con deshacer; las calorías y macros a mano
 // quedan en la hoja de registro: spec/nutricion.md, 2/11); al final, las medidas del cuerpo con la cinta, que
-// estiman la grasa corporal como un rango chico (src/dominio/cuerpo.ts). Se cierra tocando afuera o
-// bajándola con el dedo (arrastre.tsx): desde arriba, o desde lo de adentro con su scroll arriba.
+// estiman la grasa corporal como un rango chico (src/dominio/cuerpo.ts). Debajo de agregar comida, «Anotar en
+// otra comida» (14/12/2026): para anotar tarde lo de antes, sin que vaya a la comida de esta hora. Se cierra
+// tocando afuera o bajándola con el dedo (arrastre.tsx): desde arriba, o desde lo de adentro con su scroll arriba.
 // Con el peso o una medida escritos y sin guardar, antes pregunta si descartarlo (descartar.ts).
 
 import * as Haptics from 'expo-haptics';
@@ -12,7 +13,7 @@ import { SymbolView, type SFSymbol } from 'expo-symbols';
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { Keyboard, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type TextInputInstance } from 'react-native';
 import Animated, {
-  Easing, FadeIn, FadeInDown, FadeInUp, LayoutAnimationConfig, ReduceMotion, useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withTiming,
+  Easing, FadeIn, FadeInDown, FadeInUp, FadeOut, LayoutAnimationConfig, LinearTransition, ReduceMotion, useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withTiming,
   type LayoutAnimationFunction, type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -22,6 +23,7 @@ import { elAlmacen } from '@/almacen';
 import { reglasDeCuidados } from '@/almacen/almacen';
 import { decimal } from '@/comida/porciones';
 import { aCm, largoEn, pesoCorporalEn, pesoParaGuardar } from '@/dominio/cantidades';
+import { COMIDAS } from '@/dominio/comidas';
 import { tendencia } from '@/dominio/control';
 import { medidaValida, rangoDeGrasa, SITIOS, ultimasMedidas, type Centimetros, type Sitio } from '@/dominio/cuerpo';
 import type { ClaveDia } from '@/dominio/fechas';
@@ -29,7 +31,7 @@ import { alDia, claveDeAlimento, deEstaHora, deSiempre, itemsParaRegistrar, suma
 import { idioma, lista, t } from '@/textos';
 import { colores, letras } from '@/tema';
 import { CabezaQueBaja, ScrollQueBaja, seCierra, useArrastre, vuelta, type Arrastre } from './arrastre';
-import { AvisoFlotante, Icono, type Aviso } from './comida/comunes';
+import { AvisoFlotante, Icono, Pastilla, type Aviso } from './comida/comunes';
 import { cantidadDeTexto, comidaDeAhora, fechaDiaMes, horasDeLasComidas, momentoDe, numero, sistemaDe, textoDePeso, useEstado, useNumeros } from './comida/datos';
 import { abrirRegistro, avisar as avisarEnLaApp } from './comida/registro';
 import { confirmarDescartar } from './descartar';
@@ -40,7 +42,7 @@ import { Mantener } from './inicio/Mantener';
 import { ENTRA_FUNDIDO, ENTRA_PANEL, entre, LLEGA, SALE_FUNDIDO, SALE_PANEL } from './movimiento';
 import { BotonDePaso, margenDeToque } from './paso';
 import { degradado } from './sueno/comunes';
-import { ACOMODA, Aparece } from './tarjetas';
+import { Aparece } from './tarjetas';
 import { tecladoDeNumeros, useCampoALaVista } from './teclado';
 
 export type VistaDelMas = 'menu' | 'peso' | 'medidas';
@@ -53,6 +55,12 @@ type Avisar = (texto: string, deshacer?: () => void) => void;
 const CAMBIO_MS = 260;
 /** Desde el toque, cuánto puede tardar en llegar el alto nuevo: lo que cambia después ya no se anima. */
 const VENTANA_DEL_CAMBIO = 400;
+// Lo que crece adentro, con la curva de la hoja: como la hoja crece para arriba, lo de abajo queda quieto
+// (con otra curva, rebotaba).
+const ACOMODA_EN_LA_HOJA = LinearTransition.duration(CAMBIO_MS).easing(LLEGA);
+// Las otras comidas se van antes de que la caja se achique: si no, pisaban lo de abajo.
+const ENTRAN_OTRAS = FadeIn.duration(280).reduceMotion(ReduceMotion.Never);
+const SALEN_OTRAS = FadeOut.duration(90).reduceMotion(ReduceMotion.Never);
 // El menú entra y sale con un fundido, que no es movimiento: también con Reducir movimiento.
 const ENTRA_MENU = FadeIn.duration(260).reduceMotion(ReduceMotion.Never);
 /** El lado de «Atrás» y de los «−» y «+» del peso: el toque llega a 44 con el margen. */
@@ -208,7 +216,7 @@ export function HojaMas({ hoja, abierta, alCerrar, vista, alCambiarVista }: Prop
             fundido. Con Reducir movimiento, todo con un fundido. */}
         {vista === 'menu' && (
           <Animated.View key="menu" entering={ENTRA_MENU} exiting={SALE_FUNDIDO} style={estilos.vista}>
-            <Menu key={vez} abierta={abierta} arrastre={arrastre} alCerrar={cerrar} alIr={irA} avisar={avisar} />
+            <Menu key={vez} abierta={abierta} arrastre={arrastre} alCerrar={cerrar} alIr={irA} avisar={avisar} alCambiarElAlto={animarElAlto} />
           </Animated.View>
         )}
         {vista === 'peso' && (
@@ -251,7 +259,7 @@ function useTecladoAnimado() {
 }
 
 // ------------------------------------------------------------------ el menú
-function Menu({ abierta, arrastre, alCerrar, alIr, avisar }: { abierta: boolean; arrastre: Arrastre; alCerrar: () => void; alIr: (v: Vista) => void; avisar: Avisar }) {
+function Menu({ abierta, arrastre, alCerrar, alIr, avisar, alCambiarElAlto }: { abierta: boolean; arrastre: Arrastre; alCerrar: () => void; alIr: (v: Vista) => void; avisar: Avisar; alCambiarElAlto: () => void }) {
   const e = useEstado();
   const a = elAlmacen();
   const numeros = useNumeros();
@@ -265,6 +273,13 @@ function Menu({ abierta, arrastre, alCerrar, alIr, avisar }: { abierta: boolean;
     [e.hoy, registros, e.respuestas, e.horasDeComer],
   );
   const comida = comidaDeAhora(horas);
+  const [otra, setOtra] = useState(false);
+  // Al volver a abrir el «+» empieza plegado, también si se abre antes de que el menú se rearme (key={vez}).
+  const [abiertaAntes, setAbiertaAntes] = useState(abierta);
+  if (abierta !== abiertaAntes) {
+    setAbiertaAntes(abierta);
+    if (abierta) setOtra(false);
+  }
   // Lo de un toque se anota con lo que vale ahora lo tuyo o la receta, si lo corregiste después (alDia).
   const conLoDeAhora = useCallback((items: Item[]) => items.map((i) => alDia(i, e.propios, e.recetas)), [e.propios, e.recetas]);
   // Tu comida de siempre de esta hora, de un toque (lo pediste el 2/11/2026: «tocas desayuno y se suma»).
@@ -345,102 +360,136 @@ function Menu({ abierta, arrastre, alCerrar, alIr, avisar }: { abierta: boolean;
         />
         <Principal icono="scalemass" titulo={t('mas.registrarPeso')} detalle={detallePeso} alTocar={() => alIr('peso')} />
       </View>
-      <Text style={estilos.grupo}>{t('mas.cargaRapida')}</Text>
-      {/* Tu comida de siempre y el agua, lado a lado; sin comida de siempre, el agua sola. */}
-      <View style={estilos.rapidos}>
-        {siempre && (
-          // La mitad, sin el relleno adentro: con él, esta mitad quedaba más ancha que la del agua.
-          <View style={estilos.mitad}>
-            <Pressable
-              onPress={() => registrar('siempre', t(`comida.deSiempre.${comida}`), siempre)}
-              style={({ pressed }) => [estilos.rapido, estilos.llena, estilos.siempre, marcados.has('siempre') && estilos.chipHecho, pressed && estilos.apretado]}
-              accessibilityRole="button"
-              accessibilityState={{ checked: marcados.has('siempre') }}
-            >
-              <Icono nombre="fork.knife" tam={17} peso="light" />
-              <View style={estilos.crece}>
-                <Text style={estilos.rapidoTitulo} numberOfLines={1}>
-                  {marcados.has('siempre') && <Text style={estilos.tilde}>{'✓ '}</Text>}
-                  {t(`comida.deSiempre.${comida}`)}
-                </Text>
-                <Text style={estilos.siempreDetalle} numberOfLines={2}>{[siempre.map((i) => i.nombre).join(', '), kcalDe(siempre)].filter(Boolean).join(' · ')}</Text>
-              </View>
-            </Pressable>
-          </View>
+      {/* Se despliega con un fundido, la caja crece y lo de abajo se corre: nada salta (como «Cómo medir»). */}
+      <Animated.View layout={ACOMODA_EN_LA_HOJA} style={estilos.otra}>
+        <Pressable
+          onPress={() => {
+            alCambiarElAlto();
+            setOtra(!otra);
+          }}
+          style={({ pressed }) => [estilos.otraAdentro, pressed && estilos.filaApretada]}
+          accessibilityRole="button"
+          accessibilityLabel={t('mas.otraComida')}
+          accessibilityState={{ expanded: otra }}
+        >
+          <Text style={estilos.otraTitulo}>{`${t('mas.otraComida')} ${otra ? '‹' : '›'}`}</Text>
+        </Pressable>
+        {otra && (
+          <Animated.View entering={ENTRAN_OTRAS} exiting={SALEN_OTRAS} style={estilos.otras}>
+            {COMIDAS.filter((c) => c !== comida).map((c) => (
+              <Pastilla
+                key={c}
+                texto={t(`comida.comidas.${c}`)}
+                etiqueta={t(`mas.anotarEn.${c}`)}
+                elegida={false}
+                alTocar={() => {
+                  alCerrar();
+                  abrirRegistro({ comida: c });
+                }}
+                estilo={estilos.otraPastilla}
+              />
+            ))}
+          </Animated.View>
         )}
-        <Mantener alMantener={quitarVaso} lugar={estilos.mitad} style={[estilos.rapido, estilos.llena]}>
-          <Icono nombre="drop" tam={17} peso="light" color="#bcd8f2" />
-          <View style={estilos.crece}>
-            <Text style={estilos.rapidoTitulo}>{t('mas.agua')}</Text>
-            <Litros ml={agua} />
-          </View>
-          <Pressable
-            onPress={sumarAgua}
-            onLongPress={quitarVaso}
-            delayLongPress={MANTENER_MS}
-            style={({ pressed }) => [estilos.aguaMas, pressed && estilos.botonApretado]}
-            accessibilityRole="button"
-            accessibilityLabel={t('mas.sumarVaso')}
-            // Con VoiceOver, quitar el último vaso es una acción del «+» (mantener apretado no es la única forma).
-            accessibilityHint={agua > 0 ? t('mas.mantenerParaQuitar') : undefined}
-            accessibilityActions={agua > 0 ? [{ name: 'quitar', label: t('mas.quitarVaso') }] : undefined}
-            onAccessibilityAction={(ev) => {
-              if (ev.nativeEvent.actionName === 'quitar') quitarVaso();
-            }}
-            hitSlop={6}
-          >
-            <Icono nombre="plus" tam={14} peso="semibold" color="#d6e7f7" />
-          </Pressable>
-        </Mantener>
-      </View>
-      {deEstaComida.length > 0 && (
-        <>
-          <Text style={estilos.grupo}>{t(`mas.aEstaHora.${comida}`)}</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={estilos.carril} contentContainerStyle={estilos.chips} scrollsToTop={false}>
-            {deEstaComida.map((item) => {
-              const clave = `h-${claveDeAlimento(item.fuente, item.ref)}`;
-              return (
-                <Chip
-                  key={clave}
-                  hecho={marcados.has(clave)}
-                  titulo={item.nombre}
-                  detalle={[cantidadDeTexto(item.cantidad, sistema), kcalDe([item])].filter(Boolean).join(' · ')}
-                  alTocar={() => registrar(clave, item.nombre, [item])}
-                />
-              );
-            })}
-          </ScrollView>
-        </>
-      )}
-      {guardadas.length > 0 && (
-        <>
-          <Text style={estilos.grupo}>{t('mas.guardadas')}</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={estilos.carril} contentContainerStyle={estilos.chips} scrollsToTop={false}>
-            {guardadas.map((r) => {
-              const clave = `g-${r.id}`;
-              const items = conLoDeAhora(itemsParaRegistrar(r, t('comida.receta.plato')));
-              return (
-                <Chip
-                  key={clave}
-                  hecho={marcados.has(clave)}
-                  titulo={r.nombre}
-                  detalle={kcalDe(items)}
-                  alTocar={() => registrar(clave, r.nombre, items)}
-                />
-              );
-            })}
-          </ScrollView>
-        </>
-      )}
-      <Pressable onPress={() => alIr('medidas')} style={({ pressed }) => [estilos.medidas, pressed && estilos.apretado]} accessibilityRole="button">
-        <Icono nombre="ruler" tam={22} peso="light" />
-        <View style={estilos.crece}>
-          <Text style={estilos.medidasTitulo}>{t('mas.medidas')}</Text>
-          <Text style={estilos.detalle}>{t('mas.medidasTexto')}</Text>
+      </Animated.View>
+      <Animated.View layout={ACOMODA_EN_LA_HOJA}>
+        <Text style={estilos.grupo}>{t('mas.cargaRapida')}</Text>
+        {/* Tu comida de siempre y el agua, lado a lado; sin comida de siempre, el agua sola. */}
+        <View style={estilos.rapidos}>
+          {siempre && (
+            // La mitad, sin el relleno adentro: con él, esta mitad quedaba más ancha que la del agua.
+            <View style={estilos.mitad}>
+              <Pressable
+                onPress={() => registrar('siempre', t(`comida.deSiempre.${comida}`), siempre)}
+                style={({ pressed }) => [estilos.rapido, estilos.llena, estilos.siempre, marcados.has('siempre') && estilos.chipHecho, pressed && estilos.apretado]}
+                accessibilityRole="button"
+                accessibilityState={{ checked: marcados.has('siempre') }}
+              >
+                <Icono nombre="fork.knife" tam={17} peso="light" />
+                <View style={estilos.crece}>
+                  <Text style={estilos.rapidoTitulo} numberOfLines={1}>
+                    {marcados.has('siempre') && <Text style={estilos.tilde}>{'✓ '}</Text>}
+                    {t(`comida.deSiempre.${comida}`)}
+                  </Text>
+                  <Text style={estilos.siempreDetalle} numberOfLines={2}>{[siempre.map((i) => i.nombre).join(', '), kcalDe(siempre)].filter(Boolean).join(' · ')}</Text>
+                </View>
+              </Pressable>
+            </View>
+          )}
+          <Mantener alMantener={quitarVaso} lugar={estilos.mitad} style={[estilos.rapido, estilos.llena]}>
+            <Icono nombre="drop" tam={17} peso="light" color="#bcd8f2" />
+            <View style={estilos.crece}>
+              <Text style={estilos.rapidoTitulo}>{t('mas.agua')}</Text>
+              <Litros ml={agua} />
+            </View>
+            <Pressable
+              onPress={sumarAgua}
+              onLongPress={quitarVaso}
+              delayLongPress={MANTENER_MS}
+              style={({ pressed }) => [estilos.aguaMas, pressed && estilos.botonApretado]}
+              accessibilityRole="button"
+              accessibilityLabel={t('mas.sumarVaso')}
+              // Con VoiceOver, quitar el último vaso es una acción del «+» (mantener apretado no es la única forma).
+              accessibilityHint={agua > 0 ? t('mas.mantenerParaQuitar') : undefined}
+              accessibilityActions={agua > 0 ? [{ name: 'quitar', label: t('mas.quitarVaso') }] : undefined}
+              onAccessibilityAction={(ev) => {
+                if (ev.nativeEvent.actionName === 'quitar') quitarVaso();
+              }}
+              hitSlop={6}
+            >
+              <Icono nombre="plus" tam={14} peso="semibold" color="#d6e7f7" />
+            </Pressable>
+          </Mantener>
         </View>
-        {grasa && <Text style={estilos.medidasRango}>{t('cuerpo.rango', { desde: grasa.desde, hasta: grasa.hasta })}</Text>}
-        <Icono nombre="chevron.right" tam={15} color="rgba(239, 230, 207, 0.4)" />
-      </Pressable>
+        {deEstaComida.length > 0 && (
+          <>
+            <Text style={estilos.grupo}>{t(`mas.aEstaHora.${comida}`)}</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={estilos.carril} contentContainerStyle={estilos.chips} scrollsToTop={false}>
+              {deEstaComida.map((item) => {
+                const clave = `h-${claveDeAlimento(item.fuente, item.ref)}`;
+                return (
+                  <Chip
+                    key={clave}
+                    hecho={marcados.has(clave)}
+                    titulo={item.nombre}
+                    detalle={[cantidadDeTexto(item.cantidad, sistema), kcalDe([item])].filter(Boolean).join(' · ')}
+                    alTocar={() => registrar(clave, item.nombre, [item])}
+                  />
+                );
+              })}
+            </ScrollView>
+          </>
+        )}
+        {guardadas.length > 0 && (
+          <>
+            <Text style={estilos.grupo}>{t('mas.guardadas')}</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={estilos.carril} contentContainerStyle={estilos.chips} scrollsToTop={false}>
+              {guardadas.map((r) => {
+                const clave = `g-${r.id}`;
+                const items = conLoDeAhora(itemsParaRegistrar(r, t('comida.receta.plato')));
+                return (
+                  <Chip
+                    key={clave}
+                    hecho={marcados.has(clave)}
+                    titulo={r.nombre}
+                    detalle={kcalDe(items)}
+                    alTocar={() => registrar(clave, r.nombre, items)}
+                  />
+                );
+              })}
+            </ScrollView>
+          </>
+        )}
+        <Pressable onPress={() => alIr('medidas')} style={({ pressed }) => [estilos.medidas, pressed && estilos.apretado]} accessibilityRole="button">
+          <Icono nombre="ruler" tam={22} peso="light" />
+          <View style={estilos.crece}>
+            <Text style={estilos.medidasTitulo}>{t('mas.medidas')}</Text>
+            <Text style={estilos.detalle}>{t('mas.medidasTexto')}</Text>
+          </View>
+          {grasa && <Text style={estilos.medidasRango}>{t('cuerpo.rango', { desde: grasa.desde, hasta: grasa.hasta })}</Text>}
+          <Icono nombre="chevron.right" tam={15} color="rgba(239, 230, 207, 0.4)" />
+        </Pressable>
+      </Animated.View>
     </ScrollQueBaja>
   );
 }
@@ -650,7 +699,7 @@ function VistaDeMedidas({ arrastre, alVolver, alAtras, avisar, alEscribir, alCam
           </View>
         </View>
         {/* «Cómo medir» se despliega con un fundido, la caja crece y lo de abajo se corre: nada salta. */}
-        <Animated.View layout={ACOMODA} style={estilos.consejos}>
+        <Animated.View layout={ACOMODA_EN_LA_HOJA} style={estilos.consejos}>
           <Pressable
             onPress={() => {
               alCambiarElAlto();
@@ -668,7 +717,7 @@ function VistaDeMedidas({ arrastre, alVolver, alAtras, avisar, alEscribir, alCam
             )}
           </Pressable>
         </Animated.View>
-        <Animated.View layout={ACOMODA}>
+        <Animated.View layout={ACOMODA_EN_LA_HOJA}>
           {SITIOS.map((s, i) => {
             const siguiente: Sitio | undefined = SITIOS[i + 1];
             return (
@@ -743,6 +792,11 @@ const estilos = StyleSheet.create({
   cuerpoMedidas: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 16 },
   fila: { flexDirection: 'row', gap: 10 },
   filaDecir: { marginBottom: 10 },
+  otra: { marginTop: 10, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(239, 230, 207, 0.08)', backgroundColor: 'rgba(239, 230, 207, 0.04)' },
+  otraAdentro: { paddingVertical: 13, paddingHorizontal: 14 },
+  otraTitulo: { fontFamily: letras.texto, fontSize: 13, color: colores.oroClaro },
+  otras: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, paddingHorizontal: 12, paddingBottom: 12 },
+  otraPastilla: { borderRadius: 999, minHeight: 36, paddingVertical: 0, paddingHorizontal: 10 },
   rapidos: { flexDirection: 'row', gap: 8 },
   principal: { flex: 1, gap: 4, paddingTop: 14, paddingBottom: 13, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, borderColor: 'rgba(232, 196, 106, 0.28)', backgroundColor: 'rgba(232, 196, 106, 0.07)' },
   apretado: { opacity: 0.8, transform: [{ scale: 0.97 }] },
