@@ -225,6 +225,8 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
   const [diaDicho, setDiaDicho] = useState<ClaveDia | null>(null);
   const dia = diaDicho ?? pedido.dia ?? e.hoy;
   const [comida, setComida] = useState<Comida>(pedido.comida ?? comidaDeAhora());
+  // Abierta desde el aviso de una comida sin anotar: lo de esa comida va a su hora (momentoDe).
+  const delAviso = pedido.hora !== undefined && pedido.comida ? { dia: pedido.dia ?? e.hoy, comida: pedido.comida, minutos: pedido.hora } : undefined;
   const [texto, setTexto] = useState('');
   // Con el cursor en el buscador, su borde se dora (la galería).
   const [buscando, setBuscando] = useState(false);
@@ -324,7 +326,7 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
   const anotarDicho = (grupos: GrupoAnotado[]) => {
     const nuevos = grupos.flatMap((g) => {
       const elDia = g.ayer ? sumarDias(e.hoy, -1) : dia;
-      return a.registrar(g.items, { comida: g.comida, dia: elDia, momento: momentoDe(e, elDia, g.comida) });
+      return a.registrar(g.items, { comida: g.comida, dia: elDia, momento: momentoDe(e, elDia, g.comida, delAviso) });
     });
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     const texto = grupos.length === 1
@@ -564,7 +566,7 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
     // Lo buscado desde «¿Qué es?» con «Buscarlo» se anota con la foto: en su día, a su hora, y la foto queda anotada
     // (si no, quedaba sin anotar y se podía anotar otra vez).
     const conFoto = fotoEnCurso && sinAnotar(fotoEnCurso) ? fotoEnCurso : null;
-    const nuevos = a.agregarCanasta(conFoto ? { comida, dia: conFoto.dia, momento: momentoDeLaFoto(conFoto) } : { comida, dia, momento: momentoDe(e, dia, comida) });
+    const nuevos = a.agregarCanasta(conFoto ? { comida, dia: conFoto.dia, momento: momentoDeLaFoto(conFoto) } : { comida, dia, momento: momentoDe(e, dia, comida, delAviso) });
     if (!nuevos.length) return;
     if (conFoto) anotarFoto(conFoto.id, comida, nuevos.map((r) => r.id));
     copia.current.clear();
@@ -998,7 +1000,7 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
                       sumarVarias(siempreQueFalta, t(`comida.deSiempre.${comida}`));
                       return;
                     }
-                    const nuevos = a.registrar(siempre, { comida, dia, momento: momentoDe(e, dia, comida) });
+                    const nuevos = a.registrar(siempre, { comida, dia, momento: momentoDe(e, dia, comida, delAviso) });
                     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
                     avisar(t(`comida.deSiempre.${comida}`), () => nuevos.forEach((r) => a.borrarRegistro(r.id)));
                     cerrar();
@@ -1180,7 +1182,7 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
                   avisar(t('comida.guardado'));
                   cerrar();
                 } else if (pedido.directo) {
-                  const nuevos = a.registrar([item], { comida, dia, momento: momentoDe(e, dia, comida) });
+                  const nuevos = a.registrar([item], { comida, dia, momento: momentoDe(e, dia, comida, delAviso) });
                   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
                   avisar(t('comida.agregadoA', { que: item.nombre, donde: t(`comida.aLa.${comida}`) }), () => nuevos.forEach((r) => a.borrarRegistro(r.id)));
                   cerrar();

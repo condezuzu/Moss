@@ -2931,7 +2931,7 @@
     "version": "Moss {v}",
     "encendidos": "Encendidos",
     "recordatoriosLlave": "Recordarme anotar las comidas",
-    "recordatoriosTexto": "Un rato después de tu hora de siempre, y solo si todavía no anotaste esa comida. Si no abres Moss en una semana, paran solos.",
+    "recordatoriosTexto": "Un rato después de tu hora de siempre (el desayuno, después de despertarte), y solo si todavía no anotaste esa comida. Si por la tarde te falta mucho para tu meta, te sugiere un snack. Si no abres Moss en una semana, paran solos.",
     "recordatoriosSinPermiso": "Para avisarte, Moss necesita permiso para las notificaciones: actívalo en los Ajustes del iPhone.",
     "recordatoriosComidas": "De qué comidas",
     "calidades": {
@@ -3207,7 +3207,7 @@
       "lucesTexto": "Hora y media antes de acostarte: luz baja y cálida.",
       "recuperacion": "Tu recuperación",
       "recuperacionTexto": "Al despertarte, los días que entrenas: si te conviene entrenar fuerte o suave.",
-      "maximoTextoConviene": "Moss nunca te avisa más veces que esto en un día. Si hay más, quedan primero la hora de dormir, lo de entrenar y tus hábitos; lo que cuenta desde la hora de acostarte, al final.",
+      "maximoTextoConviene": "Moss nunca te avisa más veces que esto en un día. Si hay más, quedan primero la hora de dormir, lo de entrenar, tus comidas y tus hábitos; lo que cuenta desde la hora de acostarte, al final.",
       "partido": "La víspera del partido",
       "partidoTexto": "A la hora del almuerzo: carbohidratos en cada comida, hoy y mañana.",
       "carrera": "Antes de una carrera larga",
@@ -3239,7 +3239,8 @@
       "horasTexto": "Son tus horas de comer: al principio, las de tu día; después se acomodan solas a lo que anotas. La que cambias a mano queda fija.",
       "horasCambiar": "Cambiar tus horas de comer",
       "horaAMano": "a mano",
-      "noSueles": "No sueles"
+      "noSueles": "No sueles",
+      "automatico": "Automático"
     },
     "cambiarCuenta": "Cambiar de cuenta",
     "cambiarCuentaTexto": "Se cierra esta sesión y entras con otra cuenta. Lo de este teléfono se borra; tus datos quedan en tu cuenta.",
@@ -4788,11 +4789,11 @@
     "meVoyADormir": "Me voy a dormir",
     "buenasNoches": "Buenas noches. Moss anotó la hora.",
     "sinAnotar": {
-      "desayuno": "No olvides anotar lo que comiste en el desayuno",
-      "almuerzo": "No olvides anotar lo que comiste en el almuerzo",
-      "merienda": "No olvides anotar lo que comiste en la merienda",
-      "cena": "No olvides anotar lo que comiste en la cena",
-      "snack": "No olvides anotar lo que comiste de snack"
+      "desayuno": "¿Ya anotaste el desayuno?",
+      "almuerzo": "¿Ya anotaste el almuerzo?",
+      "merienda": "¿Ya anotaste la merienda?",
+      "cena": "¿Ya anotaste la cena?",
+      "snack": "¿Ya anotaste el snack?"
     },
     "falta": {
       "y": "{a} y {b}",
@@ -4873,6 +4874,10 @@
         "0": "Te faltan {vasos} vasos de agua: toma uno ahora.",
         "1": "Vas bajo de agua hoy: toma un vaso ahora.",
         "2": "Un vaso de agua ahora te viene bien."
+      },
+      "snack": {
+        "conIdea": "Te falta bastante para tu meta de hoy: {idea} ahora puede ayudarte, así la cena no tiene que cubrir todo.",
+        "sinIdea": "Te falta bastante para tu meta de hoy: un snack ahora puede ayudarte, así la cena no tiene que cubrir todo."
       }
     },
     "horario": {

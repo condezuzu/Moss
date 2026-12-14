@@ -269,9 +269,13 @@ describe('sin desayuno, lo del desayuno se reparte', () => {
     expect(dos(lista.find((a) => a.aviso.id === 'despertar:cena'))).toEqual(['Tu cena: unas 970 kcal', 'Lo que no comiste en el desayuno va a la cena.']);
   });
 
-  it('con desayuno, aunque sea tarde, las demás quedan a su hora de siempre', () => {
+  it('con desayuno, aunque sea tarde, las demás se corren con tu despertar y no con el desayuno: hasta hora y media', () => {
+    // Te despertaste a las 10, dos horas y media más tarde que siempre: el almuerzo, la merienda y la cena, hora y media.
     const lista = dia({ desayuno: 'si', anotadas: new Set(['desayuno']), eventos: { desayuno: h('10:50') }, ahora: h('10:51') });
-    expect([aLa(lista, 'horario:almuerzo'), aLa(lista, 'horario:merienda'), aLa(lista, 'horario:cena')]).toEqual([h('13:00'), h('17:00'), h('20:30')]);
+    expect([aLa(lista, 'horario:almuerzo'), aLa(lista, 'horario:merienda'), aLa(lista, 'horario:cena')]).toEqual([h('14:30'), h('18:30'), h('22:00')]);
+    // Media hora más tarde que siempre, media hora.
+    const poco = dia({ sueno: conDespertar(h('8:00')), desayuno: 'si', anotadas: new Set(['desayuno']), eventos: { desayuno: h('8:30') }, ahora: h('8:31') });
+    expect([aLa(poco, 'horario:almuerzo'), aLa(poco, 'horario:merienda'), aLa(poco, 'horario:cena')]).toEqual([h('13:30'), h('17:30'), h('21:00')]);
   });
 
   it('sin contestar, también si la primera que anotas es el almuerzo; con números ocultos, sin kcal', () => {
@@ -285,9 +289,20 @@ describe('sin desayuno, lo del desayuno se reparte', () => {
   it('la pregunta calla el «falta anotar» del desayuno, que con un despertar tarde sonaba mientras dormías', () => {
     const conFalta = { ...AJUSTES, comidas: ['desayuno' as const, 'cena' as const] };
     expect(ids(dia({ ajustes: conFalta }))).not.toContain('comida:desayuno');
-    // Sin horario para el desayuno no hay pregunta, y el de «falta anotar» espera al despertar.
+    // Sin horario para el desayuno no hay pregunta. Mientras Moss no sabe que te despertaste, «¿Ya anotaste el desayuno?»
+    // queda programado a tu hora de siempre y llega en silencio; sabiéndolo, a la media hora de despertarte, con sonido.
     const sinHorario = { ...conFalta, horario: ['almuerzo', 'cena'] as Comida[] };
-    expect(ids(dia({ ajustes: sinHorario, sueno: conDespertar(null) }))).not.toContain('comida:desayuno');
+    const desayuno = (l: Notificacion[]) => l.filter((x) => x.aviso.id === 'comida:desayuno').map((x) => [x.minutos, !!x.aviso.silencioso]);
+    expect(desayuno(dia({ ajustes: sinHorario, sueno: conDespertar(null) }))).toEqual([[h('8:00'), true]]);
+    // Te despertaste a las 10: pesarte a las 10:20, y el desayuno, a la media hora, se aparta de él.
+    expect(desayuno(dia({ ajustes: sinHorario }))).toEqual([[h('10:40'), false]]);
+    expect(desayuno(dia({ ajustes: { ...sinHorario, pesarse: { encendido: false } } }))).toEqual([[h('10:30'), false]]);
+    // Con la hora del desayuno: si el de silencio (a las 8) ya llegó contigo despierto, «¿Desayunas hoy?» no pregunta otra vez.
+    const sabido = (m: number): Sueno => ({ ...conDespertar(h('7:00')), despertarSabido: (d) => (d === VIERNES ? m : null) });
+    expect(ids(dia({ ajustes: conFalta, sueno: sabido(h('8:40')) }))).not.toContain('desayuno');
+    expect(ids(dia({ ajustes: conFalta, sueno: sabido(h('7:05')) }))).toContain('desayuno');
+    expect(ids(dia({ ajustes: AJUSTES, sueno: sabido(h('8:40')) }))).toContain('desayuno');
+    expect(ids(dia({ ajustes: conFalta, sueno: sabido(h('7:05')), desayunoTocado: true }))).not.toContain('desayuno');
   });
 });
 

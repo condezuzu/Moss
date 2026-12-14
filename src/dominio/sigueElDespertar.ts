@@ -22,7 +22,7 @@
 // Entra en avisosDelDia como lo que conviene: el mismo máximo, de a uno y nada de lo que ya pasó. Acá van códigos;
 // el texto sale de textoDelAviso y tituloDelAviso (avisos.ts). Las fuentes, en spec/estudio/momentos.md.
 
-import { avisosDelDia, DESPERTAR_SIN_SUENO, entrenasteCercaDeLaCama, horasDeSueno, inicioDeLaManana, PESARSE_DESPUES, SEPARACION, type Aviso, type Avisos, type DelDia, type Notificacion, type Sueno } from './avisos';
+import { avisosDelDia, desayunoEnSilencioPregunto, despertarDeSiempre, MANANA_QUE_SE_PASO, DESPERTAR_SIN_SUENO, entrenasteCercaDeLaCama, horaDelDesayuno, horasDeHoy, horasDeSueno, inicioDeLaManana, PESARSE_DESPUES, SEPARACION, type Aviso, type Avisos, type DelDia, type Notificacion, type Sueno } from './avisos';
 import { CON_HORA, horasCorridas, type Comida } from './comidas';
 import { diaDeLaSemana } from './fechas';
 import { loQueConviene, type DeLoQueConviene } from './loQueConviene';
@@ -81,11 +81,6 @@ export const GAFAS = 120;
 /** Anotar lo que tienes en la cabeza, al acostarte: cinco minutos antes de apagar la luz (Scullin 2018). */
 export const DESCARGA = 5;
 /**
- * Si Moss se entera de tu despertar más de dos horas después, la deuda y pesarse ya no son «al despertarte»: no suenan.
- * El desayuno sí pregunta. Es una convención.
- */
-export const MANANA_QUE_SE_PASO = 120;
-/**
  * Si este rato después de tu hora de siempre de despertarte (o del despertador de Moss) Moss todavía no sabe cómo fue la
  * noche, la deuda suena igual, con la de ayer. Con dos minutos, el día que dormías de más te despertaba (27/11/2026).
  * Tres cuartos de hora es una convención.
@@ -94,7 +89,7 @@ export const DEUDA_SIN_SABERLO = 45;
 
 const aDiez = (x: number) => Math.round(x / 10) * 10;
 
-export type DeSigueElDespertar = Pick<DelDia, 'dia' | 'ajustes' | 'sueno' | 'horaDeComida' | 'anotadas' | 'eventos' | 'diaDelControl' | 'ahora' | 'terminaste'> & {
+export type DeSigueElDespertar = Pick<DelDia, 'dia' | 'ajustes' | 'sueno' | 'horaDeComida' | 'anotadas' | 'eventos' | 'diaDelControl' | 'ahora' | 'terminaste' | 'desayunoTocado'> & {
   /**
    * La deuda del día anterior a `dia`, en minutos (deudaDeSueno sin la noche de ese día): para decir si bajó o subió
    * o, sin saber la noche, cuánta era. Null si no se sabe: sin la noche de ese día anterior (el anillo no sincronizó), o
@@ -145,7 +140,7 @@ export function deFabrica(a: Avisos, noSuele: (c: Comida) => boolean = () => fal
 export const HORARIO_DE_FABRICA: readonly Comida[] = ['desayuno', 'almuerzo', 'cena'];
 
 /**
- * Las comidas que avisan si no las anotaste («No olvides anotar lo que comiste en el almuerzo»): las que elegiste o,
+ * Las comidas que avisan si no las anotaste («¿Ya anotaste el almuerzo?»): las que elegiste o,
  * sin elegir, el desayuno, el almuerzo y la cena, salvo la que en tu día dice «No suelo». Apagado queda vacío.
  */
 export const comidasSinAnotar = (elegidas: readonly Comida[] | null, noSuele: (c: Comida) => boolean = () => false): Comida[] =>
@@ -160,6 +155,8 @@ export function avisosDelDespertar(op: DeSigueElDespertar): Aviso[] {
   if (!sueno?.despertarReal) return [];
   const prendido = (q: 'deuda' | 'melatonina' | 'revoluciones' | 'descarga' | 'gafas') => !!ajustes[q]?.encendido;
   const horas = horasDeSueno(op.dia, sueno);
+  // El almuerzo, la merienda y la cena de hoy, corridas con tu despertar (horasDeHoy).
+  const horaDeHoy = horasDeHoy(op.dia, sueno, op.horaDeComida);
   const lista: Aviso[] = [];
 
   // La mañana, con el despertar de verdad: cada cosa a SEPARACION de la anterior, para que no se junten, y nada antes
@@ -212,14 +209,15 @@ export function avisosDelDespertar(op: DeSigueElDespertar): Aviso[] {
       libre = minutos + SEPARACION;
     }
     if (ajustes.horario?.includes('desayuno')) {
-      const minutos = Math.max(libre, op.horaDeComida('desayuno'));
+      // A la hora del desayuno contada desde que te despertaste, como «¿Ya anotaste el desayuno?».
+      const minutos = Math.max(libre, horaDelDesayuno(despertar, despertarDeSiempre(op.dia, sueno), op.horaDeComida('desayuno')));
       lista.push({
         id: 'desayuno', tipo: 'desayuno', comida: 'desayuno', minutos, despertar: { que: 'desayuno' },
         // Ya pregunta por el desayuno: el de su hora y el de «falta anotar», que contaban desde la hora de siempre
         // (con un despertar tarde, mientras dormías), no hacen falta.
         reemplaza: ['horario:desayuno', 'comida:desayuno'],
-        // Pasada la hora del almuerzo, preguntar ya no viene al caso.
-        ...(minutos < op.horaDeComida('almuerzo') ? {} : { sobra: true as const }),
+        // Pasada la hora del almuerzo, preguntar ya no viene al caso; si el aviso del desayuno ya preguntó, tampoco.
+        ...(minutos < horaDeHoy('almuerzo') && !op.desayunoTocado && !(ajustes.comidas?.includes('desayuno') && desayunoEnSilencioPregunto(op.dia, sueno, op.horaDeComida, despertar)) ? {} : { sobra: true as const }),
       });
       libre = minutos + SEPARACION;
     }
@@ -237,7 +235,7 @@ export function avisosDelDespertar(op: DeSigueElDespertar): Aviso[] {
   const comio = (c: ConHora) => anotadas[c] !== undefined || !!op.anotadas?.has(c);
   const sinDesayuno = op.desayuno === 'directo' || (!comio('desayuno') && CON_HORA.some((c) => c !== 'desayuno' && comio(c)));
   if (sinDesayuno && ajustes.horario) {
-    const base: Partial<Record<Comida, number>> = Object.fromEntries(CON_HORA.map((c) => [c, op.horaDeComida(c)]));
+    const base: Partial<Record<Comida, number>> = Object.fromEntries(CON_HORA.map((c) => [c, horaDeHoy(c)]));
     const corridas = horasCorridas(base, anotadas, true);
     const ultima = Math.max(-1, ...CON_HORA.map((c, i) => (comio(c) ? i : -1)));
     const van = CON_HORA.filter((c, i): c is SinDesayuno => c !== 'desayuno' && i > ultima && !!ajustes.horario?.includes(c));

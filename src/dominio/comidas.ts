@@ -34,8 +34,8 @@ export const CON_HORA = ['desayuno', 'almuerzo', 'merienda', 'cena'] as const;
 const CERCA_DE_SU_HORA = 60;
 
 /** El horario de comidas va de las 5:00 a las 23:45 (spec/avisos.md): lo corrido de los avisos, también. */
-const PRIMERA_HORA = 5 * 60;
-const ULTIMA_HORA = 23 * 60 + 45;
+export const PRIMERA_HORA = 5 * 60;
+export const ULTIMA_HORA = 23 * 60 + 45;
 
 /**
  * Las horas de las comidas que todavía faltan, corridas por la última que ya anotaste (lo pediste el

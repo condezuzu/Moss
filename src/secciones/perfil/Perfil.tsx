@@ -30,7 +30,7 @@ import { CORTE_DE_FABRICA, CORTES, diaDeLaSemana, diasEntre, sumarDias, type Dia
 import { cantidadesPorDia } from '@/dominio/habitos';
 import { edadDe, RANGOS_DEL_CUESTIONARIO, type Actividad, type Perfil as DatosDelPerfil, type Sexo } from '@/dominio/metas';
 import { LARGO_DEL_NOMBRE } from '@/dominio/nombre';
-import { algunAviso, avisosDe, comidasQueAvisan, conLoQueFalta, horaDeReloj, pedirPermisoDeAvisos, pedirPermisoDeAvisosConMotivo, suenoDelDia } from '@/recordatorios/programar';
+import { algunAviso, avisosDe, comidasQueAvisan, conLoQueFalta, hayPermisoDeAvisos, horaDeReloj, pedirPermisoDeAvisos, pedirPermisoDeAvisosConMotivo, programarAvisos, suenoDelDia } from '@/recordatorios/programar';
 import { duerme, horasDeSueno, MAXIMO_POR_DIA, type AvisoDeHabito } from '@/dominio/avisos';
 import { apagaLoQueConviene } from '@/dominio/cuidados';
 import { delDeporte, QUE_CONVIENE, VIAJE_DE_FABRICA, VIAJES, type QueConviene } from '@/dominio/loQueConviene';
@@ -846,6 +846,24 @@ function Avisos({ e, alCerrar }: { e: Estado; alCerrar: () => void }) {
   const comidas = comidasQueAvisan(e);
   const a = avisosDe(e);
   const [sinPermiso, setSinPermiso] = useState(false);
+  // Si iOS no deja avisar, arriba de todo se dice: si no, se veían prendidos y no sonaba ninguno. Se vuelve a mirar al
+  // volver a Moss (de Ajustes, con el permiso dado, la línea se va).
+  useEffect(() => {
+    const mirar = () => { hayPermisoDeAvisos().then((si) => setSinPermiso(!si)).catch(() => {}); };
+    mirar();
+    const sub = AppState.addEventListener('change', (estado) => { if (estado === 'active') mirar(); });
+    return () => sub.remove();
+  }, []);
+  // Si iOS todavía no preguntó, lo pregunta; si ya se negó, solo queda Ajustes.
+  const darPermiso = () => {
+    pedirPermisoDeAvisosConMotivo().then((motivo) => {
+      // El diálogo de iOS no pasa por el fondo, que es cuando se vuelven a programar: con el permiso, se programan ya.
+      if (motivo === 'si') {
+        setSinPermiso(false);
+        programarAvisos(elAlmacen().estado()).catch(() => {});
+      } else if (motivo === 'soloEnAjustes') Linking.openSettings().catch(() => {});
+    }).catch(() => {});
+  };
   // Tus horas de comer se cambian en Tus respuestas, en «¿Cómo es tu día?»: se abre encima y se vuelve acá.
   const [tuDia, setTuDia] = useState(false);
   // La llave que se prende queda prendida mientras se pide el permiso (antes volvía sola a apagado, también
@@ -890,8 +908,10 @@ function Avisos({ e, alCerrar }: { e: Estado; alCerrar: () => void }) {
   // El máximo que vale: el que elegiste o, sin elegir, el de fábrica, que sube solo con anotar lo que tienes en la
   // cabeza y con las gafas (maximoDeFabrica). Si quedó en uno que no está entre los de siempre (11 o 13), va con ellos.
   const maximo = a.maximoPorDia ?? MAXIMO_POR_DIA;
-  const subioSolo = e.avisos.maximoPorDia === undefined && maximo > MAXIMO_QUE_SIGUE_EL_DESPERTAR;
-  const maximos = MAXIMOS_POR_DIA.includes(maximo) ? MAXIMOS_POR_DIA : [...MAXIMOS_POR_DIA, maximo].sort((x, y) => x - y);
+  const automatico = e.avisos.maximoPorDia === undefined;
+  const subioSolo = automatico && maximo > MAXIMO_QUE_SIGUE_EL_DESPERTAR;
+  // Lo automático no suma su número a los de siempre: el que vale se dice abajo cuando subió solo.
+  const maximos = automatico || MAXIMOS_POR_DIA.includes(maximo) ? MAXIMOS_POR_DIA : [...MAXIMOS_POR_DIA, maximo].sort((x, y) => x - y);
   // El horario: qué comidas avisan, cada una a tu hora de comer (una sola lista, horasDeComerDe), que acá se ve y en
   // Tus respuestas se cambia. Apagado queda vacío, no sin elegir: así no vuelve el de fábrica. Lo que en tu día dice
   // «No suelo» no avisa.
@@ -928,6 +948,13 @@ function Avisos({ e, alCerrar }: { e: Estado; alCerrar: () => void }) {
   // Cada tarjeta se acomoda cuando la de arriba crece (las pastillas de dormir, el horario, el permiso).
   return (
     <HojaModal abierta titulo={t('perfil.avisos.titulo')} alCerrar={alCerrar}>
+      {sinPermiso && (
+        <Aparece>
+          <Pressable onPress={darPermiso} accessibilityRole="button" style={st.sinPermiso}>
+            <Parrafo>{t('perfil.recordatoriosSinPermiso')}</Parrafo>
+          </Pressable>
+        </Aparece>
+      )}
       {habitos.length > 0 && (
         <>
           <Animated.Text layout={ACOMODA} style={[st.grupo, st.grupoPrimero]}>{t('perfil.avisos.habitos')}</Animated.Text>
@@ -1044,18 +1071,15 @@ function Avisos({ e, alCerrar }: { e: Estado; alCerrar: () => void }) {
         prendido={prendida('falta', conLoQueFalta(a))}
         alCambiar={(si) => (si ? conPermiso('falta', () => elAlmacen().ponerAvisos({ falta: { encendido: true } })) : elAlmacen().ponerAvisos({ falta: { encendido: false } }))}
       />
-      {sinPermiso && (
-        <Aparece>
-          <Pressable onPress={() => { Linking.openSettings().catch(() => {}); }} accessibilityRole="button">
-            <Parrafo>{t('perfil.recordatoriosSinPermiso')}</Parrafo>
-          </Pressable>
-        </Aparece>
-      )}
       <Animated.Text layout={ACOMODA} style={st.grupo}>{t('perfil.avisos.maximo')}</Animated.Text>
       <Animated.View layout={ACOMODA} style={st.comidas}>
+        {/* El de fábrica, que sube solo con lo que prendes: elegir un número lo fija, y esto lo vuelve a soltar. */}
+        <Aparece>
+          <Pastilla texto={t('perfil.avisos.automatico')} elegida={automatico} alTocar={() => elAlmacen().ponerAvisos({ maximoPorDia: undefined })} />
+        </Aparece>
         {maximos.map((n) => (
           <Aparece key={n}>
-            <Pastilla texto={String(n)} elegida={maximo === n} alTocar={() => elAlmacen().ponerAvisos({ maximoPorDia: n })} />
+            <Pastilla texto={String(n)} elegida={!automatico && maximo === n} alTocar={() => elAlmacen().ponerAvisos({ maximoPorDia: n })} />
           </Aparece>
         ))}
       </Animated.View>
@@ -1474,6 +1498,7 @@ const st = StyleSheet.create({
   deporteNombre: { flexShrink: 1, fontFamily: letras.texto, fontSize: 14, color: colores.pergamino },
   deporteLado: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   grupoPrimero: { marginTop: 8 },
+  sinPermiso: { marginTop: 4, marginBottom: 8 },
   maximoTexto: { marginTop: 10 },
   maximoSolo: { marginTop: 10, marginBottom: 0 },
   llaveTexto: { flex: 1, fontFamily: letras.texto, fontSize: 15, color: colores.pergamino },

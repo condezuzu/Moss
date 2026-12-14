@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import {
+  CORRE_LAS_COMIDAS, DESAYUNO_DESPUES, horaDelDesayuno, MANANA_QUE_SE_PASO,
   ADELANTO_MAXIMO, alarmasDelDespertador, ANTES_DE_DORMIR, ATRASO_MAXIMO, avisoDeFabrica, deLasNoches, DESPERTAR_SIN_SUENO, DORMIR_SIN_SUENO, avisosDeLaSemana, avisosDelDia, cuandoSuena, duerme, horaDeDormir, horasDeSueno, SEPARACION, textoDelAviso, tituloDelAviso, MAXIMO_POR_DIA, MENSAJE_MAXIMO,
   nombraLaDeuda, PAGO_MAXIMO, PESARSE_DESPUES,
   type Aviso, type Avisos, type DelDia, type Notificacion, type ParaElTexto, type Sueno,
@@ -422,27 +423,27 @@ describe('los avisos de un día', () => {
     expect(ATRASO_MAXIMO).toBe(45);
   });
 
-  it('el máximo: primero el de dormir, después los hábitos y al final las comidas; entre iguales, el más temprano', () => {
+  it('el máximo: primero el de dormir, después los hábitos y las comidas sin anotar; entre iguales, el más temprano', () => {
     const ajustes: Avisos = {
       dormir: { encendido: true },
       habitos: [aLas('agua', '9:00'), aLas('estirar', '14:00'), aLas('leer', '18:00')],
       comidas: ['almuerzo', 'cena'],
     };
-    // El almuerzo (13:45) está pegado a estirar (14:00), que importa más: suena un rato antes.
+    // El almuerzo (13:45) está pegado a estirar (14:00): valen lo mismo, y el primero queda a su hora.
     expect(resumen(delDia({ ...ajustes, maximoPorDia: 10 }))).toEqual([
       [h('9:00'), ['habito:agua:0']],
-      [h('13:40'), ['comida:almuerzo']],
-      [h('14:00'), ['habito:estirar:0']],
+      [h('13:45'), ['comida:almuerzo']],
+      [h('14:05'), ['habito:estirar:0']],
       [h('18:00'), ['habito:leer:0']],
       [h('21:45'), ['comida:cena']],
       [h('23:00'), ['dormir']],
     ]);
-    // De fábrica entran los seis; con cinco, sale la cena (una comida sin anotar, la última).
+    // De fábrica entran los seis; con cinco, sale la cena (la última de las que valen lo mismo).
     expect(MAXIMO_POR_DIA).toBe(6);
     expect(resumen(delDia(ajustes))).toHaveLength(6);
     expect(resumen(delDia({ ...ajustes, maximoPorDia: 5 })).map(([, ids]) => ids[0])).not.toContain('comida:cena');
-    expect(resumen(delDia({ ...ajustes, maximoPorDia: 4 })).map(([minutos]) => minutos)).toEqual([h('9:00'), h('14:00'), h('18:00'), h('23:00')]);
-    expect(resumen(delDia({ ...ajustes, maximoPorDia: 3 })).map(([minutos]) => minutos)).toEqual([h('9:00'), h('14:00'), h('23:00')]);
+    expect(resumen(delDia({ ...ajustes, maximoPorDia: 4 })).map(([minutos]) => minutos)).toEqual([h('9:00'), h('13:45'), h('14:05'), h('23:00')]);
+    expect(resumen(delDia({ ...ajustes, maximoPorDia: 3 })).map(([minutos]) => minutos)).toEqual([h('9:00'), h('13:45'), h('23:00')]);
     expect(resumen(delDia({ ...ajustes, maximoPorDia: 2 })).map(([minutos]) => minutos)).toEqual([h('9:00'), h('23:00')]);
     expect(resumen(delDia({ ...ajustes, maximoPorDia: 1 }))).toEqual([[h('23:00'), ['dormir']]]);
     expect(delDia({ ...ajustes, maximoPorDia: 0 })).toEqual([]);
@@ -452,12 +453,12 @@ describe('los avisos de un día', () => {
     const ajustes: Avisos = {
       dormir: { encendido: true },
       habitos: [{ habito: 'agua', cuando: { tipo: 'evento', evento: 'cena', despues: 30 }, dias: [] }],
-      comidas: ['almuerzo', 'merienda'],
       maximoPorDia: 2,
     };
-    // Antes de la cena su lugar queda guardado, y las comidas no entran.
-    expect(resumen(delDia(ajustes))).toEqual([[h('23:00'), ['dormir']]]);
-    expect(resumen(delDia(ajustes, { eventos: { cena: h('21:00') } }))).toEqual([[h('21:30'), ['habito:agua:0']], [h('23:00'), ['dormir']]]);
+    const luces: Aviso = { id: 'luces', tipo: 'luces', minutos: h('20:00') };
+    // Antes de la cena su lugar queda guardado, y las luces no entran.
+    expect(resumen(delDia(ajustes, { conviene: [luces] }))).toEqual([[h('23:00'), ['dormir']]]);
+    expect(resumen(delDia(ajustes, { conviene: [luces], eventos: { cena: h('21:00') } }))).toEqual([[h('21:30'), ['habito:agua:0']], [h('23:00'), ['dormir']]]);
   });
 
   it('lo de después de un evento busca su hueco: solo puede esperar, porque recién se supo', () => {
@@ -487,13 +488,14 @@ describe('los avisos de un día', () => {
   });
 
   it('lo que sonó un rato antes no vuelve a sonar a su hora si después se hace lo que lo adelantó', () => {
-    const ajustes: Avisos = { habitos: [aLas('estirar', '14:00')], comidas: ['almuerzo'] };
-    // El almuerzo (13:45) suena un rato antes, a las 13:40, por estirar.
-    expect(resumen(delDia(ajustes, { ahora: h('12:00') }))).toEqual([[h('13:40'), ['comida:almuerzo']], [h('14:00'), ['habito:estirar:0']]]);
+    // Con el almuerzo en el horario, el de «sin anotar» es el respaldo: vale menos que estirar.
+    const ajustes: Avisos = { habitos: [aLas('estirar', '14:00')], horario: ['almuerzo'], comidas: ['almuerzo'] };
+    // El almuerzo sin anotar (13:45) suena un rato antes, a las 13:40, por estirar.
+    expect(resumen(delDia(ajustes, { ahora: h('12:00') }))).toEqual([[h('13:00'), ['horario:almuerzo']], [h('13:40'), ['comida:almuerzo']], [h('14:00'), ['habito:estirar:0']]]);
     // Sonó a las 13:40 y a las 13:42 estiró: no vuelve a las 13:45.
     expect(delDia(ajustes, { ahora: h('13:42'), marcas: hecho('estirar') })).toEqual([]);
     // Si estiró antes de que sonara, suena una sola vez, a la misma hora: reprogramar a las 13:42 no lo pierde ni lo repite.
-    expect(resumen(delDia(ajustes, { ahora: h('12:00'), marcas: hecho('estirar') }))).toEqual([[h('13:40'), ['comida:almuerzo']]]);
+    expect(resumen(delDia(ajustes, { ahora: h('12:00'), marcas: hecho('estirar') }))).toEqual([[h('13:00'), ['horario:almuerzo']], [h('13:40'), ['comida:almuerzo']]]);
     expect(resumen(delDia(ajustes, { ahora: h('13:39'), marcas: hecho('estirar') }))).toEqual([[h('13:40'), ['comida:almuerzo']]]);
   });
 
@@ -594,8 +596,8 @@ describe('los avisos de un día', () => {
 
   it('el máximo se cuenta sobre el plan del día: lo hecho o lo anotado no deja entrar lo que no entraba', () => {
     const ajustes: Avisos = { dormir: { encendido: true }, habitos: [aLas('leer', '18:00')], comidas: ['almuerzo', 'cena'], maximoPorDia: 2 };
-    expect(resumen(delDia(ajustes))).toEqual([[h('18:00'), ['habito:leer:0']], [h('23:00'), ['dormir']]]);
-    expect(resumen(delDia(ajustes, { marcas: hecho('leer') }))).toEqual([[h('23:00'), ['dormir']]]);
+    expect(resumen(delDia(ajustes))).toEqual([[h('13:45'), ['comida:almuerzo']], [h('23:00'), ['dormir']]]);
+    expect(resumen(delDia(ajustes, { anotadas: new Set<Comida>(['almuerzo']) }))).toEqual([[h('23:00'), ['dormir']]]);
   });
 });
 
@@ -617,8 +619,8 @@ describe('el horario de comidas y pesarse', () => {
     expect(resumen(lista)).toEqual([[h('12:00'), ['horario:almuerzo']], [h('12:00') + DESPUES_MIN, ['comida:almuerzo']]]);
   });
 
-  it('el horario vale como un hábito en el máximo: las comidas sin anotar salen primero', () => {
-    const ajustes: Avisos = { horario: ['desayuno', 'almuerzo'], comidas: ['cena'], maximoPorDia: 2 };
+  it('el horario vale como un hábito en el máximo, y lo de «sin anotar» de una comida con horario sale primero', () => {
+    const ajustes: Avisos = { horario: ['desayuno', 'almuerzo'], comidas: ['desayuno', 'almuerzo'], maximoPorDia: 2 };
     expect(resumen(delDia(ajustes)).map(([, ids]) => ids)).toEqual([['horario:desayuno'], ['horario:almuerzo']]);
   });
 
@@ -813,7 +815,7 @@ describe('lo que falta, aparte del máximo', () => {
   });
 
   it('sale siempre en el mismo lugar: lo que ya sonó un rato antes no vuelve a sonar después', () => {
-    // La merienda de siempre es a las 17:50: «No olvides anotar lo que comiste en la merienda» a las 18:35 deja lo que falta a las 18:10.
+    // La merienda de siempre es a las 17:50: «¿Ya anotaste la merienda?» a las 18:35 deja lo que falta a las 18:10.
     const merienda = { horaDeComida: (c: Comida) => (c === 'merienda' ? h('17:50') : HORA_DE_COMIDA[c]), faltas: [{ ...faltas[0], minutos: h('18:30') }] };
     expect(resumen(delDia({ comidas: ['merienda'] }, { ...merienda, ahora: h('12:00') }))).toEqual([[h('18:10'), ['falta:proteina']], [h('18:35'), ['comida:merienda']]]);
     // Sonó a las 18:10 y a las 18:15 se vuelve a programar: no se repite a las 18:55.
@@ -851,8 +853,9 @@ describe('lo que dice cada aviso', () => {
     expect(texto({ tipo: 'horario', comida: 'merienda' })).toBe('Hora de la merienda');
     expect(texto({ tipo: 'habito', habito: 'entrenar' })).toBe('Entrenar');
     expect(texto({ tipo: 'habito', habito: 'entrenar', mensaje: 'Las zapatillas' })).toBe('Las zapatillas');
-    expect(texto({ tipo: 'comida', comida: 'cena' })).toBe('No olvides anotar lo que comiste en la cena');
+    expect(texto({ tipo: 'comida', comida: 'cena' })).toBe('¿Ya anotaste la cena?');
     expect(texto({ tipo: 'horario', comida: 'cena' }, en as unknown as Rama)).toBe('Time for dinner');
+    expect(texto({ tipo: 'comida', comida: 'cena' }, en as unknown as Rama)).toBe('Have you logged dinner yet?');
     // El horario, las comidas sin anotar y los hábitos llevan el nombre de la app.
     for (const aviso of [{ tipo: 'horario', comida: 'cena' }, { tipo: 'comida', comida: 'cena' }, { tipo: 'habito', habito: 'entrenar' }] as const) expect(dos({ minutos: 0, ...aviso })[0]).toBe('Moss');
   });
@@ -892,6 +895,10 @@ describe('lo que dice cada aviso', () => {
   it('lo que falta: qué, cuánto y la idea', () => {
     const falta = (extra: Partial<Falta>): Falta => ({ que: 'proteina', cuanto: 40, ideas: [{ id: 'yogurGriego' }, { id: 'huevos' }], alcanza: true, forma: 0, ...extra });
     expect(texto({ tipo: 'falta', falta: falta({}) })).toBe('Te faltan 40 g de proteína: un yogur griego y dos huevos lo resuelven.');
+    // El snack de la tarde dice para qué, sin cuánto.
+    const snack = falta({ que: 'calorias', snack: true, cuanto: 300, ideas: [{ id: 'sandwich' }], alcanza: true });
+    expect(texto({ tipo: 'falta', falta: snack })).toBe('Te falta bastante para tu meta de hoy: un sándwich ahora puede ayudarte, así la cena no tiene que cubrir todo.');
+    expect(texto({ tipo: 'falta', falta: { ...snack, ideas: [] } }, en as unknown as Rama)).toBe('You still have a lot left for today’s goal: a snack now can help, so dinner doesn’t have to cover it all.');
     expect(texto({ tipo: 'falta', falta: falta({ ideas: [{ id: 'atun' }] }) })).toBe('Te faltan 40 g de proteína: una lata de atún lo resuelve.');
     expect(texto({ tipo: 'falta', falta: falta({ alcanza: false }) })).toBe('Te faltan 40 g de proteína: un yogur griego y dos huevos te acercan.');
     expect(texto({ tipo: 'falta', falta: falta({ forma: 1 }) })).toBe('40 g de proteína y llegas: un yogur griego y dos huevos.');
@@ -946,5 +953,78 @@ describe('cuándo suena en el reloj', () => {
     // La hora cambia la madrugada del 25 de octubre de 2026 en Europa y la del 1 de noviembre en Estados Unidos.
     expect(cuandoSuena('2026-10-24', 24 * 60 + h('2:30'))).toEqual({ dia: '2026-10-25', hora: 2, minuto: 30 });
     expect(cuandoSuena('2026-10-31', 24 * 60 + h('1:30'))).toEqual({ dia: '2026-11-01', hora: 1, minuto: 30 });
+  });
+});
+
+describe('las comidas siguen tu despertar (14/12/2026)', () => {
+  const SEMANA = Array.from({ length: 7 }, (_, i) => sumarDias(VIERNES, i));
+  /** Hoy te despertaste a esa hora y Moss lo supo un minuto después; null, todavía no lo sabe. */
+  const despierta = (despertar: number | null, sabido = despertar === null ? null : despertar + 1): Sueno =>
+    ({ ...SUENO, despertarReal: () => despertar, despertarSabido: () => sabido });
+  const COMIDAS: Avisos = { comidas: ['desayuno', 'almuerzo', 'cena'] };
+  const comida = (lista: Notificacion[], c: Comida) => lista.filter((x) => x.aviso.id === `comida:${c}`).map((x) => [x.minutos, !!x.aviso.silencioso]);
+
+  it('el desayuno, a la distancia de siempre entre despertarte y desayunar, y no antes de media hora', () => {
+    expect(DESAYUNO_DESPUES).toBe(30);
+    // Te despiertas a las 7:30 y desayunas a las 8: hoy, a las 9:30, a las 10.
+    expect(horaDelDesayuno(h('9:30'), h('7:30'), h('8:00'))).toBe(h('10:00'));
+    // Desayunas una hora y media después de despertarte: hoy, a las 7, a las 8:30.
+    expect(horaDelDesayuno(h('7:00'), h('7:30'), h('9:00'))).toBe(h('8:30'));
+    // Sin tu despertar de siempre: a tu hora de desayunar, y no antes de media hora.
+    expect([horaDelDesayuno(h('9:30'), null, h('8:00')), horaDelDesayuno(h('6:00'), null, h('8:00'))]).toEqual([h('10:00'), h('8:00')]);
+  });
+
+  it('te despiertas a las 9:30 con las horas de fábrica: el desayuno pregunta a las 10 los siete días, nunca mientras duermes', () => {
+    const dias = SEMANA.map((dia) => delDia(COMIDAS, { dia, sueno: despierta(h('9:30')) }));
+    expect(dias.map((l) => comida(l, 'desayuno'))).toEqual(SEMANA.map(() => [[h('10:00'), false]]));
+    // El almuerzo y la cena se corren con tu despertar, hasta hora y media.
+    expect(CORRE_LAS_COMIDAS).toBe(90);
+    expect(dias.map((l) => [comida(l, 'almuerzo')[0][0], comida(l, 'cena')[0][0]])).toEqual(SEMANA.map(() => [h('14:30') + DESPUES_MIN, h('22:30') + DESPUES_MIN]));
+  });
+
+  it('mientras Moss no sabe que te despertaste, el desayuno queda a tu hora de siempre y en silencio', () => {
+    expect(comida(delDia(COMIDAS, { sueno: despierta(null) }), 'desayuno')).toEqual([[h('8:00'), true]]);
+    // Si Moss lo supo antes de las 8, lo cambia por el de tu despertar: a las 7:40, a las 8:10.
+    expect(comida(delDia(COMIDAS, { sueno: despierta(h('7:40')) }), 'desayuno')).toEqual([[h('8:10'), false]]);
+    // Si lo supo después, el de las 8 ya llegó: contigo despierto, ya preguntó (también si lo tocaste y ya no está en el
+    // centro de notificaciones); mientras dormías, pregunta otra vez, con sonido.
+    expect(comida(delDia(COMIDAS, { sueno: despierta(h('7:40'), h('8:10')) }), 'desayuno')).toEqual([]);
+    expect(comida(delDia(COMIDAS, { sueno: despierta(h('9:30')) }), 'desayuno')).toEqual([[h('10:00'), false]]);
+    // Con solo el teléfono, abrir Moss desde el de las 8 pone el despertar a las 8:40: si lo tocaste, no vuelve.
+    expect(comida(delDia(COMIDAS, { sueno: despierta(h('8:40'), h('8:40')), desayunoTocado: true }), 'desayuno')).toEqual([]);
+    // Anotado el desayuno, ninguno.
+    expect(comida(delDia(COMIDAS, { sueno: despierta(null), anotadas: new Set<Comida>(['desayuno']) }), 'desayuno')).toEqual([]);
+  });
+
+  it('el desayuno en silencio va aparte del máximo y no corre a nadie', () => {
+    const conPesarse: Avisos = { ...COMIDAS, pesarse: { encendido: true, todos: true }, maximoPorDia: 1 };
+    const lista = delDia(conPesarse, { sueno: despierta(null), horaDeComida: (c) => (c === 'desayuno' ? h('7:50') : HORA_DE_COMIDA[c]) });
+    expect(resumen(lista).filter(([m]) => m < h('12:00'))).toEqual([[h('8:00'), ['comida:desayuno']]]);
+  });
+
+  it('si Moss se entera más de dos horas después, el desayuno ya no pregunta', () => {
+    expect(MANANA_QUE_SE_PASO).toBe(120);
+    // Te despertaste a las 8:30, después del de silencio de las 8: si Moss lo sabe a las 10:45, nada; a las 10:15, enseguida.
+    expect(comida(delDia(COMIDAS, { sueno: despierta(h('8:30'), h('10:45')) }), 'desayuno')).toEqual([]);
+    expect(comida(delDia(COMIDAS, { sueno: despierta(h('8:30'), h('10:15')) }), 'desayuno')).toEqual([[h('10:17'), false]]);
+  });
+
+  it('lo corrido no pasa de las 23:45, y nada pregunta antes de la hora de su comida', () => {
+    // Cenas a las 22:30 y hoy te despertaste dos horas tarde: la cena, a las 23:45 y no a las 0:00; su «¿Ya anotaste?», nada.
+    const tarde = delDia({ horario: ['cena'], comidas: ['cena'] }, { sueno: despierta(h('9:30')), horaDeComida: (c) => (c === 'cena' ? h('22:30') : HORA_DE_COMIDA[c]) });
+    expect(resumen(tarde).filter(([, ids]) => ids[0].endsWith('cena'))).toEqual([[h('23:45'), ['horario:cena']]]);
+  });
+
+  it('una semana con el máximo lleno: las comidas sin anotar entran antes que las luces, la melatonina y las revoluciones', () => {
+    const noche: Aviso[] = [
+      { id: 'melatonina', tipo: 'melatonina', minutos: h('21:30') },
+      { id: 'luces', tipo: 'luces', minutos: h('22:10') },
+      { id: 'revoluciones', tipo: 'revoluciones', minutos: h('22:40') },
+    ];
+    const lleno: Avisos = { ...COMIDAS, dormir: { encendido: true }, maximoPorDia: 4 };
+    for (const dia of SEMANA) {
+      const ids = delDia(lleno, { dia, sueno: despierta(h('7:30')), conviene: noche }).map((x) => x.aviso.id);
+      expect(ids.sort()).toEqual(['comida:almuerzo', 'comida:cena', 'comida:desayuno', 'dormir']);
+    }
   });
 });

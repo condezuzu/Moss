@@ -2,8 +2,9 @@ import { describe, expect, it } from '@jest/globals';
 
 import { ATRASO_MAXIMO, avisosDelDia } from './avisos';
 import { apagaLoQueFalta, metaDeAgua, reglasDe } from './cuidados';
-import { AGUA_META_ML, bajoAlFinal, CALORIAS_BAJAS, ESPERA_DE_LA_TARDE, horaDeLaTarde, loQueFaltaHoy, PROTEINA_BAJA, type DeHoy } from './loQueFalta';
+import { AGUA_META_ML, bajoAlFinal, CALORIAS_BAJAS, ESPERA_DE_LA_TARDE, horaDeLaTarde, loQueFaltaHoy, PARTE_PARA_EL_SNACK, PROTEINA_BAJA, SNACK_KCAL, snackDeLaTarde, type DeHoy } from './loQueFalta';
 import { sumarDias } from './fechas';
+import type { Comida } from './comidas';
 import type { Habito } from './habitos';
 
 const h = (texto: string) => {
@@ -257,5 +258,50 @@ describe('cómo quedó un día', () => {
     expect(bajoAlFinal(META, macros(META.kcal - CALORIAS_BAJAS - 50, META.proteina - PROTEINA_BAJA))).toEqual(['proteina', 'calorias']);
     expect(bajoAlFinal(META, macros(META.kcal, META.proteina))).toEqual([]);
     expect(bajoAlFinal(META, macros(0, 0))).toEqual([]);
+  });
+});
+
+describe('el snack de la tarde', () => {
+  const tarde = (extra: Partial<DeHoy & { antes: Comida[] }> = {}) => snackDeLaTarde({ ...base(), antes: ['desayuno', 'almuerzo'], ...extra });
+
+  it('a la hora de lo de la tarde, si falta más de la mitad del día: un snack, no otra comida', () => {
+    // 900 de 2200: faltan 1300, más de la mitad.
+    const snack = tarde();
+    expect(snack?.minutos).toBe(h('19:00'));
+    expect(snack?.falta).toMatchObject({ que: 'calorias', snack: true, cuanto: SNACK_KCAL });
+    expect(snack?.falta.ideas).toHaveLength(1);
+    expect(PARTE_PARA_EL_SNACK).toBe(0.5);
+  });
+
+  it('si la cena alcanza (lo planificado cuenta), nada', () => {
+    expect(tarde({ comido: macros(1150, 50) })).toBeNull();
+    expect(tarde({ comido: macros(1300, 80), planeadas: new Set(['cena']) })).toBeNull();
+  });
+
+  it('solo con las comidas de antes anotadas: lo que no se anotó no quiere decir que no comiste', () => {
+    expect(tarde({ anotadas: { almuerzo: h('12:00') } })).toBeNull();
+    // Sin desayuno de costumbre, alcanza con el almuerzo.
+    expect(tarde({ anotadas: { almuerzo: h('12:00') }, antes: ['almuerzo'] })).not.toBeNull();
+    expect(tarde({ antes: [] })).toBeNull();
+  });
+
+  it('con un snack o la cena ya anotados, nada', () => {
+    expect(tarde({ anotadas: { desayuno: h('8:00'), almuerzo: h('12:00'), snack: h('14:50') } })).toBeNull();
+    expect(tarde({ anotadas: { desayuno: h('8:00'), almuerzo: h('12:00'), cena: h('18:30') } })).toBeNull();
+  });
+
+  it('nunca con «sin déficit» ni con las calorías apagadas por un cuidado, ni pasada su hora', () => {
+    expect(tarde({ sinDeficit: true })).toBeNull();
+    expect(tarde({ apagado: ['calorias'] })).toBeNull();
+    expect(tarde({ ahora: h('19:00') + ESPERA_DE_LA_TARDE })).toBeNull();
+  });
+
+  it('va aparte del máximo, como lo que falta, y no choca con lo de la noche', () => {
+    const snack = tarde()!;
+    const lista = avisosDelDia({
+      dia: PAR, ajustes: { maximoPorDia: 0 }, habitos: [], sueno: null, horaDeComida: () => h('12:00'), ahora: h('12:00'),
+      faltas: [snack, { minutos: h('22:00'), falta: { que: 'calorias', cuanto: 300, ideas: [], alcanza: false, forma: 0 } }],
+    });
+    expect(lista.map((x) => x.aviso.id)).toEqual(['falta:snack', 'falta:calorias']);
   });
 });

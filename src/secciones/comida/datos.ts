@@ -185,14 +185,18 @@ export function horasDeLasComidas(e: Pick<Estado, 'hoy' | 'registros' | 'respues
  * el código y Decir). Otro día, a la hora de esa comida. Hoy, ahora; pero una comida que no es la de la
  * hora y cuya hora pasó hace más de una hora (el desayuno anotado a la tarde) va a su hora, como lo dicho
  * con el nombre de otra comida (D41): así no corre lo que sigue. La cena pasada la medianoche, antes del
- * corte, es la de la hora.
+ * corte, es la de la hora. `delAviso`: abierta desde el aviso de esa comida, a su hora (Pedido.hora), nunca después de ahora.
  */
-export function momentoDe(e: Pick<Estado, 'hoy' | 'registros' | 'respuestas' | 'horasDeComer'> & Partial<Pick<Estado, 'corte'>>, dia: ClaveDia, comida: Comida): string | undefined {
+export function momentoDe(
+  e: Pick<Estado, 'hoy' | 'registros' | 'respuestas' | 'horasDeComer'> & Partial<Pick<Estado, 'corte'>>, dia: ClaveDia, comida: Comida,
+  delAviso?: { dia: ClaveDia; comida: Comida; minutos: number },
+): string | undefined {
   const horaDe = horasDeComer(e);
   const p = partesDe(dia);
   const enElDia = (minutos: number) => new Date(p.anio, p.mes, p.dia, Math.floor(minutos / 60), minutos % 60).toISOString();
-  if (dia !== e.hoy) return enElDia(horaDe(comida));
   const ahora = minutosEnElDia(new Date(), dia);
+  if (delAviso && delAviso.dia === dia && delAviso.comida === comida) return enElDia(Math.round(Math.min(delAviso.minutos, ahora)));
+  if (dia !== e.hoy) return enElDia(horaDe(comida));
   if (comida === 'snack' || comida === comidaDeLaHora(ahora, e.corte) || (comida === 'cena' && ahora >= 24 * 60)) return undefined;
   const minuto = minutoDeLoDicho(horaDe(comida), ahora);
   return minuto === null ? undefined : enElDia(minuto);
