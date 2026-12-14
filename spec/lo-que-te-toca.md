@@ -1,11 +1,11 @@
-# Lo que te toca a vos (al 13/12/2026)
+# Lo que te toca a vos (al 14/12/2026)
 
 Todo lo que no puedo hacer yo: aprobar, decidir, entrar con tus cuentas, tocar el iPhone y lo de Ascent.
 Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar hecho: no lo puedo ver desde acá.
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
 
-## El error H, la búsqueda en los dos idiomas y la app en inglés (13/12/2026, esperan tu sí para la OTA)
+## El error H, la búsqueda en los dos idiomas y la app en inglés (13/12/2026, por aire el 14/12, con la parte 4)
 
 Lo pediste el 13/12 («arregla el error…»). Revisado por un agente (dos arreglos: «Para hoy» también dejó de pedir anotar,
 y en inglés las palabras cortas mientras escribes).
@@ -22,7 +22,13 @@ y en inglés las palabras cortas mientras escribes).
   nombres de los widgets** en la lista para agregarlos («Hoy», «Anotar», «Agua», «Tu noche»), que van en la build.
   Lo primero se puede arreglar por aire: te lo pregunto aparte.
 
-## La parte 4 del vínculo, Ascent (lo de Moss, hecho el 13/12/2026; espera tu sí para la OTA)
+## La pantalla de «hay una versión nueva» (lo pediste el 14/12)
+
+Como en Clash Royale: después de la carga, en vez de entrar, «Hay una versión nueva de Moss» con «Actualizar», que abre la
+App Store. Te propuse prenderla por aire solo en la build vieja (por ejemplo, en `ota-build8` cuando Apple apruebe la 1.2):
+espera tu sí al plan.
+
+## La parte 4 del vínculo, Ascent (lo de Moss, por aire el 14/12/2026)
 
 Lo aprobaste el 13/12 («arranca»). En spec/estudio/lista-del-vinculo.md, «Parte 4». En Fuerza:
 - **Los números que ya veías:** la fuerza estimada cuenta las repeticiones que te sobraban, hasta 10 en total (llegar al
@@ -42,6 +48,9 @@ Lo aprobaste el 13/12 («arranca»). En spec/estudio/lista-del-vinculo.md, «Par
   peso queda igual (20 a 25 kg), no lo dice.
 - **Revisada por tres agentes** (unos 20 arreglos: entre ellos, 80×10 con 2 en reserva ya cuenta para la fuerza
   estimada, que antes salía de la entrada en calor, y el plan y «Próxima vez» ya no dicen cosas distintas).
+- **Por aire el 14/12** con tu «Sí, publicalas», junto con el error H y la búsqueda: build 8 (`ota-build8` aeaf8bf)
+  production 93b4bd39, preview 8d716213; 1.2 (`mejoras-1.1` 80ba85e) production e2083e41, preview 1448a49c; comprobado
+  en el paquete servido. La sesión de Ascent recibió su parte y te muestra su plan antes de copiar.
 - **Para decidir:** si Ascent trae prendidos de fábrica las repeticiones y el RIR en las cuentas nuevas (sin ellos no hay
   «busca 9», cuánto subes ni la cosa para cambiar).
 
