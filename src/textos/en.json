@@ -5663,5 +5663,10 @@
       "texto": "Your goal sets the direction; today’s number is just one step.",
       "autor": "Moss"
     }
+  },
+  "actualizar": {
+    "titulo": "A new version of Moss is here",
+    "texto": "Download it from the App Store to keep using Moss. Everything you logged stays as it is.",
+    "boton": "Update"
   }
 }

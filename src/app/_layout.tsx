@@ -11,8 +11,9 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { registrarTareaDeFondo } from '@/fondo/tarea';
-import { useActualizaciones } from '@/lib/actualizaciones';
+import { hayQueActualizar, useActualizaciones } from '@/lib/actualizaciones';
 import { useResena } from '@/lib/resena';
+import { Actualizar } from '@/secciones/Actualizar';
 import { RecibirAnclas } from '@/secciones/sueno/RecibirAnclas';
 import { colores } from '@/tema';
 import { useWidgets } from '@/widgets';
@@ -62,7 +63,7 @@ export default function Raiz() {
       <SafeAreaProvider>
         <StatusBar style="light" />
         <RecibirAnclas />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.noche0 } }} />
+        {hayQueActualizar() ? <Actualizar /> : <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.noche0 } }} />}
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
