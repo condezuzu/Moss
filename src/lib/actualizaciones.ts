@@ -1,8 +1,11 @@
+import Constants from 'expo-constants';
 import * as Updates from 'expo-updates';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { elAlmacen } from '@/almacen';
+import { esMasVieja } from '@/dominio/version';
+import { PEDIR_VERSION } from '@/lib/banderas';
 import { hayHojasAbiertas } from '@/secciones/HojaModal';
 import { pagoALaVista } from '@/secciones/premium/Premium';
 import { colores } from '@/tema';
@@ -21,10 +24,21 @@ export const algoSeAbrio = () => {
 };
 
 /**
+ * «Hay una versión nueva de Moss» (src/secciones/Actualizar.tsx): con una actualización por aire, la versión es la del
+ * app.json de la rama que la publicó. Sin saberla, no bloquea.
+ */
+export function hayQueActualizar(): boolean {
+  const version = Constants.expoConfig?.version;
+  return PEDIR_VERSION !== null && !!version && esMasVieja(version, PEDIR_VERSION);
+}
+
+/**
  * Si recargar al irse al fondo no corta nada: no en la entrada (el cuestionario, la cuenta y el pago del final), ni con
- * la pantalla de pago o una hoja abierta. Lo bajado espera a la próxima vez que Moss se vaya al fondo.
+ * la pantalla de pago o una hoja abierta. Lo bajado espera a la próxima vez que Moss se vaya al fondo. Con «Hay una
+ * versión nueva» puesta, siempre: no hay nada que cortar (el almacén ni arranca) y lo bajado puede ser lo que la saca.
  */
 export function sePuedeRecargar(): boolean {
+  if (hayQueActualizar()) return true;
   const e = elAlmacen().estado();
   return !!e.perfil && e.entradaHecha && !pagoALaVista() && !hayHojasAbiertas();
 }

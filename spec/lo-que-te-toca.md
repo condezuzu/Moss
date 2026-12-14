@@ -35,9 +35,11 @@ Medidas queda un poco más abajo y hay que deslizar. Para anotar el día entero 
 
 ## La pantalla de «hay una versión nueva» (lo pediste el 14/12)
 
-Como en Clash Royale: después de la carga, en vez de entrar, «Hay una versión nueva de Moss» con «Actualizar», que abre la
-App Store. Te propuse prenderla por aire solo en la build vieja (por ejemplo, en `ota-build8` cuando Apple apruebe la 1.2):
-espera tu sí al plan.
+Como en Clash Royale, hecha el 14/12 con tu «si armala» (apagada): después de la carga, el logo sube y aparecen «Hay una
+versión nueva de Moss» y «Actualizar», que abre Moss en la App Store; no se puede entrar. Se prende con `PEDIR_VERSION`
+en `src/lib/banderas.ts` (por ejemplo, «1.2.0»): las builds más viejas que esa la muestran, y una igual o más nueva no.
+**Cuándo:** cuando la 1.2 esté en la App Store, la prendo en `ota-build8` y la publico por aire con tu sí: le llega a quien
+tiene la build 8 la segunda vez que abre Moss (la primera la baja).
 
 ## La parte 4 del vínculo, Ascent (lo de Moss, por aire el 14/12/2026)
 

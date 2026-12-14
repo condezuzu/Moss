@@ -12,8 +12,9 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { registrarTareaDeFondo } from '@/fondo/tarea';
-import { useActualizaciones } from '@/lib/actualizaciones';
+import { hayQueActualizar, useActualizaciones } from '@/lib/actualizaciones';
 import { useResena } from '@/lib/resena';
+import { Actualizar } from '@/secciones/Actualizar';
 import { RecibirAnclas } from '@/secciones/sueno/RecibirAnclas';
 import { SeguirAlTeclado } from '@/secciones/teclado';
 import { colores } from '@/tema';
@@ -67,7 +68,7 @@ export default function Raiz() {
           <SeguirAlTeclado />
           <StatusBar style="light" />
           <RecibirAnclas />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.noche0 } }} />
+          {hayQueActualizar() ? <Actualizar /> : <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.noche0 } }} />}
         </KeyboardProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

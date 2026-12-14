@@ -5666,5 +5666,10 @@
       "texto": "Tu meta marca la dirección; el número de hoy es solo un paso.",
       "autor": "Moss"
     }
+  },
+  "actualizar": {
+    "titulo": "Hay una versión nueva de Moss",
+    "texto": "Descárgala en la App Store para seguir usando Moss. Lo que anotaste queda como está.",
+    "boton": "Actualizar"
   }
 }
