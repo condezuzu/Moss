@@ -4,12 +4,16 @@
 // los pendientes que anotaste anoche (Pendientes.tsx). Abajo de todo, el consejo del día (consejoDelDia.ts), marcado
 // «Consejo general»: no es un dato tuyo.
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInUp, FadeOut, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 import type { SFSymbol } from 'expo-symbols';
 
+import { reglasDeCuidados, type Estado } from '@/almacen/almacen';
 import { usePesoUnico } from '@/almacen/ascent';
+import type { ConsejoDelDia } from '@/dominio/consejoDelDia';
+import type { Peso } from '@/dominio/control';
 import type { ConsejoDeHoy } from '@/dominio/paraHoy';
 import type { Tema } from '@/dominio/segunElDeporte';
 import { t } from '@/textos';
@@ -18,9 +22,10 @@ import { COLOR_DE_MACRO, Icono } from '../comida/comunes';
 import { comidaDeAhora, useEstado } from '../comida/datos';
 import { abrirRegistro } from '../comida/registro';
 import { useSueno } from '../ganchos';
+import type { Sueno } from '../persona';
 import { ACOMODA } from '../tarjetas';
 import { bloques, Cabeza, justo } from './comunes';
-import { consejoDelDiaDe, consejosDeHoy, textoDelConsejo } from './consejos';
+import { consejoDelDiaDe, consejosDeHoy, textoDelConsejo, type ConsejoElegido } from './consejos';
 import { EntrenamientoIntenso, useEntrenamientoIntenso } from './EntrenamientoIntenso';
 import { LoQueHayQueHacer, pendientesDeHoy } from './Pendientes';
 
@@ -44,6 +49,34 @@ function useAhora(): Date {
   return ahora;
 }
 
+const ELEGIDO = 'moss:consejoDelDia';
+// Lo leído queda: al volver a Inicio ya se sabe. undefined, todavía sin leer.
+let elegido: ConsejoElegido | null | undefined;
+
+/** El consejo del día, el mismo todo el día aunque iOS cierre Moss: el que salió queda guardado en el teléfono. */
+function useConsejoDelDia(e: Estado, sueno: Sueno, pesos: readonly Peso[]): ConsejoDelDia | null {
+  const [leido, setLeido] = useState(elegido !== undefined);
+  useEffect(() => {
+    if (leido) return;
+    AsyncStorage.getItem(ELEGIDO)
+      .then((x) => {
+        const y = x ? (JSON.parse(x) as Partial<ConsejoElegido>) : null;
+        elegido = typeof y?.dia === 'string' && typeof y.consejo === 'string' ? (y as ConsejoElegido) : null;
+      })
+      .catch(() => {
+        elegido = null;
+      })
+      .finally(() => setLeido(true));
+  }, [leido]);
+  const consejo = useMemo(() => (leido ? consejoDelDiaDe(e, sueno, pesos, elegido ?? null) : null), [leido, e, sueno, pesos]);
+  useEffect(() => {
+    if (!consejo || (elegido?.dia === e.hoy && elegido.consejo === consejo)) return;
+    elegido = { dia: e.hoy, consejo };
+    AsyncStorage.setItem(ELEGIDO, JSON.stringify(elegido)).catch(() => {});
+  }, [consejo, e.hoy]);
+  return consejo;
+}
+
 export function ParaHoy() {
   const e = useEstado();
   const ahora = useAhora();
@@ -52,22 +85,27 @@ export function ParaHoy() {
   const intenso = useEntrenamientoIntenso();
   const sueno = useSueno();
   const pesos = usePesoUnico(e.pesos);
-  const delDia = useMemo(() => consejoDelDiaDe(e, sueno, pesos), [e, sueno, pesos]);
+  const delDia = useConsejoDelDia(e, sueno, pesos);
   const titulo = t('inicio.bloques.consejos');
   if (!hoy) return null;
   // Arriba de todo, lo que anotaste anoche (17/11): con el aviso de anotar lo pendiente activado y algo para hoy.
   const pendientes = pendientesDeHoy(e);
+  // Con un cuidado que apaga lo de anotar (un trastorno de la alimentación), ni «Cuando anotes algo…» ni «Vas bien hoy»:
+  // hablan de lo que comes. Sin nada más que decir, «Para hoy» no está.
+  const callado = !!reglasDeCuidados(e)?.apagar.includes('anotar');
+  if (callado && !hoy.lista.length && !pendientes.length && !intenso && !delDia) return null;
   return (
-    <View style={bloques.bloque}>
+    // Callado, «Para hoy» puede aparecer o irse en el día (el agua de la tarde, el consejo del día): con un fundido.
+    <Animated.View entering={callado ? ENTRA : undefined} exiting={callado ? SALE : undefined} style={bloques.bloque}>
       <Cabeza titulo={titulo} />
       <EntrenamientoIntenso intenso={intenso} />
       {pendientes.length > 0 && <LoQueHayQueHacer lista={pendientes} />}
       {hoy.lista.length === 0 ? (
         // Con «Entrenamiento intenso» arriba, «Vas bien hoy» se contradice: queda la tarjeta sola.
-        intenso === null && (
+        intenso === null && !callado && (
           <Animated.Text
-            entering={FadeIn.duration(320).reduceMotion(ReduceMotion.Never)}
-            exiting={FadeOut.duration(200).reduceMotion(ReduceMotion.Never)}
+            entering={ENTRA}
+            exiting={SALE}
             layout={ACOMODA}
             style={st.nada}
           >
@@ -84,7 +122,9 @@ export function ParaHoy() {
               // La clave es el consejo: el que sigue igual no vuelve a entrar al cambiar los otros.
               key={x.tipo === 'deporte' ? `${x.tipo}-${x.consejo.que}` : x.tipo}
               // Cada idea baja apenas al aparecer, una después de otra (sn-aparece); con Reducir movimiento, solo el fundido.
-              entering={reducido ? FadeIn.duration(400).delay(60 * i).reduceMotion(ReduceMotion.Never) : FadeInUp.duration(400).delay(60 * i).withInitialValues({ transform: [{ translateY: -6 }] })}
+              // En la web también: ahí Reanimated deja con posición absoluta lo que entra con una animación propia
+              // (withInitialValues), y las filas se salían de la tarjeta.
+              entering={reducido || Platform.OS === 'web' ? FadeIn.duration(400).delay(60 * i).reduceMotion(ReduceMotion.Never) : FadeInUp.duration(400).delay(60 * i).withInitialValues({ transform: [{ translateY: -6 }] })}
               layout={ACOMODA}
               style={[st.fila, i > 0 && st.filaSiguiente]}
             >
@@ -121,9 +161,12 @@ export function ParaHoy() {
           <Text style={st.generalTexto}>{t(`inicio.paraHoy.delDia.${delDia}`)}</Text>
         </Animated.View>
       )}
-    </View>
+    </Animated.View>
   );
 }
+
+const ENTRA = FadeIn.duration(320).reduceMotion(ReduceMotion.Never);
+const SALE = FadeOut.duration(200).reduceMotion(ReduceMotion.Never);
 
 const st = StyleSheet.create({
   fila: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingTop: 2, paddingBottom: 10 },

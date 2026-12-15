@@ -21,7 +21,7 @@ export const AL_RITMO = 0.25;
 export const AL_RITMO_KG = 0.1;
 const QUIETO_KG_SEMANA = 0.05;
 /** Manteniendo, moverse menos de esto por semana es estar estable. */
-const ESTABLE_KG_SEMANA = 0.15;
+export const ESTABLE_KG_SEMANA = 0.15;
 /** Más allá de dos años no se da fecha: a ese ritmo no es una fecha. */
 const HORIZONTE_DIAS = 730;
 
@@ -220,6 +220,21 @@ export function balance(comidas: ComidaDelDia[], gasto: number, hasta: ClaveDia,
     .map((c) => ({ fecha: c.fecha, kcal: c.kcal, balance: c.kcal - gasto }));
   const promedio = lista.length ? lista.reduce((s, d) => s + d.balance, 0) / lista.length : null;
   return { dias: lista, promedio };
+}
+
+/** Lo menos que se mira de cada lado de los pesos del gráfico, en kilos, para decir si la meta queda cerca. */
+const CERCA_DEL_GRAFICO_KG = 1;
+
+/**
+ * La meta punteada del gráfico del peso, solo si queda cerca de lo que se ve: a no más que lo que van de un extremo al
+ * otro (o un kilo). Lejos, metida en la escala, la línea quedaba plana arriba de todo. Si no va, null.
+ */
+export function metaEnElGrafico(valores: readonly number[], meta: number | null | undefined): number | null {
+  if (meta == null || !valores.length) return null;
+  const min = Math.min(...valores);
+  const max = Math.max(...valores);
+  const cerca = Math.max(max - min, CERCA_DEL_GRAFICO_KG);
+  return meta >= min - cerca && meta <= max + cerca ? meta : null;
 }
 
 // ------------------------------------------------------------ lo que le falta a Moss

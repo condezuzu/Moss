@@ -118,7 +118,7 @@ export type Sueno = {
    */
   anoche?: (noche: ClaveDia) => number | null;
   /** La alarma de la mañana de cada día de la semana, si se sabe, en minutos desde la medianoche: gana a lo de siempre. */
-  alarmas?: Partial<Record<DiaSemana, number>>;
+  alarmas?: Alarmas;
   /** Tu horario, si lo elegiste en Sueño: gana a lo de siempre, y la alarma gana a su despertar. */
   horario?: HorarioDeSueno | null;
   /** Lo que hace falta dormir (necesidad, en sueno.ts). */
@@ -146,6 +146,8 @@ export type Sueno = {
    * o corre la tarea de segundo plano), y lo de la mañana no puede sonar antes de saberlo. Sin esto, al despertar.
    */
   despertarSabido?: (dia: ClaveDia) => number | null;
+  /** Si del despertar de ese día solo se sabe que abriste Moss (soloAlAbrir, en sigueElDespertar.ts): no corre las comidas. */
+  soloAlAbrir?: (dia: ClaveDia) => boolean;
   /**
    * Tu periodo de melatonina de la noche que empieza ese día (periodoDeMelatonina, en melatonina.ts: en minutos
    * desde las 18 de ese día), o null si no alcanzan las noches. Solo se informa: no mueve la hora de acostarte.
@@ -308,15 +310,22 @@ export type Despertador = { hora: number; minuto: number; dias: DiaSemana[] };
 export const HORAS_DE_DESPERTARTE: [number, number] = [3 * 60, 12 * 60];
 
 /**
+ * La alarma de la mañana de cada día de la semana. La de una vez lleva su fecha (`unaVez`) y vale solo esa mañana: la
+ * semana de los avisos mira ocho mañanas, y el mismo día de la semana siguiente no suena.
+ */
+export type Alarmas = Partial<Record<DiaSemana, number>> & { unaVez?: ClaveDia };
+
+/**
  * Sus mañanas, para Sueno.alarmas: los días que se repite; el de una vez, la próxima vez que suena después de `ahora`
  * (en la cuenta de `hoy`, minutosEnElDia). Fuera de HORAS_DE_DESPERTARTE, ninguna.
  */
-export function alarmasDelDespertador(d: Despertador | null, hoy: ClaveDia, ahora: number): Partial<Record<DiaSemana, number>> | undefined {
+export function alarmasDelDespertador(d: Despertador | null, hoy: ClaveDia, ahora: number): Alarmas | undefined {
   if (!d) return undefined;
   const m = d.hora * 60 + d.minuto;
   if (m < HORAS_DE_DESPERTARTE[0] || m > HORAS_DE_DESPERTARTE[1]) return undefined;
+  if (d.dias.length) return Object.fromEntries(d.dias.map((x) => [x, m]));
   const unaVez = sumarDias(hoy, m > ahora ? 0 : m + 1440 > ahora ? 1 : 2);
-  return Object.fromEntries((d.dias.length ? d.dias : [diaDeLaSemana(unaVez)]).map((x) => [x, m]));
+  return { [diaDeLaSemana(unaVez)]: m, unaVez };
 }
 
 /**
@@ -390,7 +399,8 @@ export function horasDeSueno(dia: ClaveDia, s: Sueno): {
 } {
   // La mañana de un día, en la cuenta de su noche (desde las 18 del anterior).
   const manana = (clave: ClaveDia, conHorario: boolean): number | null => {
-    const alarma = s.alarmas?.[diaDeLaSemana(clave)] ?? (conHorario && s.horario?.que === 'despertar' ? delHorario(s.horario, clave) : undefined);
+    const delDia = s.alarmas?.unaVez === undefined || s.alarmas.unaVez === clave ? s.alarmas?.[diaDeLaSemana(clave)] : undefined;
+    const alarma = delDia ?? (conHorario && s.horario?.que === 'despertar' ? delHorario(s.horario, clave) : undefined);
     return alarma != null ? alarma + MEDIANOCHE : (s.habitual(clave)?.despertar ?? null);
   };
   const deSiempre = manana(dia, false);
@@ -582,15 +592,23 @@ export const horaDelDesayuno = (despertar: number, deSiempre: number | null, des
   deSiempre !== null ? despertar + Math.max(DESAYUNO_DESPUES, desayuno - deSiempre) : Math.max(despertar + DESAYUNO_DESPUES, desayuno);
 
 /**
- * Tus horas de comer de ese día: el almuerzo, la merienda y la cena se corren con lo que te despertaste más temprano o
- * más tarde que siempre, hasta 90 minutos (lo pediste el 30/11/2026). El desayuno sale de tu despertar (horaDelDesayuno) y
- * el snack no se corre. Sin saber a qué hora te despertaste hoy, las de siempre. Como lo corrido por lo anotado, de las
- * 5:00 a las 23:45 (horasCorridas).
+ * Cuánto corre tu despertar de hoy el almuerzo, la merienda y la cena: lo que te despertaste más temprano o más tarde
+ * que siempre, hasta 90 minutos (lo pediste el 30/11/2026). null si no las corre: sin saber a qué hora te despertaste
+ * hoy ni la de siempre, o si solo lo dice abrir Moss.
+ */
+function corridaDelDespertar(dia: ClaveDia, s: Sueno | null): number | null {
+  const hoy = s?.despertarReal?.(dia) ?? null;
+  const deSiempre = s && hoy !== null && !s.soloAlAbrir?.(dia) ? despertarDeSiempre(dia, s) : null;
+  return hoy !== null && deSiempre !== null ? Math.max(-CORRE_LAS_COMIDAS, Math.min(CORRE_LAS_COMIDAS, hoy - deSiempre)) : null;
+}
+
+/**
+ * Tus horas de comer de ese día: el almuerzo, la merienda y la cena, corridas con tu despertar (corridaDelDespertar). El
+ * desayuno sale de tu despertar (horaDelDesayuno) y el snack no se corre. Como lo corrido por lo anotado, de las 5:00 a
+ * las 23:45 (horasCorridas).
  */
 export function horasDeHoy(dia: ClaveDia, s: Sueno | null, horaDeComida: (c: Comida) => number): (c: Comida) => number {
-  const hoy = s?.despertarReal?.(dia) ?? null;
-  const deSiempre = s && hoy !== null ? despertarDeSiempre(dia, s) : null;
-  const corre = hoy !== null && deSiempre !== null ? Math.max(-CORRE_LAS_COMIDAS, Math.min(CORRE_LAS_COMIDAS, hoy - deSiempre)) : 0;
+  const corre = corridaDelDespertar(dia, s) ?? 0;
   return (c) => {
     const base = horaDeComida(c);
     if (c === 'desayuno' || c === 'snack' || corre === 0) return base;
@@ -681,10 +699,11 @@ export function avisosDelDia(op: DelDia): Notificacion[] {
   // hora y media tarde corre el aviso del almuerzo y el de la cena lo mismo. Corre con cualquiera de las
   // cuatro, elegida o no, contra tu hora de comer, que es la misma a la que va lo que se anota tarde (como en
   // loQueConviene.ts). Lo que ya sonó no se mueve, y nada sale del horario.
-  // El día que sigue tu despertar: las demás ya se corren con tu despertar (horasDeHoy), y el desayuno anotado no las
-  // vuelve a correr; si no desayunas, la primera que anotes las corre.
+  // El día que sigue tu despertar: si tu despertar ya corre las demás (horasDeHoy), el desayuno anotado no las vuelve a
+  // correr; si no desayunas, la primera que anotes las corre. Si no las corre (solo lo dice abrir Moss), el desayuno sí.
   // El almuerzo, la merienda y la cena, corridas con tu despertar de hoy (horasDeHoy).
-  const anotadasHoy = Object.fromEntries(Object.entries(op.eventos ?? {}).filter(([k]) => k !== 'entrenamiento' && !(sigue && k === 'desayuno'))) as Partial<Record<Comida, number>>;
+  const corridasPorElDespertar = sigue && corridaDelDespertar(dia, op.sueno) !== null;
+  const anotadasHoy = Object.fromEntries(Object.entries(op.eventos ?? {}).filter(([k]) => k !== 'entrenamiento' && !(corridasPorElDespertar && k === 'desayuno'))) as Partial<Record<Comida, number>>;
   const horaDeHoy = horasDeHoy(dia, op.sueno, op.horaDeComida);
   const base: Partial<Record<Comida, number>> = Object.fromEntries(CON_HORA.map((c) => [c, horaDeHoy(c)]));
   const corridas = horasCorridas(base, anotadasHoy, true);

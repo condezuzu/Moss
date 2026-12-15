@@ -18,7 +18,7 @@ import { CON_ASCENT } from '@/lib/banderas';
 import { entrenasteCercaDeLaCama, horasDeSueno } from '@/dominio/avisos';
 import { terminasteEnAscent } from '@/dominio/alrededorDelEntreno';
 import { deportesDe } from '@/dominio/cuestionario';
-import { sumarDias, type ClaveDia } from '@/dominio/fechas';
+import { minutosEnElDia, sumarDias, type ClaveDia } from '@/dominio/fechas';
 import { periodoDeMelatonina, seVeElPeriodo } from '@/dominio/melatonina';
 import { edadDe } from '@/dominio/metas';
 import { segunElDeporte, textoDelDeporte } from '@/dominio/segunElDeporte';
@@ -282,6 +282,8 @@ export function PaginaDeSueno({ ancho, arriba, abajo }: { ancho: number; arriba:
   const avisos = suenoDelDia(e);
   const horas = avisos ? horasDeSueno(e.hoy, avisos) : null;
   const deNoche = seVeElPeriodo(ahora, e.corte, reales);
+  // Ahora, como cuentan las noches: en minutos desde las 18 de hoy (de madrugada, más de 360).
+  const deLaNoche = minutosEnElDia(ahora, e.hoy) - 18 * 60;
   const cuidados = reglasDeCuidados(e)?.cuidados ?? [];
   const reflujo = cuidados.includes('reflujo');
   // Con un trastorno de la alimentación, nada que empuje a bajar de peso.
@@ -303,13 +305,13 @@ export function PaginaDeSueno({ ancho, arriba, abajo }: { ancho: number; arriba:
         {/* Sin noches, primero lo que hace que aparezcan. */}
         {!conNoches && <Aparece><Invitacion muestra={muestra} ancho={interior} /></Aparece>}
         {/* La deuda, primera (17/11): es lo primero que se mira, y la pregunta de la mañana ya no la empuja para abajo. */}
-        <LaDeuda noches={reales} hoy={e.hoy} clave={clave} necesidad={s.necesidad} edad={edad} conNoches={conNoches} muestra={muestra} acostarse={horas?.acostarse == null ? null : horas.acostarse - 18 * 60} deAPoco={horas?.deAPoco ?? false} entrenaste={clave === e.hoy && horas?.acostarse != null && entrenasteCercaDeLaCama(terminasteEnAscent(e.gimnasio, e.hoy), horas.acostarse)} musculo={musculo} reflujo={reflujo} animar={animar} />
+        <LaDeuda noches={reales} hoy={e.hoy} clave={clave} necesidad={s.necesidad} edad={edad} conNoches={conNoches} muestra={muestra} acostarse={horas?.acostarse == null ? null : horas.acostarse - 18 * 60} ahora={deLaNoche} deAPoco={horas?.deAPoco ?? false} entrenaste={clave === e.hoy && horas?.acostarse != null && entrenasteCercaDeLaCama(terminasteEnAscent(e.gimnasio, e.hoy), horas.acostarse)} musculo={musculo} reflujo={reflujo} animar={animar} />
         <LaManana hoy={manana} noche={deLaManana} propia={e.noches.get(manana)} noches={reales} ancho={interior} desde={e.metas[0]?.desde ?? null} />
         {/* Debajo, lo de esta noche (17/11): tu periodo de melatonina y, con su aviso activado, la nota de lo pendiente. */}
         {clave === e.hoy && (
           <Aparece>
             {/* El periodo, solo de noche (18/11): desde las 19 hasta que te despiertas o el corte del día. */}
-            {deNoche && <Aparece><ElPeriodo periodo={periodo} noches={reales} hoy={e.hoy} conNoches={conNoches} /></Aparece>}
+            {deNoche && <Aparece><ElPeriodo periodo={periodo} noches={reales} hoy={e.hoy} conNoches={conNoches} ahora={deLaNoche} /></Aparece>}
             {conPendientes(e) && <Aparece><FilaDePendientes alTocar={() => setNota(true)} /></Aparece>}
           </Aparece>
         )}

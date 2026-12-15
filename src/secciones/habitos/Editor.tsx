@@ -11,6 +11,7 @@ import { Pressable, StyleSheet, Text, TextInput, View, type AccessibilityActionE
 import { elAlmacen } from '@/almacen';
 import { useAscent } from '@/almacen/ascent';
 import type { AvisoDeHabito, Cuando, Evento } from '@/dominio/avisos';
+import { ML_POR_ONZA_LIQUIDA } from '@/dominio/cantidades';
 import { pedirPermisoDeAvisos } from '@/recordatorios/programar';
 import type { DiaSemana } from '@/dominio/fechas';
 import { cantidadesPorDia, fuenteDeComida, metaDeComida, metaEscrita, metaParaEscribir, type DatoDeSalud, type Fuente, type Habito, type MetaDeComida } from '@/dominio/habitos';
@@ -21,7 +22,7 @@ import { colores, letras } from '@/tema';
 import { decimal } from '@/comida/porciones';
 import { anunciar } from '../anuncio';
 import { Boton, Icono, Pastilla } from '../comida/comunes';
-import { numero, useEstado } from '../comida/datos';
+import { numero, sistemaDe, useEstado } from '../comida/datos';
 import { avisar } from '../comida/registro';
 import { HojaModal } from '../HojaModal';
 import { BotonDePaso } from '../paso';
@@ -49,6 +50,24 @@ export const METAS: Record<Exclude<DatoDeSalud, 'acostarse'>, readonly number[]>
 };
 /** Cada cuánto de la meta es una unidad de la que se escribe: el sueño en horas y el agua en litros, como se muestran. */
 const ESCRITA_EN: Record<keyof typeof METAS, number> = { pasos: 1, sueno: 60, agua: 1000, mindfulness: 1 };
+/** Cómo se escribe otra meta: con el sistema imperial, el agua en fl oz enteras, como las opciones (64 eran 64 L). */
+function escritaEn(dato: keyof typeof METAS, imperial: boolean) {
+  const onzas = dato === 'agua' && imperial;
+  return { cada: onzas ? ML_POR_ONZA_LIQUIDA : ESCRITA_EN[dato], entera: onzas || ESCRITA_EN[dato] === 1 };
+}
+/** La meta de lo escrito en «Otra meta», o null si no es un número. Vacío vuelve a la del medio: si no, quedaba lo último que se borró («1 pasos»). */
+export function metaDeLoEscrito(texto: string, dato: keyof typeof METAS, imperial: boolean): number | null {
+  if (!texto.trim()) return METAS[dato][Math.floor(METAS[dato].length / 2)];
+  const { cada, entera } = escritaEn(dato, imperial);
+  const n = metaEscrita(texto, idioma(), entera);
+  return n !== null && n > 0 ? Math.max(1, Math.round(n * cada)) : null;
+}
+/** Una meta en «Otra meta»; las de las opciones, vacío. Sin separar los miles: «9.000» se volvía a leer como 9 (metaParaEscribir). */
+export function loEscritoDe(meta: number, dato: keyof typeof METAS, imperial: boolean): string {
+  if (METAS[dato].includes(meta)) return '';
+  const { cada, entera } = escritaEn(dato, imperial);
+  return metaParaEscribir(entera ? Math.round(meta / cada) : meta / cada, idioma());
+}
 const ICONO_DE_SALUD: Record<keyof typeof METAS, SFSymbol> = { pasos: 'figure.walk', sueno: 'moon', agua: 'drop', mindfulness: 'figure.mind.and.body' };
 const ICONO_DE_COMIDA = { proteina: 'fork.knife', macros: 'chart.pie', registrar: 'list.bullet', calorias: 'flame' } as const satisfies Record<MetaDeComida, SFSymbol>;
 /** Los de comida que se ofrecen. «Registrar todas las comidas» volvió el 2/12/2026. */
@@ -56,10 +75,11 @@ const DE_COMIDA: readonly MetaDeComida[] = ['proteina', 'macros', 'registrar', '
 const TODOS: DiaSemana[] = [0, 1, 2, 3, 4, 5, 6];
 export const MAS_ESTRELLAS = Math.max(...catalogo.map((c) => c.estrellas.length));
 
-/** Lo que dice la meta de un dato de Salud: «8.000 pasos», «Dormir 7 h». */
-export function textoDeMeta(dato: keyof typeof METAS, meta: number): string {
+/** Lo que dice la meta de un dato de Salud: «8.000 pasos», «Dormir 7 h», «Agua 2 L» (con el sistema imperial, «Agua 68 fl oz»). */
+export function textoDeMeta(dato: keyof typeof METAS, meta: number, imperial = sistemaDe(elAlmacen().estado()) === 'imperial'): string {
   if (dato === 'pasos') return t('habitos.metas.pasos', { n: numero(meta) });
   if (dato === 'sueno') return t('habitos.metas.sueno', { n: decimal(meta / 60, idioma()) });
+  if (dato === 'agua' && imperial) return t('habitos.metas.aguaOnzas', { n: numero(Math.round(meta / ML_POR_ONZA_LIQUIDA)) });
   if (dato === 'agua') return t('habitos.metas.agua', { n: decimal(meta / 1000, idioma()) });
   return t('habitos.metas.mindfulness', { n: meta });
 }
@@ -70,6 +90,11 @@ export function nombreDe(f: Fuente): string | null {
   if (f.tipo === 'comida') return t(`habitos.comidas.${metaDeComida(f)}`);
   if (f.tipo === 'ascent') return t('habitos.entrenar');
   return null;
+}
+/** Si es el nombre propuesto, el que sigue a la meta. El del agua, en litros o en fl oz: hasta el 14/12/2026 se llamaba en litros también con el sistema imperial. */
+export function esElPropuesto(nombre: string, f: Fuente): boolean {
+  if (f.tipo === 'salud' && f.dato === 'agua') return nombre === textoDeMeta('agua', f.meta, false) || nombre === textoDeMeta('agua', f.meta, true);
+  return nombre === nombreDe(f);
 }
 
 type Como = 'manual' | 'salud' | 'comida' | 'ascent';
@@ -86,7 +111,7 @@ export function EditorDeHabito({ id, alCerrar }: { id: string | null; alCerrar: 
   const conAscent = CON_ASCENT && ascent.vinculo.vinculada;
   const [fuente, setFuente] = useState<Fuente>(original ? (original.fuente.tipo === 'ascent' && sinAscent ? { tipo: 'manual' } : original.fuente) : { tipo: 'manual' });
   // Mientras el nombre sea el propuesto, sigue a la meta que se elige.
-  const [nombrePropio, setNombrePropio] = useState(!!original && original.nombre !== nombreDe(original.fuente));
+  const [nombrePropio, setNombrePropio] = useState(!!original && !esElPropuesto(original.nombre, original.fuente));
   const guardado = original ? e.avisos.habitos?.find((a) => a.habito === original.id) : undefined;
   const [aviso, setAviso] = useState<Omit<AvisoDeHabito, 'habito'> | null>(guardado ? { cuando: guardado.cuando, dias: guardado.dias, ...(guardado.mensaje ? { mensaje: guardado.mensaje } : {}) } : null);
   const [sinPermiso, setSinPermiso] = useState(false);
@@ -381,10 +406,11 @@ function EditorDeAviso({ aviso, dias, nombre, sinPermiso, alCambiar }: {
  * de arriba («8000», «7» horas) vaciaba el campo a mitad de escribir. Elegir una de arriba sí lo vacía.
  */
 function MetaPropia({ dato, meta, alCambiar }: { dato: keyof typeof METAS; meta: number; alCambiar: (meta: number) => void }) {
-  // Pasos y minutos se escriben con el teclado de solo dígitos; horas y litros, con decimales.
-  const entera = ESCRITA_EN[dato] === 1;
-  // Sin separar los miles: «9.000» se volvía a leer como 9 (metaParaEscribir).
-  const deArriba = (m: number) => (METAS[dato].includes(m) ? '' : metaParaEscribir(m / ESCRITA_EN[dato], idioma()));
+  const imperial = sistemaDe(useEstado()) === 'imperial';
+  // Pasos, minutos y fl oz se escriben con el teclado de solo dígitos; horas y litros, con decimales.
+  const { entera } = escritaEn(dato, imperial);
+  const deArriba = (m: number) => loEscritoDe(m, dato, imperial);
+  const nombre = t(dato === 'agua' && imperial ? 'habitos.metaPropia.aguaOnzas' : `habitos.metaPropia.${dato}`);
   const [texto, setTexto] = useState(() => deArriba(meta));
   // La última meta que salió de lo escrito acá: si llega otra, la eligieron arriba.
   const [escrita, setEscrita] = useState(meta);
@@ -398,21 +424,19 @@ function MetaPropia({ dato, meta, alCambiar }: { dato: keyof typeof METAS; meta:
       value={texto}
       onChangeText={(x) => {
         setTexto(x);
-        // Vacío vuelve a la del medio: si no, quedaba lo último que se borró («1 pasos»).
-        const n = metaEscrita(x, idioma(), entera);
-        const nueva = !x.trim() ? METAS[dato][Math.floor(METAS[dato].length / 2)] : n !== null && n > 0 ? Math.max(1, Math.round(n * ESCRITA_EN[dato])) : null;
+        const nueva = metaDeLoEscrito(x, dato, imperial);
         if (nueva === null) return;
         setEscrita(nueva);
         alCambiar(nueva);
       }}
-      placeholder={t(`habitos.metaPropia.${dato}`)}
+      placeholder={nombre}
       placeholderTextColor="rgba(239, 230, 207, 0.35)"
       keyboardType={entera ? 'number-pad' : 'decimal-pad'}
       {...tecladoDeNumeros()}
       maxLength={6}
       selectionColor={colores.oro}
       style={[st.campo, st.mensaje]}
-      accessibilityLabel={t(`habitos.metaPropia.${dato}`)}
+      accessibilityLabel={nombre}
     />
   );
 }

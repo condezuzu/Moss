@@ -50,13 +50,15 @@ function QueEs({ alTocar, centrado }: { alTocar: () => void; centrado?: boolean 
   );
 }
 
-export function ElPeriodo({ periodo: p, noches, hoy, conNoches }: {
+export function ElPeriodo({ periodo: p, noches, hoy, conNoches, ahora }: {
   /** El de esta noche (periodoDeMelatonina); null si todavía no alcanzan las noches. */
   periodo: PeriodoDeMelatonina | null;
   /** Las noches de verdad, para decir cuántas faltan. */
   noches: Noche[];
   hoy: ClaveDia;
   conNoches: boolean;
+  /** Ahora, en minutos desde las 18 de hoy, como el periodo: de madrugada, ya empezó. */
+  ahora: number;
 }) {
   const [hoja, setHoja] = useState(false);
   const abrir = () => setHoja(true);
@@ -81,7 +83,7 @@ export function ElPeriodo({ periodo: p, noches, hoy, conNoches }: {
       <View style={[st.cuerpo, !conNoches && st.muestra]}>
         <View style={st.horas}>
           <Text style={st.empieza}>
-            {t(reloj(p.desde).startsWith('01:') ? 'sueno.periodo.empiezaALaUna' : 'sueno.periodo.empieza')}{' '}
+            {t(`sueno.periodo.${ahora >= p.desde ? 'empezo' : 'empieza'}${reloj(p.desde).startsWith('01:') ? 'ALaUna' : ''}`)}{' '}
             <Text style={st.tramoDeHoras}>{reloj(p.desde)}</Text>
           </Text>
           {cambio && <Text style={st.corrido}>{cambio}</Text>}

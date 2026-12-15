@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, FadeIn, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
+import { reglasDeCuidados } from '@/almacen/almacen';
 import { useCieloDeHoy } from '@/cielo/dia';
 import { pesoCorporalEn } from '@/dominio/cantidades';
 import { edadDe, objetivoPermitido } from '@/dominio/metas';
@@ -65,15 +66,18 @@ function Calorias() {
           </View>
         )}
       </View>
-      <View style={st.chips}>
-        {MACROS.map((m, i) => (
-          <Animated.View key={m} entering={entra(i)} style={st.chip}>
-            <View style={[st.punto, { backgroundColor: COLOR_DE_MACRO[m], boxShadow: `0 0 6px ${COLOR_DE_MACRO[m]}` }]} />
-            {e.numeros && <Text style={st.chipCifra}>{t('inicio.gramos', { n: numero(meta[m]) })}</Text>}
-            <Text style={st.chipTexto}>{t(`comida.${m}`).toLowerCase()}</Text>
-          </Animated.View>
-        ))}
-      </View>
+      {/* Los macros, solo con sus gramos: con los números ocultos quedaban tres nombres sueltos. */}
+      {e.numeros && (
+        <View style={st.chips}>
+          {MACROS.map((m, i) => (
+            <Animated.View key={m} entering={entra(i)} style={st.chip}>
+              <View style={[st.punto, { backgroundColor: COLOR_DE_MACRO[m], boxShadow: `0 0 6px ${COLOR_DE_MACRO[m]}` }]} />
+              <Text style={st.chipCifra}>{t('inicio.gramos', { n: numero(meta[m]) })}</Text>
+              <Text style={st.chipTexto}>{t(`comida.${m}`).toLowerCase()}</Text>
+            </Animated.View>
+          ))}
+        </View>
+      )}
       <Text style={bloques.texto}>{t('inicio.primerDia.caloriasTexto')}</Text>
       <View style={bloques.acciones}>
         <Boton tipo="principal" icono="plus" texto={t('inicio.primerDia.anotar')} alTocar={() => abrirRegistro()} />
@@ -90,7 +94,8 @@ function TuCamino({ ancho, alIr }: { ancho: number; alIr: Ir }) {
   const sistema = sistemaDe(e);
   const desde = p.pesoHoy ?? e.pesos[e.pesos.length - 1]?.kg ?? null;
   const metaKg = e.perfil?.pesoMeta ?? null;
-  if (!e.perfil || desde === null) return null;
+  // Con un cuidado que apaga pesarse (un trastorno de la alimentación), ni el peso ni «Anotar mi peso».
+  if (!e.perfil || desde === null || reglasDeCuidados(e)?.apagar.includes('pesarse')) return null;
   const kg = (x: number) => cifraDePeso(x, sistema).cifra;
   const unidad = pesoCorporalEn(1, sistema).unidad;
   // Sin déficit, bajar queda en mantener (objetivoPermitido): sin camino.

@@ -12,9 +12,9 @@ import {
   type NivelDeProteina, type ObjetivoDicho, type ParaLoQueSigue, type Respuestas, type RespuestasGuardadas,
 } from '@/dominio/cuestionario';
 import { rangoDeGrasa } from '@/dominio/cuerpo';
-import { KG_POR_LIBRA } from '@/dominio/cantidades';
+import { KG_POR_LIBRA, pesoCorporalEn } from '@/dominio/cantidades';
 import {
-  fechaProbableDe, gruposPara, metaDelCuestionarioConCuidados, pisoConCuidados, proteinaConCuidados, reglasDe, ritmoConCuidados, semanaDeEmbarazo, semanasDesdeElParto, sinDeficitDe,
+  estiloConCuidados, fechaProbableDe, gruposPara, metaDelCuestionarioConCuidados, pisoConCuidados, proteinaConCuidados, reglasDe, ritmoConCuidados, semanaDeEmbarazo, semanasDesdeElParto, sinDeficitDe,
   type Cuidado, type CuidadosGuardados, type DatosDelCuidado, type Reglas,
 } from '@/dominio/cuidados';
 import { sumarDias, type ClaveDia, type DiaSemana } from '@/dominio/fechas';
@@ -66,7 +66,8 @@ export const DE_FABRICA: Contestado = {
       fuerza: { dias: [1, 3, 5], hora: 18 * 60, minutos: 60 },
       equipo: { dias: [2, 4], hora: 20 * 60, minutos: 90 },
       resistencia: { dias: [2, 6], hora: 7 * 60 + 30, minutos: 45 },
-      contacto: { dias: [2, 4], hora: 20 * 60, minutos: 90 },
+      // Los días de los partidos, antes: a las 20 se pisaban, y en lunes y miércoles las pesas daban días dobles.
+      contacto: { dias: [2, 4], hora: 18 * 60, minutos: 90 },
     },
     viaje: 15, partidos: false, diaDePartido: 6, horaDePartido: null, categoriaDePeso: false,
   },
@@ -104,6 +105,10 @@ export function librasEntre(minKg: number, maxKg: number): [number, number] {
   const desde = Math.ceil(minKg / KG_POR_LIBRA);
   return [desde, Math.max(desde, Math.floor(maxKg / KG_POR_LIBRA))];
 }
+/** Un peso en libras enteras como lo muestra después todo lo demás (unidades.ts): primero a un decimal. Redondeando una vez, 188,495 era 188 acá y 189 después. */
+export const librasEnteras = (kg: number) => Math.round(pesoCorporalEn(kg, 'imperial').valor);
+/** Lo que se guarda de unas libras elegidas: en kg, a un decimal. */
+export const kgDeLibras = (lb: number) => Math.round(lb * KG_POR_LIBRA * 10) / 10;
 
 /** Lo que entrena, como lo recibe la regla: los deportes, la sesión de cada uno, el viaje, los partidos y la categoría de peso. */
 export function entrenoDicho(r: Contestado): EntrenoDicho | null {
@@ -250,12 +255,18 @@ export function metaDeAhora(r: Contestado, hoy: ClaveDia, pasos: number | null =
 export const proteinaDe = (r: Contestado, hoy: ClaveDia, nivel: NivelDeProteina): number =>
   proteinaConCuidados(proteinaDelNivel({ ...respuestasPara(r, hoy), proteina: nivel }), r.pesoKg, reglasDeAhora(r, hoy));
 
-/** Bajando o subiendo, siempre hay un peso meta: el que se propone, si todavía no se eligió (o quedó fuera de lo posible). */
-export function conPesoMeta(r: Contestado): Contestado {
+/**
+ * Bajando o subiendo, siempre hay un peso meta: el que se propone, si todavía no se eligió (o quedó fuera de lo posible).
+ * En libras, el de las libras que se ven: con 54,5 kg la pregunta decía 121 lb (el mínimo) y lo demás, 120.
+ */
+export function conPesoMeta(r: Contestado, enLibras = false): Contestado {
   if (r.objetivo !== 'bajar' && r.objetivo !== 'subir') return r;
   const rango = rangoDelPesoMeta(r.pesoKg, r.alturaCm, r.objetivo);
-  if (r.pesoMeta !== null && rango && r.pesoMeta >= rango[0] && r.pesoMeta <= rango[1]) return r;
-  return { ...r, pesoMeta: pesoMetaSugerido(r.pesoKg, r.alturaCm, r.objetivo) ?? (rango ? rango[0] : r.pesoKg) };
+  const dentro = r.pesoMeta !== null && rango && r.pesoMeta >= rango[0] && r.pesoMeta <= rango[1];
+  const kg = dentro && r.pesoMeta !== null ? r.pesoMeta : pesoMetaSugerido(r.pesoKg, r.alturaCm, r.objetivo) ?? (rango ? rango[0] : r.pesoKg);
+  const lb = rango && librasEntre(rango[0], rango[1]);
+  const pesoMeta = enLibras && lb ? kgDeLibras(Math.min(lb[1], Math.max(lb[0], librasEnteras(kg)))) : kg;
+  return pesoMeta === r.pesoMeta ? r : { ...r, pesoMeta };
 }
 
 /** Al cambiar lo que quiere lograr, el peso meta, la fecha y el ritmo vuelven a lo que se propone; al tocar el mismo, quedan. */
@@ -366,7 +377,7 @@ export function paraGuardar(r: Contestado, hoy: ClaveDia, noches: readonly Noche
       cuidados: cuidadosParaGuardar(r, hoy),
       entreno: entrenoParaGuardar(entrenoDicho(r)),
       meta: manuales ? null : { gasto: meta.gasto.total, metas: meta.metas },
-      perfil: { estilo: r.estilo, dieta: r.dieta, pesoMeta: usaPeso && r.pesoMeta !== null ? r.pesoMeta : undefined },
+      perfil: { estilo: estiloConCuidados(r.estilo, reglas), dieta: r.dieta, pesoMeta: usaPeso && r.pesoMeta !== null ? r.pesoMeta : undefined },
     },
   };
 }

@@ -15,7 +15,7 @@ import Animated, { FadeIn, ReduceMotion, useAnimatedStyle, useReducedMotion, use
 import type { EstadoDeEnergia, Parte, TramoDeLaCurva } from '@/dominio/energia';
 import { DESPUES_DE_SU_HORA, DIAS_ANOTADOS, DIAS_DE_ENERGIA, LLEGASTE } from '@/dominio/energia';
 import { horaDeReloj } from '@/dominio/avisos';
-import { NOCHE_CORTA, NOCHE_MUY_CORTA } from '@/dominio/rendimiento';
+import { DESPERTO_ANTES, NOCHE_CORTA, NOCHE_MUY_CORTA } from '@/dominio/rendimiento';
 import { TRAMOS_DE_LA_DEUDA } from '@/dominio/sueno';
 import { t } from '@/textos';
 import { colores, letras } from '@/tema';
@@ -96,7 +96,7 @@ export function useIrAEnergia(alIr: () => void) {
 }
 
 // ------------------------------------------------------------ las palabras
-type Cuando = 'alDespertar' | 'manana' | 'tarde' | 'antes' | 'despues' | 'noche';
+type Cuando = 'alDespertar' | 'manana' | 'tarde' | 'antes' | 'despues' | 'noche' | 'hoy';
 /** Cuándo es, para la etiqueta: el momento, o la parte del día. */
 export function cuandoEs(d: DatosDeEnergia): Cuando {
   const m = d.dia?.momento;
@@ -104,10 +104,14 @@ export function cuandoEs(d: DatosDeEnergia): Cuando {
   if (m === 'antesDeEntrenar') return 'antes';
   if (m === 'despuesDeEntrenar') return 'despues';
   if (m === 'noche') return 'noche';
-  return d.ahora < 12 * 60 ? 'manana' : d.ahora < 20 * 60 ? 'tarde' : 'noche';
+  // Pasadas las 20 y lejos de la cama, la frase todavía es la del día: «esta noche» la contradecía.
+  return d.ahora < 12 * 60 ? 'manana' : d.ahora < 20 * 60 ? 'tarde' : 'hoy';
 }
 
 const CLAVE_DEL_MOMENTO = { recienDespierto: 'manana', antesDeEntrenar: 'antes', despuesDeEntrenar: 'despues', noche: 'noche', dia: 'dia' } as const;
+
+/** La variante de la frase que lleva esa hora, si es la una: «a la 01:00» y no «a las 01:00» (como fuerza.hoy.cama). */
+const alaUna = (hora: string): '' | 'ALaUna' => (hora.startsWith('01:') ? 'ALaUna' : '');
 
 /** La frase de arriba: según el estado y el momento; alta, con por qué. */
 export function fraseDeEnergia(d: DatosDeEnergia): string {
@@ -117,6 +121,7 @@ export function fraseDeEnergia(d: DatosDeEnergia): string {
   const hora = en.sesion ? horaDeReloj(en.sesion.inicio) : '';
   if (en.estado !== 'alta') {
     if (momento === 'dia') return t(en.estado === 'suficiente' && en.entrenaHoy ? 'inicio.energia.texto.suficienteEntrena' : `inicio.energia.texto.${en.estado}`);
+    if (momento === 'antes') return t(`inicio.energia.momento.antes.${en.estado}${alaUna(hora)}`, { hora });
     return t(`inicio.energia.momento.${momento}.${en.estado}`, { hora, cama: d.noche?.cama ?? '' });
   }
   // Alta: por qué, de estos días y de anoche.
@@ -125,6 +130,7 @@ export function fraseDeEnergia(d: DatosDeEnergia): string {
   const comida = como === 'deSobra' && d.ascent ? 'deSobraEntrena' : como === 'deSobra' || como === 'llegaste' ? como : 'alcanza';
   const razones = { comida: t(`inicio.energia.razon.comida.${comida}`), sueno: t(`inicio.energia.razon.sueno.${sueno}`), hora };
   if (momento === 'dia') return t(en.entrenaHoy ? 'inicio.energia.texto.altaEntrena' : 'inicio.energia.texto.alta', razones);
+  if (momento === 'antes') return t(`inicio.energia.momento.antes.alta${alaUna(hora)}`, razones);
   return t(`inicio.energia.momento.${momento}.alta`, razones);
 }
 
@@ -154,7 +160,11 @@ function explicacion(d: DatosDeEnergia, conNumeros: boolean): Bloque[] {
   // Con la noche corta, sin ir al fallo (Craven 2022; Knowles 2022): lo mismo que dice Ascent.
   if (s?.parte === 'baja' && en.entrenaHoy && en.momento !== 'despuesDeEntrenar' && en.momento !== 'noche') deSueno.push(t('inicio.energia.consejo.sinFallo'));
   if (s && !noche && s.parte === 'bien') deSueno.push(t('inicio.energia.explica.sueno.seguirSinHora'));
-  if (s && noche) deSueno.push(s.parte === 'bien' ? t('inicio.energia.explica.sueno.seguir', noche) : t(s.como === 'deuda' ? 'inicio.energia.consejo.dormirDeuda' : 'inicio.energia.consejo.dormir', noche));
+  if (s && noche) {
+    deSueno.push(s.parte === 'bien' ? t(`inicio.energia.explica.sueno.seguir${alaUna(noche.hora)}`, noche)
+      : s.como === 'deuda' ? t(`inicio.energia.consejo.dormirDeuda${alaUna(noche.hora)}`, noche)
+        : t(`inicio.energia.consejo.dormir${alaUna(noche.despertar)}`, noche));
+  }
   bloques.push({
     k: 'sueno',
     parte: s?.parte ?? null,
@@ -162,7 +172,7 @@ function explicacion(d: DatosDeEnergia, conNumeros: boolean): Bloque[] {
       d.dormido !== null ? t('inicio.energia.explica.sueno.anoche', { dormido: duracion(d.dormido), necesidad: duracion(d.necesidad) }) : t('inicio.energia.explica.sueno.sinAnoche'),
       d.deuda === null || !en.deuda ? '' : d.deuda === 0 ? t('inicio.energia.explica.sueno.sinDeuda') : t('inicio.energia.explica.sueno.deuda', { deuda: duracion(d.deuda), juicio: t(`inicio.energia.juicioDeuda.${en.deuda}`) }),
     ].filter(Boolean).join(' '),
-    significa: s ? t(`inicio.energia.explica.sueno.como.${s.como}`, { corta: duracion(NOCHE_CORTA), muyCorta: duracion(NOCHE_MUY_CORTA), deudaMedia: duracion(TRAMOS_DE_LA_DEUDA.media) }) : null,
+    significa: s ? t(`inicio.energia.explica.sueno.como.${s.como}`, { corta: duracion(NOCHE_CORTA), muyCorta: duracion(NOCHE_MUY_CORTA), temprano: duracion(DESPERTO_ANTES), deudaMedia: duracion(TRAMOS_DE_LA_DEUDA.media) }) : null,
     conviene: deSueno,
     mira: t('inicio.energia.explica.sueno.mira'),
   });
@@ -219,7 +229,9 @@ function explicacion(d: DatosDeEnergia, conNumeros: boolean): Bloque[] {
     }
     if (n === 'bajarElRitmo' && !noche) continue;
     const x = tramo(n === 'inercia' ? 'pico' : n);
-    deLaHora.push(t(`inicio.energia.consejo.${n}`, { hora: noche?.hora ?? '', despertar: noche?.despertar ?? '', cama: noche?.cama ?? '', desde: x ? horaDeReloj(x.desde) : '', hasta: x ? horaDeReloj(x.hasta) : '' }));
+    const horas = { hora: noche?.hora ?? '', despertar: noche?.despertar ?? '', cama: noche?.cama ?? '', desde: x ? horaDeReloj(x.desde) : '', hasta: x ? horaDeReloj(x.hasta) : '' };
+    // Cada nota lleva una sola hora: la de acostarte, cuándo llega tu mejor momento o hasta cuándo dura el tramo.
+    deLaHora.push(t(`inicio.energia.consejo.${n}${alaUna(n === 'bajarElRitmo' ? horas.cama : n === 'inercia' ? horas.desde : horas.hasta)}`, horas));
   }
   if (en.curva || deLaHora.length) bloques.push({ k: 'hora', parte: null, numeros: null, significa: null, conviene: deLaHora, mira: en.curva ? t('inicio.energia.explica.hora.curva') : null });
   return bloques;

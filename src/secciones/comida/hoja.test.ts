@@ -1,9 +1,9 @@
-// Lo puro de la hoja de registro: el día cuando no es hoy y cambiar lo guardado. En español (es-UY).
+// Lo puro de la hoja de registro: el día cuando no es hoy, lo que ya está y cambiar lo guardado. En español (es-UY).
 
 import { describe, expect, it, jest } from '@jest/globals';
 
-import type { AlimentoPropio, Item, Receta } from '@/dominio/registros';
-import { agregarADe, cambioLaEdicion, conLoEditado, edicionDe, etiquetaDelDia, porcionDePropio, rangoDeLaSemana, sufijoDelDia, tuComidaDe, type Guardada } from './hoja';
+import type { AlimentoPropio, Item, Receta, Registro } from '@/dominio/registros';
+import { agregarADe, cambioLaEdicion, conLoEditado, edicionDe, etiquetaDelDia, porcionDePropio, rangoDeLaSemana, sinLoAnotado, sinLoQueYaEsta, sufijoDelDia, tuComidaDe, type Guardada } from './hoja';
 
 let mockIdioma = 'es-UY';
 jest.mock('expo-localization', () => ({ getLocales: () => [{ languageTag: mockIdioma, regionCode: 'UY' }] }));
@@ -138,5 +138,44 @@ describe('cambiar lo guardado', () => {
     expect(edicionDe(g).porcion).toBe('100');
     expect((conLoEditado(g, edicionDe(g))?.x as AlimentoPropio).porciones).toEqual([]);
     expect((conLoEditado(g, { ...edicionDe(g), porcion: '25' })?.x as AlimentoPropio).porciones).toEqual([{ nombre: '25 g', gramos: 25 }]);
+  });
+});
+
+describe('lo que ya está', () => {
+  const huevo: Item = { fuente: 'base', ref: '1', nombre: 'Huevo', cantidad: { porcion: 'unidad', gramosPorcion: 50, veces: 2 }, valores: { kcal: 143, proteina: 12.6, carbohidratos: 0.7, grasas: 9.5 } };
+  const pan: Item = { fuente: 'base', ref: '2', nombre: 'Pan de molde', cantidad: { porcion: 'rebanada', gramosPorcion: 25, veces: 2 }, valores: { kcal: 133, proteina: 4.5, carbohidratos: 24, grasas: 1.6 } };
+  const anotado = (item: Item, comida: Registro['comida'], extra: Partial<Registro> = {}): Registro => ({
+    ...item, id: `${comida}-${item.nombre}`, dia: HOY, comida, momento: `${HOY}T11:15:00.000Z`, planificado: false, actualizado: '', ...extra,
+  });
+
+  it('cada cosa cuenta una vez: lo que ya está no se vuelve a sumar', () => {
+    expect(sinLoQueYaEsta([huevo, pan], [pan])).toEqual([huevo]);
+    expect(sinLoQueYaEsta([huevo, huevo], [huevo])).toEqual([huevo]);
+    // Otra cantidad es otra cosa; el orden de las claves, no.
+    expect(sinLoQueYaEsta([huevo], [{ ...huevo, cantidad: { porcion: 'unidad', gramosPorcion: 50, veces: 1 } }])).toEqual([huevo]);
+    expect(sinLoQueYaEsta([huevo], [{ ...huevo, cantidad: { veces: 2, porcion: 'unidad', gramosPorcion: 50 } }])).toEqual([]);
+  });
+
+  it('tu desayuno de siempre ya anotado hoy no se ofrece; lo planificado, lo de otra comida, de otro día o borrado no cuenta', () => {
+    expect(sinLoAnotado([huevo, pan], [anotado(huevo, 'desayuno'), anotado(pan, 'desayuno')], HOY, 'desayuno', HOY)).toEqual([]);
+    expect(sinLoAnotado([huevo, pan], [anotado(huevo, 'desayuno')], HOY, 'desayuno', HOY)).toEqual([pan]);
+    const otros = [anotado(huevo, 'desayuno', { planificado: true }), anotado(pan, 'merienda'), anotado(huevo, 'desayuno', { id: 'ayer', dia: '2026-11-08' }), anotado(pan, 'desayuno', { borrado: true })];
+    expect(sinLoAnotado([huevo, pan], otros, HOY, 'desayuno', HOY)).toEqual([huevo, pan]);
+  });
+
+  it('el mismo alimento ya anotado cuenta aunque sea otra cantidad, la base haya cambiado o lleguen las claves en otro orden', () => {
+    const unHuevo = anotado({ ...huevo, cantidad: { porcion: 'unidad', gramosPorcion: 50, veces: 1 }, valores: { ...huevo.valores, kcal: 72 } }, 'desayuno');
+    expect(sinLoAnotado([huevo, pan], [unHuevo], HOY, 'desayuno', HOY)).toEqual([pan]);
+    expect(sinLoAnotado([huevo, pan], [anotado({ ...pan, valores: { ...pan.valores, kcal: 130 } }, 'desayuno')], HOY, 'desayuno', HOY)).toEqual([huevo]);
+    expect(sinLoAnotado([huevo], [anotado({ ...huevo, cantidad: { veces: 2, porcion: 'unidad', gramosPorcion: 50 } }, 'desayuno')], HOY, 'desayuno', HOY)).toEqual([]);
+    // Dos cargas rápidas no son la misma.
+    const rapida = (nombre: string): Item => ({ fuente: 'rapida', ref: null, nombre, cantidad: null, valores: { kcal: 200, proteina: 10, carbohidratos: 20, grasas: 8 } });
+    expect(sinLoAnotado([rapida('Café con leche')], [anotado(rapida('Tostada'), 'desayuno')], HOY, 'desayuno', HOY)).toEqual([rapida('Café con leche')]);
+    expect(sinLoAnotado([rapida('Café con leche')], [anotado(rapida('Café con leche'), 'desayuno')], HOY, 'desayuno', HOY)).toEqual([]);
+  });
+
+  it('para mañana cuenta lo planificado: todo lo de un día que no llegó lo es', () => {
+    const MANANA = '2026-11-10';
+    expect(sinLoAnotado([huevo, pan], [anotado(huevo, 'desayuno', { dia: MANANA, planificado: true })], MANANA, 'desayuno', HOY)).toEqual([pan]);
   });
 });

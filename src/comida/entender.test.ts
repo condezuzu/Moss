@@ -792,3 +792,96 @@ describe('lo tuyo con la cantidad dicha (la revisión del 27/11/2026)', () => {
     expect((await decirLoTuyo('mi desayuno')).map((e) => elegida(e).alimento.nombre)).toEqual(['Café con leche', 'Tostada']);
   });
 });
+
+describe('la búsqueda de bugs del 14/12/2026', () => {
+  const cantidad = (e: Entendido) => e.opciones[e.elegida]?.cantidad;
+  const porcion = (e: Entendido) => {
+    const c = cantidad(e);
+    return c && 'porcion' in c ? c.porcion : null;
+  };
+
+  it('lo que se toma en su taza o su vaso es esa taza o ese vaso, no el vaso de una cafetería de USDA', async () => {
+    for (const texto of ['un café', 'un té', 'un latte', 'un capuchino']) {
+      const [e] = await decir(texto);
+      expect([texto, porcion(e)]).toEqual([texto, expect.stringMatching(/^1 taza\b(?! pequeña)/)]);
+    }
+    expect(porcion((await decir('un café chico'))[0])).toMatch(/^1 taza pequeña/);
+    for (const texto of ['a tea', 'a latte']) {
+      const [e] = await enIngles(texto);
+      expect([texto, porcion(e)]).toEqual([texto, expect.stringMatching(/^1 cup\b/)]);
+    }
+    // Lo que no se sirve en taza conserva sus tamaños curados: la malteada de comida rápida es la pequeña.
+    expect(porcion((await decir('una malteada de comida rápida'))[0])).toMatch(/pequeñ/);
+  });
+
+  it('el tamaño dicho gana a la taza de siempre: en su vaso de ese tamaño, si lo tiene, y si no, el de USDA', async () => {
+    for (const [texto, gramos] of [['un café grande', 600], ['un capuchino grande', 600], ['un té chico', 480]] as const) {
+      expect([texto, cantidad((await decir(texto))[0])]).toEqual([texto, { gramos }]);
+    }
+    for (const [texto, gramos] of [['a large latte', 355], ['a small latte', 360], ['a large smoothie', 1080]] as const) {
+      expect([texto, cantidad((await enIngles(texto))[0])]).toEqual([texto, { gramos }]);
+    }
+    expect(porcion((await decir('un latte grande'))[0])).toBe('1 vaso grande (350 ml)');
+  });
+
+  it('«mac and cheese» es un plato con otro nombre, también en español, y «queso y dulce», el Martín Fierro; «arroz y pollo», dos cosas', async () => {
+    expect((await enIngles('mac and cheese')).map(nombre)).toEqual(['Macaroni and cheese']);
+    expect((await decir('mac and cheese')).map(nombre)).toEqual(['Macarrones con queso']);
+    expect(await decir('un mac and cheese')).toHaveLength(1);
+    expect((await decir('queso y dulce')).map(nombre)).toEqual(['Martín Fierro']);
+    expect(await decir('arroz y pollo')).toHaveLength(2);
+  });
+
+  it('dos cosas no son un plato que las lleva por otro nombre sin la misma «y»: «pan y manteca» no es el pan de manteca', async () => {
+    for (const texto of ['pan y manteca', 'pan y banana', 'tostadas y tomate', 'tostadas y cereales', 'ensalada y arroz', 'ensalada y arvejas', 'crema y arvejas']) {
+      expect([texto, (await decir(texto)).length]).toEqual([texto, 2]);
+    }
+  });
+
+  it('el termo es una medida, no el mate: «un termo de café» es café', async () => {
+    const [cafe] = await decir('un termo de café');
+    expect([nombre(cafe), porcion(cafe)]).toEqual(['Café', '1 termo']);
+    expect(cantidad((await decir('medio termo de café'))[0])).toEqual(expect.objectContaining({ porcion: '1 termo', veces: 0.5 }));
+    expect((await decir('un termo de café con leche')).map(nombre)).toEqual(['Café con leche']);
+  });
+
+  it('el tamaño de una sola cosa es lo que se tomó: «una coca de 500 ml», «a 500 ml coke», «un termo de mate»', async () => {
+    const [coca] = await decir('una coca de 500 ml');
+    expect([nombre(coca), cantidad(coca)]).toEqual(['Gaseosa cola', expect.objectContaining({ ml: 500 })]);
+    expect(cantidad((await enIngles('a 500 ml coke'))[0])).toEqual(expect.objectContaining({ ml: 500 }));
+    const [termo] = await decir('un termo de mate');
+    expect([nombre(termo), porcion(termo)]).toEqual(['Mate', '1 termo (1 l)']);
+  });
+
+  it('las papas de lo de una cadena son sus papas fritas; las de un plato, la papa', async () => {
+    for (const [texto, plato, papas] of [['un big mac con papas', 'Big Mac', /^Papas fritas medianas McDonald's/], ['una whopper con papas', 'Whopper', /^Papas fritas medianas Burger King/]] as const) {
+      expect([texto, ...(await decir(texto)).map(nombre)]).toEqual([texto, plato, expect.stringMatching(papas)]);
+    }
+    expect(nombre((await decir('atún con papas'))[1])).toBe('Papa');
+  });
+
+  it('las papas de la cadena son las fritas solas, del tamaño dicho; sin fritas solas, la papa, y lo que ya las trae no suma otras', async () => {
+    for (const texto of ['un chivito al pan de il mondo della pizza con papas', 'una lasaña don peperone con papas']) {
+      expect([texto, nombre((await decir(texto))[1])]).toEqual([texto, 'Papa']);
+    }
+    for (const [texto, papas] of [['un big mac con papas grandes', /^Papas fritas grandes McDonald's/], ['un big mac con papas chicas', /^Papas fritas pequeñas McDonald's/],
+      ['un whopper con papas grandes', /^Papas fritas grandes Burger King/]] as const) {
+      const lista = await decir(texto);
+      // Lo que se corrija se recuerda para lo que se dijo, «papas», no para el nombre de las fritas.
+      expect([texto, nombre(lista[1]), lista[1].dicho.buscado]).toEqual([texto, expect.stringMatching(papas), expect.stringMatching(/^papas?$/)]);
+    }
+    expect((await decir('una cajita feliz con papas')).map(nombre)).toEqual([expect.stringMatching(/^Cajita Feliz/)]);
+  });
+
+  it('lo dicho con cero no se anota: «0 g de arroz y dos huevos» son los huevos', async () => {
+    expect((await decir('0 g de arroz y dos huevos')).map(nombre)).toEqual(['Huevo']);
+    expect(await decir('0 huevos')).toEqual([]);
+  });
+
+  it('el cero de un nombre no es una cantidad: «0% fat yogurt» y «a coffee and 0 sugar yogurt» se anotan', async () => {
+    const [yogur] = await enIngles('0% fat yogurt');
+    expect([nombre(yogur), cantidad(yogur)]).toEqual([expect.stringMatching(/yogurt/i), expect.objectContaining({ veces: 1 })]);
+    expect((await enIngles('a coffee and 0 sugar yogurt')).map((e) => e.dicho.buscado)).toEqual(['coffee', '0 sugar yogurt']);
+    expect((await decir('0% yogur')).map(nombre)).toEqual([expect.stringMatching(/^Yogur/)]);
+  });
+});

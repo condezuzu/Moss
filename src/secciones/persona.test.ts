@@ -51,6 +51,15 @@ describe('la persona de Inicio y Progreso', () => {
     const p = calcularPersona({ hoy: HOY, perfil, pesos, metas, ...vacio });
     expect(p.pesoInicial!).toBeCloseTo(p.tendencia.get(metas[0].desde)!, 6);
     expect(p.pesoInicial!).toBeLessThan(86);
+    expect(p.inicio).toBe(metas[0].desde);
+  });
+
+  it('con el objetivo cambiado hoy, la línea del plan empieza hoy, con el peso de hoy (no en la entrada)', () => {
+    const perfil: Perfil = { sexo: 'm', nacimiento: 1990, alturaCm: 180, actividad: 'algo', objetivo: 'bajar', ritmo: 'recomendado', pesoMeta: 80, actualizado: `${HOY}T08:00:00Z` };
+    const { pesos, metas } = conSalud();
+    const p = calcularPersona({ hoy: HOY, perfil, pesos, metas, ...vacio, inicioDelObjetivo: HOY });
+    expect(p.inicio).toBe(HOY);
+    expect(p.pesoInicial!).toBeCloseTo(p.tendencia.get(HOY)!, 6);
   });
 
   it('con el objetivo fijado después de la entrada, empezaste con la tendencia de ese día: al llegar, llegaste', () => {

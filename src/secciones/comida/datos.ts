@@ -205,16 +205,21 @@ export function momentoDe(
 /** Un cambio, con el signo de verdad: «+0,4», «−1,2». */
 export const conSigno = (n: number, decimales = 0) => `${n < 0 ? '−' : n > 0 ? '+' : ''}${numero(Math.abs(n), decimales)}`;
 
-/** «21 oct». */
-export function fechaDiaMes(dia: ClaveDia): string {
+/** Con `hoy`, si `dia` es de otro año. */
+const deOtroAnio = (dia: ClaveDia, hoy?: ClaveDia) => !!hoy && dia.slice(0, 4) !== hoy.slice(0, 4);
+
+/** «21 oct»; con `hoy`, de otro año, «3 jun 2028». */
+export function fechaDiaMes(dia: ClaveDia, hoy?: ClaveDia): string {
   const p = partesDe(dia);
-  return t('fecha.corta', { num: p.dia, mes: lista('fecha.mesesCortos')[p.mes] });
+  const v = { num: p.dia, mes: lista('fecha.mesesCortos')[p.mes] };
+  return deOtroAnio(dia, hoy) ? t('fecha.cortaConAnio', { ...v, anio: p.anio }) : t('fecha.corta', v);
 }
 
-/** «lunes 26 de octubre». */
-export function fechaLarga(dia: ClaveDia): string {
+/** «lunes 26 de octubre»; con `hoy`, de otro año, «sábado 3 de junio de 2028». */
+export function fechaLarga(dia: ClaveDia, hoy?: ClaveDia): string {
   const p = partesDe(dia);
-  return t('fecha.larga', { dia: lista('fecha.dias')[p.diaSemana], num: p.dia, mes: lista('fecha.meses')[p.mes] });
+  const v = { dia: lista('fecha.dias')[p.diaSemana], num: p.dia, mes: lista('fecha.meses')[p.mes] };
+  return deOtroAnio(dia, hoy) ? t('fecha.largaConAnio', { ...v, anio: p.anio }) : t('fecha.larga', v);
 }
 
 /** «7 h 32 min», «7 h 5 min» (con «min» detrás, sin el cero adelante), «8 h» o «45 min». */

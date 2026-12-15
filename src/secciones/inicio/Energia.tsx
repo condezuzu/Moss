@@ -16,7 +16,7 @@ import { Bateria, COLOR_DE_ENERGIA, cuandoEs, estadoDe, fraseDeEnergia, PartesDe
 
 const ROJIZO = '#f2b9a2';
 
-export function BotonDeEnergia({ datos, abierto, alTocar }: { datos: DatosDeEnergia; abierto: boolean; alTocar: () => void }) {
+export function BotonDeEnergia({ datos, abierto, alTocar, conTitulo = true }: { datos: DatosDeEnergia; abierto: boolean; alTocar: () => void; conTitulo?: boolean }) {
   const estado = estadoDe(datos);
   const color = COLOR_DE_ENERGIA[estado];
   const titulo = t(`inicio.energia.boton.${estado}`);
@@ -33,7 +33,7 @@ export function BotonDeEnergia({ datos, abierto, alTocar }: { datos: DatosDeEner
       >
         {({ pressed }) => (
           <>
-            <Text style={[st.botonTitulo, estado === 'baja' && { color: ROJIZO }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>{titulo}</Text>
+            {conTitulo && <Text style={[st.botonTitulo, estado === 'baja' && { color: ROJIZO }]} numberOfLines={1} maxFontSizeMultiplier={1.3}>{titulo}</Text>}
             <View style={[st.circulo, { borderColor: `rgba(${color.rgb}, ${(0.55 * color.alfa).toFixed(2)})` }, estado === 'baja' && st.circuloBajo, pressed && st.apretado]}>
               <Bateria estado={estado} chica />
             </View>

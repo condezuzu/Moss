@@ -9,7 +9,7 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion } from 'react-native-reanimated';
+import Animated, { ReduceMotion, useAnimatedStyle, useReducedMotion, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { baseDeAlimentos } from '@/comida/base';
@@ -195,7 +195,11 @@ export function Ventana(p: Props) {
     if (conDesecho && desecho) return { gramos: Math.round(comestible(bruto, desecho.fraccion) * 10) / 10, bruto: Math.round(bruto), ...conAceite };
     return { gramos: Math.round(bruto * 10) / 10, ...conAceite };
   }, [medicion, porciones, aceite, conDesecho, desecho, densidad, unidadPeso, unidadVolumen]);
-  const valores = valoresDeCantidad(alimento.por100g, cantidad);
+  // Con el campo en 0 o vacío no hay nada que sumar: los números dicen 0 y «Sumar» se apaga.
+  const sinCantidad = escrito !== null && !((leerNumero(escrito) ?? 0) > 0);
+  const valores = valoresDeCantidad(alimento.por100g, sinCantidad ? { gramos: 0 } : cantidad);
+  // El de Boton se apaga de golpe: este, con un fundido.
+  const apagado = useAnimatedStyle(() => ({ opacity: withTiming(sinCantidad ? 0.4 : 1, { duration: 180, reduceMotion: ReduceMotion.Never }) }), [sinCantidad]);
   const aOjo = estimado ?? aOjoDeFabrica(cantidad);
   const restante = p.restante(valores.kcal);
 
@@ -244,9 +248,11 @@ export function Ventana(p: Props) {
   // En el campo, sin separar los miles: corregir «1500» por «1750» no se lee como 1,75.
   const valorTexto = medicion.tipo === 'porcion' ? (numeroDePorcion(medicion.veces) ?? decimal(medicion.veces, idioma(), false)) : decimal(medicion.valor, idioma(), false);
   const unidadTexto = medicion.tipo === 'peso' ? unidadPeso : medicion.tipo === 'volumen' ? (unidadVolumen === 'floz' ? 'fl oz' : 'ml') : '';
-  const comoGramos = medicion.tipo === 'porcion'
-    ? `${cantidadDePorcion(medicion.veces, porciones[medicion.indice]?.nombre ?? '', idioma())} = ${decimal(gramosDe(cantidad) ?? 0, idioma())} g`
-    : medicion.tipo === 'volumen' ? `= ${decimal(gramosDe(cantidad) ?? 0, idioma())} g` : '';
+  // En 0 o vacío, también lo que dice en gramos, como los números («0 rebanada» no se dice: solo «= 0 g»).
+  const enGramos = sinCantidad ? 0 : (gramosDe(cantidad) ?? 0);
+  const comoGramos = medicion.tipo === 'porcion' && !sinCantidad
+    ? `${cantidadDePorcion(medicion.veces, porciones[medicion.indice]?.nombre ?? '', idioma())} = ${decimal(enGramos, idioma())} g`
+    : medicion.tipo !== 'peso' ? `= ${decimal(enGramos, idioma())} g` : '';
 
   // Crudo o cocido: lo crudo con sus formas cocidas, o lo cocido con su crudo y sus hermanas.
   const versiones = detalle && (detalle.crudo || detalle.cocidos.length)
@@ -430,7 +436,7 @@ export function Ventana(p: Props) {
         {desecho && medicion.tipo === 'peso' && (
           <Aparece style={estilos.filaSimple}>
             <Pastilla texto={t('comida.medir.con', { que: desecho.que })} elegida={conDesecho} alTocar={() => setConDesecho(!conDesecho)} />
-            {conDesecho && <Aparece><Text style={estilos.nota}>{t('comida.medir.sinDesecho', { n: decimal(gramosDe(cantidad) ?? 0, idioma()), que: desecho.que })}</Text></Aparece>}
+            {conDesecho && <Aparece><Text style={estilos.nota}>{t('comida.medir.sinDesecho', { n: decimal(enGramos, idioma()), que: desecho.que })}</Text></Aparece>}
           </Aparece>
         )}
 
@@ -457,7 +463,9 @@ export function Ventana(p: Props) {
 
         {/* Con el teclado, la cantidad sube junto con esto: «Sumar» a la vista sin cerrar el teclado. */}
         <View style={estilos.pie} onLayout={(ev) => { finDelPie.current = ev.nativeEvent.layout.y + ev.nativeEvent.layout.height; }}>
-          <Boton tipo="grande" texto={p.modo.tipo === 'sumar' || p.modo.tipo === 'ingrediente' ? t('comida.sumar') : t('comun.guardar')} alTocar={listo} />
+          <Animated.View style={apagado}>
+            <Boton tipo="grande" texto={p.modo.tipo === 'sumar' || p.modo.tipo === 'ingrediente' ? t('comida.sumar') : t('comun.guardar')} alTocar={listo} desactivado={sinCantidad} estilo={sinCantidad && estilos.sinTenue} />
+          </Animated.View>
           {p.alQuitar && <Boton tipo="quitar" texto={t('comida.quitar')} alTocar={p.alQuitar} />}
         </View>
         {(alimento.fuente === 'base' || alimento.fuente === 'catalogo' || alimento.fuente === 'off') && <EnlaceReportar alTocar={() => setReportando(true)} />}
@@ -539,4 +547,6 @@ const estilos = StyleSheet.create({
   nota: { flexShrink: 1, fontFamily: letras.texto, fontSize: 12.5, lineHeight: 17, color: 'rgba(239, 230, 207, 0.6)' },
   notaSuelta: { marginTop: 12 },
   pie: { marginTop: 18, gap: 8 },
+  // Lo tenue de «Sumar» apagado lo pone su fundido, no Boton.
+  sinTenue: { opacity: 1 },
 });

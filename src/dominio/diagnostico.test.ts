@@ -104,9 +104,9 @@ describe('durmió bien y entrena', () => {
     // La merienda de las 17:30 queda a menos de 3 horas de las 18:40: con eso basta.
     expect(d.pasos.map((p) => [p.cuando, p.linea.comida, p.linea.clase])).toEqual([['despues', 'cena', 'despues']]);
     expect(d.pasos[0].linea.proteina).toBe(40);
-    // Sin merienda, desde el almuerzo pasan más de 5 horas: algo antes.
+    // Sin merienda, desde el almuerzo pasan más de 5 horas: algo antes, y después, proteína en cuanto puedas.
     const sinMerienda = de(entradas({}, { comidasHabituales: 3 }));
-    expect(sinMerienda.pasos.map((p) => [p.cuando, p.linea.comida, p.linea.clase])).toEqual([['antes', 'snack', 'comerAntes'], ['despues', 'cena', 'despues']]);
+    expect(sinMerienda.pasos.map((p) => [p.cuando, p.linea.comida, p.linea.clase])).toEqual([['antes', 'snack', 'comerAntes'], ['despues', 'cena', 'despuesPronto']]);
   });
 
   it('si hoy da para marca, lo dice; nunca dice que vas a rendir más', () => {

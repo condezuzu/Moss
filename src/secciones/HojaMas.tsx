@@ -33,6 +33,7 @@ import { colores, letras } from '@/tema';
 import { CabezaQueBaja, ScrollQueBaja, seCierra, useArrastre, vuelta, type Arrastre } from './arrastre';
 import { AvisoFlotante, Icono, Pastilla, type Aviso } from './comida/comunes';
 import { cantidadDeTexto, comidaDeAhora, fechaDiaMes, horasDeLasComidas, momentoDe, numero, sistemaDe, textoDePeso, useEstado, useNumeros } from './comida/datos';
+import { sinLoAnotado } from './comida/hoja';
 import { abrirRegistro, avisar as avisarEnLaApp } from './comida/registro';
 import { confirmarDescartar } from './descartar';
 import { Figura } from './Figura';
@@ -282,10 +283,12 @@ function Menu({ abierta, arrastre, alCerrar, alIr, avisar, alCambiarElAlto }: { 
   }
   // Lo de un toque se anota con lo que vale ahora lo tuyo o la receta, si lo corregiste después (alDia).
   const conLoDeAhora = useCallback((items: Item[]) => items.map((i) => alDia(i, e.propios, e.recetas)), [e.propios, e.recetas]);
-  // Tu comida de siempre de esta hora, de un toque (lo pediste el 2/11/2026: «tocas desayuno y se suma»).
+  // Tu comida de siempre de esta hora, de un toque (lo pediste el 2/11/2026: «tocas desayuno y se suma»). Sin lo que ya
+  // anotaste hoy en esa comida: con todo anotado, no se ofrece.
   const siempre = useMemo(() => {
     const items = deSiempre(registros.values(), comida, e.hoy);
-    return items && conLoDeAhora(items);
+    const falta = items && sinLoAnotado(conLoDeAhora(items), registros.values(), e.hoy, comida, e.hoy);
+    return falta?.length ? falta : null;
   }, [registros, comida, e.hoy, conLoDeAhora]);
   const kcalDe = (items: Item[]) => (numeros ? `${numero(Math.round(sumarValores(items.map((i) => i.valores)).kcal))} kcal` : '');
   // Lo marcado con ✓, con el día en que se marcó: si pasa la hora de corte con la hoja abierta, lo de
@@ -394,28 +397,34 @@ function Menu({ abierta, arrastre, alCerrar, alIr, avisar, alCambiarElAlto }: { 
       </Animated.View>
       <Animated.View layout={ACOMODA_EN_LA_HOJA}>
         <Text style={estilos.grupo}>{t('mas.cargaRapida')}</Text>
-        {/* Tu comida de siempre y el agua, lado a lado; sin comida de siempre, el agua sola. */}
-        <View style={estilos.rapidos}>
-          {siempre && (
-            // La mitad, sin el relleno adentro: con él, esta mitad quedaba más ancha que la del agua.
-            <View style={estilos.mitad}>
-              <Pressable
-                onPress={() => registrar('siempre', t(`comida.deSiempre.${comida}`), siempre)}
-                style={({ pressed }) => [estilos.rapido, estilos.llena, estilos.siempre, marcados.has('siempre') && estilos.chipHecho, pressed && estilos.apretado]}
-                accessibilityRole="button"
-                accessibilityState={{ checked: marcados.has('siempre') }}
-              >
-                <Icono nombre="fork.knife" tam={17} peso="light" />
-                <View style={estilos.crece}>
-                  <Text style={estilos.rapidoTitulo} numberOfLines={1}>
+        {/* Tu comida de siempre a todo el ancho, con el título y las kcal a la vista (es lo que se anota de un toque); el agua, debajo. */}
+        {siempre && (
+          <Aparece>
+            <Pressable
+              onPress={() => {
+                // Lo anotado al momento: lo que tocaste más abajo con la hoja abierta no se anota dos veces.
+                const falta = sinLoAnotado(siempre, e.registros.values(), e.hoy, comida, e.hoy);
+                if (falta.length) registrar('siempre', t(`comida.deSiempre.${comida}`), falta);
+              }}
+              style={({ pressed }) => [estilos.rapido, estilos.siempre, marcados.has('siempre') && estilos.chipHecho, pressed && estilos.apretado]}
+              accessibilityRole="button"
+              accessibilityState={{ checked: marcados.has('siempre') }}
+            >
+              <Icono nombre="fork.knife" tam={17} peso="light" />
+              <View style={estilos.crece}>
+                <View style={estilos.siempreCabeza}>
+                  <Text style={[estilos.rapidoTitulo, estilos.encoge]} numberOfLines={1}>
                     {marcados.has('siempre') && <Text style={estilos.tilde}>{'✓ '}</Text>}
                     {t(`comida.deSiempre.${comida}`)}
                   </Text>
-                  <Text style={estilos.siempreDetalle} numberOfLines={2}>{[siempre.map((i) => i.nombre).join(', '), kcalDe(siempre)].filter(Boolean).join(' · ')}</Text>
+                  {numeros && <Text style={estilos.detalle} numberOfLines={1}>{kcalDe(siempre)}</Text>}
                 </View>
-              </Pressable>
-            </View>
-          )}
+                <Text style={estilos.siempreDetalle} numberOfLines={2}>{siempre.map((i) => i.nombre).join(', ')}</Text>
+              </View>
+            </Pressable>
+          </Aparece>
+        )}
+        <Animated.View layout={ACOMODA_EN_LA_HOJA} style={estilos.rapidos}>
           <Mantener alMantener={quitarVaso} lugar={estilos.mitad} style={[estilos.rapido, estilos.llena]}>
             <Icono nombre="drop" tam={17} peso="light" color="#bcd8f2" />
             <View style={estilos.crece}>
@@ -440,7 +449,7 @@ function Menu({ abierta, arrastre, alCerrar, alIr, avisar, alCambiarElAlto }: { 
               <Icono nombre="plus" tam={14} peso="semibold" color="#d6e7f7" />
             </Pressable>
           </Mantener>
-        </View>
+        </Animated.View>
         {deEstaComida.length > 0 && (
           <>
             <Text style={estilos.grupo}>{t(`mas.aEstaHora.${comida}`)}</Text>
@@ -812,7 +821,9 @@ const estilos = StyleSheet.create({
   llena: { flexGrow: 1 },
   crece: { flex: 1, gap: 3, minWidth: 0 },
   rapidoTitulo: { fontFamily: letras.texto, fontSize: 13.5, color: colores.pergamino, ...justo('texto', 13.5, 15.5) },
-  siempre: { minHeight: 56, paddingVertical: 8, paddingRight: 10 },
+  siempre: { minHeight: 56, marginBottom: 8, paddingVertical: 8, paddingRight: 12 },
+  siempreCabeza: { flexDirection: 'row', alignItems: 'baseline', gap: 10 },
+  encoge: { flexShrink: 1 },
   siempreDetalle: { fontFamily: letras.texto, fontSize: 11, lineHeight: 13.2, color: 'rgba(239, 230, 207, 0.5)' },
   tilde: { color: colores.oroClaro },
   detalle: { fontFamily: letras.texto, fontSize: 12, color: 'rgba(239, 230, 207, 0.55)', fontVariant: ['tabular-nums'], ...justo('texto', 12, 14.4) },

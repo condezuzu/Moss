@@ -378,3 +378,130 @@ las secciones, la primera comida, los primeros hábitos, 20.000 respuestas al az
 está en el deslizador) y, desde 375 de ancho con la letra normal, las seis secciones, sin nada tapado ni fuera de la
 pantalla. No se pudo probar lo que pide un iPhone: Apple, Salud, la compra, VoiceOver, el teclado, los permisos, los
 widgets ni el rendimiento.
+
+# La búsqueda de la parte 7 (14/12/2026)
+
+Lo pediste con el plan de la parte 7 del vínculo («Sí, arrancá»; `spec/estudio/lista-del-vinculo.md`, «Parte 7»). Seis
+agentes, sin tocar el repo, en la app web (con el pago prendido como en producción) de 320×568 a 440×956, en es-UY y
+en-US, y con tests del dominio: alguien nuevo (A), Progreso (B), Sueño (C), Comida (D), Inicio y los avisos (E) y lo
+visual (F). 79 hallazgos, ninguno que rompa la entrada ni deje sin salida. Los repetidos entre agentes van una vez.
+Gravedad: **alta**, **media** o baja (sin marca). **Estado (15/12/2026): arreglados 78**, todos menos D11; cómo quedó,
+al final de esta parte.
+
+**Grupo 1, la entrada, el pago y los primeros hábitos:**
+- A1 **media**: con el riñón, los tres niveles de proteína dan 60 g; con diálisis muestra gramos que Moss no calcula.
+- A2 **media**: con un trastorno de la alimentación, los primeros hábitos traen «Llegar a la proteína» y «a tus macros».
+- A3 **media**: keto y después un cuidado que la saca: marca «Equilibrada» con el texto de keto, y guarda keto.
+- A4 **media**: en libras, el peso meta es 188 lb en la pregunta y 189 lb después (dos redondeos).
+- A5 **media**: Partidos y Choques arrancan a la misma hora, y «dos sesiones» cuando son tres.
+- A7: «de 3 a 5 para empezar» sin tope. A8: la fecha de la meta llega a un tope y el «−» sigue activo.
+- A9/F11: «Recomendada» toca los bordes de su píldora a 320. A10: «USD / 39,99» partido a 320.
+- A11: en «Tienes 7 días gratis», la nota de los avisos hace saltar lo demás. A13: «unless you canceled».
+- A14: «Water 2 L» con el sistema imperial. A12: «Sample» y «Example» para lo mismo.
+- F1 **media**: «CARBOHI…» cortado en «Comida y sueño, juntos» a 320 (volvió el U3 18). F10: en el pago a 320, la
+  tarjeta de ejemplo queda cortada sin un fundido que diga que hay más.
+
+**Grupo 2, Inicio, los avisos y Perfil:**
+- E1 **media**: a quien no suele desayunar (o dijo «Voy directo al almuerzo»), «Para hoy» le dice «No anotaste el desayuno».
+- E2 **media**: a quien no suele desayunar, con las comidas elegidas en Perfil › Avisos, «¿Ya anotaste el desayuno?» suena.
+- E3 **media en la web**: las filas de «Para hoy» se salen de la tarjeta y tapan «Personalizar Inicio» (las capturas de la
+  tienda salen de la web).
+- E4 **media**: con solo el teléfono, el despertar es la primera vez que abres Moss, y corre el almuerzo y la cena hasta
+  1 h 30 aunque ya anotaste el desayuno.
+- C8: el despertador de una vez vuelve a contar una semana después (en la hora de acostarte de ese día).
+- E5: la proteína que falta y el snack de la tarde, a 20 minutos, con la misma idea. E6: con un trastorno de la
+  alimentación y los números prendidos, el reparto del desayuno dice las kcal.
+- E7: con un trastorno de la alimentación, «Para hoy» vacío invita a anotar. E8/A6: con ese cuidado, el primer día de
+  Inicio muestra el peso, «Anotar mi peso» y tres chips de macros vacíos.
+- E9: el consejo del día puede cambiar en el día si iOS cierra Moss.
+- F3 **media**: a 320, la fecha de Inicio se parte en dos renglones con el botón de la energía.
+- F7: en Perfil › Entrenamiento a 320, «¿Te pesaste antes y después?» con las dos filas desalineadas. F9: el valor de las
+  filas de Perfil cambia sin fundido de salida.
+
+**Grupo 3, Sueño y la barra:**
+- C1 **media**: la energía dice «dormiste poco» y «con 6 h o menos» después de 7 h 50, si te despertaste antes que siempre.
+- C2: «a las 01:00» en los textos de la energía. C3: «antes de las 01:15» en la última comida.
+- C4/F8: «Esta noche» apretada en una columna a 320. C5/F4: «Weigh/t» y «Mon/14» en «Noche por noche» a 320.
+- C6/F2 **media**: «Despertarm/e» en Tu horario a 320 (y con la letra más grande, en todos).
+- C7: «10:0012:00» encimados en el eje del horario. C9: de madrugada, «Empieza a las 23:08» de algo que ya pasó.
+- C10: «Tu energía · esta noche» con una frase de «hoy». F6: la píldora de la pestaña es más angosta que «Progreso» a 320.
+
+**Grupo 4, decir y buscar:**
+- D1 **alta**: «un café», «un té» o «un latte» dichos se anotan con 360 a 480 g (y la cafeína, con eso).
+- D2 **media**: «ice cream cone» y «cucurucho» dan primero el cono vacío, de 4 g.
+- D8 **media**: con la app en inglés, los plurales en español dan otra cosa primero («manzanas», Apple fritters).
+- D9 **media**: «mac and cheese» dicho se parte en «Chili mac» y «Cheddar».
+- D12: «una coca de 500 ml» y «un termo de mate» no se entienden. D13: «un big mac con papas» anota una papa hervida.
+- D15: «0 g de arroz» anota una fila de 0 kcal. D16: en inglés, curados y USDA con el mismo nombre. D17: mientras se
+  escribe, una variante antes de lo básico («arro», Arroz yamaní).
+
+**Grupo 5, Comida y comer alrededor del entreno:**
+- D3 **media**: lo de después de entrenar no cuenta el snack anotado antes y cuenta una merienda que no se come.
+- D4 **media**: una merienda anotada justo después de entrenar no cuenta como la de después.
+- D5 **media**: si el entrenamiento termina después de la cena de siempre, no hay línea de después.
+- D6 **media**: la semana (y el mes, el día 1) dice «Sin registros» con lo de hoy anotado.
+- D7 **media**: «Tu desayuno de siempre» se ofrece (y se anota de un toque en el «+») aunque ya esté anotado.
+- D10 **media**: en el «+» a 393, «Tu almuerzo de siempre» sale cortado y sin las kcal.
+- D14: en la ventana del alimento, con 0 o vacío, «Sumar» anota la cantidad anterior. D18: a 320, las cantidades de la
+  línea del día se cortan. D19: en inglés a 393, la quinta pastilla de comida queda cortada. F5: a 320, el texto del
+  buscador no entra.
+
+**Grupo 6, Progreso:**
+- B1 **alta**: al cambiar el peso meta o el objetivo, la línea del plan empieza en la fecha vieja con el peso de hoy.
+- B2 **alta a 320 en inglés**: las etiquetas de la línea del plan se pisan («175.182.7»).
+- B3 **media**: en libras, el paso dice 171 lb y el título 171,1 lb. B4 **media**: en libras, el plan de la meta de fuerza
+  sube de a 5 lb y «Próxima vez» de a 2,5; el párrafo, en kg. B5 **media**: «menos de 150 g por semana» en libras.
+- B6 **media**: una meta de fuerza de más de 10 repeticiones cuenta como lograda enseguida.
+- B7 **media**: las fechas del plan sin año, con la meta a más de un año. B8 **media**: «7 h 60» en Tu año.
+- B9 **media**: el control «en una línea» se parte a 393 en inglés y a 320.
+- B10: con la meta lejos, el gráfico del peso es una raya plana. B11: «La línea punteada es tu meta» sin línea punteada.
+- B12: «un 23900 % más» al volver de una pausa. B13: «Kilos movidos» en libras. B14: hitos en libras como «180.8».
+- B15: «¿No tienes Ascent?» con Ascent instalada. B16: la tarjeta Cintura con el estilo de Fuerza.
+
+**Afuera:** D11, los suplementos que no se encuentran («multivitamínico», «vitamina d»): es contenido de la base, no un
+bug; va con la próxima tanda de alimentos.
+
+**Solo en la web (no son bugs del iPhone):** `adjustsFontSizeToFit` no anda («CARBOHIDRAT…», «Conectar Sa…»), el cielo
+de Hábitos en blanco por los contextos de WebGL, el «−/+» que responde a `onPressIn`, «Tu cuenta» en el pago y el panel
+de fps.
+
+**Lo que se comprobó y está bien:** los 20 del 30/11 que se miraron no volvieron; la hora de acostarte no se adelanta
+sola; una semana de avisos sin textos vacíos, sin avisos en el pasado ni ids repetidos; Cuerpo y Fuerza sin texto
+cortado salvo B2 y B9; anotar en otra comida.
+
+## Cómo quedó (15/12/2026)
+
+Seis agentes arreglaron un grupo cada uno, con un test por cada regla. Después, un revisor por grupo leyó lo arreglado
+y encontró 33 cosas más (2 altas, 10 medias, 21 bajas), que arregló el mismo agente; al final, un revisor sobre todo
+junto. Lo que cambió en esa vuelta y conviene saber:
+
+- **El despertar (E4, alta en la revisión):** una señal de verdad (Salud, el despertador, el atajo) nunca se mueve por lo
+  anotado; el tope por la primera comida vale solo si de tu despertar se sabe que abriste Moss, y con la hora en que se
+  anotó. Cuando el despertar no corre las comidas, el desayuno anotado las corre como antes de la parte 6.
+- **«con papas» (D13, alta en la revisión):** solo suman las papas fritas solas de la cadena, del tamaño dicho; si la
+  cadena no las vende solas (Il Mondo della Pizza, Don Peperone), la papa con su pregunta, como antes. La Cajita Feliz
+  no suma otras.
+- **Decir y buscar:** dos cosas con «y» se juntan solo si el plato se llama así en tu región («queso y dulce»); el tamaño
+  dicho gana a la porción de siempre («un café grande», 600 g); el termo es una medida de 1 litro y no un nombre del
+  mate; mientras escribes, lo básico gana solo con media palabra escrita de su nombre; de USDA se oculta solo lo que es
+  el mismo alimento que el curado (a menos de 10 kcal o del 10 %).
+- **La merienda:** si sueles merendar lo dice tu día del cuestionario mientras hay menos de 5 días anotados en dos
+  semanas, y después lo anotado; igual en Comida, los avisos, «Para hoy» y la energía. Sin ninguna comida en las 4 h
+  después de entrenar, «en cuanto puedas» va en el snack. Ver `spec/entreno.md`, 5.4.
+- **Choques** (A5) pasó a martes y jueves a las 18:00: con Pesas no da días dobles.
+- **B6, vuelto atrás:** Moss cuenta una meta de fuerza de más de 10 repeticiones igual que Ascent. Los dos editores no
+  dejan pasar de 10; si algún día lo dejan, se cambia en las dos apps a la vez.
+
+**Para decidir (con lo que propongo):**
+- **C1:** la noche de más de 6 h despertándote una hora antes ya no dice «6 h o menos» (tiene su texto), pero la energía
+  sigue **baja**, como en Ascent y en `spec/entreno.md` 5.13. ¿Baja o suficiente? Propongo dejarla baja: si cambia,
+  cambia en las dos apps.
+- **D13:** «una hamburguesa con papas» o «un chivito con papas», sin cadena, siguen dando la papa con su pregunta.
+  Propongo papas fritas cuando lo anterior es un sándwich, una hamburguesa, un chivito o una milanesa, con la misma
+  pregunta.
+
+**Queda para la próxima tanda de alimentos:** D11; «0 sugar yogurt» y «0 sugar red bull» no se encuentran, y «0 calorie
+drink» trae una barra de granola (el buscador); «un vaso de leche de 300 ml»; «cero huevos» escrito con letras;
+«porotos» y «medialunas» con la app en inglés; el smoothie de siempre es 1 vaso de 200 ml (99 kcal); y, de los primeros
+resultados que cambiaron mientras escribes, tres para mirar: «panc» en Colombia (Pancakes antes que Panceta), «hel»
+(Helado de vainilla antes que Helado de agua) y «gall» en México (dulces antes que saladas).

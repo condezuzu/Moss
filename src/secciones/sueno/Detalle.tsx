@@ -121,7 +121,9 @@ export function ElHorario({ noches, fin, elegida, conNoches, primera, animar }: 
   const hasta = medidas.length ? Math.ceil((Math.max(...medidas.map((n) => n.despertar)) + 15) / 60) * 60 : 14 * 60;
   const X = (m: number) => ((m - desde) / (hasta - desde)) * 100;
   const guias: number[] = [];
-  for (let m = Math.ceil(desde / 120) * 120; m <= hasta; m += 120) guias.push(m);
+  // Cada 2 h; con más de 12 h de noches, cada 3: a 320 las horas se encimaban («10:0012:00»).
+  const paso = hasta - desde > 12 * 60 ? 180 : 120;
+  for (let m = Math.ceil(desde / paso) * paso; m <= hasta; m += paso) guias.push(m);
   const claveDe = (i: number) => sumarDias(fin, i - DIAS + 1);
   const textoDe = (n: Noche | null, c: ClaveDia) => (n ? `${diaCorto(c)} · ${reloj(n.dormirse)} → ${reloj(n.despertar)} · ${duracion(Math.round(n.dormido))}` : `${diaCorto(c)} · ${t('sueno.graficos.sinDatos')}`);
   const leida = tocada && noches[DIAS - 1 - Math.round((Date.parse(fin) - Date.parse(tocada)) / 864e5)] !== undefined ? tocada : fin;

@@ -18,11 +18,13 @@ import { colores, letras } from '@/tema';
 import { anunciar } from '../anuncio';
 import { MarcaChica } from '../ascent/MarcaChica';
 import { pedirLaHojaDeVincular } from '../Ascent';
+import { useHayAscent } from '../ascent/useHayAscent';
 import { vincularDesdeMoss } from '../ascent/vincularDesdeMoss';
 import { Icono } from '../comida/comunes';
 import { duracion, sistemaDe, useEstado } from '../comida/datos';
 import { LADOS } from '../franja';
-import { entre, SALE_FUNDIDO } from '../movimiento';
+import { ENTRA_FUNDIDO, entre, SALE_FUNDIDO } from '../movimiento';
+import { ACOMODA } from '../tarjetas';
 import { sinJuzgarElPeso, type SerieSemanal } from './vistaDeFuerza';
 import type { PartesDeProgreso } from './partes';
 import { CarrilConNombre, COLOR_DEL_CARRIL, MINIMO_DEL_CARRIL } from './piezasDeFuerza';
@@ -72,6 +74,8 @@ export function Diapositivas({ ancho, partes }: { ancho: number; partes: PartesD
   );
   // Pedir el código puede tardar, con mala red: la ruedita dice que el toque llegó.
   const [vinculando, setVinculando] = useState(false);
+  // Con Ascent en este iPhone, conseguirla sobra.
+  const instalada = useHayAscent();
   const [cual, setCual] = useState(0);
   useAnimatedReaction(
     () => entre(Math.round(diapositiva.get()), 0, ULTIMA),
@@ -80,17 +84,18 @@ export function Diapositivas({ ancho, partes }: { ancho: number; partes: PartesD
     },
   );
   const riel = useAnimatedStyle(() => ({ transform: [{ translateX: -diapositiva.get() * ancho }] }));
+  // Lo que se acomoda cuando «¿No tienes Ascent?» entra o sale, con su movimiento.
   const que = (
-    <View style={[st.que, bajo && st.queAbajo]}>
+    <Animated.View layout={ACOMODA} style={[st.que, bajo && st.queAbajo]}>
       <MarcaChica tam={28} />
       <Text style={st.queTexto}>{t('fuerza.diapositivas.que')}</Text>
-    </View>
+    </Animated.View>
   );
   return (
     <>
       {hay ? (
         <>
-          <View style={[st.ventana, { width: ancho }]}>
+          <Animated.View layout={ACOMODA} style={[st.ventana, { width: ancho }]}>
             <Animated.View style={[st.riel, { width: ancho * DIAPOSITIVAS.length }, riel]}>
               {DIAPOSITIVAS.map((x, i) => (
                 <View
@@ -108,32 +113,40 @@ export function Diapositivas({ ancho, partes }: { ancho: number; partes: PartesD
                 </View>
               ))}
             </Animated.View>
-          </View>
-          <Puntos cual={cual} partes={partes} />
+          </Animated.View>
+          <Animated.View layout={ACOMODA}>
+            <Puntos cual={cual} partes={partes} />
+          </Animated.View>
         </>
       ) : <View style={st.aire} />}
       {(!bajo || !hay) && que}
-      <Pressable
-        onPress={() => {
-          if (vinculando) return;
-          Haptics.selectionAsync().catch(() => {});
-          setVinculando(true);
-          vincularDesdeMoss(pedirLaHojaDeVincular).catch(() => {}).finally(() => setVinculando(false));
-        }}
-        style={({ pressed }) => [st.boton, pressed && st.botonApretado]}
-        accessibilityRole="button"
-        accessibilityState={{ busy: vinculando }}
-      >
-        <Text style={st.botonTexto}>{t('ascent.vincular')}</Text>
-        {vinculando && (
-          <Animated.View entering={LLEGA_LA_RUEDITA} exiting={SALE_FUNDIDO} style={st.ruedita} pointerEvents="none">
-            <ActivityIndicator size="small" color={colores.tinta} />
-          </Animated.View>
-        )}
-      </Pressable>
-      <Pressable onPress={irALaAppStore} style={({ pressed }) => [st.conseguir, pressed && st.apretado]} accessibilityRole="link">
-        <Text style={st.conseguirTexto}>{t('ascent.conseguir')}</Text>
-      </Pressable>
+      <Animated.View layout={ACOMODA}>
+        <Pressable
+          onPress={() => {
+            if (vinculando) return;
+            Haptics.selectionAsync().catch(() => {});
+            setVinculando(true);
+            vincularDesdeMoss(pedirLaHojaDeVincular).catch(() => {}).finally(() => setVinculando(false));
+          }}
+          style={({ pressed }) => [st.boton, pressed && st.botonApretado]}
+          accessibilityRole="button"
+          accessibilityState={{ busy: vinculando }}
+        >
+          <Text style={st.botonTexto}>{t('ascent.vincular')}</Text>
+          {vinculando && (
+            <Animated.View entering={LLEGA_LA_RUEDITA} exiting={SALE_FUNDIDO} style={st.ruedita} pointerEvents="none">
+              <ActivityIndicator size="small" color={colores.tinta} />
+            </Animated.View>
+          )}
+        </Pressable>
+      </Animated.View>
+      {instalada === false && (
+        <Animated.View entering={ENTRA_FUNDIDO} exiting={SALE_FUNDIDO}>
+          <Pressable onPress={irALaAppStore} style={({ pressed }) => [st.conseguir, pressed && st.apretado]} accessibilityRole="link">
+            <Text style={st.conseguirTexto}>{t('ascent.conseguir')}</Text>
+          </Pressable>
+        </Animated.View>
+      )}
       {hay ? bajo && que : <View style={st.aire} />}
     </>
   );

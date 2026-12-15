@@ -24,7 +24,7 @@
 // cuidados de salud marcados, lo que cada uno apaga (cuidados.ts).
 // Acá van códigos; el texto sale de textoDelAviso y tituloDelAviso (avisos.ts). Las fuentes, en spec/avisos.md.
 
-import { alLlegar, comerAntes, deLaMarca, corteDeCafeina, cuenta, ENTRE_PREVIA_Y_POSTERIOR, horasParaComerAntes, POSTERIOR_HASTA, proteinaDeComida, type Contexto, type Entreno, type Principal, type Sesion } from './alrededorDelEntreno';
+import { alLlegar, comerAntes, comidaDeDespues, deLaMarca, corteDeCafeina, cuenta, ENTRE_PREVIA_Y_POSTERIOR, horasParaComerAntes, proteinaDeComida, type Contexto, type Entreno, type Principal, type Sesion } from './alrededorDelEntreno';
 import { avisosDelDia, FIN_DE_LO_FUERTE, horasDeSueno, type Aviso, type DelDia, type Notificacion } from './avisos';
 import { CON_HORA, horasCorridas, type Comida } from './comidas';
 import { deportesDePerfil } from './cuestionario';
@@ -240,22 +240,23 @@ export function loQueConviene(op: DeLoQueConviene): Aviso[] {
     // Lo de después, al terminar la sesión: los avisos se programan antes y Moss no sabe a tiempo si fuiste (Comida, en
     // cambio, lo muestra solo si entrenaste: spec/entreno.md, 5.3). Si fuiste antes de tu hora, ya no.
     if (prendido('despuesDeEntrenar') && !sinEntrenar) {
-      // La comida que sigue, de las que sueles hacer.
-      const posterior = CON_HORA.filter((c) => !noCome.includes(c) && hora[c] >= fin && hora[c] <= fin + POSTERIOR_HASTA).sort((a, b) => hora[a] - hora[b])[0];
-      // Lo último que comiste antes de entrenar: la última comida de siempre antes de salir (lo de antes puede no haberse comido).
-      const ultima = Math.max(-Infinity, ...CON_HORA.map((c) => hora[c]).filter((m) => m <= s.inicio - viaje));
+      // La comida que sigue, con la regla de Comida: de las que sueles hacer, a tu hora de hoy. Sin lo anotado, es principal.
+      const comidas = { anotado: {}, horaDeComida: hora, comidasHabituales: op.comidasHabituales ?? 3, despertar, noCome };
+      const posterior = comidaDeDespues(comidas, s) as { comida: Principal; hora: number } | null;
+      // Lo último que comiste antes de entrenar: la última comida de siempre antes de salir, de las que haces (como Comida).
+      const ultima = Math.max(-Infinity, ...horasParaComerAntes(comidas).filter((m) => m <= s.inicio - viaje));
       const sinComer = !Number.isFinite(ultima) || (despertar !== null && ultima < despertar);
-      const pronto = sinComer || (posterior ? hora[posterior] : fin + SIN_COMIDA_CERCA.normal) - ultima > ENTRE_PREVIA_Y_POSTERIOR;
+      const pronto = sinComer || (posterior ? posterior.hora : fin + SIN_COMIDA_CERCA.normal) - ultima > ENTRE_PREVIA_Y_POSTERIOR;
       // En esa comida; si hace mucho que no comés, solo si cae enseguida.
-      const enLa = posterior !== undefined && (!pronto || hora[posterior] - fin <= ENSEGUIDA) ? posterior : null;
+      const enLa = posterior && (!pronto || posterior.hora - fin <= ENSEGUIDA) ? posterior : null;
       const proteina = gramos(proteinaDeComida(contexto(s), pronto ? 'ayunas' : 'despues'));
       const mientras = conAntes || s.hecha || antesDeTuHora ? [] : CON_HORA.filter((c) => hora[c] >= s.inicio - viaje && hora[c] < fin).flatMap((c) => [`horario:${c}`, `comida:${c}`]);
-      const reemplaza = [...(enLa && hora[enLa] - fin <= ENSEGUIDA ? [`horario:${enLa}`] : []), ...mientras];
+      const reemplaza = [...(enLa && enLa.hora - fin <= ENSEGUIDA ? [`horario:${enLa.comida}`] : []), ...mientras];
       lista.push({
         id: `despuesDeEntrenar:${i}`, tipo: 'despuesDeEntrenar', minutos: fin,
-        ...(enLa ? { comida: enLa } : {}),
+        ...(enLa ? { comida: enLa.comida } : {}),
         conviene: enLa
-          ? { que: 'despuesDeEntrenar', comida: enLa, a: hora[enLa], ...(proteina ? { proteina } : {}) }
+          ? { que: 'despuesDeEntrenar', comida: enLa.comida, a: enLa.hora, ...(proteina ? { proteina } : {}) }
           : { que: 'despuesDeEntrenar', a: aCinco(fin + (pronto ? SIN_COMIDA_CERCA.pronto : SIN_COMIDA_CERCA.normal)), ...(proteina ? { proteina } : {}) },
         // La hora de esa comida, si cae enseguida, ya la dice este; sin lo de antes, también las que caen mientras entrenas.
         ...(reemplaza.length ? { reemplaza } : {}),

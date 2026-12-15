@@ -204,6 +204,18 @@ describe('local primero', () => {
     expect((await armar(repositorio)).almacen.estado().despertares).toEqual({ '2026-10-21': { despertar: 7 * 60 + 10, sabido: 7 * 60 + 40 } });
   });
 
+  it('el despertar que solo dice abrir Moss queda marcado, y una señal de verdad a la misma hora lo desmarca', async () => {
+    const { almacen, repositorio } = await armar();
+    const del21 = () => almacen.estado().despertares['2026-10-21'];
+    almacen.ponerDespertar('2026-10-21', 9 * 60 + 30, 9 * 60 + 30, true);
+    expect(del21()).toEqual({ despertar: 9 * 60 + 30, sabido: 9 * 60 + 30, soloAlAbrir: true });
+    // La noche de Salud que terminó a la misma hora le saca la marca; volver a abrir Moss no se la pone.
+    almacen.ponerDespertar('2026-10-21', 9 * 60 + 30, 10 * 60);
+    almacen.ponerDespertar('2026-10-21', 9 * 60 + 30, 11 * 60, true);
+    await almacen.esperar();
+    expect((await armar(repositorio)).almacen.estado().despertares).toEqual({ '2026-10-21': { despertar: 9 * 60 + 30, sabido: 9 * 60 + 30 } });
+  });
+
   it('lo que contestaste a «¿Desayunas hoy?» se recuerda en el teléfono', async () => {
     const { almacen, repositorio } = await armar();
     almacen.ponerDesayuno('2026-10-21', 'directo');

@@ -357,7 +357,11 @@ mismo con el almuerzo y la cena; y los snacks, sin aviso, salvo que falten tanta
 - **Para decidir:** con la cena a las 23:30 o más tarde (o a las 22:30 y un despertar una hora tarde), no hay «¿Ya anotaste
   la cena?»: antes preguntaba a las 23:30, a la hora de cenar o antes. Ninguna comida avisa pasadas las 23:30.
 
-## Parte 7: los bugs (plan del 14/12/2026, para aprobar)
+## Parte 7: los bugs (plan del 14/12/2026, aprobado ese día con «Sí, arrancá»; hecho el 15/12)
+
+**Hecho.** 79 hallazgos; arreglados 78 (afuera D11, los suplementos), revisados por un agente por grupo (33 más,
+arreglados) y uno sobre todo junto. Cada hallazgo, cómo quedó y lo que es para decidir: `spec/bugs.md`, «La búsqueda de
+la parte 7» y «Cómo quedó».
 
 **De dónde se parte.** De los 20 del recorrido de usuario nuevo (`spec/bugs.md`), están arreglados los 20 (el 3/12) y lo
 que quedaba del pago con la letra grande. Quedan dos cosas que no son de código: la primera apertura, que usa la build (la

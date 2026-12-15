@@ -230,8 +230,12 @@ export function snackDeLaTarde(d: DeHoy & { antes: readonly Comida[] }): FaltaCo
   };
 }
 
-/** Lo que Moss avisaría hoy, con su hora. El teléfono lo vuelve a armar cada vez que se anota algo. */
-export function loQueFaltaHoy(d: DeHoy): FaltaConHora[] {
+/**
+ * Lo que Moss avisaría hoy, con su hora. El teléfono lo vuelve a armar cada vez que se anota algo. Con `antes`, el snack
+ * de la tarde puede sonar (snackDeLaTarde, con sus comidas de antes): ese día ya dijo las calorías, y la proteína de la
+ * tarde no suena aparte, con la misma idea al rato; a la noche, la dice.
+ */
+export function loQueFaltaHoy(d: DeHoy & { antes?: readonly Comida[] }): FaltaConHora[] {
   if (d.sinDeficit || !Object.keys(d.anotadas).length) return [];
   // Cada día otra idea, y el mismo aviso seguido, día por medio.
   const n = Math.abs(diasEntre('2026-01-05', d.dia));
@@ -265,14 +269,17 @@ export function loQueFaltaHoy(d: DeHoy): FaltaConHora[] {
   };
 
   const salida: FaltaConHora[] = [];
-  let dijo: QueFalta | null;
-  if (d.ahora < tarde + ESPERA_DE_LA_TARDE) {
-    dijo = deLaTarde(d.comido, d.agua?.ml);
-    const falta = dijo && armar(dijo, d.comido);
+  const enLaTarde = d.ahora < tarde + ESPERA_DE_LA_TARDE;
+  // Si esa hora ya pasó, lo que dijo, con lo que se había anotado entonces.
+  const aEsaHora = enLaTarde ? d : { ...d, ahora: tarde, comido: d.comidoALaTarde ?? d.comido, anotadas: Object.fromEntries(Object.entries(d.anotadas).filter(([, m]) => m <= tarde)) };
+  const conSnack = d.antes !== undefined && snackDeLaTarde({ ...aEsaHora, antes: d.antes }) !== null;
+  const deLaTardeDice = enLaTarde ? deLaTarde(d.comido, d.agua?.ml) : deLaTarde(aEsaHora.comido, d.agua ? (d.agua.mlALaTarde ?? d.agua.ml) : null);
+  // El snack ya dice las calorías: la proteína no va aparte a esa hora, y a la noche no se repiten las calorías.
+  const dijo = conSnack && deLaTardeDice === 'proteina' ? null : deLaTardeDice;
+  const dichas = new Set<QueFalta>([...(conSnack ? ['calorias' as const] : []), ...(dijo ? [dijo] : [])]);
+  if (enLaTarde && dijo) {
+    const falta = armar(dijo, d.comido);
     if (falta) salida.push({ minutos: tarde, falta });
-  } else {
-    // Esa hora ya pasó: lo que dijo, con lo que se había anotado entonces.
-    dijo = deLaTarde(d.comidoALaTarde ?? d.comido, d.agua ? (d.agua.mlALaTarde ?? d.agua.ml) : null);
   }
 
   const cena = d.anotadas.cena;
@@ -281,7 +288,7 @@ export function loQueFaltaHoy(d: DeHoy): FaltaConHora[] {
     const cama = d.acostarse ?? ULTIMA_DE_LA_NOCHE + ANTES_DE_LA_CAMA;
     if (minutos <= cama - ANTES_DE_LA_CAMA) {
       const que = (['proteina', 'calorias'] as const).find((q) => {
-        if (q === dijo || !toca(q)) return false;
+        if (dichas.has(q) || !toca(q)) return false;
         return q === 'proteina' ? d.meta.proteina - d.comido.proteina >= PROTEINA_BAJA && conLugar(d.comido) >= LUGAR_MINIMO : caloriasBajas(d.meta, d.comido);
       });
       const falta = que && armar(que, d.comido, cama - minutos < cercaDeLaCama(d.reflujo));

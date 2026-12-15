@@ -497,7 +497,17 @@ const FALTA_PARA_DORMIR = 25;          // g de proteína que faltan (derivado)
   te despertaste: si es larga, `ayunasLarga` en el desayuno, hasta T; si es
   corta, nada antes [21][19].
 - **La posterior:** la primera comida principal con hora entre fin − 15 min y
-  fin + 4 h.
+  fin + 4 h. Lo anotado en ese rato (también un snack) ya es la posterior, y no hay
+  línea; la comida de siempre que cae mientras entrenas es la posterior, contada
+  desde el final (14/12/2026). La previa y la posterior salen de la misma lista: lo
+  anotado a su hora y, de lo que falta, la hora de siempre, sin la merienda que no
+  sueles hacer. Lo anotado desde fin − 15 min gana a la comida de siempre corrida al
+  final. Si en esas 4 h no hay ninguna comida, `despuesPronto` va en el snack (15/12/2026).
+- **Si sueles merendar:** con menos de 5 días anotados en las últimas dos semanas,
+  lo dice tu día del cuestionario (merienda con hora, o «No suelo»); con 5 o más, lo
+  anotado. Lo usan Comida, los avisos, «Para hoy» y la energía (15/12/2026).
+- **Con dos sesiones:** los `reponer` van en las dos primeras comidas sin anotar hasta
+  la otra sesión; lo anotado solo saca la línea de después, nunca los `reponer`.
 - **Antes de dormir:** la cena, o el snack de la noche si la cena ya está
   anotada. Del snack cuenta la última vez que se anotó: el de la mañana no es el
   de la noche. La línea va en un snack vacío aunque haya uno anotado más
@@ -603,8 +613,8 @@ comidas (la parte es 25 g); 75 min a las 7:00; se despierta 6:30; desayuno
   hora en ayunas, algo chico antes puede ayudarte: una fruta o pan, unos 30 g de
   carbohidratos.»
 - Desde las 8:15, `despuesPronto` (ayunas): P = máx(30 sin peso, 25 de la
-  parte, 25 de mínimo) = 30 g. «Después de entrenar sin haber comido: unos 30 g
-  de proteína apenas puedas.»
+  parte, 25 de mínimo) = 30 g. «Después de entrenar: unos 30 g de proteína en
+  cuanto puedas.»
 
 **3. Dos sesiones.** 70 kg; bici de 2 h a las 7:00 y fútbol de 90 min a las
 15:00 (6 h entre las dos): `reponer` en el desayuno y en el almuerzo, ≈ 70 g de
@@ -643,8 +653,8 @@ carbohidratos (1 g/kg) en cada uno, más la proteína de B1.
     hora.»
   - cafeína: «Si tomas café antes, que sea antes de las {hora}.»
   - `despues`: «Después de entrenar: unos {p} g de proteína en esta comida.»
-  - `despuesPronto`: «Después de entrenar sin haber comido: unos {p} g de
-    proteína apenas puedas.»
+  - `despuesPronto`: «Después de entrenar: unos {p} g de proteína en cuanto
+    puedas.» (hasta el 14/12/2026 decía «sin haber comido», que no siempre era cierto)
   - `reponer`: «Vuelves a entrenar a las {hora}: suma carbohidratos ahora y
     antes de la sesión.»
   - `antesDeDormir`: «Te faltan {p} g de proteína: un yogur o leche antes de
@@ -717,9 +727,9 @@ que **sales**, no desde que empiezas:
   - Las horas de comer de los días de entreno salen de todos los días: si los días
     que entrenas comes a otra hora, habría que aprenderlas aparte o pedir una hora
     a mano.
-  - Si no sueles merendar, la merienda típica de las 17:30 igual cuenta como
-    comida: para entrenar a la tarde es justo lo que conviene, y el aviso dice la
-    hora.
+  - Si no sueles merendar, la merienda no cuenta como comida (hasta el 14/12/2026
+    contaba la típica de las 17:30): lo de antes y lo de después van en la comida que
+    sí haces o, sin ninguna en las 4 h, en el snack.
 
 ---
 

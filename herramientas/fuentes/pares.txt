@@ -412,7 +412,7 @@ Churro relleno de dulce de leche | sin par | ninguna tabla tiene churros
 Churros | sin par | ninguna tabla tiene churros
 Confites de chocolate | ciqual:31041 | revisado: otra formulación (15 % G)
 Conitos de dulce de leche | sin par | ninguna tabla tiene conitos de dulce de leche
-Cono de helado | ciqual:24685
+Cono de galleta sin helado | ciqual:24685
 Coquitos | ciqual:23033
 Crema de avellanas | ciqual:31032
 Crema pastelera | ciqual:39710 | revisado: la casera lleva yemas y más azúcar (24 % kcal)

@@ -12,7 +12,7 @@ import { DESPUES_DE_ENTRENAR, energiaDeAhora, energiaDeEstosDias, type EnergiaDe
 import { minutosEnElDia, sumarDias } from '@/dominio/fechas';
 import { comidasDelPlan, REPARTO } from '@/dominio/plan';
 import { diaCompleto, vigentes } from '@/dominio/registros';
-import { estadoDeLaNoche, nochesCortasSeguidas } from '@/dominio/rendimiento';
+import { DESPERTO_ANTES, estadoDeLaNoche, NOCHE_CORTA, nochesCortasSeguidas } from '@/dominio/rendimiento';
 import { habitualDe } from '@/dominio/sinReloj';
 import { cuentaParaLaDeuda, deudaDeSueno, juicioDeLaDeuda, redondearDeuda, ultimasNoches } from '@/dominio/sueno';
 import { horasDeComida, suenoDelDia } from '@/recordatorios/programar';
@@ -67,6 +67,8 @@ export function energiaDeHoy(e: Estado, s: Sueno, ahora: Date, ascent: TitularPa
   const sueno = noches.length
     ? {
         anoche: anoche ? estadoDeLaNoche({ dormido: anoche.dormido, necesidad: s.necesidad, despertoAntes }) : null,
+        // Como «temprano» en Ascent (palabras.ts): corta por despertarte antes, no por las horas.
+        temprano: !!anoche && anoche.dormido > NOCHE_CORTA && (despertoAntes ?? 0) >= DESPERTO_ANTES,
         seguidas: nochesCortasSeguidas(tres),
         deuda: d ? juicioDeLaDeuda(d) : null,
       }
@@ -100,7 +102,7 @@ export function energiaDeHoy(e: Estado, s: Sueno, ahora: Date, ascent: TitularPa
   const despertar = anoche ? anoche.despertar - 6 * 60
     : (horas?.despertar ?? (avisos ? horasDeSueno(hoy, { ...avisos, despertarReal: undefined }).despertar : null));
   const cama = horas?.acostarse ?? null;
-  const n = comidasHabituales(e.registros.values(), hoy);
+  const n = comidasHabituales(e.registros.values(), hoy, e.respuestas?.horarios);
   const deSiempre = horasDeComida(e);
   const deHoy = registros.filter((r) => r.dia === hoy);
   const comidas = comidasDelPlan(n).map((c) => ({ comida: c, hora: deSiempre(c), parte: REPARTO[n][c] ?? 0, anotada: deHoy.some((r) => r.comida === c) }));

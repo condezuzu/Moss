@@ -264,13 +264,26 @@ describe('tu horario', () => {
     // El de una vez puesto el viernes a la noche suena el sábado; a las 2 de la madrugada (todavía el viernes de Moss),
     // también; puesto el viernes a las 5:30 para las 7, suena esa mañana.
     const unaVez = (ahora: number) => alarmasDelDespertador({ hora: 7, minuto: 0, dias: [] }, VIERNES, ahora);
-    expect([unaVez(h('22:00')), unaVez(24 * 60 + h('2:00')), unaVez(h('5:30'))]).toEqual([{ 6: h('7:00') }, { 6: h('7:00') }, { 5: h('7:00') }]);
+    expect([unaVez(h('22:00')), unaVez(24 * 60 + h('2:00')), unaVez(h('5:30'))]).toEqual([{ 6: h('7:00'), unaVez: SABADO }, { 6: h('7:00'), unaVez: SABADO }, { 5: h('7:00'), unaVez: VIERNES }]);
     expect(alarmasDelDespertador(null, VIERNES, h('21:00'))).toBeUndefined();
     // Uno a la tarde o a la noche no es despertarte: la noche sigue con lo de siempre.
     expect([alarmasDelDespertador({ hora: 15, minuto: 0, dias: [] }, VIERNES, h('9:00')), alarmasDelDespertador({ hora: 20, minuto: 0, dias: [5] }, VIERNES, h('9:00'))]).toEqual([undefined, undefined]);
     // Con él, la noche del jueves se arma con las 6:45 del viernes, también con tu horario.
     const alarmas = alarmasDelDespertador({ hora: 6, minuto: 45, dias: [5] }, JUEVES, h('21:00'));
     expect(horasDeSueno(JUEVES, { ...SUENO, alarmas, horario: { que: 'despertar', semana: h('7:30'), finDe: h('9:00') } }).despertarManana).toBe(24 * 60 + h('6:45'));
+  });
+
+  it('el de una vez vale solo la mañana en que suena: el mismo día de la semana que viene, lo de siempre', () => {
+    // El viernes a las 5, con uno de una vez para las 6 de hoy.
+    const alarmas = alarmasDelDespertador({ hora: 6, minuto: 0, dias: [] }, VIERNES, h('5:00'));
+    expect(horasDeSueno(VIERNES, { ...SUENO, alarmas }).despertar).toBe(h('6:00'));
+    const juevesQueViene = sumarDias(VIERNES, 6);
+    expect(horasDeSueno(juevesQueViene, { ...SUENO, alarmas })).toEqual(horasDeSueno(juevesQueViene, SUENO));
+    // En la semana de los avisos, el de acostarte de ese jueves queda a su hora, no 15 minutos antes.
+    const acostarte = (s: Sueno) => avisosDeLaSemana({ hoy: VIERNES, ahora: h('5:00'), ajustes: { dormir: { encendido: true } }, habitos: [], sueno: s, horaDeComida: (c) => HORA_DE_COMIDA[c] })
+      .filter((x) => x.dia === juevesQueViene && x.aviso.id === 'dormir').map((x) => x.minutos);
+    expect(acostarte({ ...SUENO, alarmas })).toEqual(acostarte(SUENO));
+    expect(acostarte(SUENO)).toHaveLength(1);
   });
 
   it('«Quiero dormirme a las…» es la meta, con el mismo tope de 15 minutos', () => {
@@ -980,6 +993,27 @@ describe('las comidas siguen tu despertar (14/12/2026)', () => {
     // El almuerzo y la cena se corren con tu despertar, hasta hora y media.
     expect(CORRE_LAS_COMIDAS).toBe(90);
     expect(dias.map((l) => [comida(l, 'almuerzo')[0][0], comida(l, 'cena')[0][0]])).toEqual(SEMANA.map(() => [h('14:30') + DESPUES_MIN, h('22:30') + DESPUES_MIN]));
+  });
+
+  it('si solo se sabe que abriste Moss, el almuerzo y la cena no se corren: abrirla a las 9:30 no es despertarte a las 9:30', () => {
+    const lista = delDia(COMIDAS, { sueno: { ...despierta(h('9:30')), soloAlAbrir: () => true } });
+    expect([comida(lista, 'almuerzo')[0][0], comida(lista, 'cena')[0][0]]).toEqual([h('13:00') + DESPUES_MIN, h('21:00') + DESPUES_MIN]);
+    // El desayuno sigue a tu despertar, como siempre.
+    expect(comida(lista, 'desayuno')).toEqual([[h('10:00'), false]]);
+  });
+
+  it('cuando tu despertar no corre las comidas, el desayuno anotado las corre como antes', () => {
+    const almuerzoYCena = (sueno: Sueno, desayuno: number) => {
+      const lista = delDia(COMIDAS, { sueno, eventos: { desayuno } });
+      return [comida(lista, 'almuerzo')[0]?.[0], comida(lista, 'cena')[0]?.[0]];
+    };
+    // Solo el teléfono: abres Moss a las 9 y desayunas a las 9:30, hora y media tarde. Lo anotado corre el almuerzo y la
+    // cena hora y media, como antes de que las corriera el despertar.
+    expect(almuerzoYCena({ ...despierta(h('9:00')), soloAlAbrir: () => true }, h('9:30'))).toEqual([h('14:30') + DESPUES_MIN, h('22:30') + DESPUES_MIN]);
+    expect(almuerzoYCena({ ...despierta(h('10:00')), soloAlAbrir: () => true }, h('10:30'))).toEqual(almuerzoYCena(SUENO, h('10:30')));
+    // Con el despertar de verdad, las corre él (hasta hora y media), y el desayuno anotado no las vuelve a correr.
+    expect(almuerzoYCena(despierta(h('10:00')), h('10:30'))).toEqual([h('14:30') + DESPUES_MIN, h('22:30') + DESPUES_MIN]);
+    expect(almuerzoYCena(despierta(h('7:30')), h('9:30'))).toEqual([h('13:00') + DESPUES_MIN, h('21:00') + DESPUES_MIN]);
   });
 
   it('mientras Moss no sabe que te despertaste, el desayuno queda a tu hora de siempre y en silencio', () => {

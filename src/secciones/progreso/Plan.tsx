@@ -5,7 +5,7 @@
 
 import * as Haptics from 'expo-haptics';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View, type AccessibilityActionEvent, type ViewStyle } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, useWindowDimensions, View, type AccessibilityActionEvent, type ViewStyle } from 'react-native';
 import Animated, { Easing, FadeIn, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { elAlmacen } from '@/almacen';
@@ -14,7 +14,7 @@ import { loQueToca, opcionesDeLoQueSigue, type Despues, type EtapaDelPlan, type 
 import { diasEntre, sumarDias, type ClaveDia } from '@/dominio/fechas';
 import { edadDe, objetivoPermitido, pesoMinimoSano, pisoDe, RITMOS, type Macros, type Objetivo, type Ritmo } from '@/dominio/metas';
 import {
-  bordeDe, direccionDe, nivelDeHoy, planPorEtapas, plazoConFecha, plazoConRitmo, ritmoConRango, SEMANAS_DE_MANTENIMIENTO,
+  bordeDe, direccionDe, ESTABLE_KG_SEMANA, nivelDeHoy, planPorEtapas, plazoConFecha, plazoConRitmo, ritmoConRango, SEMANAS_DE_MANTENIMIENTO,
   type ComoVienes, type Direccion, type EntradaDelPlazo, type Fechas, type PlanPorEtapas, type Plazo, type TipoDeEtapa,
 } from '@/dominio/progreso';
 import { lista, plural, t } from '@/textos';
@@ -109,15 +109,16 @@ export function ElPlan({ p, calculo, hoy, desde, u, abierto, alternar, cambiarPl
     : {};
   const clave = pl.comoVienes === 'atrasado' && !pl.fechasATuRitmo ? 'atrasadoSinFecha' : pl.comoVienes === 'seMueve' && sinDeficit ? 'seMueveSinAjustar' : pl.comoVienes;
   const como = t(`progreso.plan.comoVienes.${clave}`, {
-    ritmo: pl.ritmo === null ? '' : conSignoFijo(u.enUnidad(pl.ritmo), 2), plan: conSignoFijo(u.enUnidad(pl.ritmoPlan), 2), cuando: pl.fechasATuRitmo ? cuandoDe(pl.fechasATuRitmo) : '', ...margen,
+    ritmo: pl.ritmo === null ? '' : conSignoFijo(u.enUnidad(pl.ritmo), 2), plan: conSignoFijo(u.enUnidad(pl.ritmoPlan), 2), cuando: pl.fechasATuRitmo ? cuandoDe(pl.fechasATuRitmo, hoy) : '', ...margen,
+    cuanto: u.unidad === 'kg' ? `${numero(ESTABLE_KG_SEMANA * 1000)} g` : `${fijo(u.enUnidad(ESTABLE_KG_SEMANA), 1)} ${u.unidad}`,
   });
   // Al llegar, el mantenimiento; y lo que sigue, si lo dijo en el cuestionario (sin decirlo, lo elige al llegar).
   const siguiente = loQueSigueDe(pl);
   const luego = siguiente === 'despues' ? 'eliges' : siguiente;
   return (
     <Carta titulo={t('progreso.plan.titulo')} derecha={<Chip texto={t(`progreso.plan.estados.${pl.comoVienes}`)} tipo={TIPO_DEL_PLAN[pl.comoVienes]} />}>
-      <Text style={s.titulo}>{u.texto(t(`progreso.plan.etapas.${primera.tipo as Objetivo}`, { kg: u.corto(primera.pesoHasta) }))}</Text>
-      {primera.hasta && <Text style={s.para}>{t('progreso.plan.para', { fecha: fechaLarga(primera.hasta) })}</Text>}
+      <Text style={s.titulo}>{u.texto(t(`progreso.plan.etapas.${primera.tipo as Objetivo}`, { kg: u.meta(primera.pesoHasta) }))}</Text>
+      {primera.hasta && <Text style={s.para}>{t('progreso.plan.para', { fecha: fechaLarga(primera.hasta, hoy) })}</Text>}
       {pl.hitos.length > 0 && <Pista desde={desde} hoy={hoy} pesoInicial={p.pesoInicial ?? p.pesoHoy ?? primera.pesoDesde} pesoHoy={p.pesoHoy ?? primera.pesoDesde} plan={pl} u={u} />}
       <Aparece key={clave} style={s.como}>
         <Parrafo>{u.texto(como)}</Parrafo>
@@ -129,7 +130,7 @@ export function ElPlan({ p, calculo, hoy, desde, u, abierto, alternar, cambiarPl
       )}
       {pl.etapas[1] && (
         <Text style={s.despues}>
-          {`${t(`progreso.plan.despues.${primera.tipo as Direccion}`, { n: SEMANAS_DE_MANTENIMIENTO })} ${u.texto(t(`progreso.plan.luego.${luego}`, { kg: u.corto(primera.pesoHasta) }))}`}
+          {`${t(`progreso.plan.despues.${primera.tipo as Direccion}`, { n: SEMANAS_DE_MANTENIMIENTO })} ${u.texto(t(`progreso.plan.luego.${luego}`, { kg: u.meta(primera.pesoHasta) }))}`}
         </Text>
       )}
       {!sinDeficit && <Text style={s.ajusta}>{t('progreso.plan.ajusta')}</Text>}
@@ -144,10 +145,17 @@ export function ElPlan({ p, calculo, hoy, desde, u, abierto, alternar, cambiarPl
   );
 }
 
-/** Cuándo llegarías a tu ritmo: «en enero» si las dos puntas caen en el mismo mes; si no, «entre el 20 dic y el 25 ene». */
-function cuandoDe(f: Fechas): string {
-  if (f.temprana.slice(0, 7) === f.tardia.slice(0, 7)) return t('progreso.plan.cuando.mes', { mes: lista('fecha.meses')[Number(f.temprana.slice(5, 7)) - 1] });
-  return t('progreso.plan.cuando.rango', { desde: fechaDiaMes(f.temprana), hasta: fechaDiaMes(f.tardia) });
+/**
+ * Cuándo llegarías a tu ritmo: «en enero» si las dos puntas caen en el mismo mes; si no, «entre el 20 dic y el 25 ene».
+ * Con el año si no es el de hoy.
+ */
+function cuandoDe(f: Fechas, hoy: ClaveDia): string {
+  if (f.temprana.slice(0, 7) === f.tardia.slice(0, 7)) {
+    const mes = lista('fecha.meses')[Number(f.temprana.slice(5, 7)) - 1];
+    const anio = f.temprana.slice(0, 4);
+    return anio === hoy.slice(0, 4) ? t('progreso.plan.cuando.mes', { mes }) : t('progreso.plan.cuando.mesConAnio', { mes, anio });
+  }
+  return t('progreso.plan.cuando.rango', { desde: fechaDiaMes(f.temprana, hoy), hasta: fechaDiaMes(f.tardia, hoy) });
 }
 
 // ------------------------------------------------------------------ la línea del plan
@@ -159,6 +167,23 @@ const ANCHO_DE_LA_LINEA = 70;
 const LLENA = Easing.bezier(0.2, 0.7, 0.2, 1);
 /** Los trazos del mantenimiento: sobran, el tramo los recorta. */
 const TRAZOS = Array.from({ length: 40 }, (_, i) => i);
+/**
+ * Lo que ocupa cada letra de una etiqueta de la línea, un poco de más (la fecha en Jost a 10, unos 4,6 px; el peso en
+ * Outfit a 12,5, unos 6,2), y lo que queda entre dos etiquetas. Crecen con el texto grande, hasta 1,2 veces.
+ */
+const POR_LETRA = { fecha: 5, kg: 6.5 };
+const ENTRE_ETIQUETAS = 6;
+type Tramo = [number, number];
+const libre = ([a, b]: Tramo, [c, d]: Tramo) => b + ENTRE_ETIQUETAS <= c || a >= d + ENTRE_ETIQUETAS;
+/**
+ * De dónde a dónde va una etiqueta, en px: pegada al principio sale de su punto hacia la derecha y, si no, va centrada.
+ * Con porcentajes fijos, la del inicio se pisaba con la de hoy en un teléfono chico.
+ */
+function tramoDe(centro: number, fecha: string, kg: string, escala: number, alBorde: boolean): Tramo {
+  const w = Math.max(fecha.length * POR_LETRA.fecha, kg.length * POR_LETRA.kg) * escala;
+  return alBorde ? [centro, centro + w] : [centro - w / 2, centro + w / 2];
+}
+const escalaDeLasEtiquetas = (fontScale: number) => Math.min(fontScale, 1.2);
 
 /**
  * Desde que empezaste (lo hecho, en oro) hasta hoy, los hitos y la meta, y el mantenimiento después,
@@ -167,23 +192,32 @@ const TRAZOS = Array.from({ length: 40 }, (_, i) => i);
  */
 function Pista({ desde, hoy, pesoInicial, pesoHoy, plan, u }: { desde: ClaveDia; hoy: ClaveDia; pesoInicial: number; pesoHoy: number; plan: PlanPorEtapas; u: U }) {
   const reducido = useReducedMotion();
+  const escala = escalaDeLasEtiquetas(useWindowDimensions().fontScale);
+  const [anchoEnPx, setAnchoEnPx] = useState(0);
   const meta = plan.hitos[plan.hitos.length - 1];
   const fin = plan.etapas[1]?.hasta ?? meta.fecha;
   const total = Math.max(1, diasEntre(desde, fin));
   const ancho = ANCHO_DE_LA_LINEA;
   const pos = (f: ClaveDia) => Math.min(ancho, Math.max(0, (diasEntre(desde, f) / total) * ancho));
-  const puntos: { f: ClaveDia; kg: number; clase: 'inicio' | 'hoy' | 'hito' | 'meta'; etq: string }[] = [
-    { f: desde, kg: pesoInicial, clase: 'inicio', etq: fechaDiaMes(desde) },
-    { f: hoy, kg: pesoHoy, clase: 'hoy', etq: t('progreso.hoy') },
-    ...plan.hitos.map((h) => ({ f: h.fecha, kg: h.kg, clase: h.meta ? ('meta' as const) : ('hito' as const), etq: fechaDiaMes(h.fecha) })),
+  const puntos: { f: ClaveDia; kg: string; clase: 'inicio' | 'hoy' | 'hito' | 'meta' }[] = [
+    { f: desde, kg: u.peso(pesoInicial, 1), clase: 'inicio' },
+    { f: hoy, kg: u.peso(pesoHoy, 1), clase: 'hoy' },
+    ...plan.hitos.map((h) => ({ f: h.fecha, kg: u.hito(h.kg), clase: h.meta ? ('meta' as const) : ('hito' as const) })),
   ];
-  let ultima = -100;
-  const conEtiqueta = puntos.map((x) => {
-    const left = pos(x.f);
+  const tramo = (x: (typeof puntos)[number], fecha: string) => tramoDe((pos(x.f) / 100) * anchoEnPx, fecha, x.kg, escala, x.clase === 'inicio');
+  // La de la meta, con el año si es de otro: lo más que puede ocupar.
+  const fijas = [tramo(puntos[1], t('progreso.hoy')), tramo(puntos[puntos.length - 1], fechaDiaMes(meta.fecha, hoy))];
+  let anterior: Tramo | null = null;
+  // El año va solo donde cambia, contra la etiqueta de antes (o contra hoy): «15 nov · Hoy · 8 feb 2027 · 3 jun».
+  let delAnio = hoy;
+  const etiquetas = puntos.map((x) => {
+    const fecha = x.clase === 'hoy' ? t('progreso.hoy') : fechaDiaMes(x.f, delAnio);
+    const r = tramo(x, fecha);
     // Hoy y la meta siempre llevan su etiqueta; los demás, si no pisan la anterior, la de hoy ni la de la meta.
-    const si = x.clase === 'hoy' || x.clase === 'meta' || (left - ultima >= 17 && pos(meta.fecha) - left >= 17 && Math.abs(pos(hoy) - left) >= 14);
-    if (si) ultima = left;
-    return si;
+    if (x.clase !== 'hoy' && x.clase !== 'meta' && !((!anterior || libre(r, anterior)) && fijas.every((f) => libre(r, f)))) return null;
+    anterior = r;
+    delAnio = x.f;
+    return fecha;
   });
   const hasta = pos(hoy) / ancho;
   const hecho = useSharedValue(reducido ? hasta : 0);
@@ -195,7 +229,7 @@ function Pista({ desde, hoy, pesoInicial, pesoHoy, plan, u }: { desde: ClaveDia;
   // El mantenimiento, en la línea (que termina donde empieza lo que sigue).
   const mantEnLinea = (mant / ancho) * 100;
   return (
-    <View style={s.pista} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View style={s.pista} onLayout={(e) => setAnchoEnPx(e.nativeEvent.layout.width)} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={[s.linea, { right: `${100 - ancho}%` }]}>
         <Animated.View style={[s.hecho, DEGRADE_DEL_HECHO, lleno]} />
         <View style={[s.mant, { left: `${mantEnLinea}%`, width: `${100 - mantEnLinea}%` }]}>
@@ -203,13 +237,13 @@ function Pista({ desde, hoy, pesoInicial, pesoHoy, plan, u }: { desde: ClaveDia;
         </View>
       </View>
       {puntos.map((x, i) => (
-        <Animated.View key={`${x.clase}-${x.f}`} entering={FadeIn.duration(400).delay(80 * i).reduceMotion(ReduceMotion.Never)} style={[s.punto, { left: `${pos(x.f)}%` }]}>
+        <Animated.View key={`${x.clase}-${x.f}`} entering={FadeIn.duration(400).delay(80 * i).reduceMotion(ReduceMotion.Never)} style={[s.punto, x.clase === 'inicio' && s.puntoAlBorde, { left: `${pos(x.f)}%` }]}>
           <View style={[s.puntoDentro, x.clase === 'inicio' && s.puntoInicio]}>
             <View style={[s.bolita, x.clase === 'inicio' && s.bolitaInicio, x.clase === 'hoy' && s.bolitaHoy, x.clase === 'meta' && s.bolitaMeta]} />
-            {conEtiqueta[i] && (
+            {etiquetas[i] !== null && (
               <>
-                <Text style={[s.puntoFecha, x.clase === 'hoy' && s.puntoHoy]} maxFontSizeMultiplier={1.2}>{x.etq}</Text>
-                <Text style={[s.puntoKg, x.clase === 'hoy' && s.puntoHoy, x.clase === 'meta' && s.puntoMeta]} maxFontSizeMultiplier={1.2}>{u.peso(x.kg, 1)}</Text>
+                <Text style={[s.puntoFecha, x.clase === 'hoy' && s.puntoHoy]} numberOfLines={1} maxFontSizeMultiplier={1.2}>{etiquetas[i]}</Text>
+                <Text style={[s.puntoKg, x.clase === 'hoy' && s.puntoHoy, x.clase === 'meta' && s.puntoMeta]} numberOfLines={1} maxFontSizeMultiplier={1.2}>{x.kg}</Text>
               </>
             )}
           </View>
@@ -268,7 +302,7 @@ type PropsDeLaLlegada = {
 };
 
 export function LaLlegada({ p, llegada, etapa, hoy, u, aMano, pesas, experiencia, alElegir, cambiarPlan, alCambiarPlan, children }: PropsDeLaLlegada) {
-  const kg = u.corto(llegada.pesoMeta);
+  const kg = u.meta(llegada.pesoMeta);
   const subiendo = llegada.objetivo === 'subir';
   let chip: string;
   let titulo: string;
@@ -276,13 +310,13 @@ export function LaLlegada({ p, llegada, etapa, hoy, u, aMano, pesas, experiencia
   if (etapa.cual === 'mantenimiento') {
     chip = t('progreso.llegada.estados.mantenimiento');
     titulo = u.texto(t('progreso.llegada.titulo', { kg }));
-    sub = t('progreso.llegada.el', { fecha: fechaLarga(llegada.fecha) });
+    sub = t('progreso.llegada.el', { fecha: fechaLarga(llegada.fecha, hoy) });
   } else {
     chip = etapa.cual === 'pregunta' ? t('progreso.llegada.estados.pregunta') : t(`progreso.plan.siguiente.${etapa.que}`);
     titulo = etapa.cual === 'pregunta' ? t('progreso.llegada.titulos.pregunta')
       : etapa.que === 'mantener' ? u.texto(t('progreso.llegada.titulos.mantener', { kg: etapa.piso ? u.corto(p.pesoHoy ?? llegada.pesoMeta) : kg }))
       : lista(`entrada.cuestionario.despues.opciones.${etapa.que}`)[0];
-    sub = u.texto(t('progreso.llegada.llegaste', { kg, fecha: fechaLarga(llegada.fecha) }));
+    sub = u.texto(t('progreso.llegada.llegaste', { kg, fecha: fechaLarga(llegada.fecha, hoy) }));
   }
   return (
     <Carta titulo={t('progreso.plan.titulo')} derecha={<Chip texto={chip} tipo={etapa.cual === 'pregunta' ? 'atencion' : 'bien'} />}>
@@ -293,7 +327,7 @@ export function LaLlegada({ p, llegada, etapa, hoy, u, aMano, pesas, experiencia
         {etapa.cual === 'mantenimiento' && (
           <>
             <PistaDeLaLlegada llegada={llegada} hasta={etapa.hasta} hoy={hoy} pesoHoy={p.pesoHoy ?? llegada.pesoMeta} luego={etapa.luego} u={u} />
-            <Parrafo>{`${t('progreso.llegada.mantenimiento', { hasta: fechaLarga(etapa.hasta) })}${llegada.objetivo === 'bajar' ? ` ${t('progreso.llegada.agua')}` : ''}`}</Parrafo>
+            <Parrafo>{`${t('progreso.llegada.mantenimiento', { hasta: fechaLarga(etapa.hasta, hoy) })}${llegada.objetivo === 'bajar' ? ` ${t('progreso.llegada.agua')}` : ''}`}</Parrafo>
             <Text style={s.despues}>{u.texto(t(`progreso.plan.luego.${etapa.luego === 'despues' ? 'eliges' : etapa.luego}`, { kg }))}</Text>
           </>
         )}
@@ -391,12 +425,19 @@ function PistaDeLaLlegada({ llegada, hasta, hoy, pesoHoy, luego, u }: { llegada:
     hecho.set(reducido ? enHoy / ancho : withTiming(enHoy / ancho, { duration: 1200, easing: LLENA, reduceMotion: ReduceMotion.Never }));
   }, [enHoy, ancho, reducido, hecho]);
   const lleno = useAnimatedStyle(() => ({ width: `${hecho.get() * 100}%` }));
+  const escala = escalaDeLasEtiquetas(useWindowDimensions().fontScale);
+  const [anchoEnPx, setAnchoEnPx] = useState(0);
   const puntos = [
-    { clave: 'meta', left: 0, fecha: fechaDiaMes(llegada.fecha), kg: llegada.pesoMeta },
-    { clave: 'hoy', left: enHoy, fecha: t('progreso.hoy'), kg: pesoHoy },
+    { clave: 'meta', left: 0, fecha: fechaDiaMes(llegada.fecha, hoy), kg: u.hito(llegada.pesoMeta) },
+    { clave: 'hoy', left: enHoy, fecha: t('progreso.hoy'), kg: u.peso(pesoHoy, 1) },
   ];
+  // Pegado al principio, hoy también se alinea al borde, como la llegada.
+  const alBorde = (x: (typeof puntos)[number]) => x.clave === 'meta' || x.left < 8;
+  const [laMeta, elDeHoy] = puntos.map((x) => tramoDe((x.left / 100) * anchoEnPx, x.fecha, x.kg, escala, alBorde(x)));
+  // Si no entran los dos, queda el de hoy.
+  const conLaMeta = libre(laMeta, elDeHoy);
   return (
-    <View style={s.pista} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View style={s.pista} onLayout={(e) => setAnchoEnPx(e.nativeEvent.layout.width)} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={[s.linea, { right: `${100 - ancho}%` }]}>
         <View style={[s.mant, { left: 0, width: '100%' }]}>
           {TRAZOS.map((i) => <View key={i} style={s.trazo} />)}
@@ -404,15 +445,13 @@ function PistaDeLaLlegada({ llegada, hasta, hoy, pesoHoy, luego, u }: { llegada:
         <Animated.View style={[s.hecho, s.hechoMant, lleno]} />
       </View>
       {puntos.map((x, i) => (
-        <Animated.View key={x.clave} entering={FadeIn.duration(400).delay(80 * i).reduceMotion(ReduceMotion.Never)} style={[s.punto, { left: `${x.left}%` }]}>
-          {/* Pegado al principio, hoy también se alinea al borde, como la llegada. */}
-          <View style={[s.puntoDentro, (x.clave === 'meta' || x.left < 8) && s.puntoInicio]}>
+        <Animated.View key={x.clave} entering={FadeIn.duration(400).delay(80 * i).reduceMotion(ReduceMotion.Never)} style={[s.punto, alBorde(x) && s.puntoAlBorde, { left: `${x.left}%` }]}>
+          <View style={[s.puntoDentro, alBorde(x) && s.puntoInicio]}>
             <View style={[s.bolita, x.clave === 'meta' ? s.bolitaMeta : s.bolitaHoy]} />
-            {/* Pegados al principio, hoy y la llegada no entran los dos: queda el de hoy. */}
-            {(x.clave === 'hoy' || enHoy >= 17) && (
+            {(x.clave === 'hoy' || conLaMeta) && (
               <>
-                <Text style={[s.puntoFecha, x.clave === 'hoy' && s.puntoHoy]} maxFontSizeMultiplier={1.2}>{x.fecha}</Text>
-                <Text style={[s.puntoKg, x.clave === 'hoy' ? s.puntoHoy : s.puntoMeta]} maxFontSizeMultiplier={1.2}>{u.peso(x.kg, 1)}</Text>
+                <Text style={[s.puntoFecha, x.clave === 'hoy' && s.puntoHoy]} numberOfLines={1} maxFontSizeMultiplier={1.2}>{x.fecha}</Text>
+                <Text style={[s.puntoKg, x.clave === 'hoy' ? s.puntoHoy : s.puntoMeta]} numberOfLines={1} maxFontSizeMultiplier={1.2}>{x.kg}</Text>
               </>
             )}
           </View>
@@ -503,7 +542,7 @@ export function LaEstrategia({ p, calculo, hoy, u, numeros, abierto, alternar, e
               )}
             </Eleccion>
           )}
-          <Fila titulo={t('progreso.plazo.fila')} valor={plazo ? `${fijo(plazo.pct, 2)} % · ${fechaDiaMes(plazo.fecha)}` : '—'} abierta={abierto === 'plazo'} alTocar={() => alternar('plazo')} />
+          <Fila titulo={t('progreso.plazo.fila')} valor={plazo ? `${fijo(plazo.pct, 2)} % · ${fechaDiaMes(plazo.fecha, hoy)}` : '—'} abierta={abierto === 'plazo'} alTocar={() => alternar('plazo')} />
           {abierto === 'plazo' && (
             <Eleccion>
               {entrada && plazo ? (
@@ -574,7 +613,7 @@ function ElPlazo({ entrada, plazo, hoy, ritmo, sexo, u, numeros, eleccion, alMov
     <View style={s.plazo}>
       <View style={s.plazoRes}>
         <View style={s.plazoCifra}>
-          <Cifra valor={fechaDiaMes(plazo.fecha)} texto={plural('progreso.plazo.enCuantasSemanas', Math.round(plazo.semanas))} />
+          <Cifra valor={fechaDiaMes(plazo.fecha, hoy)} texto={plural('progreso.plazo.enCuantasSemanas', Math.round(plazo.semanas))} />
         </View>
         <Text style={[s.viab, COLOR_DE_VIABILIDAD[plazo.viabilidad]]}>{t(`progreso.plazo.viabilidad.${plazo.viabilidad}`)}</Text>
       </View>
@@ -604,7 +643,7 @@ function ElPlazo({ entrada, plazo, hoy, ritmo, sexo, u, numeros, eleccion, alMov
         })}
       />
       <Text style={s.nota}>{u.texto(t('progreso.plazo.porSemana', { pct: fijo(plazo.pct, 2), kg: fijo(u.enUnidad(plazo.kgPorSemana), 2) }))}</Text>
-      <Parrafo>{t(`progreso.plazo.textos.${plazo.viabilidad}`, { exigente: fechaDiaMes(plazo.fechaExigente), viable: fechaDiaMes(plazo.fechaViable) })}</Parrafo>
+      <Parrafo>{t(`progreso.plazo.textos.${plazo.viabilidad}`, { exigente: fechaDiaMes(plazo.fechaExigente, hoy), viable: fechaDiaMes(plazo.fechaViable, hoy) })}</Parrafo>
       {numeros && <Text style={s.notaChica}>{t(dir === 'bajar' ? 'progreso.plazo.kcalMenos' : 'progreso.plazo.kcalMas', { n: numero(Math.round(plazo.kcal / 10) * 10) })}</Text>}
       <Enlace
         texto={t(eleccion.porFecha ? 'progreso.plazo.elegirRitmo' : 'progreso.plazo.elegirFecha')}
@@ -616,7 +655,7 @@ function ElPlazo({ entrada, plazo, hoy, ritmo, sexo, u, numeros, eleccion, alMov
             <BotonDePaso alPaso={() => mover(-7)} etiqueta={t('progreso.plazo.antes')} style={s.paso}>
               <Icono nombre="minus" tam={16} peso="semibold" />
             </BotonDePaso>
-            <Text style={[s.pasoValor, s.pasoFecha]} maxFontSizeMultiplier={1.4}>{fechaDiaMes(plazo.fecha)}</Text>
+            <Text style={[s.pasoValor, s.pasoFecha]} maxFontSizeMultiplier={1.4}>{fechaDiaMes(plazo.fecha, hoy)}</Text>
             <BotonDePaso alPaso={() => mover(7)} etiqueta={t('progreso.plazo.despues')} style={s.paso}>
               <Icono nombre="plus" tam={16} peso="semibold" />
             </BotonDePaso>
@@ -627,7 +666,7 @@ function ElPlazo({ entrada, plazo, hoy, ritmo, sexo, u, numeros, eleccion, alMov
         // El del piso sin fecha y el del piso al final se ven como el del piso.
         <Aparece key={a}>
           <Text style={[s.aviso, a !== 'sinFuerzaBajar' && a !== 'sinFuerzaSubir' && s.avisoOro]}>
-            {t(`progreso.plazo.avisos.${a}`, { piso: numero(pisoDe(sexo)), fecha: plazo.fechaConPiso ? fechaDiaMes(plazo.fechaConPiso) : '' })}
+            {t(`progreso.plazo.avisos.${a}`, { piso: numero(pisoDe(sexo)), fecha: plazo.fechaConPiso ? fechaDiaMes(plazo.fechaConPiso, hoy) : '' })}
           </Text>
         </Aparece>
       ))}
@@ -718,8 +757,10 @@ const s = StyleSheet.create({
   trazo: { width: 4, height: 3, backgroundColor: 'rgba(166, 191, 148, 0.55)' },
   // Un ancho fijo, centrado en su día: cerca del borde, la etiqueta no se parte en dos renglones.
   punto: { position: 'absolute', top: 0, width: 80, marginLeft: -40 },
+  // Pegado al principio, el mismo ancho desde su día hacia la derecha: con la mitad, «15 nov 2026» iba en dos renglones.
+  puntoAlBorde: { marginLeft: 0 },
   puntoDentro: { alignItems: 'center', gap: 3 },
-  puntoInicio: { alignItems: 'flex-start', marginLeft: 40 },
+  puntoInicio: { alignItems: 'flex-start' },
   bolita: { width: 9, height: 9, marginTop: 16, borderRadius: 4.5, backgroundColor: '#0b1122', borderWidth: 1.5, borderColor: 'rgba(239, 230, 207, 0.45)' },
   bolitaInicio: { width: 7, height: 7, marginTop: 17, borderRadius: 3.5, backgroundColor: colores.oroClaro, borderColor: colores.oroClaro },
   bolitaHoy: {

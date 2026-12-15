@@ -53,25 +53,28 @@ type Props = {
 
 export function Barra({ posicion, subida, actual, abajo, alTocar, alMas }: Props) {
   const [ancho, setAncho] = useState(0);
+  // El nombre más ancho: a 320, «Progreso» no entraba en la píldora.
+  const [nombre, setNombre] = useState(0);
   const lugar = (ancho - 2 * RELLENO) / 7;
+  const pildora = Math.max(lugar * 0.86, nombre + 6);
   // La píldora sigue a la tira, también a mitad de camino; entre Progreso y Sueño salta el «+».
   const estiloPildora = useAnimatedStyle(() => ({
-    opacity: ancho ? 1 : 0,
-    transform: [{ translateX: RELLENO + interpolate(posicion.value, [0, 1, 2, 3, 4, 5], LUGARES, 'clamp') * lugar + lugar * 0.07 }],
+    opacity: ancho && nombre ? 1 : 0,
+    transform: [{ translateX: RELLENO + interpolate(posicion.value, [0, 1, 2, 3, 4, 5], LUGARES, 'clamp') * lugar + (lugar - pildora) / 2 }],
   }));
   const estiloSolida = useAnimatedStyle(() => {
     const velo = interpolate(posicion.value, [0, 1, 2, 3, 4, 5], VELO, 'clamp');
     return { opacity: Math.max(Math.min(1, subida.value * 3), Math.min(1, velo / 0.7)) };
   });
   const botones = PESTANAS.map((n, i) => (
-    <Boton key={n} nombre={n} indice={i} posicion={posicion} elegida={i === actual} alTocar={alTocar} />
+    <Boton key={n} nombre={n} indice={i} posicion={posicion} elegida={i === actual} alTocar={alTocar} alMedir={(w) => setNombre((x) => Math.max(x, w))} />
   ));
   return (
     // «tabbar» es el único rol que en iOS le dice a VoiceOver que es una barra de pestañas («pestaña, 1 de 7»).
     <View style={[estilos.barra, { height: ALTO_BARRA + abajo, paddingBottom: abajo }]} accessibilityRole="tabbar" onLayout={(e) => setAncho(e.nativeEvent.layout.width)}>
       <View style={[StyleSheet.absoluteFill, estilos.fondo]} pointerEvents="none" />
       <Animated.View style={[StyleSheet.absoluteFill, estilos.solida, estiloSolida]} pointerEvents="none" />
-      <Animated.View style={[estilos.pildora, { width: lugar * 0.86 }, estiloPildora]} pointerEvents="none" />
+      <Animated.View style={[estilos.pildora, { width: pildora }, estiloPildora]} pointerEvents="none" />
       {botones.slice(0, 3)}
       <Pressable
         onPress={alMas}
@@ -93,12 +96,14 @@ export function Barra({ posicion, subida, actual, abajo, alTocar, alMas }: Props
   );
 }
 
-function Boton({ nombre, indice, posicion, elegida, alTocar }: {
+function Boton({ nombre, indice, posicion, elegida, alTocar, alMedir }: {
   nombre: Pestana;
   indice: number;
   posicion: SharedValue<number>;
   elegida: boolean;
   alTocar: (i: number) => void;
+  /** El ancho del nombre encendido, para que la píldora no sea más angosta. */
+  alMedir: (ancho: number) => void;
 }) {
   // Encendida según dónde está la tira: del todo en su pestaña, a medias entre dos.
   const estiloLuz = useAnimatedStyle(() => {
@@ -128,7 +133,7 @@ function Boton({ nombre, indice, posicion, elegida, alTocar }: {
       {/* La luz es una sombra sin forma fija: dibujada una vez y guardada, iOS no la vuelve a calcular cuando algo se mueve debajo. */}
       <Animated.View style={[estilos.capa, estilos.luz, estiloLuz]} pointerEvents="none" shouldRasterizeIOS>
         <SymbolView name={LLENOS[nombre]} size={21} weight="regular" tintColor={colores.oroClaro} />
-        <Text style={[estilos.nombre, estilos.nombreLuz]} numberOfLines={1} maxFontSizeMultiplier={1.15}>{texto}</Text>
+        <Text style={[estilos.nombre, estilos.nombreLuz]} numberOfLines={1} maxFontSizeMultiplier={1.15} onLayout={(ev) => alMedir(ev.nativeEvent.layout.width)}>{texto}</Text>
       </Animated.View>
     </Pressable>
   );

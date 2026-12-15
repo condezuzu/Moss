@@ -45,7 +45,7 @@ export function contextoDeHoy(e: Estado, ahora: Date): Contexto | null {
     anotado,
     meta,
     comido: { kcal: comido.kcal, proteina: comido.proteina, carbohidratos: comido.carbohidratos, grasas: comido.grasas },
-    comidasHabituales: comidasHabituales(e.registros.values(), e.hoy),
+    comidasHabituales: comidasHabituales(e.registros.values(), e.hoy, e.respuestas?.horarios),
     pesoKg: e.pesos[e.pesos.length - 1]?.kg ?? null,
     edad: edadDe(e.perfil, e.hoy),
     despertar: horas.despertar,

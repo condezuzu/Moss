@@ -18,6 +18,7 @@ import { diaCompleto, totalDelDia, vigentes, type Registro } from '@/dominio/reg
 import { segunElDeporte, textoDelDeporte, type ConsejoDelDeporte, type EntradaDelDeporte } from '@/dominio/segunElDeporte';
 import { idioma, t, type Clave } from '@/textos';
 import { horasDeComer, metaDelDia, numero } from '../comida/datos';
+import { noComeHoy } from '../comida/sesiones';
 import type { Sueno } from '../persona';
 import { sinJuzgarElPeso } from '../progreso/vistaDeFuerza';
 import { entrenoDelDia } from '../sueno/entrenoDelDia';
@@ -76,8 +77,10 @@ export function entradaDeParaHoy(e: Estado, ahora: Date): EntradaDeParaHoy | nul
   if (!meta) return null;
   const minutos = minutosEnElDia(ahora, e.hoy);
   const anotadas = new Set(vigentes(e.registros.values()).filter((r) => r.dia === e.hoy && !r.planificado).map((r) => r.comida));
-  // Las comidas de siempre: la merienda, solo si se suele anotar.
-  const deSiempre: Comida[] = CON_HORA.filter((c) => c !== 'merienda' || comidasHabituales(e.registros.values(), e.hoy) === 4);
+  // Las comidas de siempre: la merienda, solo si se suele anotar; nunca la que en tu día dice «No suelo» ni el desayuno
+  // de «Voy directo al almuerzo».
+  const noCome = noComeHoy(e);
+  const deSiempre: Comida[] = CON_HORA.filter((c) => (c !== 'merienda' || comidasHabituales(e.registros.values(), e.hoy, e.respuestas?.horarios) === 4) && !noCome.includes(c));
   const horaDe = horasDeComer(e);
   const comido = totalDelDia(e.registros.values(), e.hoy, false);
   const conAgua = vigentes(e.agua.values()).some((x) => diasEntre(x.dia, e.hoy) >= 0 && diasEntre(x.dia, e.hoy) < DIAS_DEL_AGUA);
@@ -127,15 +130,15 @@ export function consejosDeHoy(e: Estado, ahora: Date): { lista: ConsejoDeHoy[]; 
   return entrada ? { lista: paraHoy(entrada), anotadas: entrada.anotadas } : null;
 }
 
-/** El que salió hoy: no cambia en el día (consejoDelDia). */
-let elegido: { dia: ClaveDia; consejo: ConsejoDelDia } | null = null;
+/** El que salió un día, guardado en el teléfono (ParaHoy.tsx): así no cambia en el día aunque iOS cierre Moss. */
+export type ConsejoElegido = { dia: ClaveDia; consejo: ConsejoDelDia };
 
 /**
  * El consejo del día con lo guardado (consejoDelDia.ts): lo anotado (y cuánto después de su hora se guardó cada comida, en
  * los 7 días antes de hoy: editarla cambia esa hora, así que es aproximado), las noches de verdad (las de ejemplo no
- * cuentan), las pesadas (con Ascent, las de las dos), el objetivo de ahora y los cuidados.
+ * cuentan), las pesadas (con Ascent, las de las dos), el objetivo de ahora y los cuidados. Si ya salió uno hoy, ese o nada.
  */
-export function consejoDelDiaDe(e: Estado, sueno: Sueno, pesos: readonly Peso[]): ConsejoDelDia | null {
+export function consejoDelDiaDe(e: Estado, sueno: Sueno, pesos: readonly Peso[], elegido: ConsejoElegido | null): ConsejoDelDia | null {
   const comidos = vigentes(e.registros.values()).filter((r) => !r.planificado && r.dia <= e.hoy);
   const desde = sumarDias(e.hoy, -7);
   const marcados = e.cuidados?.marcados ?? [];
@@ -147,7 +150,7 @@ export function consejoDelDiaDe(e: Estado, sueno: Sueno, pesos: readonly Peso[])
     const m = (Date.parse(r.actualizado) - Date.parse(r.momento)) / 60_000;
     demoras.set(k, Math.min(demoras.get(k) ?? Infinity, m));
   }
-  const consejo = consejoDelDia({
+  return consejoDelDia({
     hoy: e.hoy,
     diasAnotados: new Set(comidos.map((r) => r.dia)),
     demoras: [...demoras.values()],
@@ -160,8 +163,6 @@ export function consejoDelDiaDe(e: Estado, sueno: Sueno, pesos: readonly Peso[])
     tca: marcados.includes('tca'),
     callarElPeso: sinJuzgarElPeso(e) || marcados.includes('embarazo') || marcados.includes('lactancia'),
   }, elegido?.dia === e.hoy ? elegido.consejo : null);
-  if (consejo) elegido = { dia: e.hoy, consejo };
-  return consejo;
 }
 
 /** «el almuerzo», «el almuerzo y la cena», «el desayuno, el almuerzo y la cena»; en inglés, con «or». */

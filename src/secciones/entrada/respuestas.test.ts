@@ -1,14 +1,20 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it, jest } from '@jest/globals';
 
 import type { Estado } from '@/almacen/almacen';
-import { deportesDe, NIVELES_DE_PROTEINA, partesRedondas } from '@/dominio/cuestionario';
-import { sumarDias } from '@/dominio/fechas';
+import { DEPORTES, deportesDe, diasConDosSesiones, NIVELES_DE_PROTEINA, partesRedondas, rangoDelPesoMeta, sesionesDeUnDia } from '@/dominio/cuestionario';
+import { SEMANA, sumarDias } from '@/dominio/fechas';
 import { KCAL_POR_KG } from '@/dominio/metas';
 import { KG_POR_LIBRA } from '@/dominio/cantidades';
 import {
-  conElPartido, conObjetivo, conSalud, conSexo, DE_FABRICA, desdeLoGuardado, despuesDe, librasEntre, llegadaDe, lugarDe, metaDeAhora, movimientoUsado, objetivoPosible,
+  conElPartido, conObjetivo, conPesoMeta, conSalud, conSexo, DE_FABRICA, desdeLoGuardado, despuesDe, entrenoDicho, librasEntre, librasEnteras, llegadaDe, lugarDe, metaDeAhora, movimientoUsado, objetivoPosible,
   paraGuardar, pctDe, plazoElegido, preguntasDe, proteinaDe, sinDeficit, type Contestado,
 } from './respuestas';
+import { unidades } from '../progreso/unidades';
+
+// Lo que necesita unidades.ts (el peso meta como lo muestra Progreso), en es-UY.
+jest.mock('@/almacen', () => ({ elAlmacen: () => ({ estado: () => ({}) }) }));
+jest.mock('@/almacen/ascent', () => ({ metaConAscent: (m: unknown) => m, estadoConAscent: () => null, suscribirConAscent: () => () => {} }));
+jest.mock('expo-localization', () => ({ getLocales: () => [{ languageTag: 'es-UY', regionCode: 'UY' }] }));
 
 const HOY = '2026-11-16';
 const el: Contestado = { ...DE_FABRICA, sexo: 'm' };
@@ -75,6 +81,14 @@ describe('la fecha del plan es la de la meta', () => {
     expect(pctDeLaMeta(conFecha)).toBeCloseTo(0.25, 1);
   });
 
+  it('una fecha más cerca de lo que deja la meta pasa siempre a la misma: hasta ahí llega el «−»', () => {
+    const r = conObjetivo({ ...el, pesoKg: 90, alturaCm: 180 }, 'bajar');
+    const tope = plazoElegido({ ...r, fecha: sumarDias(HOY, 7) }, HOY)!.fecha;
+    expect(tope > sumarDias(HOY, 21)).toBe(true);
+    expect(plazoElegido({ ...r, fecha: sumarDias(HOY, 21) }, HOY)!.fecha).toBe(tope);
+    expect(plazoElegido({ ...r, fecha: tope }, HOY)!.fecha).toBe(tope);
+  });
+
   it('con mucho peso, «Rápido» no pasa de 1.000 kcal por día, como la meta', () => {
     const r: Contestado = { ...conObjetivo({ ...el, pesoKg: 150, alturaCm: 180 }, 'bajar'), ritmo: 'rapido' };
     expect(pctDe(r, 'rapido', HOY)).toBeCloseTo(pctDeLaMeta(r), 1);
@@ -104,6 +118,27 @@ describe('cómo quieres comer', () => {
     const r: Contestado = { ...el, pesoKg: 80, cuidados: ['renal'], consentido: true };
     for (const n of NIVELES_DE_PROTEINA) expect(proteinaDe(r, HOY, n)).toBe(64);
     expect(metaDeAhora(r, HOY).metas.proteina).toBe(64);
+  });
+
+  it('keto y después un cuidado que la saca: se guarda la equilibrada, la de la meta', () => {
+    const r: Contestado = { ...el, estilo: 'keto', cuidados: ['diabetes1'], consentido: true };
+    expect(paraGuardar(r, HOY, []).nuevo.perfil?.estilo).toBe('equilibrada');
+    expect(paraGuardar({ ...r, cuidados: [] }, HOY, []).nuevo.perfil?.estilo).toBe('keto');
+  });
+});
+
+describe('cuándo entrenas, de fábrica', () => {
+  it('con los cuatro deportes, ninguna sesión se pisa con otra el mismo día', () => {
+    const e = entrenoDicho({ ...el, entreno: { ...el.entreno, tipos: [...DEPORTES] } })!;
+    for (const dia of SEMANA) {
+      const del = sesionesDeUnDia(e, dia);
+      for (let i = 1; i < del.length; i++) expect(del[i].hora).toBeGreaterThanOrEqual(del[i - 1].hora + del[i - 1].minutos);
+    }
+  });
+
+  it('las pesas con los choques no dan días dobles: esos salen solo con los partidos y los choques', () => {
+    expect(diasConDosSesiones(entrenoDicho({ ...el, entreno: { ...el.entreno, tipos: ['fuerza', 'contacto'] } }))).toEqual([]);
+    expect(diasConDosSesiones(entrenoDicho({ ...el, entreno: { ...el.entreno, tipos: ['equipo', 'contacto'] } }))).toEqual([2, 4]);
   });
 });
 
@@ -212,6 +247,37 @@ describe('el peso meta en libras', () => {
     // 70 kg son 154,3 lb y 70,3 kg, 154,99 lb: antes, de 155 a 154.
     expect(librasEntre(70, 70.3)).toEqual([155, 155]);
     expect(librasEntre(70, 70)).toEqual([155, 155]);
+  });
+
+  it('la pregunta dice las mismas libras que lo que sigue', () => {
+    // 85,5 kg son 188,495 lb: la pregunta decía 188, y lo demás, 189.
+    expect(librasEnteras(85.5)).toBe(189);
+    for (const kg of [85.5, 85, 77.6, 90.3]) expect(String(librasEnteras(kg))).toBe(unidades('imperial').meta(kg));
+  });
+
+  it('se guardan los kilos de las libras que se ven: lo demás dice lo mismo y nunca menos que el mínimo', () => {
+    // 171 cm y 57 kg: el mínimo es 54,5 kg (120,15 lb), la pregunta decía 121 lb y lo demás, 120.
+    const r = conPesoMeta(conObjetivo({ ...el, pesoKg: 57, alturaCm: 171 }, 'bajar'), true);
+    expect(unidades('imperial').meta(r.pesoMeta!)).toBe('121');
+    for (let alturaCm = 150; alturaCm <= 200; alturaCm += 1) {
+      for (let pesoKg = 40; pesoKg <= 150; pesoKg += 1) {
+        for (const objetivo of ['bajar', 'subir'] as const) {
+          const rango = rangoDelPesoMeta(pesoKg, alturaCm, objetivo);
+          if (!rango) continue;
+          const [desde, hasta] = librasEntre(rango[0], rango[1]);
+          const propuesto = conObjetivo({ ...el, pesoKg, alturaCm }, objetivo);
+          const visto = Math.min(hasta, Math.max(desde, librasEnteras(propuesto.pesoMeta!)));
+          const guardado = conPesoMeta(propuesto, true).pesoMeta!;
+          // Solo lo que falla: con un expect por caso, el barrido tardaba segundos.
+          if (librasEnteras(guardado) !== visto || guardado < rango[0]) expect({ alturaCm, pesoKg, objetivo, guardado, visto }).toBeNull();
+        }
+      }
+    }
+  });
+
+  it('en kilos queda como estaba', () => {
+    const r = conObjetivo({ ...el, pesoKg: 57, alturaCm: 171 }, 'bajar');
+    expect(conPesoMeta(r)).toBe(r);
   });
 });
 

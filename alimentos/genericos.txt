@@ -721,7 +721,7 @@ Helado de chocolate | Chocolate ice cream | fndds:Ice cream, chocolate | 1 bola 
 Helado de fresa | Strawberry ice cream | sr:Ice creams, strawberry | 1 bola / 1 scoop=66 | helado de frutilla* (AR UY CL PY BO EC)
 Helado light | Light ice cream | sr:Ice creams, vanilla, light | ½ taza / ½ cup=76 | helado bajo en grasa · helado dietético
 Bombón helado | Chocolate-covered ice cream bar | sr:Ice cream, bar or stick, chocolate covered | 1 unidad / 1 bar=50 | helado bañado en chocolate · paleta de helado con chocolate
-Cono de helado | Ice cream cone | sr:Ice cream cones, cake or wafer-type | 1 unidad / 1 cone=4 · 1 cono de waffle / 1 waffle cone=29 | cucurucho* (ES AR UY) · barquillo de helado
+Cono de galleta sin helado | Empty ice cream cone | sr:Ice cream cones, cake or wafer-type | 1 unidad / 1 cone=4 · 1 cono de waffle / 1 waffle cone=29 | cucurucho vacío (ES AR UY) · cucurucho sin helado (ES AR UY) · barquillo de helado
 Paleta helada | Popsicle | fndds:Popsicle | 1 unidad / 1 popsicle=60 | helado de agua* (AR UY) · polo* (ES) · paleta* (MX CO)
 Sorbete | Sorbet | fndds:Sorbet | ½ taza / ½ cup=90 | nieve (MX)
 Yogur helado | Frozen yogurt | fndds:Frozen yogurt, vanilla | ½ taza / ½ cup=72 | frozen yogurt
@@ -783,7 +783,7 @@ Té de jamaica | Hibiscus tea | fndds:Tea, hot, hibiscus | 1 taza (240 ml) / 1 c
 Té helado | Iced tea | fndds:Tea, iced, bottled, black | 1 botella (500 ml) / 1 bottle (500 ml)=524 · 1 vaso (200 ml) / 1 glass (200 ml)=210 | ice tea · té frío | ml
 Té helado sin azúcar | Unsweetened iced tea | fndds:Tea, iced, brewed, black, unsweetened | 1 vaso (200 ml) / 1 glass (200 ml)=203 | té frío sin azúcar | ml
 // Mate: USDA no lo tiene; lleva los valores del té de hierbas.
-Mate | Mate | propio#1 1 0 0.2 0 | 1 taza / 1 cup=240 | yerba mate · mate amargo · tereré (PY AR UY) · mate cocido | ml
+Mate | Mate | propio#1 1 0 0.2 0 | 1 taza / 1 cup=240 · 1 termo (1 l) / 1 thermos (1 l)=1014 | yerba mate · mate amargo · tereré (PY AR UY) · mate cocido | ml
 Jugo de naranja | Orange juice | fndds:Orange juice, 100%,  freshly squeezed | 1 vaso (200 ml) / 1 glass (200 ml)=210 · 1 naranja exprimida / juice of 1 orange=86 | zumo de naranja* (ES) · jugo de naranja natural · jugo exprimido · en:juice | ml
 Jugo de naranja envasado | Bottled orange juice | fndds:Orange juice, 100%, canned, bottled or in a carton | 1 vaso (200 ml) / 1 glass (200 ml)=210 · 1 cajita (200 ml) / 1 juice box (200 ml)=210 | zumo de naranja envasado (ES) · jugo de caja | ml
 Jugo de toronja | Grapefruit juice | fndds:Grapefruit juice, 100%, freshly squeezed | 1 vaso (200 ml) / 1 glass (200 ml)=210 | jugo de pomelo* (AR UY PY CL BO) · zumo de pomelo* (ES) | ml

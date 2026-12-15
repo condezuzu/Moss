@@ -66,6 +66,8 @@ const INICIO = PESTANAS.indexOf('inicio');
 const VASO_ML = 250;
 // Los bloques entran y salen al sumarlos o sacarlos: un fundido no es movimiento, también con Reducir movimiento.
 const ENTRA_BLOQUE = FadeIn.duration(320).reduceMotion(ReduceMotion.Never);
+/** Desde este ancho entran en una línea la fecha más larga («WEDNESDAY · DEC 16») y el botón de energía con su título. */
+const ANCHO_CON_TITULO = 375;
 const SALE_BLOQUE = FadeOut.duration(200).reduceMotion(ReduceMotion.Never);
 /** El vaso de más de la meta que se quita se va como entró, con un fundido. */
 const SALE_VASO = FadeOut.duration(320).reduceMotion(ReduceMotion.Never);
@@ -146,12 +148,13 @@ export function PaginaDeInicio({ ancho, arriba, abajo, alIr }: { ancho: number; 
       >
         <View style={estilos.cabecera}>
           <View style={estilos.cabeceraTextos}>
-            <Text style={estilos.fecha}>{fechaCorta(e.hoy)}</Text>
+            <Text style={estilos.fecha} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{fechaCorta(e.hoy)}</Text>
             <Text style={estilos.titulo}>{t('inicio.titulo')}</Text>
           </View>
           {!primerDia && energia && (
             <View ref={boton} collapsable={false} style={estilos.energia}>
-              <BotonDeEnergia datos={energia} abierto={!!globo && !globo.cerrando} alTocar={abrirGlobo} />
+              {/* En una pantalla angosta (320, con Zoom de pantalla), el botón sin su título: si no, la fecha baja a dos líneas. */}
+              <BotonDeEnergia datos={energia} abierto={!!globo && !globo.cerrando} alTocar={abrirGlobo} conTitulo={ancho >= ANCHO_CON_TITULO} />
             </View>
           )}
         </View>

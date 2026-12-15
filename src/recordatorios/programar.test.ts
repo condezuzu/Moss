@@ -235,6 +235,8 @@ describe('los avisos que se programan', () => {
     // Sin elegir, tampoco avisa si no la anotaste.
     const sinDesayuno = { horarios: { ...respuestas.horarios, desayuno: null } };
     expect(comidasQueAvisan(estado({ recordatorios: null, respuestas: sinDesayuno } as unknown as Partial<Estado>))).toEqual(['almuerzo', 'cena']);
+    // Ni elegida: apagar y volver a prender «Recordarme anotar las comidas» elige las tres.
+    expect(comidasQueAvisan(estado({ recordatorios: ['desayuno', 'almuerzo', 'cena'], respuestas: sinDesayuno } as unknown as Partial<Estado>))).toEqual(['almuerzo', 'cena']);
     expect(avisosDe(estado({ avisos: { horario: ['merienda', 'cena'] }, respuestas } as unknown as Partial<Estado>)).horario).toEqual(['cena']);
   });
 
@@ -289,6 +291,22 @@ describe('los avisos que se programan', () => {
     expect(snack()).toHaveLength(1);
     await programarAvisos(estado({ recordatorios: ['desayuno', 'almuerzo', 'cena'], registros: comidas, ...persona, cuidados: { marcados: ['tca'], datos: {} } } as unknown as Partial<Estado>));
     expect(snack()).toEqual([]);
+  });
+
+  it('con «Si voy muy bajo en algo» prendido, el día del snack la proteína de la tarde no suena aparte, con la misma idea al rato', async () => {
+    jest.setSystemTime(a(15));
+    const queFalta = () => programadas.filter((p) => p.trigger.date.getDate() === 2 && p.content.data.tipo === 'falta')
+      .map((p) => [p.trigger.date.getHours() * 60 + p.trigger.date.getMinutes(), p.content.data.comida ?? p.content.data.que]);
+    const conFalta = { recordatorios: ['desayuno', 'almuerzo', 'cena'], avisos: { falta: { encendido: true } } } as unknown as Partial<Estado>;
+    await programarAvisos(estado({ ...conFalta, registros: new Map([registro('desayuno', 8, 20, 300), registro('almuerzo', 13, 30, 500)]) }));
+    expect(queFalta()).toEqual([[19 * 60, 'snack']]);
+    // Sin el snack (el almuerzo sin anotar), la proteína sí.
+    await programarAvisos(estado({ ...conFalta, registros: new Map([registro('desayuno', 8, 20, 300)]) }));
+    expect(queFalta()).toEqual([[19 * 60, 'proteina']]);
+    // A la noche, con la cena anotada a las 21: la proteína que faltó, y no otra vez las calorías del snack.
+    jest.setSystemTime(a(21, 30));
+    await programarAvisos(estado({ ...conFalta, registros: new Map([registro('desayuno', 8, 20, 300), registro('almuerzo', 13, 30, 500), registro('cena', 21, 10, 300)]) }));
+    expect(queFalta()).toEqual([[22 * 60 + 15, 'proteina']]);
   });
 
   it('a la noche no repite lo que dijo a la tarde, aunque después se anote algo con una hora de antes', async () => {
@@ -618,6 +636,18 @@ describe('los cuidados de salud, en los avisos', () => {
     }
   });
 
+  it('con un trastorno de la alimentación, «Voy directo al almuerzo» no reparte el desayuno: cada comida suena a su hora', async () => {
+    const directo = {
+      avisos: { ...APAGADO, horario: ['almuerzo', 'cena'] }, despertares: { [HOY]: { despertar: 7 * 60, sabido: 7 * 60 + 5 } }, desayunos: { [HOY]: 'directo' },
+    } as unknown as Partial<Estado>;
+    const ids = () => programadas.filter((p) => p.trigger.date.getDate() === 2).map((p) => p.identifier);
+    await programarAvisos(con([], directo));
+    expect(ids()).toContain(`${HOY}:despertar:almuerzo`);
+    await programarAvisos(con(['tca'], directo));
+    expect(ids()).toEqual(expect.arrayContaining([`${HOY}:horario:almuerzo`, `${HOY}:horario:cena`]));
+    expect(ids().some((id) => id?.includes(':despertar:'))).toBe(false);
+  });
+
   it('la línea de qué comer al entrenar, en Comida: cada una según lo marcado; con el «sin déficit» de antes, ninguna', () => {
     // Pesas los lunes a las 19, con tres comidas: desde el almuerzo pasan 6 horas, y a las 15 va la línea de comer antes.
     const entreno = { dias: [1], hora: 19 * 60, minutos: 60, tipo: 'fuerza' } as Estado['entreno'];
@@ -674,6 +704,18 @@ describe('el día que sigue tu despertar, en el teléfono', () => {
   });
   afterEach(() => {
     jest.useRealTimers();
+  });
+
+  it('si de tu despertar solo se sabe que abriste Moss, el almuerzo no se corre: abrirla a las 9:30 no lo pasa a la tarde', async () => {
+    jest.setSystemTime(a(9, 31));
+    const almuerzo = () => hora(programadas.find((p) => p.identifier === `${HOY}:comida:almuerzo`));
+    const abriste = (soloAlAbrir: boolean) => conNoches({
+      avisos: APAGADO, recordatorios: ['almuerzo'], despertares: { [HOY]: { despertar: 9 * 60 + 30, sabido: 9 * 60 + 30, ...(soloAlAbrir ? { soloAlAbrir: true } : {}) } },
+    } as unknown as Partial<Estado>);
+    await programarAvisos(abriste(false));
+    const corrido = almuerzo();
+    await programarAvisos(abriste(true));
+    expect(corrido! - almuerzo()!).toBe(90);
   });
 
   it('antes de saber que te despertaste, de la mañana queda solo la deuda, 45 minutos después de tu hora de siempre; la noche sí', async () => {

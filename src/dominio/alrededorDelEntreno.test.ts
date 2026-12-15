@@ -202,6 +202,66 @@ describe('antes y después de entrenar', () => {
   it('una comida ya anotada no lleva línea', () => {
     expect(lineasDelDia(tarde({ anotado: { ...tarde().anotado, merienda: { hora: h('17:00'), proteina: 15, kcal: 300 } } }))).toEqual([]);
   });
+
+  it('lo de después mira lo que comiste antes como la regla de comer antes: el snack anotado sí, la merienda que no sueles hacer no', () => {
+    // Pesas de 17 a 18, almuerzo a las 12, sin merienda y la cena a las 20: a las 15:30, comer algo antes.
+    const gimnasio: Sesion = { inicio: h('17:00'), minutos: 60, tipo: 'fuerza' };
+    const almuerzo = { desayuno: { hora: h('8:00'), proteina: 30, kcal: 450 }, almuerzo: { hora: h('12:00'), proteina: 40, kcal: 650 } };
+    const dia = (extra: Partial<Contexto>) => tarde({ comidasHabituales: 3, sesiones: [gimnasio], horaDeComida: { desayuno: h('8:00'), almuerzo: h('12:00'), merienda: h('17:30'), cena: h('20:00') }, anotado: almuerzo, ...extra });
+    expect(lineasDelDia(dia({ ahora: h('15:30') })).map((l) => l.clase)).toEqual(['comerAntes']);
+    // Con el snack de las 16, la cena queda a 4 horas: en esa comida, sin apuro.
+    const conSnack = dia({ ahora: h('18:10'), sesiones: [{ ...gimnasio, hecha: true }], anotado: { ...almuerzo, snack: { hora: h('16:00'), proteina: 5, kcal: 200 } } });
+    expect(lineasDelDia(conSnack).map((l) => [l.comida, l.clase])).toEqual([['cena', 'despues']]);
+    // Pesas de 19 a 20 sin merienda: la de las 17:30 que no comes no cuenta; desde el almuerzo, proteína pronto.
+    expect(lineasDelDia(tarde({ ahora: h('20:00'), comidasHabituales: 3, sesiones: [{ ...PESAS, hecha: true }] })).map((l) => [l.comida, l.clase])).toEqual([['cena', 'despuesPronto']]);
+  });
+
+  it('lo anotado poco después de terminar es la comida de después: no hay línea en la siguiente', () => {
+    const gimnasio: Sesion = { inicio: h('18:00'), minutos: 60, tipo: 'fuerza', hecha: true };
+    const despues = (comida: Comida, hora: string) => tarde({ ahora: h('19:10'), sesiones: [gimnasio], anotado: { ...tarde().anotado, [comida]: { hora: h(hora), proteina: 20, kcal: 350 } } });
+    expect(lineasDelDia(despues('merienda', '19:05'))).toEqual([]);
+    expect(lineasDelDia(despues('snack', '18:50'))).toEqual([]);
+    // Lo que tomaste mientras entrenabas no es la de después.
+    expect(lineasDelDia(despues('snack', '18:30')).map((l) => l.comida)).toEqual(['cena']);
+  });
+
+  it('la comida de siempre que cae mientras entrenas es la de después, al terminar', () => {
+    // Cena a las 21 y pesas de 20 a 21:30; la merienda de las 17:30, a 4 horas del final.
+    const tarde21 = tarde({
+      ahora: h('21:35'), sesiones: [{ inicio: h('20:00'), minutos: 90, tipo: 'fuerza', hecha: true }],
+      horaDeComida: { ...tarde().horaDeComida, cena: h('21:00') }, anotado: { ...tarde().anotado, merienda: { hora: h('17:30'), proteina: 20, kcal: 400 } },
+    });
+    expect(lineasDelDia(tarde21)).toEqual([{ comida: 'cena', clase: 'despues', hora: h('20:00'), proteina: 35 }]);
+  });
+
+  it('lo anotado al terminar gana a la comida de siempre que caía mientras entrenabas: no hay línea', () => {
+    const base = tarde({
+      ahora: h('21:40'), sesiones: [{ inicio: h('20:00'), minutos: 90, tipo: 'fuerza', hecha: true }],
+      horaDeComida: { ...tarde().horaDeComida, cena: h('21:00') }, anotado: { ...tarde().anotado, merienda: { hora: h('17:30'), proteina: 20, kcal: 400 } },
+    });
+    const batido = (hora: string) => lineasDelDia({ ...base, anotado: { ...base.anotado, snack: { hora: h(hora), proteina: 25, kcal: 150 } } });
+    expect([batido('21:20'), batido('21:35')]).toEqual([[], []]);
+  });
+
+  it('sin ninguna comida en las 4 horas después de terminar, lo de después no desaparece: en el snack, en cuanto puedas', () => {
+    // Pesas de 15 a 16:30, el almuerzo a las 13, sin merienda y la cena a las 21: más de 4 horas después.
+    const dia = tarde({ ahora: h('16:35'), comidasHabituales: 3, sesiones: [{ inicio: h('15:00'), minutos: 90, tipo: 'fuerza', hecha: true }], horaDeComida: { ...tarde().horaDeComida, cena: h('21:00') } });
+    expect(lineasDelDia(dia).map((l) => [l.comida, l.clase])).toEqual([['snack', 'despuesPronto']]);
+    // Pesas de 16 a 17 y la cena a las 21:30, lo mismo.
+    expect(lineasDelDia({ ...dia, ahora: h('17:05'), sesiones: [{ ...PESAS, inicio: h('16:00'), hecha: true }], horaDeComida: { ...dia.horaDeComida, cena: h('21:30') } }).map((l) => [l.comida, l.clase])).toEqual([['snack', 'despuesPronto']]);
+    // Con la merienda en tu día, en la merienda.
+    expect(lineasDelDia({ ...dia, comidasHabituales: 4 }).map((l) => [l.comida, l.clase])).toEqual([['merienda', 'despues']]);
+  });
+
+  it('lo anotado después de la primera sesión saca la línea de después, nunca la de reponer', () => {
+    // Bici de 7 a 9 y partido a las 15; el batido de las 9:10, anotado como snack.
+    const dos: Contexto = {
+      ...tarde(), ahora: h('9:15'), comido: NADA, anotado: { snack: { hora: h('9:10'), proteina: 25, kcal: 200 } },
+      sesiones: [{ inicio: h('7:00'), minutos: 120, tipo: 'resistencia', hecha: true }, { inicio: h('15:00'), minutos: 90, tipo: 'mixta' }],
+      horaDeComida: { desayuno: h('9:30'), almuerzo: h('13:00'), merienda: h('17:30'), cena: h('21:00') },
+    };
+    expect(lineasDelDia(dos).map((l) => [l.comida, l.clase])).toEqual([['desayuno', 'reponer'], ['almuerzo', 'reponer'], ['snack', 'durante']]);
+  });
 });
 
 describe('de qué sesión es la marca del hábito de entrenar', () => {
@@ -288,6 +348,15 @@ describe('las comidas que se suelen anotar', () => {
     ];
     expect(comidasHabituales(registros(10, [1, 3]), HOY)).toBe(3);
     expect(comidasHabituales(registros(10, [1, 3], ruido), HOY)).toBe(3);
+  });
+
+  it('mientras lo anotado no alcanza para saberlo (menos de 5 días), tu día: la merienda con hora cuenta; «No suelo», no', () => {
+    expect(comidasHabituales([], HOY, { merienda: h('17:30') })).toBe(4);
+    expect(comidasHabituales([], HOY, { merienda: null })).toBe(3);
+    expect(comidasHabituales(registros(4, []), HOY, { merienda: h('17:30') })).toBe(4);
+    // Con cinco días anotados, lo anotado.
+    expect(comidasHabituales(registros(5, []), HOY, { merienda: h('17:30') })).toBe(3);
+    expect(comidasHabituales(registros(5, [1, 2]), HOY, { merienda: null })).toBe(4);
   });
 });
 

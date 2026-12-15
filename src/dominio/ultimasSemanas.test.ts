@@ -183,6 +183,11 @@ describe('los kilos que mueves cada semana', () => {
     expect(resumenDeKilos([null, null, 5000, 5000, 6000, 5000, 6000, 7000])).toEqual({ ahora: 6000, cambio: null });
     expect(resumenDeKilos([null, null])).toEqual({ ahora: null, cambio: null });
   });
+
+  it('al volver de una pausa no compara: el mes anterior necesita kilos en 3 de sus 4 semanas', () => {
+    expect(resumenDeKilos([300, 0, 0, 0, 18000, 18000, 18000, 18000])).toEqual({ ahora: 18000, cambio: null });
+    expect(resumenDeKilos([0, 5000, 5000, 5000, 6000, 5000, 6000, 7000]).cambio).toBeCloseTo(6000 / 3750 - 1);
+  });
 });
 
 describe('lo que coincidió mientras la fuerza bajaba', () => {

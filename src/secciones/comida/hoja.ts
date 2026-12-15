@@ -1,12 +1,12 @@
 // Lo puro de la hoja de registro (la galería 46, aprobada el 9/11/2026): cómo dice el día cuando la
-// hoja es de otro día («Tu cena · ayer», «Agregar a la cena de ayer») y cómo queda lo guardado que se
-// cambia en Guardadas (una comida guardada, una receta o un alimento tuyo).
+// hoja es de otro día («Tu cena · ayer», «Agregar a la cena de ayer»), lo que ya está (para no sumarlo dos
+// veces) y cómo queda lo guardado que se cambia en Guardadas (una comida guardada, una receta o un alimento tuyo).
 
 import { conMayuscula } from '@/comida/buscar';
 import { decimal, leerNumero } from '@/comida/porciones';
 import type { Comida } from '@/dominio/comidas';
 import { partesDe, sumarDias, type ClaveDia } from '@/dominio/fechas';
-import { escalar, type AlimentoPropio, type Cantidad, type Item, type Receta, type Valores } from '@/dominio/registros';
+import { delDia, escalar, type AlimentoPropio, type Cantidad, type Item, type Receta, type Registro, type Valores } from '@/dominio/registros';
 import { idioma, lista, t } from '@/textos';
 
 // ------------------------------------------------------------ el día de la hoja
@@ -60,6 +60,37 @@ export function rangoDeLaSemana(lunes: ClaveDia): string {
   const meses = lista('fecha.mesesCortos');
   if (desde.mes === hasta.mes) return t('comida.rangoSemana', { desde: desde.dia, hasta: hasta.dia, mes: meses[hasta.mes] });
   return t('comida.rangoSemanaDosMeses', { desde: desde.dia, mesDesde: meses[desde.mes], hasta: hasta.dia, mesHasta: meses[hasta.mes] });
+}
+
+// ------------------------------------------------------------ lo que ya está
+// Sin depender del orden de las claves: lo que baja de la cuenta llega con otro (como comoTexto, en mezclar.ts).
+const comoTexto = (x: unknown) =>
+  JSON.stringify(x, (_clave, v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
+// Con el nombre y las kcal: dos cargas rápidas no tienen ref ni cantidad, y no son la misma.
+const mismaCopia = (a: Item, b: Item) => a.fuente === b.fuente && a.ref === b.ref && a.nombre === b.nombre && a.valores.kcal === b.valores.kcal && comoTexto(a.cantidad) === comoTexto(b.cantidad);
+// La carga rápida no tiene clave: la dice su nombre.
+const mismoAlimento = (a: Item, b: Item) => a.fuente === b.fuente && (a.ref !== null ? a.ref === b.ref : b.ref === null && a.nombre === b.nombre);
+
+/** Lo de `items` que no está en `ya`, cada cosa una vez. */
+function sinLos(items: readonly Item[], ya: readonly Item[], igual: (a: Item, b: Item) => boolean): Item[] {
+  const libres = [...ya];
+  return items.filter((i) => {
+    const k = libres.findIndex((c) => igual(c, i));
+    if (k < 0) return true;
+    libres.splice(k, 1);
+    return false;
+  });
+}
+
+/** Lo de `items` que todavía no está en la comida que se arma: así un segundo toque no lo vuelve a sumar. */
+export const sinLoQueYaEsta = (items: readonly Item[], canasta: readonly Item[]): Item[] => sinLos(items, canasta, mismaCopia);
+
+/**
+ * Lo de tu comida de siempre que todavía no anotaste en esa comida ese día: el mismo alimento cuenta aunque sea otra
+ * cantidad o la base haya cambiado. En un día que no llegó, todo lo anotado es planificado, y cuenta.
+ */
+export function sinLoAnotado(items: readonly Item[], registros: Iterable<Registro>, dia: ClaveDia, comida: Comida, hoy: ClaveDia): Item[] {
+  return sinLos(items, delDia(registros, dia).filter((r) => r.comida === comida && (!r.planificado || dia > hoy)), mismoAlimento);
 }
 
 // ------------------------------------------------------------ cambiar lo guardado

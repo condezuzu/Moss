@@ -163,7 +163,8 @@ export const franjasDeLaBarra = (sexo: Sexo) => ({ suficiente: enLaBarra(DISPONI
  * Sale de sus partes con la regla del eslabón más débil, como la recuperación de Ascent (recuperado.ts), y no de
  * una suma: ningún puntaje compuesto está validado contra el rendimiento (spec/estudio/ascent.md).
  * - El sueño: anoche corta (6 h o menos, o despertándote una hora antes de lo de siempre: Craven 2022, en
- *   estadoDeLaNoche) o dos de las últimas tres de 6 h o menos (Knowles 2018), baja. Algo corta (más de una hora
+ *   estadoDeLaNoche; lo segundo se dice aparte, `temprano`, porque las horas pueden alcanzar) o dos de las últimas
+ *   tres de 6 h o menos (Knowles 2018), baja. Algo corta (más de una hora
  *   menos de lo que necesitas) o con la deuda media o alta (5 horas o más, juicioDeLaDeuda), justa: la deuda
  *   sola no la baja, porque una noche normal ya cuenta. Sin la noche de anoche, solo dice algo con esa deuda.
  * - La comida de estos días (energiaDeEstosDias): baja si lo que queda después de entrenar no alcanza; justa
@@ -173,12 +174,15 @@ export const franjasDeLaBarra = (sexo: Sexo) => ({ suficiente: enLaBarra(DISPONI
  * suficiente. Sin el sueño ni la comida, null.
  */
 export type Parte = 'baja' | 'justa' | 'bien';
-export type ComoDormiste = 'muyCorta' | 'corta' | 'seguidas' | 'algoCorta' | 'deuda' | 'bien';
+export type ComoDormiste = 'muyCorta' | 'corta' | 'temprano' | 'seguidas' | 'algoCorta' | 'deuda' | 'bien';
 export type ComoComiste = 'senal' | 'muyPoco' | 'debajo' | 'llegaste' | 'deSobra' | 'alcanza';
 export type Musculos = 'cargados' | 'listos';
 export type LoQueLimita = 'sueno' | 'comida' | 'musculos';
-/** El sueño de hoy: la noche de anoche en una palabra (null si no está), si hubo dos cortas de las últimas tres, y la deuda. */
-export type SuenoDeHoy = { anoche: EstadoDeLaNoche | null; seguidas: boolean; deuda: JuicioDeLaDeuda | null };
+/**
+ * El sueño de hoy: la noche de anoche en una palabra (null si no está), si fue corta solo por despertarte una hora o más
+ * antes de lo de siempre, con más de 6 h (`temprano`), si hubo dos cortas de las últimas tres, y la deuda.
+ */
+export type SuenoDeHoy = { anoche: EstadoDeLaNoche | null; temprano?: boolean; seguidas: boolean; deuda: JuicioDeLaDeuda | null };
 
 export type EnergiaDelDia = {
   estado: EstadoDeEnergia;
@@ -195,6 +199,7 @@ export type EnergiaDelDia = {
 };
 
 export function suenoParaLaEnergia(s: SuenoDeHoy): { parte: Parte; como: ComoDormiste } | null {
+  if (s.anoche === 'corta' && s.temprano) return { parte: 'baja', como: 'temprano' };
   if (s.anoche === 'muyCorta' || s.anoche === 'corta') return { parte: 'baja', como: s.anoche };
   if (s.seguidas) return { parte: 'baja', como: 'seguidas' };
   if (s.anoche === 'algoCorta') return { parte: 'justa', como: 'algoCorta' };
