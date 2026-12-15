@@ -15,7 +15,7 @@ import { CM_POR_PULGADA, KG_POR_LIBRA, piesYPulgadas } from '@/dominio/cantidade
 import { CON_HORA } from '@/dominio/comidas';
 import {
   avisoDeRecomposicion, diasConDosSesiones, DEPORTES, FIGURAS, kcalDelEntreno, MOVIMIENTOS, NIVELES_DE_PROTEINA, opcionesDeLoQueSigue, partesRedondas, preguntasDelEntreno,
-  rangoDelPesoMeta, ritmoSugerido, VIAJES, type Deporte, type Despues, type Movimiento, type ObjetivoDicho,
+  rangoDelPesoMeta, ritmoSugerido, sesionesDeUnDia, VIAJES, type Deporte, type Despues, type Movimiento, type ObjetivoDicho,
 } from '@/dominio/cuestionario';
 import { RANGOS as RANGOS_DEL_CUERPO, rangoDeGrasa } from '@/dominio/cuerpo';
 import { estiloConCuidados, gruposPara, PREGUNTA, sinDeficitDe, type Cuidado } from '@/dominio/cuidados';
@@ -37,7 +37,7 @@ import { unidades, type U } from '../progreso/unidades';
 import { Anillos, Figura } from './Lienzos';
 import { ACOMODA, Boton, Deslizador, Dias, Elegible, entra, Etiqueta, Interruptor, Pasito, Plegable, TextoQueCambia } from './piezas';
 import {
-  cambiaPeso, conElPartido, conObjetivo, conPesoMeta, conPlan, conSexo, despuesDe, entrenoDicho, levantaPesas, librasEntre, llegadaDe, medidasDeCinta, metaDeAhora, objetivoPosible,
+  cambiaPeso, conElPartido, conObjetivo, conPesoMeta, conPlan, conSexo, despuesDe, entrenoDicho, kgDeLibras, levantaPesas, librasEntre, librasEnteras, llegadaDe, medidasDeCinta, metaDeAhora, objetivoPosible,
   objetivosQueNo, paraLoQueSigue, pctDe, plazoDeRitmo, plazoElegido, proteinaDe, reglasDeAhora, sexoDe, suenoDeSalud, type Contestado, type Pregunta,
 } from './respuestas';
 
@@ -165,8 +165,7 @@ const hasta2 = (x: number) => numero(x, 2);
 function pesoParaElegir(u: U, kg: number, min: number, max: number, pasoKg: number) {
   if (u.unidad === 'kg') return { valor: kg, min, max, paso: pasoKg, aKg: (x: number) => x, texto: u.corto };
   const [desde, hasta] = librasEntre(min, max);
-  const aKg = (lb: number) => Math.round(lb * KG_POR_LIBRA * 10) / 10;
-  return { valor: Math.min(hasta, Math.max(desde, Math.round(u.enUnidad(kg)))), min: desde, max: hasta, paso: 1, aKg, texto: (lb: number) => numero(lb) };
+  return { valor: Math.min(hasta, Math.max(desde, librasEnteras(kg))), min: desde, max: hasta, paso: 1, aKg: kgDeLibras, texto: (lb: number) => numero(lb) };
 }
 /** Una fecha del plan: corta y, a más de diez meses, con el año (si no, parecería de este). */
 function fechaDelCamino(clave: ClaveDia, hoy: ClaveDia) {
@@ -694,6 +693,10 @@ function Cuando({ r, poner, alSeguir }: PropsDePregunta) {
   const preguntas = preguntasDelEntreno(tipos);
   const dicho = entrenoDicho(r);
   const dobles = diasConDosSesiones(dicho);
+  // Cada día con las que tiene: «dos sesiones» decía también de un martes con tres.
+  const cuantas = (d: DiaSemana) => sesionesDeUnDia(dicho, d).length;
+  const variasSesiones = [...new Set(dobles.map(cuantas))].sort((a, b) => a - b)
+    .map((n) => t('entrada.cuestionario.entreno.variasSesiones', { dias: listaDeDias(dobles.filter((d) => cuantas(d) === n)), n })).join(' ');
   const ponerDe = (tipo: Deporte, cambio: Partial<Contestado['entreno']['de'][Deporte]>) => poner((x) => ({ ...x, entreno: { ...x.entreno, de: { ...x.entreno.de, [tipo]: { ...x.entreno.de[tipo], ...cambio } } } }));
   const ponerEntreno = (cambio: Partial<Contestado['entreno']>) => poner((x) => ({ ...x, entreno: { ...x.entreno, ...cambio } }));
   // Al abrir, el día del partido ya contestado también se ve entre los de ese deporte.
@@ -741,7 +744,7 @@ function Cuando({ r, poner, alSeguir }: PropsDePregunta) {
             </Animated.View>
           );
         })}
-        <Plegable abierto={dobles.length > 0}><Text style={s.suma}>{t('entrada.cuestionario.entreno.dosSesiones', { dias: listaDeDias(dobles) })}</Text></Plegable>
+        <Plegable abierto={dobles.length > 0}><Text style={s.suma}>{variasSesiones}</Text></Plegable>
         <TextoQueCambia style={s.suma} texto={t('entrada.cuestionario.entreno.suma', { n: numero(Math.round(kcalDelEntreno(dicho, r.pesoKg) / 10) * 10) })} />
         {preguntas.partidos && pregunta('partidos', e.partidos, (si) => poner((x) => conElPartido({ ...x, entreno: { ...x.entreno, partidos: si } })))}
         {preguntas.partidos && (
@@ -827,13 +830,14 @@ const DIAS_MAXIMOS = 728;
 /** ¿A qué peso quieres llegar? Y a qué ritmo: cada uno con su fecha, o una fecha con el ritmo que pide (D35). */
 function LaMeta({ r, poner, hoy, alSeguir }: PropsDePregunta) {
   const reducido = useReducedMotion();
+  const u = unidades(sistemaDe(useEstado()));
+  const enLibras = u.unidad === 'lb';
   useEffect(() => {
-    poner(conPesoMeta);
-  }, [poner]);
+    poner((x) => conPesoMeta(x, enLibras));
+  }, [poner, enLibras]);
   const dir = r.objetivo === 'subir' ? 'subir' : 'bajar';
   const [min, max] = rangoDelPesoMeta(r.pesoKg, r.alturaCm, dir) ?? [r.pesoKg, r.pesoKg];
   const pesoMeta = Math.min(max, Math.max(min, r.pesoMeta ?? min));
-  const u = unidades(sistemaDe(useEstado()));
   const elegir = pesoParaElegir(u, pesoMeta, min, max, 0.5);
   const sugerido = ritmoSugerido(r.objetivo, levantaPesas(r) ? r.experiencia : null);
   const elegida = r.fecha ? plazoElegido(r, hoy) : null;
@@ -841,6 +845,9 @@ function LaMeta({ r, poner, hoy, alSeguir }: PropsDePregunta) {
   useEffect(() => {
     if (elegida && r.fecha && elegida.fecha !== r.fecha) poner((x) => ({ ...x, fecha: elegida.fecha }));
   }, [elegida, r.fecha, poner]);
+  // Lo más cerca que deja la meta (cualquier fecha antes pasa a esa): ahí el «−» se apaga; si no, seguía activo y la fecha volvía sola.
+  const tope = r.fecha ? plazoElegido({ ...r, fecha: sumarDias(hoy, 7) }, hoy) : null;
+  const diasMinimos = tope ? Math.min(DIAS_MAXIMOS, Math.max(7, diasEntre(hoy, tope.fecha))) : 7;
   const elegirFecha = () => {
     if (r.fecha) return;
     const x = plazoDeRitmo(r, hoy, r.ritmo);
@@ -900,7 +907,7 @@ function LaMeta({ r, poner, hoy, alSeguir }: PropsDePregunta) {
         </View>
         <Plegable abierto={!!r.fecha} style={s.fechaElegida}>
           <Pasito
-            valor={r.fecha ? diasEntre(hoy, r.fecha) : 70} min={7} max={DIAS_MAXIMOS} paso={7} ancho={76} nombre={t('entrada.cuestionario.meta.elegirFecha')}
+            valor={r.fecha ? diasEntre(hoy, r.fecha) : 70} min={diasMinimos} max={DIAS_MAXIMOS} paso={7} ancho={76} nombre={t('entrada.cuestionario.meta.elegirFecha')}
             formato={(d) => fechaDelCamino(sumarDias(hoy, d), hoy)} alCambiar={(d) => poner((x) => ({ ...x, fecha: sumarDias(hoy, d) }))}
           />
           {elegida && (
@@ -991,11 +998,14 @@ function ElPlan({ nodos, denso }: { nodos: [string, string][]; denso?: boolean }
 // ------------------------------------------------------------------ cómo comer y tu día
 /** ¿Cómo quieres comer? El reparto (con su barra, para la meta de ahora), la proteína en gramos y lo que comes. */
 function Comer({ r, poner, hoy, alSeguir }: PropsDePregunta) {
+  const reducido = useReducedMotion();
   const kcal = metaDeAhora(r, hoy).metas.kcal;
   const proteina = proteinaDe(r, hoy, r.proteina);
-  const { estilosSin } = reglasDeAhora(r, hoy);
+  const { estilosSin, manuales, proteina: deLoMarcado } = reglasDeAhora(r, hoy);
   const estilos = ESTILOS.filter((x) => !estilosSin.includes(x));
   const elegido = estiloConCuidados(r.estilo, { estilosSin });
+  // Con las metas a mano (la diálisis), Moss no calcula: sin gramos ni barras. Con la proteína fija (el riñón), los tres niveles daban lo mismo.
+  const fija = manuales ? null : deLoMarcado.fija;
   return (
     <>
       <Desliza>
@@ -1009,7 +1019,7 @@ function Comer({ r, poner, hoy, alSeguir }: PropsDePregunta) {
               return (
                 <Elegible
                   key={e} forma="cuadro" titulo={lista(`progreso.metas.estilos.${e}`)[0]} elegida={elegido === e} demora={(j * 2 + k) * 60} alTocar={() => poner((x) => ({ ...x, estilo: e }))}
-                  abajo={(
+                  abajo={manuales ? undefined : (
                     <View style={s.barraMacros}>
                       {MACROS.map((macro, i) => <Animated.View key={macro} layout={ACOMODA} style={{ flex: Math.max(0.001, partes[i]), backgroundColor: COLOR_DE_MACRO[macro] }} />)}
                     </View>
@@ -1019,15 +1029,23 @@ function Comer({ r, poner, hoy, alSeguir }: PropsDePregunta) {
             })}
           </View>
         ))}
-        <TextoQueCambia style={[s.cuando, { minHeight: 50 }]} texto={t(`entrada.cuestionario.comer.cuando.${r.estilo}`)} />
+        <TextoQueCambia style={[s.cuando, { minHeight: 50 }]} texto={t(`entrada.cuestionario.comer.cuando.${elegido}`)} />
         <Etiqueta>{t('entrada.cuestionario.comer.proteina')}</Etiqueta>
-        <View style={s.fila}>
-          {NIVELES_DE_PROTEINA.map((n, k) => {
-            const g = macrosConProteina(kcal, r.pesoKg, proteinaDe(r, hoy, n)).proteina;
-            return <Elegible key={n} forma="segmento" titulo={t(`entrada.cuestionario.comer.niveles.${n}`)} detalle={t('entrada.cuestionario.comer.gramos', { n: numero(g) })} elegida={r.proteina === n} demora={k * 60} alTocar={() => poner((x) => ({ ...x, proteina: n }))} />;
-          })}
-        </View>
-        <TextoQueCambia style={s.cuando} texto={t(`entrada.cuestionario.comer.proteinaCuando.${r.proteina}`)} />
+        {fija !== null ? (
+          <Animated.Text entering={entra(reducido, 320)} style={s.cuando}>
+            {t('entrada.cuestionario.comer.proteinaFija', { n: numero(macrosConProteina(kcal, r.pesoKg, proteina).proteina), gk: numero(fija, 1) })}
+          </Animated.Text>
+        ) : (
+          <>
+            <View style={s.fila}>
+              {NIVELES_DE_PROTEINA.map((n, k) => {
+                const g = macrosConProteina(kcal, r.pesoKg, proteinaDe(r, hoy, n)).proteina;
+                return <Elegible key={n} forma="segmento" titulo={t(`entrada.cuestionario.comer.niveles.${n}`)} detalle={manuales ? null : t('entrada.cuestionario.comer.gramos', { n: numero(g) })} elegida={r.proteina === n} demora={k * 60} alTocar={() => poner((x) => ({ ...x, proteina: n }))} />;
+              })}
+            </View>
+            <TextoQueCambia style={s.cuando} texto={t(`entrada.cuestionario.comer.proteinaCuando.${r.proteina}`)} />
+          </>
+        )}
         <Etiqueta>{t('entrada.cuestionario.comer.dieta')}</Etiqueta>
         <View style={s.chips}>
           {DIETAS.map((d, k) => <Elegible key={d} forma="chip" titulo={t(`comida.plan.dietas.${d}`)} elegida={r.dieta === d} demora={k * 50} alTocar={() => poner((x) => ({ ...x, dieta: d }))} />)}

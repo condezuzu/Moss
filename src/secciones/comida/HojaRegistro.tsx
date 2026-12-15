@@ -11,7 +11,7 @@
 import Constants from 'expo-constants';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
+import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View, type TextInputInstance } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOut, FadeOutDown, LayoutAnimationConfig, ReduceMotion, useAnimatedStyle, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -52,7 +52,7 @@ import { LineaDeEntreno } from './LineaDeEntreno';
 import { cantidadDeTexto, comidaDeAhora, horasDeComer, metaDelDia, momentoDe, numero, opcionesDeIdioma, region, sistemaDe, totalDe, useEstado, useNumeros } from './datos';
 import { Escaner } from './Escaner';
 import { anotarFoto, desanotarFoto, fotoPorId, guardarFoto, quitarFoto, reemplazarFoto, useFotos } from './fotos';
-import { etiquetaDelDia, porcionDePropio, tuComidaDe, type Guardada } from './hoja';
+import { etiquetaDelDia, porcionDePropio, sinLoAnotado, sinLoQueYaEsta, tuComidaDe, type Guardada } from './hoja';
 import {
   heredarClave, MedirPie, PanelCrear, PanelGuardadas, PanelGuardarComo, PanelPegarReceta, PanelRapida, PanelReceta, PanelRevision, recetaDe, resumenDeCanasta, SinGuardar,
   type Borrador, type DatosDeEtiqueta,
@@ -154,19 +154,6 @@ function loQueVinoDeOff(p: Producto): Pick<DatosDeEtiqueta, 'porcion' | 'porPorc
   return { porcion, porPorcion };
 }
 
-/** Lo de `items` que todavía no está en la comida que se arma (cada cosa cuenta una vez): así un segundo toque no lo vuelve a sumar. */
-function sinLoQueYaEsta(items: readonly Item[], canasta: readonly Item[]): Item[] {
-  const libres = [...canasta];
-  // Con el nombre y las kcal: dos cargas rápidas no tienen ref ni cantidad, y no son la misma.
-  const igual = (c: Item, i: Item) => c.fuente === i.fuente && c.ref === i.ref && c.nombre === i.nombre && c.valores.kcal === i.valores.kcal && JSON.stringify(c.cantidad) === JSON.stringify(i.cantidad);
-  return items.filter((i) => {
-    const k = libres.findIndex((c) => igual(c, i));
-    if (k < 0) return true;
-    libres.splice(k, 1);
-    return false;
-  });
-}
-
 /** Saca de la comida que se arma lo de `puestos` que siga ahí, y lo olvida. */
 function sacarDeLaCanasta(a: ReturnType<typeof elAlmacen>, puestos: Set<Item>) {
   if (!puestos.size) return;
@@ -218,6 +205,11 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
   const canasta = useSyncExternalStore(a.suscribirCanasta, a.canasta);
   const insets = useSafeAreaInsets();
   const { alto: teclado, animado: tecladoAnimado } = useTeclado();
+  // Con menos de 375 de ancho (320 con el zoom de pantalla), «¿Qué comiste?» no entraba al lado de los cuatro íconos:
+  // más angostos y pegados, sin margen de toque de costado para no pisar al de al lado.
+  const angosta = useWindowDimensions().width < 375;
+  const icono = [estilos.icono, angosta && estilos.iconoAngosto];
+  const margenDeIcono = angosta ? { top: 3, bottom: 3 } : margenDeToque(38);
   const sistema = sistemaDe(e);
   // Sin los números (Perfil › Los números): sin calorías ni gramos de los macros; quedan los nombres y las porciones.
   const numeros = useNumeros();
@@ -728,12 +720,15 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
   // Qué comer antes o después de entrenar, si esta comida es la que toca hoy.
   const lineaDeEntreno = dia === e.hoy && !soloEditar ? lineasDeHoy(e).get(comida) : undefined;
   // Tu comida de siempre, entera de un toque: la misma combinación dos veces en dos semanas, con lo que vale ahora
-  // lo tuyo o la receta si lo corregiste (alDia). Armando otra cosa, se suma solo lo que todavía no está.
+  // lo tuyo o la receta si lo corregiste (alDia). Se suma solo lo que todavía no está, ni anotado en esa comida ni en lo que se arma.
   const siempre = useMemo(
     () => deSiempre(e.registros.values(), comida, dia)?.map((i) => alDia(i, e.propios, e.recetas)) ?? null,
     [e.registros, e.propios, e.recetas, comida, dia],
   );
-  const siempreQueFalta = useMemo(() => (siempre ? sinLoQueYaEsta(siempre, canasta) : []), [siempre, canasta]);
+  const siempreQueFalta = useMemo(
+    () => (siempre ? sinLoAnotado(sinLoQueYaEsta(siempre, canasta), e.registros.values(), dia, comida, e.hoy) : []),
+    [siempre, canasta, e.registros, dia, comida, e.hoy],
+  );
   const secciones = useMemo(() => {
     const vistos = new Set<string>();
     // Solo lo que se muestra cuenta como visto: un favorito entre los recientes que no entraron sigue apareciendo.
@@ -892,7 +887,7 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
           {/* Con el teclado arriba, la comida se cambia al primer toque. */}
           {!eligiendo && (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={estilos.chipsLugar} contentContainerStyle={estilos.chips} keyboardShouldPersistTaps="handled" scrollsToTop={false}>
-              {COMIDAS.map((c) => <Pastilla key={c} texto={t(`comida.comidas.${c}`)} elegida={c === comida} alTocar={() => setComida(c)} estilo={[estilos.chip, c === comida && estilos.chipElegido]} estiloTexto={estilos.chipTexto} />)}
+              {COMIDAS.map((c) => <Pastilla key={c} texto={t(`comida.comidas.${c}`)} elegida={c === comida} alTocar={() => setComida(c)} estilo={[estilos.chip, idioma() === 'en' && estilos.chipEnIngles, c === comida && estilos.chipElegido]} estiloTexto={estilos.chipTexto} />)}
             </ScrollView>
           )}
           {!eligiendo && lineaDeEntreno && (
@@ -900,7 +895,7 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
               <LineaDeEntreno linea={lineaDeEntreno} />
             </View>
           )}
-          <View style={[estilos.busca, buscando && estilos.buscaConFoco]}>
+          <View style={[estilos.busca, angosta && estilos.buscaAngosta, buscando && estilos.buscaConFoco]}>
             <Icono nombre="magnifyingglass" tam={17} color="rgba(239, 230, 207, 0.5)" />
             <TextInput
               ref={buscador}
@@ -919,21 +914,21 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
               selectionColor={colores.oro}
               onFocus={() => setBuscando(true)}
               onBlur={() => setBuscando(false)}
-              style={estilos.entrada}
+              style={[estilos.entrada, angosta && estilos.entradaAngosta]}
               accessibilityLabel={t('comida.buscar')}
             />
             {/* Eligiendo el ingrediente de una receta, decir la comida no va: lo dicho se anotaría como comido. */}
             <LayoutAnimationConfig skipEntering>
               {!eligiendo && (
                 <Animated.View entering={ENTRA_FUNDIDO} exiting={SALE_FUNDIDO}>
-                  <Pressable onPress={() => decir({ escuchar: true })} style={({ pressed }) => [estilos.icono, pressed && estilos.apretado]} accessibilityRole="button" accessibilityLabel={t('comida.decir.titulo')} hitSlop={margenDeToque(38)}>
+                  <Pressable onPress={() => decir({ escuchar: true })} style={({ pressed }) => [...icono, pressed && estilos.apretado]} accessibilityRole="button" accessibilityLabel={t('comida.decir.titulo')} hitSlop={margenDeIcono}>
                     <Icono nombre="mic" tam={20} />
                   </Pressable>
                 </Animated.View>
               )}
               {!eligiendo && (
                 <Animated.View entering={ENTRA_FUNDIDO} exiting={SALE_FUNDIDO}>
-                  <Pressable onPress={() => abrirVisor(false)} style={({ pressed }) => [estilos.icono, pressed && estilos.apretado]} accessibilityRole="button" accessibilityLabel={t('comida.fotoDiario.sacar')} hitSlop={margenDeToque(38)}>
+                  <Pressable onPress={() => abrirVisor(false)} style={({ pressed }) => [...icono, pressed && estilos.apretado]} accessibilityRole="button" accessibilityLabel={t('comida.fotoDiario.sacar')} hitSlop={margenDeIcono}>
                     <Icono nombre="camera" tam={20} />
                   </Pressable>
                 </Animated.View>
@@ -941,19 +936,19 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
             </LayoutAnimationConfig>
             <Pressable
               onPress={() => { Keyboard.dismiss(); setEscaner({ modo: 'codigo', mensaje: null, ocupado: false }); }}
-              style={({ pressed }) => [estilos.icono, pressed && estilos.apretado]}
+              style={({ pressed }) => [...icono, pressed && estilos.apretado]}
               accessibilityRole="button"
               accessibilityLabel={t('comida.escanear')}
-              hitSlop={margenDeToque(38)}
+              hitSlop={margenDeIcono}
             >
               <Icono nombre="barcode.viewfinder" tam={21} />
             </Pressable>
             <Pressable
               onPress={() => { Keyboard.dismiss(); setEscaner({ modo: 'etiqueta', mensaje: null, ocupado: false }); }}
-              style={({ pressed }) => [estilos.icono, pressed && estilos.apretado]}
+              style={({ pressed }) => [...icono, pressed && estilos.apretado]}
               accessibilityRole="button"
               accessibilityLabel={t('comida.etiqueta')}
-              hitSlop={margenDeToque(38)}
+              hitSlop={margenDeIcono}
             >
               <Icono nombre="doc.text.viewfinder" tam={21} />
             </Pressable>
@@ -991,7 +986,7 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
             // Con un panel o la ventana encima, el toque en la hora sube el de ellos.
             scrollsToTop={!panel && !ventana}
           >
-            {!q && !eligiendo && siempre && siempreQueFalta.length > 0 && (
+            {!q && !eligiendo && siempreQueFalta.length > 0 && (
               <Aparece>
                 <Pressable
                   onPress={() => {
@@ -1000,7 +995,7 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
                       sumarVarias(siempreQueFalta, t(`comida.deSiempre.${comida}`));
                       return;
                     }
-                    const nuevos = a.registrar(siempre, { comida, dia, momento: momentoDe(e, dia, comida, delAviso) });
+                    const nuevos = a.registrar(siempreQueFalta, { comida, dia, momento: momentoDe(e, dia, comida, delAviso) });
                     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
                     avisar(t(`comida.deSiempre.${comida}`), () => nuevos.forEach((r) => a.borrarRegistro(r.id)));
                     cerrar();
@@ -1011,7 +1006,7 @@ function Hoja({ pedido, abierta }: { pedido: Pedido; abierta: boolean }) {
                   <View style={estilos.filaTextos}>
                     <Text style={estilos.filaNombre} numberOfLines={1}>{t(`comida.deSiempre.${comida}`)}</Text>
                     <Text style={estilos.filaDetalle} numberOfLines={2}>
-                      {[siempre.map((i) => i.nombre).join(', '), numeros ? `${numero(Math.round(sumarValores(siempre.map((i) => i.valores)).kcal))} kcal` : ''].filter(Boolean).join(' · ')}
+                      {[siempreQueFalta.map((i) => i.nombre).join(', '), numeros ? `${numero(Math.round(sumarValores(siempreQueFalta.map((i) => i.valores)).kcal))} kcal` : ''].filter(Boolean).join(' · ')}
                     </Text>
                   </View>
                   <View style={estilos.siempreMas}>
@@ -1502,8 +1497,10 @@ const estilos = StyleSheet.create({
   chipsLugar: { flexGrow: 0, marginBottom: -3 },
   entreno: { marginHorizontal: 16 },
   chips: { gap: 6, paddingHorizontal: 16, paddingTop: 3, paddingBottom: 6 },
-  // Como en la galería (`.hj-chip`): las cinco comidas entran sin cortar la última.
+  // Como en la galería (`.hj-chip`): las cinco comidas entran sin cortar la última a 393. En inglés («Afternoon snack»)
+  // sobraban 12 puntos: con 2 menos de cada lado, entran.
   chip: { borderRadius: 999, minHeight: 32, paddingVertical: 0, paddingHorizontal: 10 },
+  chipEnIngles: { paddingHorizontal: 8 },
   chipElegido: { backgroundColor: 'rgba(232, 196, 106, 0.16)', borderColor: 'rgba(232, 196, 106, 0.62)' },
   chipTexto: { fontSize: 13, color: 'rgba(239, 230, 207, 0.72)' },
   // Con el alto mínimo: con el texto grande de iOS, el buscador crece en vez de cortar lo escrito.
@@ -1511,6 +1508,10 @@ const estilos = StyleSheet.create({
   buscaConFoco: { borderColor: 'rgba(232, 196, 106, 0.55)', boxShadow: '0 0 0 3px rgba(232, 196, 106, 0.1)' },
   entrada: { flex: 1, alignSelf: 'stretch', paddingLeft: 8, paddingRight: 6, outlineWidth: 0, fontFamily: letras.texto, fontSize: 16, color: colores.pergamino },
   icono: { width: 38, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  // A 320 quedan 129 puntos para lo escrito: «What did you eat?» mide 125.
+  buscaAngosta: { gap: 0, paddingLeft: 10 },
+  entradaAngosta: { paddingLeft: 6, paddingRight: 0 },
+  iconoAngosto: { width: 30 },
   apretado: { opacity: 0.6 },
   atajosLugar: { flexGrow: 0 },
   atajos: { gap: 8, paddingHorizontal: 16, paddingTop: 10 },

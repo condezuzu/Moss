@@ -1,9 +1,25 @@
-# Lo que te toca a vos (al 14/12/2026)
+# Lo que te toca a vos (al 15/12/2026)
 
 Todo lo que no puedo hacer yo: aprobar, decidir, entrar con tus cuentas, tocar el iPhone y lo de Ascent.
 Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar hecho: no lo puedo ver desde acá.
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
+
+## Los bugs, la parte 7 del vínculo (aprobada el 14/12, «Sí, arrancá»; hecha el 15/12)
+
+Seis agentes recorrieron la app entera en la web, de 320 a 440 de ancho y en es y en, y el dominio con tests: 79
+hallazgos. Arreglados 78 (afuera D11, los suplementos, para la próxima tanda de alimentos), revisados por un agente por
+grupo (encontraron 33 más en lo arreglado, también arreglados) y por uno sobre todo junto. Lo más importante: «un café»
+dicho ya no se anota como un vaso de 480 g; la línea del plan empieza el día del peso inicial y sus etiquetas no se pisan;
+lo de después de entrenar sale de la misma lista que lo de antes, también sin merienda; «Para hoy» y los avisos no piden la
+comida que no sueles hacer; un desayuno anotado tarde ya no mueve tu despertar (cada uno, en `spec/bugs.md`).
+- **Por aire:** falta tu sí.
+- **Para decidir (con lo que propongo, en `spec/bugs.md`, «Cómo quedó»):** C1, la energía de la noche de más de 6 h
+  despertándote una hora antes (propongo dejarla baja, como en Ascent); D13, «una hamburguesa con papas» sin cadena
+  (propongo papas fritas, con la misma pregunta).
+- **Para mirar en el iPhone:** la tabla «Noche por noche» con la letra más grande; Perfil › Avisos con el desayuno «No
+  suelo» (elegir la merienda y después volver a desayunar: el desayuno vuelve elegido); las diapositivas de Fuerza al
+  instalar o borrar Ascent (nada salta).
 
 ## Los avisos de comida, la parte 6 del vínculo (aprobada el 30/11 y el 14/12, «Sí, arrancá»; por aire el 14/12)
 

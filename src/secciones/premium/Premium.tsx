@@ -112,6 +112,9 @@ function olvidado() {
 /** Un degradado de fondo: en la web es CSS, en el teléfono el de React Native (como en Sueño). */
 const degradado = (g: string) => (Platform.OS === 'web' ? { backgroundImage: g } : { experimental_backgroundImage: g }) as ViewStyle;
 const FONDO = degradado('linear-gradient(180deg, rgb(24, 34, 70) 0%, rgb(9, 12, 26) 45%)');
+/** Lo que se desliza se funde en el pie (su mismo color) antes de llegar a él. */
+const FUNDIDO = degradado('linear-gradient(180deg, rgba(9, 12, 26, 0) 0%, rgba(9, 12, 26, 0.9) 100%)');
+const ALTO_DEL_FUNDIDO = 28;
 
 // ------------------------------------------------------------------ los precios
 /** Lo que cuesta, para la introducción: `dias` es 0 si esta cuenta de Apple ya usó la prueba. */
@@ -168,7 +171,8 @@ export function EjemploDeJuntos({ ancho, medidas, baja }: { ancho: number; medid
           <View key={m} style={st.juntosMacro}>
             <View style={st.juntosMacroNombre}>
               <View style={[st.juntosMacroPunto, { backgroundColor: COLOR_DE_MACRO[m] }]} />
-              <Text style={st.juntosMacroTexto} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{t(`comida.${m}`)}</Text>
+              {/* «Carbohidratos» no entra en su tercio a 320, ni achicada: va el nombre corto, como en Comida, y VoiceOver lo dice entero. */}
+              <Text style={st.juntosMacroTexto} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} accessibilityLabel={t(`comida.${m}`)}>{m === 'carbohidratos' ? t('comida.carbohidratosCorto') : t(`comida.${m}`)}</Text>
             </View>
             <BarraDeMacro color={COLOR_DE_MACRO[m]} k={Math.min(1, DIA_DEL_EJEMPLO.macros[m][0] / DIA_DEL_EJEMPLO.macros[m][1])} lleno={lleno} />
             {numeros && <Text style={st.juntosMacroGramos} numberOfLines={1}>{t('comida.gramosDe', { n: numero(DIA_DEL_EJEMPLO.macros[m][0]), meta: numero(DIA_DEL_EJEMPLO.macros[m][1]) })}</Text>}
@@ -415,6 +419,8 @@ function Pago({ e }: { e: EstadoDePremium }) {
         </View>
         {conPrueba && !vencida && <Aparece><LineaDePrueba dias={dias} precio={precio} /></Aparece>}
       </ScrollView>
+      {/* En una pantalla chica lo de arriba queda debajo de los planes, cortado: el fundido dice que sigue. */}
+      <View style={[st.fundido, FUNDIDO]} pointerEvents="none" />
       {/* Cuando entra o sale la nota (o el ahorro), el pie crece o se achica de a poco: sube su borde de arriba y lo
           de abajo de la nota se queda donde estaba. Con la letra muy grande no entra: llega a un tope y se desliza,
           para llegar a Restaurar y a los enlaces. */}
@@ -476,15 +482,19 @@ function Listo({ titulo, texto, nota }: { titulo: string; texto: string; nota?: 
   const insets = useSafeAreaInsets();
   return (
     <Animated.View entering={FadeIn.duration(320).reduceMotion(ReduceMotion.Never)} style={st.pantalla}>
-      {/* Con la letra muy grande no entra: se desliza hasta «Seguir». */}
+      {/* Con la letra muy grande no entra: se desliza hasta «Seguir». Va centrado: cuando llega la nota de los avisos, lo
+          demás se corre de a poco para hacerle lugar. */}
       <ScrollView contentContainerStyle={[st.listo, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 12 }]} alwaysBounceVertical={false}>
-        <View style={st.estrella} />
-        <Text style={st.listoTitulo} accessibilityRole="header">{titulo}</Text>
-        <Text style={st.listoTexto}>{texto}</Text>
+        {/* Girada adentro: en la web, lo que se corre usa transform y le sacaba el giro. */}
+        <Animated.View layout={ACOMODA}><View style={st.estrella} /></Animated.View>
+        <Animated.Text layout={ACOMODA} style={st.listoTitulo} accessibilityRole="header">{titulo}</Animated.Text>
+        <Animated.Text layout={ACOMODA} style={st.listoTexto}>{texto}</Animated.Text>
         {!!nota && <Aparece><Text style={st.listoNota}>{nota}</Text></Aparece>}
-        <Pressable onPress={cerrar} style={({ pressed }) => [st.principal, st.listoBoton, pressed && st.principalApretado]} accessibilityRole="button">
-          <Text style={st.principalTexto}>{t('suscripcion.listo.seguir')}</Text>
-        </Pressable>
+        <Animated.View layout={ACOMODA} style={st.listoBoton}>
+          <Pressable onPress={cerrar} style={({ pressed }) => [st.principal, pressed && st.principalApretado]} accessibilityRole="button">
+            <Text style={st.principalTexto}>{t('suscripcion.listo.seguir')}</Text>
+          </Pressable>
+        </Animated.View>
       </ScrollView>
     </Animated.View>
   );
@@ -831,7 +841,9 @@ const st = StyleSheet.create({
   raiz: { backgroundColor: '#090c1a', zIndex: 50 },
   pantalla: { flex: 1 },
   scroll: { flex: 1 },
-  adentro: { paddingHorizontal: 20, paddingBottom: 14, gap: 14 },
+  // Abajo, lo del fundido: al final, lo último queda arriba de él.
+  adentro: { paddingHorizontal: 20, paddingBottom: ALTO_DEL_FUNDIDO, gap: 14 },
+  fundido: { height: ALTO_DEL_FUNDIDO, marginTop: -ALTO_DEL_FUNDIDO },
   titulo: { textAlign: 'center', fontFamily: 'CormorantGaramond_500Medium', fontSize: 30, lineHeight: 33, color: colores.pergamino },
   bajada: { marginTop: -6, textAlign: 'center', fontFamily: letras.textoLiviano, fontSize: 14.5, lineHeight: 20.5, color: 'rgba(239, 230, 207, 0.74)' },
   juntos: { borderRadius: 16, borderWidth: 1, borderColor: 'rgba(239, 230, 207, 0.1)', backgroundColor: 'rgba(239, 230, 207, 0.03)' },

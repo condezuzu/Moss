@@ -668,3 +668,26 @@ describe('la frase cortada', () => {
     expect(resumen('una taza de café')).toEqual([[1, 'taza', 'café', false]]);
   });
 });
+
+describe('el tamaño de una sola cosa (14/12/2026)', () => {
+  it('es lo que se tomó, antes o después: «una coca de 500 ml», «a 500 ml coke», «una cerveza de un litro»', () => {
+    expect(resumen('una coca de 500 ml')).toEqual([[500, 'ml', 'coca', false]]);
+    expect(resumen('un yogur de 200 g')).toEqual([[200, 'g', 'yogur', false]]);
+    expect(resumen('una cerveza de un litro')).toEqual([[1, 'l', 'cerveza', false]]);
+    expect(resumen('a 500 ml coke', undefined, 'en')).toEqual([[500, 'ml', 'coke', false]]);
+    // Con la cantidad ya dicha, como siempre: dos cocas de 500 ml no son 500 ml.
+    expect(resumen('dos cocas de 500 ml')[0][0]).toBe(2);
+  });
+
+  it('el cero de un nombre es parte del nombre; el de una cantidad, no', () => {
+    expect(resumen('0 sugar yogurt', undefined, 'en')).toEqual([[null, null, '0 sugar yogurt', false]]);
+    expect(resumen('0% fat yogurt', undefined, 'en')).toEqual([[null, null, '0% fat yogurt', false]]);
+    expect(resumen('0 grasa leche')).toEqual([[null, null, '0 grasa leche', false]]);
+    expect(resumen('0 huevos')[0][0]).toBe(0);
+  });
+
+  it('el «and» que se dijo queda, también con Moss en español: «mac and cheese»', () => {
+    expect(resumen('mac and cheese')[0][2]).toBe('mac and cheese');
+    expect(resumen('jamón y queso')[0][2]).toBe('jamón y queso');
+  });
+});

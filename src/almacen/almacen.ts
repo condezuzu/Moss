@@ -41,8 +41,11 @@ import type { AvisoDeHabito, Avisos, Despertador, HorarioDeSueno } from '@/domin
 import { RESPUESTAS_DEL_DESAYUNO, type RespuestaDelDesayuno } from '@/dominio/sigueElDespertar';
 import { DE_COMIDA, NOMBRE, nombreDeAjuste, sinCambios, type Coleccion, type DeComida, type Guardado, type ListasDeComida, type Repositorio } from './repositorio';
 
-/** A qué hora te despertaste y cuándo lo supo Moss, en minutos desde la medianoche de ese día. */
-export type Despertar = { despertar: number; sabido: number };
+/**
+ * A qué hora te despertaste y cuándo lo supo Moss, en minutos desde la medianoche de ese día. `soloAlAbrir`: solo lo dice
+ * haber abierto Moss (soloAlAbrir, en sigueElDespertar.ts).
+ */
+export type Despertar = { despertar: number; sabido: number; soloAlAbrir?: true };
 
 /** Los avisos que se eligen; los de comida van aparte, en `recordatorios`. */
 export type AjustesDeAvisos = Omit<Avisos, 'comidas'>;
@@ -1825,12 +1828,14 @@ export function crearAlmacen(op: Opciones) {
     /**
      * Te despertaste a esta hora ese día, y Moss lo supo a esta otra (minutos desde la medianoche). Queda lo más temprano
      * que llegó: abrir Moss a las 7:40 y, después, la noche de Salud que terminó a las 7:10 dicen las 7:10. Cuándo se supo
-     * queda el de la primera vez: lo que ya sonó no se corre.
+     * queda el de la primera vez: lo que ya sonó no se corre. `soloAlAbrir`: solo lo dice haber abierto Moss; a la misma
+     * hora, una señal de verdad (la noche de Salud, el despertador) se lo saca.
      */
-    ponerDespertar(dia: ClaveDia, minutos: number, sabido: number) {
+    ponerDespertar(dia: ClaveDia, minutos: number, sabido: number, soloAlAbrir = false) {
       const antes = estado.despertares[dia];
-      if (!esMinuto(minutos) || !Number.isFinite(sabido) || (antes !== undefined && antes.despertar <= minutos)) return;
-      const nuevo: Despertar = { despertar: Math.round(minutos), sabido: antes?.sabido ?? Math.round(sabido) };
+      const igual = antes !== undefined && antes.despertar === minutos && (!antes.soloAlAbrir || soloAlAbrir);
+      if (!esMinuto(minutos) || !Number.isFinite(sabido) || (antes !== undefined && antes.despertar < minutos) || igual) return;
+      const nuevo: Despertar = { despertar: Math.round(minutos), sabido: antes?.sabido ?? Math.round(sabido), ...(soloAlAbrir ? { soloAlAbrir: true as const } : {}) };
       const despertares = recientes({ ...estado.despertares, [dia]: nuevo }, estado.hoy);
       guardar((r) => r.guardarAjuste(DESPERTARES, JSON.stringify(despertares)));
       cambiar({ despertares }, false);

@@ -26,7 +26,7 @@ import { estiloConCuidados } from '@/dominio/cuidados';
 import { rangoDeGrasa, ultimasMedidas } from '@/dominio/cuerpo';
 import { diaDeLaSemana, diasEntre, sumarDias, type ClaveDia, type DiaSemana } from '@/dominio/fechas';
 import { ESTILOS, EXTRAS, pisoDe, repartirSemana, type Macros } from '@/dominio/metas';
-import { plazoConFecha, plazoConRitmo, plazoVigente } from '@/dominio/progreso';
+import { metaEnElGrafico, plazoConFecha, plazoConRitmo, plazoVigente } from '@/dominio/progreso';
 import { comidasParaElControl, diaCompleto } from '@/dominio/registros';
 import { lista, t } from '@/textos';
 import { colores, letras } from '@/tema';
@@ -39,7 +39,7 @@ import { COLOR_DE_MACRO, Icono, MACROS, type Macro } from '../comida/comunes';
 import { fechaCorta, fechaDiaMes, numero, sistemaDe, useEstado, useNumeros } from '../comida/datos';
 import { DEBAJO_DE_LA_HORA, FranjaBajoLaHora, LADOS } from '../franja';
 import { usePersona } from '../ganchos';
-import { Linea } from '../graficos/Graficos';
+import { Carril, Linea } from '../graficos/Graficos';
 import type { VistaDelMas } from '../HojaMas';
 import { entre, ENTRA_FUNDIDO, ENTRA_PANEL, SALE_FUNDIDO, SALE_PANEL } from '../movimiento';
 import { comidasDeEjemplo, type Persona } from '../persona';
@@ -52,7 +52,7 @@ import { vistaDeLaCintura } from './vistaDeFuerza';
 import { ElGasto, LasMedidas, MasDatos, Semanas } from './MasDatos';
 import { PanelDeFuerza } from './PanelDeFuerza';
 import { FUERZA, type PartesDeProgreso } from './partes';
-import { CarrilConNombre, Cierre, COLOR_DEL_CARRIL, EjeDeSemanas, Frase, MINIMO_DEL_CARRIL, Tarjeta } from './piezasDeFuerza';
+import { COLOR_DEL_CARRIL, MINIMO_DEL_CARRIL } from './piezasDeFuerza';
 import { calcularPlan, controlDeLaEtapa, ElPlan, Flecha, LaEstrategia, LaLlegada, MacrosEnLinea, SIN_ELEGIR, type EleccionDelPlazo } from './Plan';
 import { conSignoFijo, unidades, type U } from './unidades';
 
@@ -278,10 +278,9 @@ function Principal({ ancho, alAbrirMas, alVerMetas }: { ancho: number; alAbrirMa
     const plazo = !entrada ? null : x.porFecha && x.fecha ? plazoConFecha(entrada, x.fecha) : x.pct !== null ? plazoConRitmo(entrada, x.pct) : null;
     elAlmacen().ponerPlazo(plazo ? { pct: Math.round(plazo.pct * 10000) / 10000, fecha: x.porFecha ? x.fecha : null } : null);
   };
-  // Desde cuándo va la línea del plan: la primera meta (la entrada) si hay tendencia ese día; si no, la primera pesada.
-  const primera = [...p.tendencia.keys()][0] ?? e.hoy;
-  const empezo = !p.deEjemplo ? e.metas[0]?.desde : undefined;
-  const desde = empezo && p.tendencia.has(empezo) ? empezo : primera;
+  // La línea del plan va desde el día del peso con que empieza: si no, al cambiar el objetivo empezaba en la entrada
+  // con el peso de hoy.
+  const desde = p.inicio ?? e.hoy;
   const comidas = useMemo(() => (p.deEjemplo ? comidasDeEjemplo(e.hoy) : comidasParaElControl(e.registros.values(), diaCompleto(e.registros.values(), e.hoy, e.desayunos))), [p.deEjemplo, e.hoy, e.registros, e.desayunos]);
   // Al llegar al peso meta, lo que Moss aplicó solo: en lugar del plan, la llegada (cuestionario.ts, etapaDelPlan).
   const etapa = useMemo(() => (p.deEjemplo ? HACIA_LA_META : etapaDelPlan(e.llegada, e.hoy)), [p.deEjemplo, e.llegada, e.hoy]);
@@ -390,21 +389,20 @@ function Rangos({ elegido, alElegir }: { elegido: Rango; alElegir: (r: Rango) =>
 
 function ElPeso({ p, hoy, u, ancho, creatina, alRegistrar }: { p: Persona; hoy: ClaveDia; u: U; ancho: number; creatina: boolean; alRegistrar: () => void }) {
   const [rango, setRango] = useState<Rango>('tresMeses');
-  // Los últimos días del rango (con lo que haya), con la pesada de cada día y la tendencia.
-  const { serie, dias } = useMemo(() => {
+  // Los últimos días del rango (con lo que haya), con la pesada de cada día y la tendencia; y la meta, si queda cerca.
+  const { serie, dias, meta } = useMemo(() => {
     const primero = [...p.tendencia.keys()][0] ?? hoy;
     const hay = diasEntre(primero, hoy) + 1;
     const pedido = DIAS_DEL_RANGO[rango];
     const n = Math.max(2, pedido ? Math.min(pedido, hay) : hay);
     const porFecha = new Map(p.pesos.map((x) => [x.fecha, x.kg]));
-    return {
-      dias: n,
-      serie: Array.from({ length: n }, (_, i) => {
-        const f = sumarDias(hoy, i - n + 1);
-        return { x: i / (n - 1), punto: porFecha.get(f) ?? null, linea: p.tendencia.get(f) ?? null };
-      }),
-    };
-  }, [p.tendencia, p.pesos, hoy, rango]);
+    const puntos = Array.from({ length: n }, (_, i) => {
+      const f = sumarDias(hoy, i - n + 1);
+      return { x: i / (n - 1), punto: porFecha.get(f) ?? null, linea: p.tendencia.get(f) ?? null };
+    });
+    const valores = puntos.flatMap((x) => [x.punto, x.linea]).filter((v): v is number => v !== null);
+    return { dias: n, serie: puntos, meta: metaEnElGrafico(valores, calculoDeMeta(p)) };
+  }, [p, hoy, rango]);
   // Con una sola pesada no hay línea: era un punto suelto en un gráfico vacío.
   const conLinea = p.pesos.length >= 2;
   return (
@@ -420,10 +418,13 @@ function ElPeso({ p, hoy, u, ancho, creatina, alRegistrar }: { p: Persona; hoy: 
           <Rangos elegido={rango} alElegir={setRango} />
           {/* Otro rango es otro gráfico: entra con un fundido. */}
           <Animated.View key={rango} entering={FadeIn.duration(260).reduceMotion(ReduceMotion.Never)} style={s.grafico}>
-            <Linea serie={serie} ancho={ancho} alto={92} meta={calculoDeMeta(p)} />
+            <Linea serie={serie} ancho={ancho} alto={92} meta={meta} />
             <Eje izquierda={fechaDiaMes(sumarDias(hoy, -(dias - 1)))} derecha={t('progreso.hoy')} />
           </Animated.View>
-          <Parrafo chico>{t('progreso.pesoLeyenda')}</Parrafo>
+          {/* La frase de la meta, solo con la línea punteada: con otro rango puede estar o no. */}
+          <Aparece key={meta === null ? 'sinMeta' : 'conMeta'}>
+            <Parrafo chico>{meta === null ? t('progreso.pesoLeyenda') : `${t('progreso.pesoLeyenda')} ${t('progreso.pesoLeyendaMeta')}`}</Parrafo>
+          </Aparece>
         </Aparece>
       ) : (
         <Aparece>
@@ -497,17 +498,18 @@ function LaCintura({ p, ancho }: { p: Persona; ancho: number }) {
     const l = largoEn(cm, sistema);
     return `${numero(l.valor, 1)} ${l.unidad}`;
   };
+  const ultima = largoEn(c.ultima, sistema);
+  // Como el peso: el título de la tarjeta, la última medida grande y lo que cambió debajo.
   return (
     <Aparece>
-      <Tarjeta rotulo={t('fuerza.cintura.titulo')}>
-        {c.frase && <Frase>{t(`fuerza.cintura.${c.frase}`, { n: enUnidad(c.cambio) })}</Frase>}
-        {c.cierre && <Cierre>{t(`fuerza.cintura.${c.cierre}`)}</Cierre>}
-        <CarrilConNombre
-          nombre={t('fuerza.cintura.titulo')} valor={enUnidad(c.ultima)} serie={c.serie}
-          color={COLOR_DEL_CARRIL.peso} minimo={MINIMO_DEL_CARRIL.cintura} ancho={ancho} alto={56}
-        />
-        <EjeDeSemanas desde={fechaDiaMes(c.desde)} hasta={fechaDiaMes(c.hasta)} />
-      </Tarjeta>
+      <Carta titulo={t('fuerza.cintura.titulo')}>
+        <Cifra valor={numero(ultima.valor, 1)} texto={ultima.unidad} />
+        {c.frase && <Nota>{`${t(`fuerza.cintura.${c.frase}`, { n: enUnidad(c.cambio) })}.${c.cierre ? ` ${t(`fuerza.cintura.${c.cierre}`)}` : ''}`}</Nota>}
+        <View style={s.grafico}>
+          <Carril serie={c.serie} ancho={ancho} alto={56} color={COLOR_DEL_CARRIL.peso} minimo={MINIMO_DEL_CARRIL.cintura} />
+          <Eje izquierda={fechaDiaMes(c.desde)} derecha={fechaDiaMes(c.hasta)} />
+        </View>
+      </Carta>
     </Aparece>
   );
 }

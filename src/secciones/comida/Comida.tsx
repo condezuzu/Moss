@@ -449,18 +449,20 @@ function PaginaDelDia({ e, dia }: { e: Estado; dia: ClaveDia }) {
   );
 }
 
-type Promedio = { n: number; completos: boolean; meta: Macros | null } & Pick<Valores, 'kcal' | Macro>;
+type Promedio = { n: number; completos: boolean; empiezaManana: boolean; meta: Macros | null } & Pick<Valores, 'kcal' | Macro>;
 /**
  * El promedio de los días que ya terminaron y están completos (diaCompleto: uno a medias bajaría el promedio sin que
  * hayas comido menos), y la meta de esos mismos días promediada: con la semana repartida, o con la meta de otro mes,
- * cada día tiene la suya. Sin ningún día completo, el de los días con algo registrado, como antes.
+ * cada día tiene la suya. Sin ningún día completo, el de los días con algo registrado, como antes. Con solo hoy
+ * anotado (el lunes, el día 1), empieza mañana.
  */
 function promedioDe(e: Estado, dias: ClaveDia[]): Promedio {
-  const conAlgo = dias.filter((d) => d < e.hoy && registrosDe(e, d).some((r) => !r.planificado));
+  const anotados = dias.filter((d) => d <= e.hoy && registrosDe(e, d).some((r) => !r.planificado));
+  const conAlgo = anotados.filter((d) => d < e.hoy);
   const completo = diaCompleto(e.registros.values(), e.hoy, e.desayunos);
   const completos = conAlgo.filter(completo);
   const validos = completos.length ? completos : conAlgo;
-  const p: Promedio = { n: validos.length, completos: completos.length > 0, meta: null, kcal: 0, proteina: 0, carbohidratos: 0, grasas: 0 };
+  const p: Promedio = { n: validos.length, completos: completos.length > 0, empiezaManana: !conAlgo.length && anotados.length > 0, meta: null, kcal: 0, proteina: 0, carbohidratos: 0, grasas: 0 };
   for (const d of validos) {
     const t2 = totalDelIndice(e, d);
     p.kcal += t2.kcal / validos.length;
@@ -496,7 +498,7 @@ function CabezaDePromedio({ titulo, fechas, promedio, dias, metaSinDias }: { tit
           <BarrasDeMacros comido={promedio} meta={meta} conEstado={false} promedio />
         </>
       ) : (
-        <Text style={estilos.promedioNota}>{t('comida.sinRegistros')}</Text>
+        <Text style={estilos.promedioNota}>{t(promedio.empiezaManana ? 'comida.promedioManana' : 'comida.sinRegistros')}</Text>
       )}
     </View>
   );
@@ -840,9 +842,10 @@ function PieDeTarjeta({ total, numeros, children }: { total: Valores; numeros: b
 function ContenidoDeFila({ r, cantidad, numeros }: { r: Registro; cantidad: string; numeros: boolean }) {
   return (
     <>
-      <Text style={estilos.itemTexto} numberOfLines={1}>
+      {/* Si no entra (a 320), la cantidad baja entera al segundo renglón: el «·» queda con el nombre y «2 rebanadas» no se parte. */}
+      <Text style={estilos.itemTexto} numberOfLines={2}>
         {r.nombre}
-        {cantidad ? <Text style={estilos.itemCantidad}>{` · ${cantidad}`}</Text> : null}
+        {cantidad ? <Text style={estilos.itemCantidad}>{`\u00A0· ${cantidad.split(' · ').map((x) => x.replace(/ /g, '\u00A0')).join(' · ')}`}</Text> : null}
       </Text>
       {numeros && <Text style={estilos.itemKcal}>{numero(Math.round(r.valores.kcal))}</Text>}
     </>

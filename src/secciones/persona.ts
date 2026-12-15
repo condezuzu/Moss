@@ -30,6 +30,8 @@ export type Persona = {
   cambio7: number | null;
   cambio30: number | null;
   pesoInicial: number | null;
+  /** El día de `pesoInicial`: desde ahí va la línea del plan. */
+  inicio: ClaveDia | null;
   serie: Punto[];
   serieDesde: ClaveDia;
   serie30: Punto[];
@@ -120,7 +122,8 @@ export function calcularPersona(e: Pick<Estado, 'hoy' | 'perfil' | 'pesos' | 'me
   // pesada más vieja: Salud trae las de antes de Moss.
   const primero = [...t.keys()][0];
   const empezo = ej ? undefined : (e.inicioDelObjetivo ?? e.metas[0]?.desde);
-  const pesoInicial = (empezo ? t.get(empezo) : undefined) ?? (primero ? (t.get(primero) ?? null) : null);
+  const inicio = empezo && t.has(empezo) ? empezo : (primero ?? null);
+  const pesoInicial = inicio ? (t.get(inicio) ?? null) : null;
   const edad = edadDe(perfil, hoy);
   const c = { edad, sexo: perfil.sexo, pesoKg: pesoHoy ?? pesos[pesos.length - 1]?.kg ?? 70, objetivo: perfil.objetivo, ritmo: perfil.ritmo };
 
@@ -167,7 +170,7 @@ export function calcularPersona(e: Pick<Estado, 'hoy' | 'perfil' | 'pesos' | 'me
   const sinControl = !!reglas && (reglas.control === 'pausa' || reglas.manuales);
   return {
     deEjemplo, perfil, pesos, tendencia: t, pesoHoy,
-    cambio7: atras(7), cambio30: atras(30), pesoInicial,
+    cambio7: atras(7), cambio30: atras(30), pesoInicial, inicio,
     serie: serieDe(t, pesos, hoy, 56), serieDesde: sumarDias(hoy, -55), serie30: serieDe(t, pesos, hoy, 30),
     // Sin déficit, bajar queda en mantener (objetivoPermitido): el progreso es el de mantener.
     // El ritmo del plan, el mismo de Progreso: lo elegido en Ritmo y plazo, aunque el perfil diga otro.

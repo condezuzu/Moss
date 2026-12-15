@@ -8,6 +8,7 @@ import type { Comida } from './comidas';
 import { deportesDe, sesionesDeUnDia, tipoDeSesion, type Deporte, type PartidoDicho, type SesionDicha } from './cuestionario';
 import { diaDeLaSemana, diasEntre, minutosEnElDia, type ClaveDia, type DiaSemana } from './fechas';
 import type { Macros } from './metas';
+import { DIAS_PARA_ACOMODARSE } from './recordatorios';
 import { sueles, type Registro } from './registros';
 import type { Carrera } from './segunElDeporte';
 
@@ -113,11 +114,14 @@ export function terminasteEnAscent(gimnasio: { sesiones: readonly SesionDeAscent
 
 /**
  * Las comidas que se suelen anotar, para esto y para lo que falta (loQueFalta.ts): con merienda en al menos 4
- * de cada 10 días anotados de las dos últimas semanas, cuatro. Sin lo planificado, lo borrado ni lo de hoy.
+ * de cada 10 días anotados de las dos últimas semanas, cuatro. Sin lo planificado, lo borrado ni lo de hoy. Con
+ * `tuDia` (las horas de tu día del cuestionario), mientras lo anotado no alcanza para saberlo (menos de
+ * DIAS_PARA_ACOMODARSE días, como las horas de comer), lo de tu día: la merienda con hora cuenta, «No suelo» no.
  */
-export function comidasHabituales(registros: Iterable<{ dia: ClaveDia; comida: Comida; planificado: boolean; borrado?: true }>, hoy: ClaveDia): 3 | 4 {
+export function comidasHabituales(registros: Iterable<{ dia: ClaveDia; comida: Comida; planificado: boolean; borrado?: true }>, hoy: ClaveDia, tuDia?: { merienda?: number | null } | null): 3 | 4 {
   const recientes = [...registros].filter((r) => !r.borrado && !r.planificado && diasEntre(r.dia, hoy) > 0 && diasEntre(r.dia, hoy) <= 14);
   const dias = new Set(recientes.map((r) => r.dia)).size;
+  if (tuDia && dias < DIAS_PARA_ACOMODARSE) return tuDia.merienda != null ? 4 : 3;
   const conMerienda = new Set(recientes.filter((r) => r.comida === 'merienda').map((r) => r.dia)).size;
   return dias > 0 && conMerienda / dias >= 0.4 ? 4 : 3;
 }
@@ -271,14 +275,36 @@ export function deLaMarca(sesiones: readonly Sesion[], cuando: number, viaje?: n
 export const comerAntes = (s: Pick<Sesion, 'inicio' | 'minutos' | 'tipo' | 'seriesPorMusculo'>, comidas: readonly number[]) =>
   larga(s) && !comidas.some((m) => m < s.inicio && s.inicio - m < SIN_COMER);
 
+type ParaLasComidas = { anotado: Partial<Record<Comida, { hora: number }>>; horaDeComida: Record<Principal, number>; comidasHabituales: 3 | 4; despertar: number | null; noCome?: readonly Principal[] };
+
 /**
- * Las horas de comer de hoy para la regla: lo anotado y, de lo que falta, la hora de siempre. La merienda, si la sueles
- * hacer (comidasHabituales), y nada de antes de despertarte.
+ * Las comidas de hoy, para lo de antes y lo de después: lo anotado (también el snack) a su hora y, de lo que falta, la
+ * hora de siempre. La merienda, si la sueles hacer (comidasHabituales), y nada de antes de despertarte.
  */
-export function horasParaComerAntes(c: { anotado: Partial<Record<Comida, { hora: number }>>; horaDeComida: Record<Principal, number>; comidasHabituales: 3 | 4; despertar: number | null; noCome?: readonly Principal[] }): number[] {
-  const deSiempre = PRINCIPALES.filter((x) => !c.anotado[x] && (x !== 'merienda' || c.comidasHabituales === 4) && !c.noCome?.includes(x)).map((x) => c.horaDeComida[x]);
-  const anotadas = Object.values(c.anotado).flatMap((a) => (a ? [a.hora] : []));
-  return [...deSiempre.filter((m) => c.despertar === null || m >= c.despertar), ...anotadas];
+function comidasDeHoy(c: ParaLasComidas): { comida: Comida; hora: number }[] {
+  const deSiempre = PRINCIPALES.filter((x) => !c.anotado[x] && (x !== 'merienda' || c.comidasHabituales === 4) && !c.noCome?.includes(x)).map((comida) => ({ comida, hora: c.horaDeComida[comida] }));
+  const anotadas = (Object.keys(c.anotado) as Comida[]).flatMap((comida) => {
+    const a = c.anotado[comida];
+    return a ? [{ comida, hora: a.hora }] : [];
+  });
+  return [...deSiempre.filter((x) => c.despertar === null || x.hora >= c.despertar), ...anotadas];
+}
+
+/** Las horas de comer de hoy para la regla (comidasDeHoy). */
+export const horasParaComerAntes = (c: ParaLasComidas): number[] => comidasDeHoy(c).map((x) => x.hora);
+
+/**
+ * La comida de después de una sesión, la misma para Comida y el aviso: la primera hasta 4 horas después del final. La de
+ * siempre que cae mientras entrenas cuenta al terminar; lo anotado, desde un cuarto de hora antes del final (lo de durante
+ * no es la de después), y gana a la de siempre corrida al final. Sin ninguna, null.
+ */
+export function comidaDeDespues(c: ParaLasComidas, s: Pick<Sesion, 'inicio' | 'minutos'>): { comida: Comida; hora: number } | null {
+  const fin = s.inicio + s.minutos;
+  const cerca = comidasDeHoy(c).filter((x) => x.hora <= fin + POSTERIOR_HASTA).sort((a, b) => a.hora - b.hora);
+  const anotada = cerca.find((x) => c.anotado[x.comida] && x.hora >= fin - 15);
+  const deSiempre = cerca.find((x) => !c.anotado[x.comida] && x.hora > s.inicio);
+  if (anotada && (!deSiempre || deSiempre.hora < fin || anotada.hora <= deSiempre.hora)) return anotada;
+  return deSiempre ? { ...deSiempre, hora: Math.max(deSiempre.hora, fin) } : null;
 }
 
 const sinAnotar = (c: Contexto, comida: Comida) => !c.anotado[comida];
@@ -319,28 +345,30 @@ export function ideaParaAntes(registros: Iterable<Registro>, hoy: ClaveDia): str
   return null;
 }
 
-/** La línea de después: en la primera comida hasta 4 horas después del final. */
+/**
+ * La línea de después, en la comida de después (comidaDeDespues); ya anotada, ninguna. Sin comida en esas 4 horas, en el
+ * snack y en cuanto puedas, como el aviso sin comida.
+ */
 function despues(c: Contexto, s: Sesion, todas: readonly Sesion[]): Linea[] {
   const fin = s.inicio + s.minutos;
-  const posterior = PRINCIPALES.filter((comida) => !c.noCome?.includes(comida) && c.horaDeComida[comida] >= fin - 15 && c.horaDeComida[comida] <= fin + POSTERIOR_HASTA)
-    .sort((a, b) => c.horaDeComida[a] - c.horaDeComida[b])[0];
-  if (!posterior || !sinAnotar(c, posterior)) return [];
-  const base = { hora: s.inicio, comida: posterior };
-  // Otra sesión larga a menos de 8 horas: reponer carbohidratos ahora y en la comida siguiente.
+  const comidas = comidasDeHoy(c);
+  // Otra sesión larga a menos de 8 horas: reponer carbohidratos en las dos primeras comidas sin anotar hasta esa sesión.
   const otra = todas.find((x) => x !== s && x.inicio > fin && x.inicio - fin < DOBLE_SESION && larga(x) && larga(s));
   if (otra) {
     const carbohidratos = c.pesoKg !== null ? aCinco(c.pesoKg) : undefined;
-    const siguiente = PRINCIPALES.filter((comida) => c.horaDeComida[comida] > c.horaDeComida[posterior] && c.horaDeComida[comida] < otra.inicio && sinAnotar(c, comida))[0];
     const reponer = (comida: Comida): Linea => ({ hora: otra.inicio, comida, clase: 'reponer', proteina: proteinaDeComida(c, 'despues'), ...(carbohidratos ? { carbohidratos } : {}) });
-    return [reponer(posterior), ...(siguiente ? [reponer(siguiente)] : [])];
+    return comidas.filter((x) => sinAnotar(c, x.comida) && x.hora > s.inicio && x.hora < otra.inicio).sort((a, b) => a.hora - b.hora).slice(0, 2).map((x) => reponer(x.comida));
   }
-  // La comida de antes: la última anotada (o por anotar) antes de empezar.
-  const anteriores = PRINCIPALES.map((comida) => ({ comida, hora: c.anotado[comida]?.hora ?? c.horaDeComida[comida] })).filter((x) => x.hora <= s.inicio);
-  const anterior = anteriores.sort((a, b) => b.hora - a.hora)[0];
+  const posterior = comidaDeDespues(c, s);
+  if (!posterior) return [{ hora: s.inicio, comida: 'snack', clase: 'despuesPronto', proteina: proteinaDeComida(c, 'ayunas') }];
+  if (!sinAnotar(c, posterior.comida)) return [];
+  const base = { hora: s.inicio, comida: posterior.comida };
+  // La comida de antes: la última anotada (o por anotar) antes de empezar, de las mismas que mira comer antes.
+  const anterior = comidas.filter((x) => x.hora <= s.inicio).sort((a, b) => b.hora - a.hora)[0];
   const deAntes = anterior ? c.anotado[anterior.comida] : undefined;
   const grande = !!deAntes && (deAntes.proteina >= PREVIA_GRANDE.proteina || deAntes.kcal >= PREVIA_GRANDE.kcal);
   const enAyunas = c.despertar !== null && s.inicio < c.despertar + 120 && (!anterior || anterior.hora < c.despertar);
-  const hueco = anterior ? c.horaDeComida[posterior] - anterior.hora : Infinity;
+  const hueco = anterior ? posterior.hora - anterior.hora : Infinity;
   if (enAyunas || hueco > (grande ? 360 : ENTRE_PREVIA_Y_POSTERIOR)) return [{ ...base, clase: 'despuesPronto', proteina: proteinaDeComida(c, 'ayunas') }];
   return [{ ...base, clase: 'despues', proteina: proteinaDeComida(c, 'despues') }];
 }

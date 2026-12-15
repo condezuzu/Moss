@@ -3,7 +3,7 @@
 
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 
-import { comidaDeAhora, duracion, momentoDe } from './datos';
+import { comidaDeAhora, duracion, fechaDiaMes, fechaLarga, momentoDe } from './datos';
 
 const mockEstado = { hoy: '2026-11-25', corte: 240, registros: new Map(), respuestas: null, horasDeComer: { cena: 19 * 60 } as Record<string, number> };
 jest.mock('@/almacen', () => ({ elAlmacen: () => ({ estado: () => mockEstado }) }));
@@ -51,5 +51,15 @@ describe('duracion', () => {
     expect(duracion(480)).toBe('8 h');
     expect(duracion(479.6)).toBe('8 h');
     expect(duracion(45)).toBe('45 min');
+  });
+});
+
+describe('las fechas con el año', () => {
+  it('con `hoy`, el año solo cuando no es el de hoy; sin `hoy`, como siempre', () => {
+    expect(fechaDiaMes('2028-06-03', '2026-12-14')).toBe('3 jun 2028');
+    expect(fechaDiaMes('2026-12-20', '2026-12-14')).toBe('20 dic');
+    expect(fechaDiaMes('2028-06-03')).toBe('3 jun');
+    expect(fechaLarga('2028-06-03', '2026-12-14')).toBe('sábado 3 de junio de 2028');
+    expect(fechaLarga('2026-12-19', '2026-12-14')).toBe('sábado 19 de diciembre');
   });
 });

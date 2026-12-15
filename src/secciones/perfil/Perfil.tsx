@@ -35,7 +35,7 @@ import { duerme, horasDeSueno, MAXIMO_POR_DIA, type AvisoDeHabito } from '@/domi
 import { apagaLoQueConviene } from '@/dominio/cuidados';
 import { delDeporte, QUE_CONVIENE, VIAJE_DE_FABRICA, VIAJES, type QueConviene } from '@/dominio/loQueConviene';
 import { CARRERA_LARGA, loSudado, textoDelDeporte } from '@/dominio/segunElDeporte';
-import { HORARIO_DE_FABRICA, MAXIMO_QUE_SIGUE_EL_DESPERTAR } from '@/dominio/sigueElDespertar';
+import { alternarSinAnotar, HORARIO_DE_FABRICA, MAXIMO_QUE_SIGUE_EL_DESPERTAR } from '@/dominio/sigueElDespertar';
 import { necesidad, necesidadesPara } from '@/dominio/sueno';
 import { MARGENES, margenParaDormirte } from '@/dominio/sinReloj';
 import { haySalud, pedirPermisos, saludPedida } from '@/salud/salud';
@@ -531,6 +531,7 @@ function FilaDePerfil({ f, separada }: { f: Fila; separada?: boolean }) {
           <Animated.Text
             key={f.valor}
             entering={ENTRA_VALOR}
+            exiting={SALE_FUNDIDO}
             style={[st.filaValor, f.tipo === 'ok' && { color: colores.salvia }, f.tipo === 'accion' && { color: colores.oroClaro }]}
             numberOfLines={2}
           >
@@ -932,11 +933,7 @@ function Avisos({ e, alCerrar }: { e: Estado; alCerrar: () => void }) {
     if (!si) elAlmacen().ponerAvisos({ pesarse: { encendido: false, todos: pesarse?.todos } });
     else conPermiso('pesarse', () => elAlmacen().ponerAvisos({ pesarse: { encendido: true, todos: pesarse?.todos } }));
   };
-  const alternar = (c: Comida) => {
-    const nueva = comidas.includes(c) ? comidas.filter((x) => x !== c) : COMIDAS_QUE_AVISAN.filter((x) => x === c || comidas.includes(x));
-    // Sin ninguna queda vacío y no sin elegir: sin elegir son las de fábrica, que avisan.
-    elAlmacen().ponerRecordatorios(nueva);
-  };
+  const alternar = (c: Comida) => elAlmacen().ponerRecordatorios(alternarSinAnotar(e.recordatorios, c));
   // Lo que un cuidado de salud apaga (la última comida, lo de entrenar, pesarte) no se ofrece. Los del deporte, solo
   // con ese deporte en Perfil › Entrenamiento (delDeporte).
   const reglas = reglasDeCuidados(e);
@@ -1063,7 +1060,17 @@ function Avisos({ e, alCerrar }: { e: Estado; alCerrar: () => void }) {
       ))}
       {conAnotar && <TarjetaDeAviso icono="bell" color="rosa" titulo={t('perfil.recordatoriosLlave')} texto={t('perfil.recordatoriosTexto')} prendido={prendida('comidas', !!comidas?.length)} alCambiar={encender}>
         <View style={st.comidas}>
-          {COMIDAS_QUE_AVISAN.map((c) => <Pastilla key={c} texto={t(`comida.comidas.${c}`)} elegida={!!comidas?.includes(c)} alTocar={() => alternar(c)} />)}
+          {/* Como en el horario: la que en tu día dice «No suelo» no avisa, y tocarla abre tu día para cambiarlo. */}
+          {COMIDAS_QUE_AVISAN.map((c) => {
+            const nombre = t(`comida.comidas.${c}`);
+            const no = noSuele(c);
+            return (
+              <Pastilla
+                key={c} texto={nombre} elegida={!no && !!comidas?.includes(c)} alTocar={() => (no ? setTuDia(true) : alternar(c))} estilo={no && st.horarioNo}
+                etiqueta={no ? `${nombre}, ${t('perfil.avisos.noSueles')}` : undefined}
+              />
+            );
+          })}
         </View>
       </TarjetaDeAviso>}
       <TarjetaDeAviso
@@ -1391,18 +1398,21 @@ function TePesaste({ e, minutos }: { e: Estado; minutos: number }) {
   const texto = s
     ? textoDelDeporte({ que: 'pesarse', donde: 'paraHoy', tema: 'agua', ...(e.numeros ? { kg: s.kg, litros: s.litros } : {}), conSal: s.conSal, masDurante: s.masDurante }, { t: (clave, valores) => t(clave as Clave, valores), numero, peso: () => peso(antes - despues) })
     : t(despues > antes ? 'entreno.perfil.pesarseMas' : 'entreno.perfil.pesarsePoco');
+  // El nombre siempre arriba de sus botones: al lado, a 320 en inglés, «Before training» bajaba y «After» no.
   const fila = (titulo: string, kg: number, poner: (kg: number) => void) => (
-    <View style={[st.deporteFila, { marginTop: 0 }]}>
+    <View style={st.pesoFila}>
       <Text style={st.deporteNombre}>{titulo}</Text>
       <Pasos valor={peso(kg)} menos={t('perfil.pasos.menos', { que: titulo })} mas={t('perfil.pasos.mas', { que: titulo })} alBajar={() => mover(kg, poner, -1)} alSubir={() => mover(kg, poner, 1)} />
     </View>
   );
   return (
     <TarjetaDeAviso icono="drop" color="azul" titulo={t('entreno.perfil.pesarse')} texto={t('entreno.perfil.pesarseTexto')}>
-      {fila(t('entreno.perfil.pesoAntes'), antes, setAntes)}
-      {fila(t('entreno.perfil.pesoDespues'), despues, setDespues)}
+      <View style={st.pesos}>
+        {fila(t('entreno.perfil.pesoAntes'), antes, setAntes)}
+        {fila(t('entreno.perfil.pesoDespues'), despues, setDespues)}
+      </View>
       {/* Cambia con un fundido solo al pasar de una frase a la otra: los números cambian en su lugar. */}
-      <Animated.Text key={s ? 'sudado' : 'poco'} entering={FadeIn.duration(220).reduceMotion(ReduceMotion.Never)} style={st.avisoNota} accessibilityLiveRegion="polite">{texto}</Animated.Text>
+      <Animated.Text key={s ? 'sudado' : 'poco'} entering={FadeIn.duration(220).reduceMotion(ReduceMotion.Never)} exiting={SALE_FUNDIDO} style={st.avisoNota} accessibilityLiveRegion="polite">{texto}</Animated.Text>
     </TarjetaDeAviso>
   );
 }
@@ -1495,6 +1505,8 @@ const st = StyleSheet.create({
   deporteEtiqueta: { marginTop: 12, marginBottom: 8, fontFamily: letras.texto, fontSize: 12.5, color: 'rgba(239, 230, 207, 0.6)' },
   creatinaBoton: { marginTop: 12, alignItems: 'flex-start' },
   deporteFila: { marginTop: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 },
+  pesos: { gap: 12 },
+  pesoFila: { gap: 6 },
   deporteNombre: { flexShrink: 1, fontFamily: letras.texto, fontSize: 14, color: colores.pergamino },
   deporteLado: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   grupoPrimero: { marginTop: 8 },

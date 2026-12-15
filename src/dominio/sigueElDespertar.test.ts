@@ -7,8 +7,8 @@ import type { Habito } from './habitos';
 import type { PeriodoDeMelatonina } from './melatonina';
 import { LUCES } from './loQueConviene';
 import {
-  ANTES_DEL_PERIODO, avisosDelDespertar, avisosQueSiguenElDespertar, comidasSinAnotar, DE_FABRICA, deFabrica, despertarDelDia, DEUDA_SIN_SABERLO, HORARIO_DE_FABRICA, MAS,
-  MAXIMO_QUE_SIGUE_EL_DESPERTAR, maximoDeFabrica, REVOLUCIONES, type DelDespertar, type DeSigueElDespertar,
+  alternarSinAnotar, ANTES_DEL_PERIODO, avisosDelDespertar, avisosQueSiguenElDespertar, comidasSinAnotar, DE_FABRICA, deFabrica, despertarDelDia, DEUDA_SIN_SABERLO, HORARIO_DE_FABRICA, MAS,
+  MAXIMO_QUE_SIGUE_EL_DESPERTAR, maximoDeFabrica, REVOLUCIONES, soloAlAbrir, type DelDespertar, type DeSigueElDespertar, type SenalesDelDespertar,
 } from './sigueElDespertar';
 import es from '../textos/es.json';
 import en from '../textos/en.json';
@@ -259,6 +259,14 @@ describe('sin desayuno, lo del desayuno se reparte', () => {
       .toEqual(['Tu almuerzo: unas 1050 kcal', 'Lo que no comiste en el desayuno va al almuerzo, a la merienda y a la cena.']);
     expect(dos(lista.find((a) => a.aviso.id === 'despertar:almuerzo'), EN))
       .toEqual(['Your lunch: about 1050 kcal', 'What you didn’t eat at breakfast goes to lunch, your afternoon snack and dinner.']);
+  });
+
+  it('con un cuidado que apaga el reparto (un trastorno de la alimentación), cada comida a su hora, sin repartir', () => {
+    const lista = dia({ desayuno: 'directo', sinReparto: true });
+    for (const c of ['almuerzo', 'merienda', 'cena']) {
+      expect(ids(lista)).toContain(`horario:${c}`);
+      expect(ids(lista)).not.toContain(`despertar:${c}`);
+    }
   });
 
   it('la primera comida que anotas corre las demás, y lo que queda se reparte entre ellas', () => {
@@ -547,8 +555,14 @@ describe('las reglas de siempre', () => {
   it('una comida que en tu día dice «No suelo» no avisa a su hora, aunque esté elegida', () => {
     expect(deFabrica({ horario: [...HORARIO_DE_FABRICA] }, (c) => c === 'desayuno').horario).toEqual(['almuerzo', 'cena']);
     expect(deFabrica({ horario: HORARIO }, (c) => c === 'merienda').horario).toEqual(['desayuno', 'almuerzo', 'cena']);
-    // Sin elegir, tampoco avisa si no la anotaste.
+    // Sin elegir, tampoco avisa si no la anotaste; ni elegida (apagar y volver a prender en Perfil elige las tres).
     expect(comidasSinAnotar(null, (c) => c === 'desayuno')).toEqual(['almuerzo', 'cena']);
+    expect(comidasSinAnotar([...HORARIO_DE_FABRICA], (c) => c === 'desayuno')).toEqual(['almuerzo', 'cena']);
+    // Lo elegido queda aunque hoy no avise: tocar la merienda guarda también el desayuno, que vuelve si vuelves a desayunar.
+    expect(alternarSinAnotar([...HORARIO_DE_FABRICA], 'merienda')).toEqual(['desayuno', 'almuerzo', 'merienda', 'cena']);
+    expect(alternarSinAnotar(null, 'merienda')).toEqual(['desayuno', 'almuerzo', 'merienda', 'cena']);
+    expect(alternarSinAnotar([...HORARIO_DE_FABRICA], 'almuerzo')).toEqual(['desayuno', 'cena']);
+    expect(alternarSinAnotar(['cena'], 'desayuno')).toEqual(['desayuno', 'cena']);
     const sinMerienda = dia({ ajustes: deFabrica({ horario: HORARIO }, (c) => c === 'merienda'), desayuno: 'si', anotadas: new Set(['desayuno']), eventos: { desayuno: h('10:45') }, ahora: h('10:46') });
     expect(ids(sinMerienda)).toContain('horario:almuerzo');
     expect(ids(sinMerienda)).not.toContain('horario:merienda');
@@ -581,8 +595,28 @@ describe('las reglas de siempre', () => {
 });
 
 describe('cuándo te despertaste de verdad', () => {
-  const de = (extra: Partial<Parameters<typeof despertarDelDia>[0]>) =>
-    despertarDelDia({ salud: null, anclas: [], aperturas: [], corte: h('4:00'), habitual: h('7:30'), ahora: h('11:00'), ...extra });
+  const senales = (extra: Partial<SenalesDelDespertar>): SenalesDelDespertar =>
+    ({ salud: null, anclas: [], aperturas: [], corte: h('4:00'), habitual: h('7:30'), ahora: h('11:00'), ...extra });
+  const de = (extra: Partial<SenalesDelDespertar>) => despertarDelDia(senales(extra));
+
+  it('si solo lo dice abrir Moss, nunca después de lo primero que anotaste, que es un tope y no una señal', () => {
+    // Anotas el desayuno a las 8 desde el widget y abres Moss a las 9:30: a las 8, no a las 9:30.
+    expect(de({ aperturas: [h('9:30')], comidas: [h('13:00'), h('8:00')] })).toBe(h('8:00'));
+    // Una señal de verdad (Salud, el despertador, el atajo), lo anotado no la mueve.
+    expect(de({ salud: h('10:00'), aperturas: [h('10:05')], comidas: [h('8:00')] })).toBe(h('10:00'));
+    expect(de({ anclas: [h('10:00')], comidas: [h('8:00')] })).toBe(h('10:00'));
+    // Sin otra señal no se sabe; lo de la madrugada (más de 3 h antes de lo de siempre) no pone tope.
+    expect(de({ comidas: [h('8:00')] })).toBeNull();
+    expect(de({ aperturas: [h('9:30')], comidas: [h('4:10')] })).toBe(h('9:30'));
+  });
+
+  it('si solo lo dice abrir Moss (aunque la comida lo adelante), se sabe; con Salud, el despertador o el atajo, no', () => {
+    expect(soloAlAbrir(senales({ aperturas: [h('9:30')] }))).toBe(true);
+    expect(soloAlAbrir(senales({ aperturas: [h('9:30')], comidas: [h('8:00')] }))).toBe(true);
+    expect(soloAlAbrir(senales({ aperturas: [h('9:30')], salud: h('7:10') }))).toBe(false);
+    expect(soloAlAbrir(senales({ anclas: [h('7:00')] }))).toBe(false);
+    expect(soloAlAbrir(senales({}))).toBe(false);
+  });
 
   it('lo primero que llegó: la noche de Salud, el despertador, el atajo o abrir Moss de mañana', () => {
     expect(de({})).toBeNull();

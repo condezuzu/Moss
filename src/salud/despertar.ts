@@ -1,12 +1,13 @@
 // El despertar real de hoy, para el día que sigue tu despertar (spec/avisos.md): con lo que ya está en el teléfono
-// (la noche de Salud, las anclas del despertador y del atajo, y cuándo se abrió Moss) se busca a qué hora te
-// despertaste, y queda guardado en el almacén (ponerDespertar). Lo buscan abrir Moss y la tarea de segundo plano;
-// el almacén reprograma los avisos cuando cambia.
+// (la noche de Salud, las anclas del despertador y del atajo, cuándo se abrió Moss y cuándo anotaste lo que comiste) se
+// busca a qué hora te despertaste, y queda guardado en el almacén (ponerDespertar). Lo buscan abrir Moss y la tarea de
+// segundo plano; el almacén reprograma los avisos cuando cambia.
 
 import type { Almacen } from '@/almacen/almacen';
 import { minutosEnElDia } from '@/dominio/fechas';
+import { vigentes } from '@/dominio/registros';
 import { habitualDe } from '@/dominio/sinReloj';
-import { ANCLAS_DEL_DESPERTAR, despertarDelDia } from '@/dominio/sigueElDespertar';
+import { ANCLAS_DEL_DESPERTAR, despertarDelDia, soloAlAbrir } from '@/dominio/sigueElDespertar';
 import { suenoDe } from '@/secciones/persona';
 import { leerSenales } from './anclas';
 
@@ -24,13 +25,16 @@ export async function buscarDespertar(a: Pick<Almacen, 'estado' | 'ponerDesperta
   const s = suenoDe(hoy, e.perfil, e.salud, e.noches, e.necesidad);
   const habitual = s.deEjemplo ? null : (habitualDe(s.noches, hoy)?.despertar ?? null);
   const minutoDeAhora = minutosEnElDia(ahora, hoy);
-  const despertar = despertarDelDia({
+  const delDia = {
     salud: noche ? noche.despertar - MEDIANOCHE : null,
     anclas: senales.filter((x) => (ANCLAS_DEL_DESPERTAR as readonly string[]).includes(x.que)).map((x) => minutos(x.en)),
     aperturas: e.uso.map(([desde]) => minutos(desde)),
+    // Cuándo se guardó y no su hora: lo anotado tarde va a la hora de siempre de esa comida (momentoDe).
+    comidas: vigentes(e.registros.values()).filter((r) => r.dia === hoy && !r.planificado).map((r) => minutos(Date.parse(r.actualizado))),
     corte: e.corte,
     habitual: habitual === null ? null : habitual - MEDIANOCHE,
     ahora: minutoDeAhora,
-  });
-  if (despertar !== null) a.ponerDespertar(hoy, despertar, minutoDeAhora);
+  };
+  const despertar = despertarDelDia(delDia);
+  if (despertar !== null) a.ponerDespertar(hoy, despertar, minutoDeAhora, soloAlAbrir(delDia));
 }

@@ -134,8 +134,9 @@ export function Segmento<T extends string | number>({ opciones, elegida, alElegi
           accessibilityRole="radio"
           accessibilityState={{ selected: valor === elegida }}
         >
-          {/* En dos renglones si no entra («15 min» a 320): cortado no se leía. */}
-          <Text style={[e.segTexto, valor === elegida && e.segTextoElegido]} numberOfLines={2}>{texto}</Text>
+          {/* En un renglón que se achica si no entra («15 min» a 320, o con la letra grande): en dos, una palabra larga se
+              partía al medio («Despertarm/e»). La web no achica la letra: ahí sigue en dos renglones, que cortado no se lee. */}
+          <Text style={[e.segTexto, valor === elegida && e.segTextoElegido]} numberOfLines={Platform.OS === 'web' ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.7} maxFontSizeMultiplier={1.2}>{texto}</Text>
         </Pressable>
       ))}
     </View>
@@ -238,7 +239,7 @@ export const e = StyleSheet.create({
   botonChico: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 28, paddingLeft: 8, paddingRight: 11, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(232, 196, 106, 0.36)' },
   botonChicoTexto: { fontFamily: letras.texto, fontSize: 12, color: colores.oroClaro },
   segmento: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 999, borderWidth: 1, borderColor: 'rgba(239, 230, 207, 0.1)', backgroundColor: 'rgba(6, 10, 22, 0.55)' },
-  seg: { flex: 1, paddingVertical: 10, paddingHorizontal: 6, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
+  seg: { flex: 1, paddingVertical: 10, paddingHorizontal: 4, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   segElegido: { backgroundColor: 'rgba(239, 230, 207, 0.1)' },
   segTexto: { textAlign: 'center', fontFamily: letras.texto, fontSize: 14, color: 'rgba(239, 230, 207, 0.6)' },
   segTextoElegido: { color: colores.pergamino },

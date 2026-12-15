@@ -230,7 +230,8 @@
         ],
         "partidoHora": "A qué hora empieza",
         "partidoVaria": "Varía",
-        "viajeNota": "Solo para avisarte a tiempo: el viaje no suma calorías."
+        "viajeNota": "Solo para avisarte a tiempo: el viaje no suma calorías.",
+        "variasSesiones": "{dias}: {n} sesiones."
       },
       "recomponer": "Ganar músculo y perder grasa",
       "recomponerTexto": "Con pesas y proteína alta, sin cambiar mucho tu peso.",
@@ -327,7 +328,8 @@
           "baja": "Si te cuesta llegar a la recomendada o comes poca carne. Aun así basta para cuidar tu músculo.",
           "recomendada": "La que conviene a casi todos para tu objetivo. Si no sabes cuál elegir, deja esta.",
           "alta": "Si estás bajando de peso y entrenas fuerte: ayuda a no perder músculo y quita hambre. Más que esto no suma."
-        }
+        },
+        "proteinaFija": "{n} g por día. Con enfermedad renal, queda en {gk} g por kilo, como recomienda KDIGO."
       },
       "dia": {
         "titulo": "¿Cómo es tu día?",
@@ -992,7 +994,8 @@
       "deDonde": "Lo crearon {n} personas por separado y sus valores coinciden. Moss no lo comparó con una tabla oficial.",
       "reportar": "Si algo no está bien, repórtalo: con varios reportes deja de mostrarse."
     },
-    "carbohidratosCorto": "Carbos"
+    "carbohidratosCorto": "Carbos",
+    "promedioManana": "Empieza mañana: solo cuenta los días terminados."
   },
   "inicio": {
     "titulo": "Hoy",
@@ -1263,6 +1266,7 @@
         "sueno": {
           "muyCorta": "dormiste muy poco",
           "corta": "dormiste poco",
+          "temprano": "te despertaste más temprano",
           "seguidas": "varias noches cortas",
           "algoCorta": "dormiste algo menos",
           "deuda": "tienes deuda de sueño",
@@ -1291,17 +1295,24 @@
       },
       "consejo": {
         "dormir": "Tu hora de acostarte esta noche: {hora}, para despertarte a las {despertar}.",
+        "dormirALaUna": "Tu hora de acostarte esta noche: {hora}, para despertarte a la {despertar}.",
         "dormirDeuda": "Acostarte esta noche a las {hora} te ayuda a bajar tu deuda de sueño.",
+        "dormirDeudaALaUna": "Acostarte esta noche a la {hora} te ayuda a bajar tu deuda de sueño.",
         "sinFallo": "Si entrenas, mejor sin llegar al fallo: las repeticiones cuestan más.",
         "comerMas": "Comer un poco más estos días puede ayudarte: una comida más o una porción más grande.",
         "medico": "Si además se te cortó la menstruación (en hombres, si notas menos deseo sexual), tuviste una fractura por estrés o estás sin energía hace semanas, conviene hablarlo con un médico o un nutricionista.",
         "comerDespues": "Una comida con proteína ahora puede ayudarte a recuperarte.",
         "inercia": "Al despertar es normal sentirte lento: se pasa en una media hora. Tu mejor momento llega a las {desde}.",
+        "inerciaALaUna": "Al despertar es normal sentirte lento: se pasa en una media hora. Tu mejor momento llega a la {desde}.",
         "bajon": "Tu bajón de la tarde, hasta las {hasta}: es normal, viene del reloj del cuerpo, y la luz del día ayuda.",
+        "bajonALaUna": "Tu bajón de la tarde, hasta la {hasta}: es normal, viene del reloj del cuerpo, y la luz del día ayuda.",
         "bajarElRitmo": "Te acuestas a las {cama}: con luz baja desde ahora, te duermes más fácil.",
+        "bajarElRitmoALaUna": "Te acuestas a la {cama}: con luz baja desde ahora, te duermes más fácil.",
         "aLaCama": "Es tu hora de acostarte: con la luz baja, el sueño llega antes.",
         "pico": "Ahora es tu mejor momento del día, hasta las {hasta}: aprovéchalo para lo que te pide más concentración.",
+        "picoALaUna": "Ahora es tu mejor momento del día, hasta la {hasta}: aprovéchalo para lo que te pide más concentración.",
         "segundoPico": "Hasta las {hasta}, tu segundo buen momento del día.",
+        "segundoPicoALaUna": "Hasta la {hasta}, tu segundo buen momento del día.",
         "comerMasEntrena": "Comer un poco más estos días puede ayudarte, sobre todo antes y después de entrenar.",
         "medicoEntrena": "Si además se te cortó la menstruación (en hombres, si notas menos deseo sexual), tuviste una fractura por estrés o estás sin energía hace semanas, conviene hablarlo con un médico o un nutricionista del deporte."
       },
@@ -1318,7 +1329,8 @@
         "tarde": "esta tarde",
         "antes": "antes de entrenar",
         "despues": "después de entrenar",
-        "noche": "esta noche"
+        "noche": "esta noche",
+        "hoy": "hoy"
       },
       "momento": {
         "manana": {
@@ -1328,8 +1340,11 @@
         },
         "antes": {
           "baja": "Para entrenar a las {hora}, tu energía está muy baja.",
+          "bajaALaUna": "Para entrenar a la {hora}, tu energía está muy baja.",
           "suficiente": "Para entrenar a las {hora}, tienes suficiente energía.",
-          "alta": "{comida}{sueno}: todo a favor para entrenar a las {hora}."
+          "suficienteALaUna": "Para entrenar a la {hora}, tienes suficiente energía.",
+          "alta": "{comida}{sueno}: todo a favor para entrenar a las {hora}.",
+          "altaALaUna": "{comida}{sueno}: todo a favor para entrenar a la {hora}."
         },
         "despues": {
           "baja": "Ya entrenaste, con la energía muy baja: ahora toca recuperar.",
@@ -1370,13 +1385,15 @@
           "como": {
             "muyCorta": "Con {muyCorta} o menos, hoy tu energía es baja: cuesta más concentrarse y rendir.",
             "corta": "Con {corta} o menos, hoy tu energía es baja: cuesta más concentrarse y rendir.",
+            "temprano": "Te despertaste {temprano} o más antes de lo de siempre, y eso pesa más que acostarte tarde: hoy tu energía es baja.",
             "seguidas": "Dos de tus últimas tres noches fueron de {corta} o menos: por eso hoy tu energía es baja.",
             "algoCorta": "Dormiste más de una hora menos de lo que necesitas: no baja tu energía, pero tampoco la deja ser alta.",
             "deuda": "Anoche dormiste bien, pero con {deudaMedia} o más de deuda tu energía no llega a ser alta.",
             "bien": "Dormiste lo que necesitas, o casi, y tu deuda es de menos de {deudaMedia}: el sueño no te frena."
           },
-          "mira": "Moss mira cuánto dormiste anoche, si dos de tus últimas tres noches fueron cortas y tu deuda de las últimas dos semanas.",
+          "mira": "Moss mira cuánto dormiste anoche y a qué hora te despertaste, si dos de tus últimas tres noches fueron cortas y tu deuda de las últimas dos semanas.",
           "seguir": "Vas bien. Esta noche, tu hora de acostarte es a las {hora}.",
+          "seguirALaUna": "Vas bien. Esta noche, tu hora de acostarte es a la {hora}.",
           "seguirSinHora": "Sigue durmiendo lo que necesitas."
         },
         "hoy": {
@@ -1589,7 +1606,7 @@
     "tendencia": "tendencia",
     "cambios": "{semana} {unidad} en 7 días · {mes} {unidad} en 30 días",
     "hoy": "hoy",
-    "pesoLeyenda": "Los puntos son tus pesadas; la línea es la tendencia, que es la que cuenta. La línea punteada es tu meta.",
+    "pesoLeyenda": "Los puntos son tus pesadas; la línea es la tendencia, que es la que cuenta.",
     "unaPesada": "Con otra pesada, otro día, aparece la línea de tu tendencia.",
     "medidas": "Medidas",
     "medir": "Medir",
@@ -1617,7 +1634,7 @@
     "alcanza": "Con datos",
     "faltanDatos": "Faltan datos",
     "manana": "mañana",
-    "enDias": "en {n} días",
+    "enDias": "en\u00a0{n}\u00a0días",
     "diasConComida": {
       "uno": "día con comida",
       "otros": "días con comida"
@@ -1750,7 +1767,7 @@
         "atrasadoSinFecha": "Vas más lento que el plan: {ritmo} kg por semana, entre {desde} y {hasta} (el plan, {plan}). El control ajusta tus calorías.",
         "alReves": "Tu peso va para el otro lado: el próximo control ajusta tus calorías.",
         "llegaste": "Llegaste a tu meta. Ahora, unas semanas en mantenimiento.",
-        "estable": "Te mantienes: tu peso se mueve menos de 150 g por semana.",
+        "estable": "Te mantienes: tu peso se mueve menos de {cuanto} por semana.",
         "seMueve": "Tu peso se mueve {ritmo} kg por semana (entre {desde} y {hasta}): el control ajusta tus calorías para mantenerlo.",
         "faltanDatos": "Con dos semanas de pesadas, Moss empieza a ver hacia dónde vas; con cuatro a seis, a qué ritmo.",
         "todaviaNo": "Todavía no se sabe cómo vas: con lo que hay, entre {desde} y {hasta} kg por semana. Con unas semanas más de pesadas, el margen se reduce.",
@@ -1772,7 +1789,8 @@
       },
       "cuando": {
         "rango": "entre el {desde} y el {hasta}",
-        "mes": "en {mes}"
+        "mes": "en {mes}",
+        "mesConAnio": "en {mes} de {anio}"
       },
       "comoSeCalcula": "El ritmo sale de la recta por el promedio de tus pesadas de cada semana, de las últimas seis. El margen es el de un 80 %: cuatro de cada cinco veces, tu ritmo de verdad cae ahí. Con más semanas de pesadas se reduce y, mientras sea más ancho que tu plan, Moss no dice si vas adelantado o atrasado. Cuándo llegarías sale de lo que te falta, con el ritmo más rápido y el más lento del margen.",
       "siguiente": {
@@ -1784,7 +1802,7 @@
       }
     },
     "control": {
-      "titulo": "Control el {dia} · {cuando}",
+      "titulo": "Control el {dia}\u00a0· {cuando}",
       "comida": "{n} de {min} días con comida",
       "comidaLista": "comida ✓",
       "pesada": "falta una pesada",
@@ -1834,7 +1852,8 @@
       }
     },
     "creatina": "Empezaste creatina: parte del peso nuevo puede ser agua.",
-    "controlConCreatina": "Con la creatina nueva, el control no lo baja: parte del peso que subió puede ser agua."
+    "controlConCreatina": "Con la creatina nueva, el control no lo baja: parte del peso que subió puede ser agua.",
+    "pesoLeyendaMeta": "La línea punteada es tu meta."
   },
   "fuerza": {
     "metas": {
@@ -1872,10 +1891,13 @@
       "tuMeta": "tu meta",
       "base": [
         "Doble progresión: se suma una repetición por semana hasta el tope de tu rutina de Ascent (o dos más que tu meta) y, después de dos semanas seguidas en el tope, se sube el peso y se vuelve a las de abajo. Es lo que recomienda el Colegio Americano de Medicina del Deporte (ACSM, 2009): subir la carga cuando haces una o dos repeticiones de más.",
-        "El peso sube de a 2,5\u00a0kg (de a 1 por debajo de 20), el mismo paso que usa la «Próxima vez» de Ascent.",
         "Bajar un 10\u00a0% después de dos semanas sin llegar es una regla de Moss, no un dato medido: ayuda a no quedarte trabado en el mismo peso.",
         "Las semanas suponen que llegas cada vez: es el camino más corto, no una promesa."
-      ]
+      ],
+      "paso": {
+        "metrico": "El peso sube de a 2,5\u00a0kg (de a 1 por debajo de 20), el mismo paso que usa la «Próxima vez» de Ascent.",
+        "imperial": "El peso sube de a 5\u00a0lb (de a 2,5 hasta 44), el mismo paso que usa la «Próxima vez» de Ascent."
+      }
     },
     "semana": {
       "titulo": "Para esta semana",
@@ -1936,7 +1958,7 @@
       "carriles": {
         "peso": "Peso",
         "fuerza": "Fuerza",
-        "kilos": "Kilos movidos",
+        "kilos": "Peso movido",
         "sueno": "Sueño"
       },
       "kilos": {
@@ -1944,7 +1966,7 @@
         "igual": "Mueves {kg} por semana, lo mismo que el mes anterior.",
         "mas": "Mueves {kg} por semana, un {p}\u00a0% más que el mes anterior.",
         "menos": "Mueves {kg} por semana, un {p}\u00a0% menos que el mes anterior.",
-        "que": "Los kilos movidos son series × repeticiones × kilos de cada semana. Dicen cuánto trabajaste, no cuánta fuerza tienes: la de cada ejercicio está en tus metas."
+        "que": "El peso movido es series × repeticiones × peso de cada semana. Dice cuánto trabajaste, no cuánta fuerza tienes: la de cada ejercicio está en tus metas."
       },
       "juntos": {
         "baja": {
@@ -2630,7 +2652,10 @@
     "estaNoche": {
       "titulo": "Esta noche",
       "cama": "Tu hora de acostarte: {hora}",
+      "camaPaso": "Tu hora de acostarte era a las {hora}",
+      "camaPasoALaUna": "Tu hora de acostarte era a la {hora}",
       "comida": "Última comida grande, antes de las {hora}",
+      "comidaALaUna": "Última comida grande, antes de la {hora}",
       "comidaTexto": "Dos horas antes de acostarte; después, algo ligero.",
       "comidaReflujo": "Con reflujo, tres horas antes de acostarte; después, algo ligero."
     },
@@ -2711,6 +2736,8 @@
       },
       "empieza": "Empieza a las",
       "empiezaALaUna": "Empieza a la",
+      "empezo": "Empezó a las",
+      "empezoALaUna": "Empezó a la",
       "texto": "Acostarte cerca de esa hora puede ayudarte a dormirte más rápido."
     },
     "pendientes": {
@@ -3440,7 +3467,9 @@
     "corta": "{num} {mes}",
     "horasMinutos": "{h} h {m} min",
     "horas": "{h} h",
-    "minutos": "{m} min"
+    "minutos": "{m} min",
+    "cortaConAnio": "{num} {mes} {anio}",
+    "largaConAnio": "{dia} {num} de {mes} de {anio}"
   },
   "comun": {
     "deshacer": "Deshacer",
@@ -4672,7 +4701,8 @@
       "pasos": "{n} pasos",
       "sueno": "Dormir {n} h",
       "agua": "Agua {n} L",
-      "mindfulness": "{n} min de atención plena"
+      "mindfulness": "{n} min de atención plena",
+      "aguaOnzas": "Agua {n} fl oz"
     },
     "comidas": {
       "proteina": "Llegar a la proteína",
@@ -4700,7 +4730,8 @@
       "leer": "Leer 20 páginas",
       "entrenar": "Entrenar",
       "escribir": "Escribir",
-      "avisos": "Cada uno llega con un aviso a la hora en que más ayuda, y no suena si ya está hecho. Lo cambias o lo quitas en el hábito."
+      "avisos": "Cada uno llega con un aviso a la hora en que más ayuda, y no suena si ya está hecho. Lo cambias o lo quitas en el hábito.",
+      "textoSinComida": "De 3 a 5 para empezar: forman tu primera constelación."
     },
     "mes": {
       "titulo": "Tu mes",
@@ -4738,7 +4769,8 @@
       "pasos": "Otra meta, en pasos",
       "sueno": "Otra meta, en horas",
       "agua": "Otra meta, en litros",
-      "mindfulness": "Otra meta, en minutos"
+      "mindfulness": "Otra meta, en minutos",
+      "aguaOnzas": "Otra meta, en fl oz"
     },
     "demasiados": "Un día tiene hasta {n} hábitos: es lo que tiene la constelación más grande.",
     "iconos": {
@@ -5057,8 +5089,8 @@
     "soloCarbohidratos": "Unos {c} g de carbohidratos.",
     "despues": "Después de entrenar: unos {p} g de proteína en esta comida.",
     "despuesSinNumeros": "Después de entrenar: que esta comida tenga proteína.",
-    "despuesPronto": "Después de entrenar sin haber comido: unos {p} g de proteína en cuanto puedas.",
-    "despuesProntoSinNumeros": "Después de entrenar sin haber comido: algo con proteína en cuanto puedas.",
+    "despuesPronto": "Después de entrenar: unos {p} g de proteína en cuanto puedas.",
+    "despuesProntoSinNumeros": "Después de entrenar: algo con proteína en cuanto puedas.",
     "reponer": "Vuelves a entrenar a las {hora}: suma carbohidratos ahora y antes de la sesión.",
     "antesDeDormir": "Te faltan {p} g de proteína: un yogur o leche antes de dormir también cuentan.",
     "antesDeDormirSinNumeros": "Te falta proteína: un yogur o leche antes de dormir también cuentan.",

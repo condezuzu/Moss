@@ -26,6 +26,12 @@ export function unidades(sistema: Sistema) {
     peso: (kg: number, decimales = 1) => fijo(pesoCorporalEn(kg, sistema).valor, decimales),
     /** El peso meta: de a medio kilo o de a una libra (PasosDelPesoMeta). */
     meta: (kg: number) => numero(pesoCorporalEn(kg, sistema).valor, kg % 1 && sistema !== 'imperial' ? 1 : 0),
+    // La meta y los hitos se guardan de a 0,1 kg: 171 lb vuelven como 171,08 y, con un decimal, la línea decía «171,1».
+    /** Los hitos y la meta en la línea del plan, con un decimal fijo: en libras, de a una libra, como la meta. */
+    hito: (kg: number) => {
+      const v = pesoCorporalEn(kg, sistema).valor;
+      return fijo(sistema === 'imperial' ? Math.round(v) : v, 1);
+    },
     /** Un peso redondo cuando lo es («71»), con un decimal cuando no («70,5»). */
     corto: (kg: number) => {
       const v = enUnidad(kg);

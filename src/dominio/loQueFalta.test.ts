@@ -296,6 +296,18 @@ describe('el snack de la tarde', () => {
     expect(tarde({ ahora: h('19:00') + ESPERA_DE_LA_TARDE })).toBeNull();
   });
 
+  it('el día del snack, la proteína de la tarde no va aparte, y a la noche se dice la proteína y no otra vez las calorías', () => {
+    const antes = ['desayuno', 'almuerzo'] as const;
+    const ques = (l: ReturnType<typeof loQueFaltaHoy>) => l.map((x) => [x.minutos, x.falta.que]);
+    // A las 12, con 900 kcal y 50 g: sin el snack (las comidas no avisan), la proteína a las 19; con él, nada aparte.
+    expect(ques(loQueFaltaHoy(base()))).toEqual([[h('19:00'), 'proteina']]);
+    expect(ques(loQueFaltaHoy({ ...base(), antes }))).toEqual([]);
+    // A las 21:30, con la cena anotada: lo que se sabía a las 19 (900 kcal) daba para el snack, así que va la proteína.
+    const noche = deNoche({ comidoALaTarde: macros(900, 50) });
+    expect(ques(loQueFaltaHoy(noche))).toEqual([[h('22:15'), 'calorias']]);
+    expect(ques(loQueFaltaHoy({ ...noche, antes }))).toEqual([[h('22:15'), 'proteina']]);
+  });
+
   it('va aparte del máximo, como lo que falta, y no choca con lo de la noche', () => {
     const snack = tarde()!;
     const lista = avisosDelDia({

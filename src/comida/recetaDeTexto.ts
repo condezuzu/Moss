@@ -11,7 +11,7 @@ import { pluralDePorcion, type Idioma } from './porciones';
 export type Unidad =
   | 'g' | 'kg' | 'mg' | 'oz' | 'lb'
   | 'ml' | 'l' | 'cl' | 'dl' | 'fl oz'
-  | 'taza' | 'cucharada' | 'cucharadita' | 'pizca' | 'vaso' | 'pocillo' | 'chorrito' | 'medida'
+  | 'taza' | 'cucharada' | 'cucharadita' | 'pizca' | 'vaso' | 'pocillo' | 'termo' | 'chorrito' | 'medida'
   | 'unidad' | 'diente' | 'rebanada' | 'feta' | 'lata' | 'paquete' | 'sobre' | 'puñado' | 'hoja' | 'rama' | 'atado'
   | 'cabeza' | 'filete' | 'trozo';
 
@@ -86,6 +86,7 @@ const UNIDADES: readonly (readonly [Unidad, readonly string[], readonly string[]
   ['pizca', ['pizca', 'pizquita'], ['pinch', 'dash', 'smidgen'], []],
   ['vaso', ['vaso', 'vasito', 'copa'], ['glass'], []],
   ['pocillo', ['pocillo'], [], []],
+  ['termo', ['termo'], ['thermos'], []],
   ['chorrito', ['chorrito', 'chorro'], ['splash', 'drizzle'], []],
   // La del polvo («un scoop de proteína») y la de la bebida: pesa lo que diga la porción de ese nombre de cada alimento.
   ['medida', ['medida', 'cacito'], ['scoop'], []],
@@ -107,7 +108,7 @@ const UNIDADES: readonly (readonly [Unidad, readonly string[], readonly string[]
 ];
 
 /** Las medidas de la casa: se dicen así («un vaso», «dos cucharadas») y así se anotan, de a una. */
-const DE_LA_CASA = new Set<Unidad>(['taza', 'cucharada', 'cucharadita', 'vaso', 'lata', 'rebanada', 'feta', 'diente', 'puñado', 'trozo', 'filete', 'paquete', 'sobre', 'medida']);
+const DE_LA_CASA = new Set<Unidad>(['taza', 'cucharada', 'cucharadita', 'vaso', 'lata', 'rebanada', 'feta', 'diente', 'puñado', 'trozo', 'filete', 'paquete', 'sobre', 'medida', 'termo']);
 
 /** El nombre en singular de una medida de la casa («vaso», «glass»); de lo que se pesa o se mide en ml, null. */
 export function nombreDeMedida(unidad: Unidad, idioma: Idioma): string | null {
@@ -138,9 +139,9 @@ const RE_UNIDAD = new RegExp(
 const GRAMOS_POR: Partial<Record<Unidad, number>> = { g: 1, kg: 1000, mg: 0.001, oz: 28.349523125, lb: 453.59237 };
 /**
  * Las que miden volumen, en ml. La taza, la cucharada y la cucharadita son las de Estados Unidos
- * (USDA); la pizca, un dieciseisavo de cucharadita; el vaso, el de 200 ml de las porciones de la base.
+ * (USDA); la pizca, un dieciseisavo de cucharadita; el vaso, el de 200 ml de las porciones de la base, y el termo, uno de un litro.
  */
-export const ML_POR: Partial<Record<Unidad, number>> = { ml: 1, l: 1000, cl: 10, dl: 100, 'fl oz': 29.5735295625, taza: 236.6, cucharada: 14.8, cucharadita: 4.9, pizca: 0.31, vaso: 200 };
+export const ML_POR: Partial<Record<Unidad, number>> = { ml: 1, l: 1000, cl: 10, dl: 100, 'fl oz': 29.5735295625, taza: 236.6, cucharada: 14.8, cucharadita: 4.9, pizca: 0.31, vaso: 200, termo: 1000 };
 /** Las de volumen que no tienen porción con nombre: van directo por la densidad. */
 export const METRICAS = new Set<Unidad>(['ml', 'l', 'cl', 'dl', 'fl oz']);
 /** Las de un envase: el tamaño que sigue («1 lata de 400 g») es de cada uno. */

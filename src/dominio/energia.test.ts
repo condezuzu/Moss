@@ -100,6 +100,11 @@ describe('la energía del día: el sueño, la comida y, con Ascent, los músculo
     expect(energiaDelDia({ deEstosDias: conMeta(20), sueno: bien })).toMatchObject({ estado: 'baja', comida: { parte: 'baja', como: 'muyPoco' }, limita: ['comida'] });
   });
 
+  it('despertarte una hora antes de lo de siempre la baja igual, dicho como eso y no como «6 h o menos»', () => {
+    expect(energiaDelDia({ deEstosDias: llegaste, sueno: { ...bien, anoche: 'corta', temprano: true } })).toMatchObject({ estado: 'baja', sueno: { parte: 'baja', como: 'temprano' } });
+    expect(energiaDelDia({ deEstosDias: llegaste, sueno: { ...bien, anoche: 'corta', temprano: false } })?.sueno).toEqual({ parte: 'baja', como: 'corta' });
+  });
+
   it('alta si el sueño y la comida están bien; con los músculos cargados, suficiente', () => {
     expect(llegaste?.llegaste).toBe(true);
     expect(energiaDelDia({ deEstosDias: llegaste, sueno: bien })).toMatchObject({ estado: 'alta', limita: [], comida: { parte: 'bien', como: 'llegaste' } });

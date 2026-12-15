@@ -239,9 +239,14 @@ export function kilosPorSemana(sesiones: readonly { fecha: ClaveDia; kilos: numb
 export type ResumenDeKilos = {
   /** Los kilos por semana de las últimas 4 (con menos, las que hay); null sin ninguna. */
   ahora: number | null;
-  /** Cuánto cambió contra las 4 de antes, en tanto por uno; null sin las 8 semanas o sin kilos antes. */
+  /**
+   * Cuánto cambió contra las 4 de antes, en tanto por uno; null sin las 8 semanas o si antes entrenaste menos de 3 de
+   * las 4: volviendo de una pausa, una sesión suelta daba «un 23900 % más».
+   */
   cambio: number | null;
 };
+
+const SEMANAS_CON_KILOS_ANTES = 3;
 
 export function resumenDeKilos(serie: readonly (number | null)[]): ResumenDeKilos {
   const n = SEMANAS_DE_LA_COMPARACION;
@@ -249,7 +254,7 @@ export function resumenDeKilos(serie: readonly (number | null)[]): ResumenDeKilo
   const ahora = conDatos(serie.slice(-n));
   const antes = conDatos(serie.slice(-2 * n, -n));
   const media = ahora.length ? promedio(ahora) : null;
-  const antesMedia = antes.length === n ? promedio(antes) : null;
+  const antesMedia = antes.length === n && antes.filter((x) => x > 0).length >= SEMANAS_CON_KILOS_ANTES ? promedio(antes) : null;
   return { ahora: media, cambio: media !== null && antesMedia ? media / antesMedia - 1 : null };
 }
 

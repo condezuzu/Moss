@@ -6,11 +6,11 @@
 
 import type { AlimentoPropio, Cantidad, Fuente, Item, Receta, Valores } from '@/dominio/registros';
 import { escalar, gramosDe, valoresDeCantidad, valoresDeReceta } from '@/dominio/registros';
-import { normalizar, type Resultado } from './buscar';
+import { normalizar, sinPlural, type Resultado } from './buscar';
 import type { Detalle } from './detalle';
 import { FAMILIAS_DE_BEBIDA, TAMANO_DE_LA_RECETA, type Dicho } from './frase';
 import { gramosDeLaEntera, porcionesAlDecirPlato, porcionesDePlato, porcionesDesde, TAMANOS as TAMANOS_DE_PLATO, type PorcionesDePlato, type Tamano as TamanoDePlato } from './platos';
-import { gramosDeLinea, METRICAS as DE_VOLUMEN, ML_POR } from './recetaDeTexto';
+import { gramosDeLinea, METRICAS as DE_VOLUMEN, ML_POR, type Tamano } from './recetaDeTexto';
 
 /**
  * `fuente`: de dónde es, si no es de la base (lo que la persona guardó). `estimado`: ya estaba anotado a ojo. `rinde`:
@@ -109,11 +109,30 @@ function porcionNombrada(dicho: Dicho, d: Pick<Detalle, 'porciones'>): Porcion |
   return d.porciones.find((p) => /^1\s/.test(p.nombre) && llano(p.nombre).split(' ')[1] === palabra);
 }
 
+/** Lo que se toma y se sirve en una taza, un vaso o una lata, que es su porción de siempre: esa porción. */
+const suRecipiente = (d: Pick<Detalle, 'porciones' | 'densidad'>) => {
+  const p = deSiempre(d);
+  return d.densidad && p && RECIPIENTE.test(p.nombre) ? p : undefined;
+};
+const RECIPIENTES = 'taza|cup|vaso|glass|lata|can|botella|bottle|copa|tazón|mug';
+const PALABRAS_DE_TAMANO: Record<Tamano, string> = { pequeno: 'peque[nñ][oa]|chic[oa]|small', mediano: 'median[oa]|medium', grande: 'grande|large' };
+/** El recipiente del tamaño dicho, si el alimento lo tiene: «1 taza pequeña (150 ml)», «1 small cup». */
+const recipienteDelTamano = (dicho: Dicho, d: Pick<Detalle, 'porciones'>) => {
+  if (!dicho.tamano) return undefined;
+  const palabras = PALABRAS_DE_TAMANO[dicho.tamano];
+  const delTamano = new RegExp(String.raw`^1\s+(?:(?:${palabras})\s+(?:${RECIPIENTES})|(?:${RECIPIENTES})\s+(?:${palabras}))(?![\p{L}])`, 'iu');
+  return d.porciones.find((p) => delTamano.test(p.nombre));
+};
+
 /**
  * La porción para contar lo dicho («2 huevos»): la que se llama como lo dicho («1 huevo»), la de una
- * unidad, en lo que se toma la taza o el vaso, o la de siempre. Nunca «2 tazas» de huevos.
+ * unidad, en lo que se toma la taza o el vaso, o la de siempre. Nunca «2 tazas» de huevos. Lo que se
+ * sirve en su taza o su vaso, en ese, o en el del tamaño dicho: «un café» no es el «1 unidad pequeña»
+ * de USDA, que es el vaso de una cafetería (360 ml).
  */
 function porcionParaContar(dicho: Dicho, d: Pick<Detalle, 'porciones' | 'densidad'>): Porcion | undefined {
+  const suyo = suRecipiente(d);
+  if (suyo) return porcionNombrada(dicho, d) ?? recipienteDelTamano(dicho, d) ?? suyo;
   const recipiente = d.densidad ? d.porciones.find((p) => RECIPIENTE.test(p.nombre)) : undefined;
   return porcionNombrada(dicho, d) ?? deUnaUnidad(d) ?? recipiente ?? deSiempre(d);
 }
@@ -124,7 +143,8 @@ function porcionParaContar(dicho: Dicho, d: Pick<Detalle, 'porciones' | 'densida
  */
 export function cantidadPara(dicho: Dicho, d: Pick<Detalle, 'porciones' | 'densidad'>, ultima: Cantidad | undefined): { cantidad: Exclude<Cantidad, null>; supuesto: boolean } {
   const { cantidad, unidad } = dicho;
-  if (cantidad !== null && (unidad || dicho.tamano)) {
+  // El tamaño dicho gana a la porción de siempre: en su recipiente de ese tamaño, si lo tiene, y si no, como siempre.
+  if (cantidad !== null && (unidad || (dicho.tamano && !(suRecipiente(d) && recipienteDelTamano(dicho, d))))) {
     const gramos = gramosDeLinea(dicho, { porciones: d.porciones, densidad: d.densidad });
     // Una medida de la casa queda como se dijo («1 vaso», no «206 g»): con la porción de ese nombre, si el alimento la tiene.
     if (gramos && dicho.medida) {
@@ -501,6 +521,27 @@ function esEso(dicho: string, nombre: string): boolean {
   return b.length <= a.length && a.every((x) => b.includes(x));
 }
 
+/**
+ * Si lo encontrado, curado, se llama justo como lo dicho por otro de sus nombres, de tu región o de todas, con la misma «y»:
+ * «mac and cheese» es «Macaroni and cheese» y «queso y dulce», el Martín Fierro; «pan y manteca» no es el pan de manteca.
+ */
+async function esEsoPorOtroNombre(dicho: string, o: Opcion, p: ParaEntender): Promise<boolean> {
+  const palabras = (x: string) => normalizar(x).split(' ').map(sinPlural).join(' ');
+  return (await p.buscar(dicho)).some((r) => r.curado && !r.deOtraRegion && String(r.id) === o.alimento.ref && palabras(r.coincide) === palabras(dicho));
+}
+
+/** Las papas fritas solas, de un tamaño o sin él: «Papas fritas medianas McDonald's», no la milanesa con papas fritas. */
+const SOLO_FRITAS = /^(?:papa|patata)s? fritas?(?: (?:peque[nñ]a|chica|mediana|grande|regular)s?)?$/;
+const TAMANO_DE_FRITAS: Record<Tamano, RegExp> = { pequeno: /peque|chic/, mediano: /median/, grande: /grande/ };
+
+/** Las papas fritas solas de la cadena: las del tamaño dicho, las medianas o las únicas. Ninguna si la cadena no las tiene solas. */
+async function fritasDeLaCadena(marca: string, tamano: Tamano | undefined, p: ParaEntender): Promise<string | null> {
+  const sinMarca = (x: string) => normalizar(x).replace(normalizar(marca), '').replace(/\s+/g, ' ').trim();
+  const suyas = (await p.buscar(`papas fritas ${marca}`)).filter((r) => r.marca === marca && SOLO_FRITAS.test(sinMarca(r.nombre)));
+  const delTamano = (t: Tamano) => suyas.find((r) => TAMANO_DE_FRITAS[t].test(normalizar(r.nombre)));
+  return ((tamano && delTamano(tamano)) || delTamano('mediano') || suyas[0])?.nombre ?? null;
+}
+
 /** Lo dicho, entendido: como mucho tres preguntas por comida, las que más mueven el número. */
 export async function entender(dichos: readonly Dicho[], p: ParaEntender): Promise<Entendido[]> {
   // «Arroz y pollo»: si la base no tiene el nombre entero, cada uno por su lado, con lo que se dijo de
@@ -517,7 +558,8 @@ export async function entender(dichos: readonly Dicho[], p: ParaEntender): Promi
     if (filas.length > 1 && !x.sinDudas && (await mismoEnLaBase(x.buscado, p))) return [await entenderUno({ ...x, tuyo: undefined }, p)];
     return loTuyoDicho(x, filas, p);
   };
-  const lista = (await Promise.all(dichos.map(async (d) => {
+  // Lo dicho con cero («0 g de arroz») no se comió: no va.
+  const lista = (await Promise.all(dichos.filter((d) => d.cantidad !== 0).map(async (d) => {
     if (d.tuyo !== undefined) return uno(d);
     // «Un batido de kiwi»: si la base no tiene nada con ese nombre, va lo que lleva, si lo encontrado es eso mismo:
     // «un licuado de frutas» no es la ensalada de frutas, ni «un smoothie de frutos rojos» los frutos del bosque solos,
@@ -533,7 +575,7 @@ export async function entender(dichos: readonly Dicho[], p: ParaEntender): Promi
     }
     e ??= await entenderUno(d, p);
     const o = e.opciones[e.elegida];
-    if (!d.partes || (o && (p.alias(d.buscado) !== undefined || esEso(d.buscado, o.alimento.nombre)))) return [e];
+    if (!d.partes || (o && (p.alias(d.buscado) !== undefined || esEso(d.buscado, o.alimento.nombre) || (await esEsoPorOtroNombre(d.buscado, o, p))))) return [e];
     const deLosDos: Partial<Dicho> = { ...(d.vago ? { vago: true, recipiente: d.recipiente } : {}), ...(d.plato ? { plato: d.plato } : {}), ...(d.cuanto ? { cuanto: d.cuanto } : {}) };
     return (await Promise.all(d.partes.map((x) => uno({
       ...x,
@@ -542,6 +584,21 @@ export async function entender(dichos: readonly Dicho[], p: ParaEntender): Promi
       ...(x.cantidad === null && d.acompanante ? { acompanante: true as const } : {}),
     })))).flat();
   }))).flat();
+  // «Un big mac con papas»: las papas de lo de una cadena son sus papas fritas solas, del tamaño dicho, no la papa hervida, y lo
+  // que ya las trae («una cajita feliz con papas») no suma otras. Lo que se corrija queda para «papas», lo que se dijo.
+  for (let k = lista.length - 1; k > 0; k--) {
+    const e = lista[k];
+    const antes = lista[k - 1].opciones[lista[k - 1].elegida];
+    if (!antes || antes.alimento.fuente || !e.dicho.acompanante || !/^(?:papa|patata)$/.test(llano(e.dicho.buscado)) || p.alias(e.dicho.buscado) !== undefined) continue;
+    const marca = (await p.detalle(Number(antes.alimento.ref)))?.marca;
+    if (!marca) continue;
+    if (/(?<![\p{L}])(?:papas|patatas|fries)(?![\p{L}])/iu.test(antes.alimento.nombre)) {
+      lista.splice(k, 1);
+      continue;
+    }
+    const fritas = await fritasDeLaCadena(marca, e.dicho.tamano, p);
+    if (fritas) lista[k] = { ...(await entenderUno({ ...e.dicho, buscado: fritas, tamano: undefined }, p)), dicho: e.dicho };
+  }
   const conPregunta = lista.filter((e) => e.pregunta).sort((a, b) => cuantoMueve(b) - cuantoMueve(a));
   for (const e of conPregunta.slice(PREGUNTAS_POR_COMIDA)) {
     e.opciones = [e.opciones[e.elegida]];

@@ -414,7 +414,7 @@ Churro relleno de dulce de leche | sin par | - | - | sin par | 2026-10-22
 Churros | sin par | - | - | sin par | 2026-10-22
 Confites de chocolate | ciqual:31041 Confiserie au chocolat dragéifiée | 505 5.5 67 24.3 | 15 % G | revisado: otra formulación (15 % G) | 2026-10-23
 Conitos de dulce de leche | sin par | - | - | sin par | 2026-10-23
-Cono de helado | ciqual:24685 Cône ou cornet classique, pour glace | 401 7.5 82.4 5 | 10 % G | ok | 2026-10-22
+Cono de galleta sin helado | ciqual:24685 Cône ou cornet classique, pour glace | 401 7.5 82.4 5 | 10 % G | ok | 2026-10-22
 Coquitos | ciqual:23033 Rocher coco ou congolais (petit gâteau à la noix de coco), préemballé | 459 4 61.7 23 | 5 % P | ok | 2026-10-23
 Crema de avellanas | ciqual:31032 Pâte à tartiner chocolat et noisette | 549 5 60.7 32.4 | 9 % G | ok | 2026-10-22
 Crema pastelera | ciqual:39710 Crème pâtissière instantanée, reconstituée | 120 3.8 22.3 3.6 | 24 % kcal | revisado: la casera lleva yemas y más azúcar (24 % kcal) | 2026-10-23

@@ -60,7 +60,8 @@ const ENTRE_RELECTURAS = 300;
 /** El precio decidido, en dólares: el respaldo si la App Store no contesta (spec/suscripcion.md). */
 export function precioDeRespaldo(valor: number): string {
   const n = new Intl.NumberFormat(idioma() === 'es' ? 'es-UY' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return `USD ${n.format(valor)}`;
+  // Con el espacio duro: a 320 de ancho, «Se cobra USD» quedaba en un renglón y «39,99» en el otro.
+  return `USD ${n.format(valor)}`;
 }
 
 /** Lo que no se puede probar en la web: los precios y la compra salen de acá. */

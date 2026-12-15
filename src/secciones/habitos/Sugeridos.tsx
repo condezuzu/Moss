@@ -8,9 +8,10 @@ import * as Haptics from 'expo-haptics';
 import type { SFSymbol } from 'expo-symbols';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { ReduceMotion, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 
 import { elAlmacen } from '@/almacen';
-import { soloLosDeEjemplo } from '@/almacen/almacen';
+import { reglasDeCuidados, soloLosDeEjemplo } from '@/almacen/almacen';
 import { avisoDeFabrica } from '@/dominio/avisos';
 import { pedirPermisoDeAvisos } from '@/recordatorios/programar';
 import type { DiaSemana } from '@/dominio/fechas';
@@ -18,6 +19,7 @@ import { fuenteDeComida, type Fuente } from '@/dominio/habitos';
 import { plural, t } from '@/textos';
 import { colores, letras } from '@/tema';
 import { Boton, Icono } from '../comida/comunes';
+import { useEstado } from '../comida/datos';
 import { HojaModal } from '../HojaModal';
 import { Aparece, Parrafo } from '../tarjetas';
 import { habitoSugerido, nombreDe } from './Editor';
@@ -37,7 +39,10 @@ const SUGERIDOS: readonly Sugerido[] = [
   { clave: 'escribir', fuente: { tipo: 'manual' }, icono: 'pencil', nombre: () => t('habitos.sugeridos.escribir'), manual: 'escribir' },
 ];
 const DE_FABRICA = ['proteina', 'macros', 'dormir', 'pasos'];
+/** Con un trastorno de la alimentación, sin los de comida (D9: sin contar), y siguen siendo tres. */
+const DE_FABRICA_SIN_COMIDA = ['dormir', 'pasos', 'meditar'];
 const MINIMO = 3;
+const MAXIMO = 5;
 /** Si se cerró la hoja con la cruz: es un «no, gracias», y no se vuelve a ofrecer. */
 const CERRADA_SIN_ELEGIR = 'moss:primerosHabitosCerrados';
 
@@ -62,7 +67,9 @@ export function useVolverAOfrecer(enHabitos: boolean, ofrecer: () => void) {
 }
 
 export function Sugeridos({ alCerrar }: { alCerrar: () => void }) {
-  const [elegidos, setElegidos] = useState<string[]>(DE_FABRICA);
+  const sinComida = !!reglasDeCuidados(useEstado())?.numerosOcultos;
+  const ofrecidos = sinComida ? SUGERIDOS.filter((s) => s.fuente.tipo !== 'comida') : SUGERIDOS;
+  const [elegidos, setElegidos] = useState<string[]>(sinComida ? DE_FABRICA_SIN_COMIDA : DE_FABRICA);
   // La cruz: un «no, gracias», y la hoja no se vuelve a ofrecer.
   const cerrarSinElegir = () => {
     AsyncStorage.setItem(CERRADA_SIN_ELEGIR, elAlmacen().estado().hoy).catch(() => {});
@@ -105,26 +112,33 @@ export function Sugeridos({ alCerrar }: { alCerrar: () => void }) {
         </>
       )}
     >
-      <Parrafo>{t('habitos.sugeridos.texto')}</Parrafo>
+      <Parrafo>{t(sinComida ? 'habitos.sugeridos.textoSinComida' : 'habitos.sugeridos.texto')}</Parrafo>
       <View style={st.lista}>
-        {SUGERIDOS.map((s) => {
+        {ofrecidos.map((s) => {
           const si = elegidos.includes(s.clave);
-          const nombre = s.nombre?.() ?? nombreDe(s.fuente) ?? '';
-          return (
-            <Pressable key={s.clave} onPress={() => alternar(s.clave)} style={({ pressed }) => [st.fila, si && st.filaElegida, pressed && st.filaApretada]} accessibilityRole="checkbox" accessibilityState={{ checked: si }}>
-              <Icono nombre={s.icono} tam={18} color={si ? colores.oroClaro : 'rgba(239, 230, 207, 0.6)'} />
-              <View style={st.textos}>
-                <Text style={st.nombre}>{nombre}</Text>
-                {s.fuente.tipo !== 'manual' && <Text style={st.detalle}>{t(s.fuente.tipo === 'comida' ? 'habitos.comidaTexto' : 'habitos.saludTexto')}</Text>}
-              </View>
-              <View style={[st.marca, si && st.marcaElegida]}>{si && <Aparece><Icono nombre="checkmark" tam={11} color={colores.tinta} peso="bold" /></Aparece>}</View>
-            </Pressable>
-          );
+          return <Fila key={s.clave} s={s} si={si} apagada={!si && elegidos.length >= MAXIMO} alTocar={() => alternar(s.clave)} />;
         })}
       </View>
       <Parrafo chico>{t('habitos.sugeridos.avisos')}</Parrafo>
       <Parrafo chico>{t('habitos.sugeridos.despues')}</Parrafo>
     </HojaModal>
+  );
+}
+
+/** Uno de la lista. Con cinco elegidos, los demás se apagan de a poco: «de 3 a 5» no tenía tope. */
+function Fila({ s, si, apagada, alTocar }: { s: Sugerido; si: boolean; apagada: boolean; alTocar: () => void }) {
+  const luz = useAnimatedStyle(() => ({ opacity: withTiming(apagada ? 0.4 : 1, { duration: 200, reduceMotion: ReduceMotion.Never }) }), [apagada]);
+  return (
+    <Animated.View style={luz}>
+      <Pressable onPress={alTocar} disabled={apagada} style={({ pressed }) => [st.fila, si && st.filaElegida, pressed && st.filaApretada]} accessibilityRole="checkbox" accessibilityState={{ checked: si, disabled: apagada }}>
+        <Icono nombre={s.icono} tam={18} color={si ? colores.oroClaro : 'rgba(239, 230, 207, 0.6)'} />
+        <View style={st.textos}>
+          <Text style={st.nombre}>{s.nombre?.() ?? nombreDe(s.fuente) ?? ''}</Text>
+          {s.fuente.tipo !== 'manual' && <Text style={st.detalle}>{t(s.fuente.tipo === 'comida' ? 'habitos.comidaTexto' : 'habitos.saludTexto')}</Text>}
+        </View>
+        <View style={[st.marca, si && st.marcaElegida]}>{si && <Aparece><Icono nombre="checkmark" tam={11} color={colores.tinta} peso="bold" /></Aparece>}</View>
+      </Pressable>
+    </Animated.View>
   );
 }
 

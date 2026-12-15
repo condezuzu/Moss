@@ -901,10 +901,12 @@ export function TuAnio({ h, todo, estilo }: { h: Hoy; todo: Todo; estilo?: Style
     const marcas = x.marcas?.length ? ` · ${t('fuerza.anio.marcaEn', { ejercicios: enLista(x.marcas.map((y) => nombreDelEjercicio(y).toLowerCase())) })}` : '';
     return `${cuando}: ${lista_ || enFrase(tx(`ascent.hoy.grupos.${x.grupo!}`))}${marcas}`;
   };
+  // Los minutos, redondeados antes de partirlos: si no, 7 h 59,6 decía «7 h 60».
+  const sueno = a.datos.sueno === null ? null : Math.round(a.datos.sueno);
   const datos: [string, string][] = [
     ['entrenamientos', numero(a.datos.entrenamientos)],
     ['marcas', numero(a.datos.marcas)],
-    ['sueno', a.datos.sueno === null ? '—' : t('ascent.anio.horas', { h: Math.floor(a.datos.sueno / 60), m: String(Math.round(a.datos.sueno % 60)).padStart(2, '0') })],
+    ['sueno', sueno === null ? '—' : t('ascent.anio.horas', { h: Math.floor(sueno / 60), m: String(sueno % 60).padStart(2, '0') })],
   ];
   if (!a.desde) return <Parte titulo={t('ascent.anio.titulo')} estilo={estilo}><Una>{t('fuerza.anio.vacio')}</Una></Parte>;
   const [, mesDesde] = a.desde.split('-').map(Number);

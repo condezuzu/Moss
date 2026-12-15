@@ -261,24 +261,39 @@ function Marca({ elegida, tam }: { elegida: boolean; tam: number }) {
 }
 
 /** Un número de a pasos (la hora de a 15 minutos, la duración, la cinta, la fecha), con su menos y su más; mantenido, repite. */
+/** Lo que deja un toque del «−» (-1) o del «+» (1), dentro del rango; null si no cambia nada (ahí el botón se ve apagado). */
+export function alTocarElPaso(valor: number, min: number, max: number, paso: number, signo: 1 | -1): number | null {
+  const nuevo = Math.min(max, Math.max(min, Math.round((valor + signo * paso) * 100) / 100));
+  return nuevo === valor ? null : nuevo;
+}
+
 export function Pasito({ valor, min, max, paso, formato, nombre, alCambiar, apagado, ancho = 62 }: {
   valor: number; min: number; max: number; paso: number; formato: (x: number) => string; nombre: string; alCambiar: (x: number) => void; apagado?: boolean; ancho?: number;
 }) {
   const dar = (signo: 1 | -1) => {
-    const nuevo = Math.min(max, Math.max(min, Math.round((valor + signo * paso) * 100) / 100));
-    if (nuevo === valor) return false;
+    const nuevo = alTocarElPaso(valor, min, max, paso, signo);
+    if (nuevo === null) return false;
     alCambiar(nuevo);
     anunciar(formato(nuevo));
   };
+  // En el tope, su botón se apaga de a poco: seguía como si se pudiera. Solo si tocarlo no hace nada: debajo del mínimo, el «−» lleva hasta él.
+  const sinMenos = alTocarElPaso(valor, min, max, paso, -1) === null;
+  const sinMas = alTocarElPaso(valor, min, max, paso, 1) === null;
+  const menos = useAnimatedStyle(() => ({ opacity: withTiming(sinMenos ? 0.35 : 1, { duration: 200, reduceMotion: ReduceMotion.Never }) }), [sinMenos]);
+  const mas = useAnimatedStyle(() => ({ opacity: withTiming(sinMas ? 0.35 : 1, { duration: 200, reduceMotion: ReduceMotion.Never }) }), [sinMas]);
   return (
     <View style={st.pasito}>
-      <BotonDePaso alPaso={() => dar(-1)} etiqueta={`${nombre}: ${t('entrada.cuestionario.menos')}`} lado={32} style={st.pasitoBoton}>
-        <Icono nombre="minus" tam={14} peso="semibold" />
-      </BotonDePaso>
+      <Animated.View style={menos}>
+        <BotonDePaso alPaso={() => dar(-1)} etiqueta={`${nombre}: ${t('entrada.cuestionario.menos')}`} lado={32} style={st.pasitoBoton}>
+          <Icono nombre="minus" tam={14} peso="semibold" />
+        </BotonDePaso>
+      </Animated.View>
       <Text style={[st.pasitoValor, { minWidth: ancho }, apagado && { color: 'rgba(239, 230, 207, 0.4)' }]} numberOfLines={1}>{formato(valor)}</Text>
-      <BotonDePaso alPaso={() => dar(1)} etiqueta={`${nombre}: ${t('entrada.cuestionario.mas')}`} lado={32} style={st.pasitoBoton}>
-        <Icono nombre="plus" tam={14} peso="semibold" />
-      </BotonDePaso>
+      <Animated.View style={mas}>
+        <BotonDePaso alPaso={() => dar(1)} etiqueta={`${nombre}: ${t('entrada.cuestionario.mas')}`} lado={32} style={st.pasitoBoton}>
+          <Icono nombre="plus" tam={14} peso="semibold" />
+        </BotonDePaso>
+      </Animated.View>
     </View>
   );
 }
@@ -358,7 +373,8 @@ const st = StyleSheet.create({
   iconoElegido: { borderColor: 'rgba(232, 196, 106, 0.6)', shadowColor: colores.oro, shadowOpacity: 0.3, shadowRadius: 7, shadowOffset: { width: 0, height: 0 } },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: 8, paddingLeft: 9, paddingRight: 13, borderRadius: 999 },
   chipTitulo: { fontFamily: letras.texto, fontSize: 14 },
-  segmento: { alignItems: 'center', paddingVertical: 11, paddingHorizontal: 4, borderRadius: 14 },
+  // De 6: con 4, a 320 «Recomendada» tocaba el borde; con más, «Por imagen» (cuatro en una fila) no entra ni achicada.
+  segmento: { alignItems: 'center', paddingVertical: 11, paddingHorizontal: 6, borderRadius: 14 },
   segmentoTitulo: { fontSize: 13.5, textAlign: 'center' },
   segmentoDetalle: { fontFamily: letras.numero, fontSize: 11.5, lineHeight: 14, textAlign: 'center' },
   cuadro: { flex: 1, padding: 12, justifyContent: 'center' },

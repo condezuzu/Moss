@@ -113,6 +113,8 @@ export type DeSigueElDespertar = Pick<DelDia, 'dia' | 'ajustes' | 'sueno' | 'hor
   meta?: Macros | null;
   comido?: Macros;
   sinNumeros?: boolean;
+  /** Un cuidado de salud (o «sin déficit») apaga el reparto: sin desayuno, cada comida avisa a su hora, sin repartir. */
+  sinReparto?: boolean;
   /** Los pendientes de ese día (pendientesPara, en pendientes.ts), hechos o no. */
   pendientes?: readonly Pick<Pendiente, 'texto' | 'hecho'>[];
 };
@@ -140,11 +142,21 @@ export function deFabrica(a: Avisos, noSuele: (c: Comida) => boolean = () => fal
 export const HORARIO_DE_FABRICA: readonly Comida[] = ['desayuno', 'almuerzo', 'cena'];
 
 /**
- * Las comidas que avisan si no las anotaste («¿Ya anotaste el almuerzo?»): las que elegiste o,
- * sin elegir, el desayuno, el almuerzo y la cena, salvo la que en tu día dice «No suelo». Apagado queda vacío.
+ * Las comidas que avisan si no las anotaste («¿Ya anotaste el almuerzo?»): las que elegiste o, sin elegir, el desayuno,
+ * el almuerzo y la cena. Como en el horario, nunca la que en tu día dice «No suelo». Apagado queda vacío.
  */
 export const comidasSinAnotar = (elegidas: readonly Comida[] | null, noSuele: (c: Comida) => boolean = () => false): Comida[] =>
-  elegidas ? [...elegidas] : HORARIO_DE_FABRICA.filter((c) => !noSuele(c));
+  (elegidas ?? HORARIO_DE_FABRICA).filter((c) => !noSuele(c));
+
+/**
+ * Prender o apagar una de esas comidas (Perfil › Avisos), sobre lo elegido o, sin elegir, las de fábrica, en el orden
+ * del día. Lo elegido queda aunque hoy no avise: la que dice «No suelo» vuelve a avisar si vuelves a comerla. Sin
+ * ninguna queda vacío y no sin elegir, que son las de fábrica.
+ */
+export function alternarSinAnotar(elegidas: readonly Comida[] | null, c: Comida): Comida[] {
+  const antes = elegidas ?? HORARIO_DE_FABRICA;
+  return antes.includes(c) ? antes.filter((x) => x !== c) : CON_HORA.filter((x) => x === c || antes.includes(x));
+}
 
 /** Tu periodo de melatonina se anuncia una hora antes de que empiece (lo pediste el 25/11/2026). */
 export const ANTES_DEL_PERIODO = 60;
@@ -234,7 +246,7 @@ export function avisosDelDespertar(op: DeSigueElDespertar): Aviso[] {
   const anotadas = Object.fromEntries(Object.entries(op.eventos ?? {}).filter(([k]) => k !== 'entrenamiento')) as Partial<Record<Comida, number>>;
   const comio = (c: ConHora) => anotadas[c] !== undefined || !!op.anotadas?.has(c);
   const sinDesayuno = op.desayuno === 'directo' || (!comio('desayuno') && CON_HORA.some((c) => c !== 'desayuno' && comio(c)));
-  if (sinDesayuno && ajustes.horario) {
+  if (sinDesayuno && ajustes.horario && !op.sinReparto) {
     const base: Partial<Record<Comida, number>> = Object.fromEntries(CON_HORA.map((c) => [c, horaDeHoy(c)]));
     const corridas = horasCorridas(base, anotadas, true);
     const ultima = Math.max(-1, ...CON_HORA.map((c, i) => (comio(c) ? i : -1)));
@@ -295,6 +307,11 @@ export type SenalesDelDespertar = {
   anclas: readonly number[];
   /** Cuándo se abrió Moss ese día. */
   aperturas: readonly number[];
+  /**
+   * Cuándo anotaste lo que comiste ese día (no la hora que se le puso: lo anotado tarde va a la de siempre de esa comida).
+   * No dice cuándo te despertaste, pero sí que ya estabas despierto.
+   */
+  comidas?: readonly number[];
   /** A qué hora empieza el día (D32): lo de antes es de la noche. */
   corte: number;
   /** Tu despertar de siempre, si se sabe. */
@@ -304,16 +321,27 @@ export type SenalesDelDespertar = {
 
 /**
  * El despertar real de un día: lo más temprano de lo que llegó, sea el final de la noche en Salud, el despertador, el
- * atajo o la primera vez que abriste Moss de mañana. Nada del futuro ni de antes del corte; null mientras no hay nada.
+ * atajo o la primera vez que abriste Moss de mañana. Si solo lo dice abrir Moss, nunca después de cuando anotaste algo
+ * (desde el widget o el otro teléfono, a las 8, y Moss abierta a las 9:30: las 8); una señal de verdad, lo anotado no la
+ * mueve. Nada del futuro ni de antes del corte; null mientras no hay nada.
  */
 export function despertarDelDia(s: SenalesDelDespertar): number | null {
   // Sin noches para saber lo de siempre, como los avisos sin sueño: despertarse a las 7:30.
   const desde = Math.max(s.corte, (s.habitual ?? DESPERTAR_SIN_SUENO) - ANTES_DE_LO_DE_SIEMPRE);
   const entre = (m: number, d: number, hasta: number) => Number.isFinite(m) && m >= d && m <= Math.min(hasta, s.ahora);
-  const candidatos = [
+  const deVerdad = [
     ...(s.salud !== null && entre(s.salud, desde, Infinity) ? [s.salud] : []),
     ...s.anclas.filter((m) => entre(m, s.corte, Infinity)),
-    ...s.aperturas.filter((m) => entre(m, desde, APERTURA_HASTA)),
   ];
-  return candidatos.length ? Math.round(Math.min(...candidatos)) : null;
+  const aperturas = s.aperturas.filter((m) => entre(m, desde, APERTURA_HASTA));
+  if (deVerdad.length) return Math.round(Math.min(...deVerdad, ...aperturas));
+  // Lo anotado es un tope y no una señal: anotar a las 8 no quiere decir que te despertaste a las 8.
+  const comidas = (s.comidas ?? []).filter((m) => entre(m, desde, Infinity));
+  return aperturas.length ? Math.round(Math.min(...aperturas, ...comidas)) : null;
 }
+
+/**
+ * Si de tu despertar solo se sabe que abriste Moss (sin la noche de Salud, el despertador ni el atajo): puede ser mucho
+ * después de despertarte, y no corre el almuerzo ni la cena (horasDeHoy).
+ */
+export const soloAlAbrir = (s: SenalesDelDespertar): boolean => despertarDelDia(s) !== null && despertarDelDia({ ...s, aperturas: [] }) === null;

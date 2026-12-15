@@ -15,12 +15,12 @@ import { Platform } from 'react-native';
 import { horasDeComerDe, noSueleDe, reglasDeCuidados, type Estado } from '@/almacen/almacen';
 import { comidasHabituales, deLaMarca, ideaParaAntes, PRINCIPALES, sesionesConAscent, terminasteEnAscent } from '@/dominio/alrededorDelEntreno';
 import {
-  alarmasDelDespertador, avisosDeLaSemana, cuandoSuena, deLasNoches, horasDeSueno, horaDeReloj, textoDelAviso, tituloDelAviso, yLasDeDespues, type Aviso, type Avisos, type Evento, type Notificacion,
+  alarmasDelDespertador, avisosDeLaSemana, cuandoSuena, deLasNoches, horasDeSueno, horaDeReloj, textoDelAviso, tituloDelAviso, yLasDeDespues, type Alarmas, type Aviso, type Avisos, type Evento, type Notificacion,
   type Sueno as SuenoDeAvisos,
 } from '@/dominio/avisos';
 import type { Comida } from '@/dominio/comidas';
 import { apagaLoQueConviene, apagaLoQueFalta, metaDeAgua, type Reglas } from '@/dominio/cuidados';
-import { diaDeLaSemana, diaLogico, diasEntre, minutosEnElDia, sumarDias, type ClaveDia, type DiaSemana } from '@/dominio/fechas';
+import { diaDeLaSemana, diaLogico, diasEntre, minutosEnElDia, sumarDias, type ClaveDia } from '@/dominio/fechas';
 import { delDeporte, loQueConviene, QUE_CONVIENE, type DeLoQueConviene } from '@/dominio/loQueConviene';
 import { periodoDeMelatonina } from '@/dominio/melatonina';
 import { edadDe } from '@/dominio/metas';
@@ -133,8 +133,9 @@ export function suenoParaAvisos(e: Pick<Estado, 'hoy' | 'perfil' | 'salud' | 'no
   };
 }
 
-const despertarDe = (e: Pick<Estado, 'despertares'>): Pick<SuenoDeAvisos, 'despertarReal' | 'despertarSabido'> => ({
+const despertarDe = (e: Pick<Estado, 'despertares'>): Pick<SuenoDeAvisos, 'despertarReal' | 'despertarSabido' | 'soloAlAbrir'> => ({
   despertarReal: (dia) => e.despertares[dia]?.despertar ?? null, despertarSabido: (dia) => e.despertares[dia]?.sabido ?? null,
+  soloAlAbrir: (dia) => !!e.despertares[dia]?.soloAlAbrir,
 });
 
 /**
@@ -243,20 +244,26 @@ export const algunAviso = (e: Pick<Estado, 'avisos' | 'recordatorios'>) =>
 /** Lo que Moss avisaría hoy de lo que falta, con lo anotado hasta ahora. Lo planificado cuenta: si la cena lo resuelve, nada. */
 export function faltasDeHoy(e: Para, hoy: ClaveDia, ahora: number, horaDeComida: (c: Comida) => number, sueno = suenoParaAvisos(e)): FaltaConHora[] {
   const d = deHoyParaLoQueFalta(e, hoy, ahora, horaDeComida, sueno);
-  return d ? loQueFaltaHoy(d) : [];
+  const antes = antesDelSnack(e, hoy);
+  return d ? loQueFaltaHoy({ ...d, ...(antes ? { antes } : {}) }) : [];
 }
 
 /**
- * El snack de la tarde (snackDeLaTarde): va con los avisos de las comidas, así que no suena si no avisan (apagados o con un
- * trastorno de la alimentación). Las comidas de antes son el desayuno y el almuerzo, salvo las que en tu día dicen «No
- * suelo» y el desayuno si contestaste «Voy directo al almuerzo».
+ * Las comidas de antes del snack de la tarde (snackDeLaTarde): el desayuno y el almuerzo, salvo las que en tu día dicen
+ * «No suelo» y el desayuno si contestaste «Voy directo al almuerzo». El snack va con los avisos de las comidas: si no
+ * avisan (apagados o con un trastorno de la alimentación), null y no suena.
  */
-export function snackDeHoy(e: Para, hoy: ClaveDia, ahora: number, horaDeComida: (c: Comida) => number, sueno = suenoParaAvisos(e)): FaltaConHora | null {
+function antesDelSnack(e: Para, hoy: ClaveDia): Comida[] | null {
   if (!comidasQueAvisan(e).length) return null;
-  const d = deHoyParaLoQueFalta(e, hoy, ahora, horaDeComida, sueno);
   const noSuele = noSueleDe(e);
-  const antes = (['desayuno', 'almuerzo'] as const).filter((c) => !noSuele(c) && !(c === 'desayuno' && e.desayunos[hoy] === 'directo'));
-  return d && snackDeLaTarde({ ...d, antes });
+  return (['desayuno', 'almuerzo'] as const).filter((c) => !noSuele(c) && !(c === 'desayuno' && e.desayunos[hoy] === 'directo'));
+}
+
+/** El snack de la tarde de hoy, si suena (snackDeLaTarde). */
+export function snackDeHoy(e: Para, hoy: ClaveDia, ahora: number, horaDeComida: (c: Comida) => number, sueno = suenoParaAvisos(e)): FaltaConHora | null {
+  const antes = antesDelSnack(e, hoy);
+  const d = antes && deHoyParaLoQueFalta(e, hoy, ahora, horaDeComida, sueno);
+  return d ? snackDeLaTarde({ ...d, antes: antes! }) : null;
 }
 
 function deHoyParaLoQueFalta(e: Para, hoy: ClaveDia, ahora: number, horaDeComida: (c: Comida) => number, sueno: SuenoDeAvisos | null): DeHoy | null {
@@ -281,7 +288,7 @@ function deHoyParaLoQueFalta(e: Para, hoy: ClaveDia, ahora: number, horaDeComida
     dia: hoy, ahora, meta, comido: totalDelDia(registros, hoy, true), comidoALaTarde: totalDelDia(registros.filter((r) => r.planificado || yaAnotado(r)), hoy, true), anotadas,
     planeadas: new Set(registros.filter((r) => r.planificado).map((r) => r.comida)),
     horaDeCena, acostarse: sueno ? horasDeSueno(hoy, sueno).acostarse : null,
-    comidasHabituales: comidasHabituales(e.registros.values(), hoy),
+    comidasHabituales: comidasHabituales(e.registros.values(), hoy, e.respuestas?.horarios),
     agua: conAgua.size >= 3 || conAgua.has(hoy)
       ? { ml: aguaDelDia(tomasHoy, hoy), mlALaTarde: aguaDelDia(tomasHoy.filter(yaAnotado), hoy) }
       : null,
@@ -429,7 +436,7 @@ const conLasGuardadas = (e: Para): Para => (e.salud || !e.nochesDeSalud ? e : { 
  * El despertador de Moss por día de la semana, en minutos desde la medianoche: el que se repite, sus días; el de una sola
  * vez, el día en que va a sonar. Sin despertador (o sin iOS 26), ninguno.
  */
-async function despertadorPorDia(ahora: Date, hoy: ClaveDia): Promise<Partial<Record<DiaSemana, number>>> {
+async function despertadorPorDia(ahora: Date, hoy: ClaveDia): Promise<Alarmas> {
   return alarmasDelDespertador(await alarmaPuesta().catch(() => null), hoy, minutosEnElDia(ahora, hoy)) ?? {};
 }
 
@@ -506,10 +513,12 @@ async function programar(estado: Para, vieja: () => boolean): Promise<void> {
   const comun: Omit<DeLoQueConviene & DeSigueElDespertar, 'dia'> = {
     ajustes, sueno, horaDeComida, diaDelControl, sinNumeros: !e.numeros,
     viaje: e.entreno?.viaje, pesoKg: e.pesos[e.pesos.length - 1]?.kg ?? null, ...(e.perfil ? { edad: edadDe(e.perfil, hoy) } : {}),
-    comidasHabituales: comidasHabituales(e.registros.values(), hoy), cafeinaPorToma: cafeinaPorToma(e), idea: ideaParaAntes(e.registros.values(), hoy),
+    comidasHabituales: comidasHabituales(e.registros.values(), hoy, e.respuestas?.horarios), cafeinaPorToma: cafeinaPorToma(e), idea: ideaParaAntes(e.registros.values(), hoy),
     partidos: deporte.partidos, carrera: deporte.proximaCarrera, noSuele: PRINCIPALES.filter(noSueleDe(e)),
     // Con cuidados marcados, lo que apagan ya está apagado arriba; con el «sin déficit» de antes, todo lo de comer.
-    ...(cuidados ? { sinLoDeEntrenar: cuidados.apagar.includes('antesDeEntrenar'), reflujo: cuidados.cuidados.includes('reflujo') } : { sinDeficit: !!e.perfil?.sinDeficit }),
+    ...(cuidados
+      ? { sinLoDeEntrenar: cuidados.apagar.includes('antesDeEntrenar'), reflujo: cuidados.cuidados.includes('reflujo'), sinReparto: cuidados.apagar.includes('reparto') }
+      : { sinDeficit: !!e.perfil?.sinDeficit, sinReparto: !!e.perfil?.sinDeficit }),
   };
   // La marca a mano del hábito de entrenar, si Comida la da por una sesión prevista (deLaMarca): la que ya explica lo que
   // anotaron Salud o Ascent no cuenta, como las marcas que ponen ellas solas. Lo hecho en Ascent ya está en sus sesiones.
@@ -546,10 +555,11 @@ async function programar(estado: Para, vieja: () => boolean): Promise<void> {
     // Sin noches guardadas todavía, lo de ellas es lo que ya estaba programado: guarda su lugar con lo demás del día.
     return [...loQueConviene(op), ...avisosDelDespertar(op), ...guardados.filter((x) => x.dia === dia).map((x) => x.aviso)];
   };
+  const snack = snackDeHoy(e, hoy, minutos, horaDeComida, sueno);
   const lista = avisosDeLaSemana({
     hoy, ahora: minutos, ajustes, habitos: e.habitos, sueno, horaDeComida, corte: e.corte,
     sesionesDe, convieneDe, terminasteHoy: terminaste, desayunoTocadoHoy: desayunoTocadoEl === hoy,
-    faltasHoy: [...(conFalta ? faltasDeHoy(e, hoy, minutos, horaDeComida, sueno) : []), ...[snackDeHoy(e, hoy, minutos, horaDeComida, sueno)].filter((f) => f !== null)],
+    faltasHoy: [...(conFalta ? faltasDeHoy(e, hoy, minutos, horaDeComida, sueno) : []), ...(snack ? [snack] : [])],
     marcas: e.marcas, anotadasHoy: new Set(deHoy.map((r) => r.comida)), cuandoSeAnotoHoy, eventosHoy,
     diaDelControl,
     pesadoHoy: e.pesos.some((p) => p.fecha === hoy),

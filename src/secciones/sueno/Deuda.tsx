@@ -5,7 +5,7 @@
 // pocas noches, cuántas faltan. A qué hora acostarte va en «Esta noche», en «Más», con tu horario (TuHorario.tsx).
 
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, withTiming } from 'react-native-reanimated';
 
 import { elAlmacen } from '@/almacen';
@@ -102,15 +102,15 @@ function Barras({ lista, necesidad, fin, primera, animar }: { lista: (Noche | nu
 function NochePorNoche({ lista, necesidad, fin }: { lista: (Noche | null)[]; necesidad: number; fin: ClaveDia }) {
   const filas = nochesDeLaDeuda(lista, necesidad).map((f, i) => ({ ...f, clave: sumarDias(fin, i - DIAS + 1) })).reverse();
   const conTope = filas.some((f) => f.entra !== null && f.entra !== f.falta);
+  const c = useWindowDimensions().width < 375 ? angostas : anchas;
   return (
     <View style={st.porNoche}>
       <Text style={st.h4}>{t('sueno.deuda.porNoche.titulo')}</Text>
-      <View style={st.fila} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Text style={[st.filaCab, st.colDia]}>{t('sueno.deuda.porNoche.noche')}</Text>
-        <Text style={[st.filaCab, st.colDormiste]}>{t('sueno.deuda.porNoche.dormiste')}</Text>
-        <Text style={[st.filaCab, st.colDiferencia]}>{t('sueno.deuda.porNoche.diferencia')}</Text>
-        <Text style={[st.filaCab, st.colPesa]}>{t('sueno.deuda.porNoche.pesa')}</Text>
-        <Text style={[st.filaCab, st.colFuente]} />
+      {/* «Pesa» va sobre la barra y lo de dónde sale: a 320 la barra sola no le deja lugar. */}
+      <View style={[st.fila, c.fila]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {([['noche', c.dia], ['dormiste', c.dormiste], ['diferencia', c.diferencia], ['pesa', st.cabPesa]] as const).map(([k, col]) => (
+          <Text key={k} style={[st.filaCab, col]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.25}>{t(`sueno.deuda.porNoche.${k}`)}</Text>
+        ))}
       </View>
       {filas.map((f) => {
         const fuente = !f.noche ? t('sueno.deuda.porNoche.sinDatos')
@@ -123,12 +123,13 @@ function NochePorNoche({ lista, necesidad, fin }: { lista: (Noche | null)[]; nec
         const dicha = f.falta === null || f.dormido === null ? fuente
           : `${duracion(f.dormido)}, ${justo ? t('sueno.graficos.justo') : t(f.falta > 0 ? 'sueno.deuda.porNoche.menos' : 'sueno.deuda.porNoche.mas', { t: duracion(Math.abs(f.falta)) })}. ${fuente}`;
         return (
-          <View key={f.clave} style={[st.fila, st.filaDeNoche, f.entra === null && st.filaTenue]} accessible accessibilityLabel={`${diaCorto(f.clave)}. ${dicha}`}>
-            <Text style={[st.filaDia, st.colDia]} maxFontSizeMultiplier={1.25}>{diaCorto(f.clave)}</Text>
-            <Text style={[st.filaValor, st.colDormiste]} maxFontSizeMultiplier={1.25}>{f.dormido === null ? '—' : enHoras(f.dormido)}</Text>
-            <Text style={[st.filaValor, st.colDiferencia, f.entra !== null && !justo && (f.falta! > 0 ? st.deMenos : st.deMas)]} maxFontSizeMultiplier={1.25}>{diferencia}</Text>
+          <View key={f.clave} style={[st.fila, c.fila, st.filaDeNoche, f.entra === null && st.filaTenue]} accessible accessibilityLabel={`${diaCorto(f.clave)}. ${dicha}`}>
+            {/* Cada celda en un renglón que se achica: con la letra más grande, ninguna se parte ni se corta. */}
+            <Text style={[st.filaDia, c.dia]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.25}>{diaCorto(f.clave)}</Text>
+            <Text style={[st.filaValor, c.dormiste]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.25}>{f.dormido === null ? '—' : enHoras(f.dormido)}</Text>
+            <Text style={[st.filaValor, c.diferencia, f.entra !== null && !justo && (f.falta! > 0 ? st.deMenos : st.deMas)]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.25}>{diferencia}</Text>
             <View style={st.colPesa}>{f.entra !== null && <View style={st.pesa}><View style={[st.pesaLlena, { width: `${Math.round(f.peso * 100)}%` }]} /></View>}</View>
-            <Text style={[st.filaFuente, st.colFuente, !!f.noche && f.entra !== null && !f.noche.moss && !f.noche.aMano && st.fuenteMedida]} numberOfLines={1} maxFontSizeMultiplier={1.25}>{fuente}</Text>
+            <Text style={[st.filaFuente, c.fuente, !!f.noche && f.entra !== null && !f.noche.moss && !f.noche.aMano && st.fuenteMedida]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.25}>{fuente}</Text>
           </View>
         );
       })}
@@ -147,28 +148,32 @@ function NochePorNoche({ lista, necesidad, fin }: { lista: (Noche | null)[]; nec
  * si se adelanta de a poco, cómo ir (no a menores), y si entrenaste tarde en Ascent, un rato tranquilo antes. Y la
  * última comida grande, 2 h antes de acostarte, o 3 con reflujo (cercaDeLaCama).
  */
-function EstaNoche({ acostarse, reflujo, deAPoco, entrenaste, menor, hoy }: { acostarse: number | null; reflujo: boolean; deAPoco: boolean; entrenaste: boolean; menor: boolean; hoy: ClaveDia }) {
+function EstaNoche({ acostarse, ahora, reflujo, deAPoco, entrenaste, menor, hoy }: { acostarse: number | null; ahora: number; reflujo: boolean; deAPoco: boolean; entrenaste: boolean; menor: boolean; hoy: ClaveDia }) {
   const e = useEstado();
   const [hoja, setHoja] = useState(false);
+  const aLaUna = (m: number) => (reloj(m).startsWith('01:') ? 'ALaUna' : '');
+  const comida = acostarse === null ? 0 : acostarse - cercaDeLaCama(reflujo);
   return (
     <Aparece demora={100} style={st.esta}>
       <Text style={st.h4}>{t('sueno.estaNoche.titulo')}</Text>
       <Pressable onPress={() => setHoja(true)} style={({ pressed }) => [st.estaFila, pressed && st.apretado]} accessibilityRole="button">
         <View style={st.estaIco}><Icono nombre="moon" tam={14} color="#a8c8fa" /></View>
         <View style={st.estaTextos}>
-          <Text style={st.estaTitulo}>{acostarse !== null ? t('sueno.estaNoche.cama', { hora: reloj(acostarse) }) : t('sueno.tuHorario.titulo')}</Text>
+          {/* De madrugada, la hora de acostarte ya pasó: se dice en pasado. */}
+          <Text style={st.estaTitulo}>{acostarse === null ? t('sueno.tuHorario.titulo') : ahora >= acostarse ? t(`sueno.estaNoche.camaPaso${aLaUna(acostarse)}`, { hora: reloj(acostarse) }) : t('sueno.estaNoche.cama', { hora: reloj(acostarse) })}</Text>
           <Text style={st.estaTexto}>{resumenDelHorario(e.horarioDeSueno, e.despertador, hoy)}</Text>
           {deAPoco && !menor && <Aparece><Text style={st.estaTexto}>{t('sueno.tuHorario.deAPoco')}</Text></Aparece>}
           {entrenaste && <Aparece><Text style={st.estaTexto}>{t('recordatorios.despertar.entrenaste')}</Text></Aparece>}
+          {/* Debajo y no al lado: a 320, al lado dejaba el texto en una columna de tres palabras. */}
+          {acostarse !== null && <Aparece><Text style={st.tuHorario}>{t('sueno.tuHorario.titulo')}</Text></Aparece>}
         </View>
-        {acostarse !== null && <Aparece><Text style={st.tuHorario}>{t('sueno.tuHorario.titulo')}</Text></Aparece>}
         <View style={st.estaFlecha}><Icono nombre="chevron.right" tam={11} peso="semibold" color={SN.tenue} /></View>
       </Pressable>
       {acostarse !== null && (
         <Aparece style={st.estaFila}>
           <View style={st.estaIco}><Icono nombre="fork.knife" tam={15} color="#a8c8fa" /></View>
           <View style={st.estaTextos}>
-            <Text style={st.estaTitulo}>{t('sueno.estaNoche.comida', { hora: reloj(acostarse - cercaDeLaCama(reflujo)) })}</Text>
+            <Text style={st.estaTitulo}>{t(`sueno.estaNoche.comida${aLaUna(comida)}`, { hora: reloj(comida) })}</Text>
             <Text style={st.estaTexto}>{t(reflujo ? 'sueno.estaNoche.comidaReflujo' : 'sueno.estaNoche.comidaTexto')}</Text>
           </View>
         </Aparece>
@@ -244,7 +249,7 @@ function ExplicaLaDeuda({ conTelefono }: { conTelefono: boolean }) {
   );
 }
 
-export function LaDeuda({ noches, hoy, clave, necesidad, edad, conNoches, muestra, acostarse, deAPoco, entrenaste, musculo, reflujo, animar }: {
+export function LaDeuda({ noches, hoy, clave, necesidad, edad, conNoches, muestra, acostarse, ahora, deAPoco, entrenaste, musculo, reflujo, animar }: {
   /** Las noches de verdad (sin las de ejemplo). */
   noches: Noche[];
   hoy: ClaveDia; clave: ClaveDia; necesidad: number;
@@ -255,6 +260,8 @@ export function LaDeuda({ noches, hoy, clave, necesidad, edad, conNoches, muestr
   muestra: (Noche | null)[];
   /** A qué hora acostarte esta noche (horasDeSueno, en minutos desde las 18); sin noches ni horario, null. */
   acostarse: number | null;
+  /** Ahora, en minutos desde las 18 de hoy, como `acostarse`. */
+  ahora: number;
   /** Con tu horario, si esta noche se adelanta de a poco (horasDeSueno). */
   deAPoco: boolean;
   /** Si tu sesión de Ascent de hoy terminó a menos de 2 h de acostarte (entrenasteCercaDeLaCama). */
@@ -328,7 +335,7 @@ export function LaDeuda({ noches, hoy, clave, necesidad, edad, conNoches, muestr
           </View>
           {conNoches && <NochePorNoche lista={lista} necesidad={necesidad} fin={fin} />}
           {d && conNoches && <Nota>{`${t('sueno.deudaNoches', { n: d.noches, de: d.de })}.`}</Nota>}
-          {conNoches && clave === hoy && <EstaNoche acostarse={acostarse} reflujo={reflujo} deAPoco={deAPoco} entrenaste={entrenaste} menor={menor} hoy={hoy} />}
+          {conNoches && clave === hoy && <EstaNoche acostarse={acostarse} ahora={ahora} reflujo={reflujo} deAPoco={deAPoco} entrenaste={entrenaste} menor={menor} hoy={hoy} />}
           {d && conNoches && (
             <ComoSeCalcula abierto={como} alTocar={() => setComo((x) => !x)}>
               <ExplicaLaDeuda conTelefono={conTelefono} />
@@ -392,7 +399,7 @@ const st = StyleSheet.create({
   ddLetraElegida: { color: colores.pergamino },
   lectura: { minHeight: 18, marginTop: 8, fontFamily: letras.texto, fontSize: 12.5, lineHeight: 17.5, color: colores.pergamino, fontVariant: ['tabular-nums'] },
   porNoche: { gap: 6, marginTop: 4, paddingTop: 12, borderTopWidth: 1, borderColor: SN.linea },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  fila: { flexDirection: 'row', alignItems: 'center' },
   filaDeNoche: { paddingVertical: 5, borderTopWidth: 1, borderColor: 'rgba(150, 178, 240, 0.08)' },
   filaTenue: { opacity: 0.5 },
   filaCab: { fontFamily: letras.texto, fontSize: 10, lineHeight: 12, letterSpacing: 0.3, color: SN.tenue },
@@ -402,11 +409,8 @@ const st = StyleSheet.create({
   fuenteMedida: { color: '#b9d6fb' },
   deMenos: { color: '#a9c0fa' },
   deMas: { color: SN.verdeClaro },
-  colDia: { width: 48 },
-  colDormiste: { width: 52 },
-  colDiferencia: { width: 62 },
-  colPesa: { flex: 1, minWidth: 30 },
-  colFuente: { width: 68 },
+  colPesa: { flex: 1, minWidth: 20 },
+  cabPesa: { flex: 1 },
   pesa: { height: 5, borderRadius: 2.5, overflow: 'hidden', backgroundColor: 'rgba(150, 178, 240, 0.12)' },
   pesaLlena: { height: 5, borderRadius: 2.5, backgroundColor: '#a8c8fa' },
   esta: { gap: 10, marginTop: 4, paddingVertical: 13, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(143, 211, 232, 0.14)', backgroundColor: 'rgba(107, 143, 240, 0.08)' },
@@ -416,7 +420,7 @@ const st = StyleSheet.create({
   estaTextos: { flex: 1, gap: 3 },
   estaTitulo: { fontFamily: letras.textoMedio, fontSize: 15, lineHeight: 19, color: colores.pergamino },
   estaTexto: { fontFamily: letras.textoLiviano, fontSize: 13, lineHeight: 19, color: 'rgba(239, 230, 207, 0.78)' },
-  tuHorario: { alignSelf: 'center', fontFamily: letras.texto, fontSize: 12.5, color: colores.oroClaro },
+  tuHorario: { marginTop: 2, fontFamily: letras.texto, fontSize: 12.5, color: colores.oroClaro },
   estaFlecha: { alignSelf: 'center' },
   como: { fontFamily: letras.textoLiviano, fontSize: 13.5, lineHeight: 20, color: SN.texto },
   explica: { gap: 10 },
@@ -428,3 +432,8 @@ const st = StyleSheet.create({
   estudioQuien: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   estudioQuienTexto: { fontFamily: letras.texto, fontSize: 12.5, lineHeight: 16, color: colores.oroClaro },
 });
+
+// Las columnas de «Noche por noche»: las de siempre desde 375. Más angosto no entraban (a 320 la fila pedía 292 de 250):
+// ahí van justas para «Wed 28», «10 h 30», «on target» y «Not counted», y lo que sobra es para la barra.
+const anchas = StyleSheet.create({ fila: { gap: 8 }, dia: { width: 48 }, dormiste: { width: 52 }, diferencia: { width: 62 }, fuente: { width: 68 } });
+const angostas = StyleSheet.create({ fila: { gap: 6 }, dia: { width: 46 }, dormiste: { width: 44 }, diferencia: { width: 54 }, fuente: { width: 60 } });

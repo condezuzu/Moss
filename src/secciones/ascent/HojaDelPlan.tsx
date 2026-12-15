@@ -11,7 +11,7 @@ import { letras } from '@/tema';
 import { numero } from '../comida/datos';
 import { HojaModal } from '../HojaModal';
 import { C } from './colores';
-import { enLaUnidad, ladoDe, nombreDelEjercicio, pesoEn, type Lado } from './palabras';
+import { enLaUnidad, ladoDe, nombreDelEjercicio, pesoEn, siguienteEn, type Lado } from './palabras';
 import { Etiqueta } from './piezas';
 import type { MetaConProyeccion } from './vista';
 
@@ -25,7 +25,7 @@ export function textoDelPaso(kilos: number, reps: number, s: Sistema, lado: Lado
 
 /**
  * El plan de una meta con lo de la última vez, en la unidad en que se carga: por mancuerna o por lado si se anota así,
- * y en libras de a 5. null sin una sesión con peso y repeticiones.
+ * y en libras con el paso de «Próxima vez» (siguienteEn). null sin una sesión con peso y repeticiones.
  */
 export function planDe(x: MetaConProyeccion, s: Sistema): (PlanDeLaMeta & { lado: Lado }) | null {
   if (!x.ultima) return null;
@@ -34,7 +34,8 @@ export function planDe(x: MetaConProyeccion, s: Sistema): (PlanDeLaMeta & { lado
   if (s === 'imperial') {
     // En libras redondas: Ascent las guarda en kilos con centésimas (215 lb son 97,52 kg).
     const lb = (kg: number) => Math.round((kg / d / KG_POR_LIBRA) * 2) / 2;
-    const plan = planDeLaMeta({ kilos: lb(x.ultima.kilos), reps: x.ultima.reps, meta: { kilos: lb(x.meta.kilos), reps: x.meta.reps }, tope: x.tope, siguiente: (l) => l + 5, pausa: x.ultima.dias, confirmada: x.ultima.confirmada });
+    const siguiente = (l: number) => siguienteEn(l * KG_POR_LIBRA, s);
+    const plan = planDeLaMeta({ kilos: lb(x.ultima.kilos), reps: x.ultima.reps, meta: { kilos: lb(x.meta.kilos), reps: x.meta.reps }, tope: x.tope, siguiente, pausa: x.ultima.dias, confirmada: x.ultima.confirmada });
     return { ...plan, semanas: plan.semanas.map((y) => ({ ...y, kilos: y.kilos * KG_POR_LIBRA })), lado };
   }
   return { ...planDeLaMeta({ kilos: x.ultima.kilos / d, reps: x.ultima.reps, meta: { kilos: x.meta.kilos / d, reps: x.meta.reps }, tope: x.tope, pausa: x.ultima.dias, confirmada: x.ultima.confirmada }), lado };
@@ -49,6 +50,9 @@ export function HojaDelPlan({ x, sistema, hoy, alCerrar }: { x: MetaConProyeccio
   const plan = x ? planDe(x, sistema) : null;
   const n = plan?.semanas.length ?? 0;
   const p = x?.proyeccion;
+  // El paso del peso va segundo, en la unidad de cada uno.
+  const [doble, ...base] = lista('fuerza.plan.base');
+  const enQueSeBasa = [doble, t(sistema === 'imperial' ? 'fuerza.plan.paso.imperial' : 'fuerza.plan.paso.metrico'), ...base];
   return (
     <HojaModal abierta={!!x && !!plan} titulo={x ? t('fuerza.plan.titulo', { ejercicio: nombreDelEjercicio(x.e) }) : ''} alCerrar={alCerrar}>
       {x && plan && (
@@ -81,7 +85,7 @@ export function HojaDelPlan({ x, sistema, hoy, alCerrar }: { x: MetaConProyeccio
             })}
           </View>
           <Etiqueta style={st.etq}>{t('ascent.enQueSeBasa')}</Etiqueta>
-          {lista('fuerza.plan.base').map((parrafo) => <Text key={parrafo} style={st.base}>{parrafo}</Text>)}
+          {enQueSeBasa.map((parrafo) => <Text key={parrafo} style={st.base}>{parrafo}</Text>)}
         </View>
       )}
     </HojaModal>

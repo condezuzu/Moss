@@ -7,7 +7,8 @@ import type { Estado } from '@/almacen/almacen';
 import { horarioDeLosAvisos, type EntrenoDicho } from '@/dominio/cuestionario';
 import type { Registro } from '@/dominio/registros';
 import { sumarDias } from '@/dominio/fechas';
-import { consejosDeHoy, entradaDeParaHoy, entrenamientoIntenso, entrenoDicho } from './consejos';
+import type { Sueno } from '../persona';
+import { consejoDelDiaDe, consejosDeHoy, entradaDeParaHoy, entrenamientoIntenso, entrenoDicho } from './consejos';
 
 jest.mock('@/almacen', () => ({ elAlmacen: () => ({ estado: () => ({ corte: 240 }) }) }));
 jest.mock('@/almacen/ascent', () => ({ metaConAscent: (m: unknown) => m, estadoConAscent: () => null, suscribirConAscent: () => () => {} }));
@@ -21,7 +22,7 @@ const registro = (id: string, comida: Registro['comida'], hora: string, kcal: nu
 
 function estado(registros: Registro[], extra: Partial<Estado> = {}): Estado {
   return {
-    hoy: HOY, corte: 240, avisos: {}, numeros: true, entreno: null, agua: new Map(), pesos: [{ fecha: HOY, kg: 80 }],
+    hoy: HOY, corte: 240, avisos: {}, numeros: true, desayunos: {}, entreno: null, agua: new Map(), pesos: [{ fecha: HOY, kg: 80 }],
     perfil: { sexo: 'm', alturaCm: 178, actividad: 'algo', objetivo: 'bajar', ritmo: 'recomendado', nacimiento: 1990, actualizado: '' },
     metas: [{ desde: '2026-11-01', kcal: 2200, proteina: 160, carbohidratos: 220, grasas: 70, gasto: 2700, motivo: 'inicial', momento: '' }],
     registros: new Map(registros.map((r) => [r.id, r])),
@@ -57,6 +58,30 @@ describe('la entrada de «Para hoy»', () => {
     // Con cálculos, 2,5 L y nada de pedir proteína; con el riñón, tampoco el agua.
     expect(aLas18(con(['calculos']))).toEqual({ agua: { ml: 250, meta: 2500 }, lista: ['agua'] });
     expect(aLas18(con(['renal']))).toEqual({ agua: null, lista: [] });
+  });
+
+  it('nunca pide la comida que en tu día dice «No suelo», ni el desayuno de «Voy directo al almuerzo»', () => {
+    const aLas10 = (extra: Partial<Estado>) => entradaDeParaHoy(estado([], extra), new Date(`${HOY}T10:30:00`))!;
+    expect(aLas10({})).toMatchObject({ sinAnotar: ['desayuno'], proxima: 'almuerzo' });
+    const sinDesayuno = { respuestas: { horarios: { desayuno: null, almuerzo: 13 * 60, cena: 21 * 60 } } } as unknown as Partial<Estado>;
+    expect(aLas10(sinDesayuno)).toMatchObject({ sinAnotar: [], proxima: 'almuerzo' });
+    expect(aLas10({ desayunos: { [HOY]: 'directo' } } as Partial<Estado>)).toMatchObject({ sinAnotar: [], proxima: 'almuerzo' });
+    // A las 6, el desayuno tampoco es la próxima.
+    expect(entradaDeParaHoy(estado([], sinDesayuno), new Date(`${HOY}T06:00:00`))!.proxima).toBe('almuerzo');
+  });
+});
+
+describe('el consejo del día', () => {
+  const SUENO = { deEjemplo: false, noches: [], necesidad: 480 } as unknown as Sueno;
+  const e = estado([]);
+
+  it('el que salió hoy y quedó guardado, o nada si ya no ayuda; el de ayer no cuenta', () => {
+    const nuevo = consejoDelDiaDe(e, SUENO, [], null);
+    expect(nuevo).not.toBeNull();
+    expect(consejoDelDiaDe(e, SUENO, [], { dia: HOY, consejo: nuevo! })).toBe(nuevo);
+    // Guardado hoy y ya no útil: no se cambia por otro en el día.
+    expect(consejoDelDiaDe(e, SUENO, [], { dia: HOY, consejo: 'consultar' })).toBeNull();
+    expect(consejoDelDiaDe(e, SUENO, [], { dia: sumarDias(HOY, -1), consejo: 'consultar' })).toBe(nuevo);
   });
 });
 

@@ -988,6 +988,10 @@ describe('lo que acompaña a cada precio', () => {
     expect(premium.preciosDe(con({ mensual: MENSUAL_EN_PESOS }))).toEqual({ anual: respaldo(39.99), mensual: '$U 390', porMes: respaldo(3.33), ahorro: null });
   });
 
+  it('el de respaldo no se parte entre la moneda y el número', () => {
+    expect(premium.precioDeRespaldo(39.99)).toMatch(/^USD 39[.,]99$/);
+  });
+
   it('llega solo el mensual: queda elegido ese, sin pisar lo que eligió la persona ni salir solo de uno con precio', () => {
     expect(premium.planQueSePuede('anual', false, { mensual: MENSUAL_EN_PESOS })).toBe('mensual');
     expect(premium.planQueSePuede('anual', true, { mensual: MENSUAL_EN_PESOS })).toBe('anual');

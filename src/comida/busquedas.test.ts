@@ -183,3 +183,69 @@ describe('en la hoja de agregar, con todas las palabras menos una', () => {
     expect(await buscar('a xyzq')).toEqual([]);
   });
 });
+
+describe('la búsqueda de bugs del 14/12/2026', () => {
+  const buscar = (texto: string, idioma: Opciones['idioma'], region: string) => buscarAlimentos(base, texto, { idioma, region });
+
+  it('el cucurucho y el cono de helado son con helado; el cono vacío se llama así', async () => {
+    for (const [texto, idioma, region, esperado] of [
+      ['cucurucho', 'es', 'UY', 'Cucurucho de helado'], ['cono de helado', 'es', 'AR', 'Cucurucho de helado'],
+      ['ice cream cone', 'en', 'US', 'Ice cream cone'], ['cucurucho vacío', 'es', 'UY', 'Cono de galleta sin helado'],
+    ] as const) {
+      expect([texto, (await buscar(texto, idioma, region))[0]?.nombre]).toEqual([texto, esperado]);
+    }
+    // El cucurucho es un nombre de algunos países, no de todos.
+    for (const texto of ['cucurucho', 'cucurucho vacío']) {
+      const conos = (await buscar(texto, 'es', 'MX')).filter((r) => r.nombre === 'Helado en cono' || r.nombre === 'Cono de galleta sin helado');
+      expect([texto, conos.length > 0 && conos.every((r) => r.deOtraRegion)]).toEqual([texto, true]);
+    }
+  });
+
+  it('el termo no es el mate', async () => {
+    for (const texto of ['termo', 'termo de café']) {
+      expect([texto, (await buscar(texto, 'es', 'UY')).some((r) => r.nombre === 'Mate')]).toEqual([texto, false]);
+    }
+  });
+
+  it('con la app en inglés, lo escrito en plural en español es lo de siempre, no un plato que lo lleva', async () => {
+    for (const [texto, esperado] of [['manzanas', 'Apple'], ['tomates', 'Tomato'], ['zanahorias', 'Carrot'], ['huevos duros', 'Hard-boiled egg']]) {
+      expect([texto, (await buscar(texto, 'en', 'US'))[0]?.nombre]).toEqual([texto, esperado]);
+    }
+  });
+
+  it('lo de USDA que se llama como un curado no sale dos veces, y una cadena da su menú', async () => {
+    for (const [texto, repetido] of [['bagel', 2707684], ['honey', 169640], ['big mac', 2706916]] as const) {
+      expect([texto, (await buscar(texto, 'en', 'US')).some((r) => r.id === repetido)]).toEqual([texto, false]);
+    }
+    // Con otras kcal es otra cosa y sigue: el ruibarbo de USDA es el cocido con azúcar, y el pulpo, el cocido.
+    for (const texto of ['rhubarb', 'octopus', 'falafel', 'potato pancakes']) {
+      expect([texto, (await buscar(texto, 'en', 'US')).some((r) => !r.curado && r.nombre.toLowerCase() === texto)]).toEqual([texto, true]);
+    }
+    expect((await buscar('mcdonalds', 'en', 'US'))[0]?.marca).toBe("McDonald's");
+    // Lo de USDA con otro nombre sigue: el Whopper Jr. no está curado.
+    expect((await buscar('whopper', 'en', 'US')).some((r) => r.id === 2706923)).toBe(true);
+  });
+
+  it('mientras se escribe, lo de siempre antes que un nombre de acá más largo: «arro» es el arroz, no el yamaní', async () => {
+    for (const [texto, esperado] of [['arro', 'Arroz blanco cocido'], ['lech', 'Leche entera'], ['manz', 'Manzana'], ['milan', 'Milanesa']]) {
+      expect([texto, (await buscar(texto, 'es', 'UY'))[0]?.nombre]).toEqual([texto, esperado]);
+    }
+    expect((await buscar('pap', 'es', 'UY'))[0]?.nombre).toBe('Papa');
+  });
+
+  it('mientras se escribe, lo que se empuja es el nombre que se ve, no otro de sus nombres: «mer» no es el vino por «merlot»', async () => {
+    for (const [texto, region, otro] of [['mer', 'UY', 'Vino tinto'], ['mer', 'ES', 'Vino tinto'], ['bi', 'MX', 'Cerveza'], ['ac', 'UY', 'Pulpa de açaí'],
+      ['ca', 'UY', 'Castañas de cajú'], ['du', 'UY', 'Shawarma'], ['em', 'UY', 'Queso suizo'], ['ja', 'ES', 'Jaca'], ['cho', 'ES', 'Choripán']] as const) {
+      expect([texto, region, (await buscar(texto, 'es', region))[0]?.nombre]).toEqual([texto, region, expect.not.stringMatching(new RegExp(`^${otro}$`))]);
+    }
+    expect((await buscar('cer', 'es', 'UY'))[0]?.nombre).toMatch(/^Cerveza/);
+    for (const [texto, otro] of [['tor', 'Pomelo'], ['fi', 'Jerez seco']]) {
+      expect([texto, (await buscar(texto, 'es', 'UY')).slice(0, 3).map((r) => r.nombre)]).toEqual([texto, expect.not.arrayContaining([otro])]);
+    }
+    expect((await buscar('naranja', 'es', 'UY'))[1]?.nombre).not.toBe('Gaseosa de naranja');
+    // En inglés, como siempre.
+    for (const [texto, esperado] of [['ri', 'Cooked white rice'], ['mil', 'Whole milk'], ['chic', 'Grilled chicken breast']]) {
+      expect([texto, (await buscar(texto, 'en', 'US'))[0]?.nombre]).toEqual([texto, esperado]);
+    }
+  });
+});

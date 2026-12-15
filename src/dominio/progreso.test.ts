@@ -4,7 +4,7 @@ import { cambioDeLaTendencia, estadoDelControl, tendencia, ultimoDiaDeControl, t
 import { diaDeLaSemana, diasEntre, sumarDias, type DiaSemana } from './fechas';
 import { estadoDeMacro, RITMOS } from './metas';
 import {
-  balance, bordeDe, direccionDe, faltaParaEstimar, fechasDeLlegada, pctDeHoy, pctParaLaMeta, planPorEtapas, plazoConFecha, plazoConRitmo, plazoElegidoDe, plazoVigente, progresoAlObjetivo, ritmoConRango, ritmoSemanal,
+  balance, bordeDe, direccionDe, faltaParaEstimar, fechasDeLlegada, metaEnElGrafico, pctDeHoy, pctParaLaMeta, planPorEtapas, plazoConFecha, plazoConRitmo, plazoElegidoDe, plazoVigente, progresoAlObjetivo, ritmoConRango, ritmoSemanal,
   SEMANAS_DE_MANTENIMIENTO, viabilidad,
   type EntradaDelPlazo,
 } from './progreso';
@@ -238,6 +238,19 @@ describe('el balance', () => {
     expect(b.dias.map((d) => d.balance)).toEqual([-600, -400]);
     expect(b.promedio).toBe(-500);
     expect(balance([], 3000, '2026-10-20').promedio).toBeNull();
+  });
+});
+
+describe('la meta en el gráfico del peso', () => {
+  it('entra en la escala si está cerca de lo que se ve; lejos, aplastaría la línea y no va', () => {
+    // Bajó 1,6 kg en 30 días, con la meta en 72: arriba de todo, una raya plana.
+    expect(metaEnElGrafico([118.9, 118.2, 117.3], 72)).toBeNull();
+    expect(metaEnElGrafico([82, 81, 80], 78)).toBe(78);
+    // Casi quieto: al menos un kilo de cada lado.
+    expect(metaEnElGrafico([75.1, 75, 74.9], 74.5)).toBe(74.5);
+    expect(metaEnElGrafico([75.1, 75, 74.9], 72)).toBeNull();
+    expect(metaEnElGrafico([], 72)).toBeNull();
+    expect(metaEnElGrafico([80], null)).toBeNull();
   });
 });
 

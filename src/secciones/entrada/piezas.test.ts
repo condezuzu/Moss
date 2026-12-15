@@ -2,7 +2,7 @@
 
 import { describe, expect, it, jest } from '@jest/globals';
 
-import { fraccionDe } from './piezas';
+import { alTocarElPaso, fraccionDe } from './piezas';
 
 // Lo de animar y tocar no hace falta: cualquier cosa que se pida de esos módulos se puede encadenar.
 jest.mock('react-native-reanimated', () => {
@@ -27,5 +27,18 @@ describe('la perilla del deslizador', () => {
   it('con un solo valor posible queda al principio, sin NaN', () => {
     expect(fraccionDe(155, 155, 155)).toBe(0);
     expect(fraccionDe(155, 155, 154)).toBe(0);
+  });
+});
+
+describe('el «−» y el «+»', () => {
+  it('se ven apagados solo si tocarlo no hace nada', () => {
+    expect(alTocarElPaso(7, 7, 728, 7, -1)).toBeNull();
+    expect(alTocarElPaso(728, 7, 728, 7, 1)).toBeNull();
+    expect(alTocarElPaso(70, 7, 728, 7, -1)).toBe(63);
+  });
+
+  it('con lo guardado debajo del mínimo (una fecha que ya pasó), el «−» lo lleva al mínimo: no está apagado', () => {
+    expect(alTocarElPaso(-3, 7, 728, 7, -1)).toBe(7);
+    expect(alTocarElPaso(-3, 7, 728, 7, 1)).toBe(7);
   });
 });

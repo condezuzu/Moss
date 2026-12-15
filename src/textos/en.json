@@ -230,7 +230,8 @@
         ],
         "partidoHora": "What time it starts",
         "partidoVaria": "It varies",
-        "viajeNota": "Only so reminders come in time: the trip doesn't add calories."
+        "viajeNota": "Only so reminders come in time: the trip doesn't add calories.",
+        "variasSesiones": "{dias}: {n} sessions."
       },
       "recomponer": "Build muscle and lose fat",
       "recomponerTexto": "With weights and high protein, without changing your weight much.",
@@ -327,7 +328,8 @@
           "baja": "If reaching the recommended amount is hard or you eat little meat. It's still enough to protect your muscle.",
           "recomendada": "What suits almost everyone for your goal. If you're not sure which to pick, leave this one.",
           "alta": "If you're losing weight and training hard: it helps you keep muscle and curbs hunger. More than this adds nothing."
-        }
+        },
+        "proteinaFija": "{n} g a day. With kidney disease, it stays at {gk} g per kilo, as KDIGO recommends."
       },
       "dia": {
         "titulo": "What's your day like?",
@@ -992,7 +994,8 @@
       "deDonde": "{n} people entered it separately and their values match. Moss hasn't compared it with an official table.",
       "reportar": "If something's wrong, report it: after several reports it stops showing."
     },
-    "carbohidratosCorto": "Carbs"
+    "carbohidratosCorto": "Carbs",
+    "promedioManana": "Starts tomorrow: only finished days count."
   },
   "inicio": {
     "titulo": "Today",
@@ -1263,6 +1266,7 @@
         "sueno": {
           "muyCorta": "very short night",
           "corta": "short night",
+          "temprano": "woke up earlier than usual",
           "seguidas": "several short nights",
           "algoCorta": "a bit short",
           "deuda": "you have sleep debt",
@@ -1291,17 +1295,24 @@
       },
       "consejo": {
         "dormir": "Your bedtime tonight: {hora}, to wake up at {despertar}.",
+        "dormirALaUna": "Your bedtime tonight: {hora}, to wake up at {despertar}.",
         "dormirDeuda": "Going to bed at {hora} tonight helps bring your sleep debt down.",
+        "dormirDeudaALaUna": "Going to bed at {hora} tonight helps bring your sleep debt down.",
         "sinFallo": "If you train, better not to go to failure: reps feel harder.",
         "comerMas": "Eating a bit more these days may help: one more meal or a bigger portion.",
         "medico": "If your period has also stopped (in men, if you notice less sex drive), you've had a stress fracture or you've felt drained for weeks, it's worth talking to a doctor or a dietitian.",
         "comerDespues": "A meal with protein now can help you recover.",
         "inercia": "Feeling slow right after waking is normal: it passes in about half an hour. Your best time starts at {desde}.",
+        "inerciaALaUna": "Feeling slow right after waking is normal: it passes in about half an hour. Your best time starts at {desde}.",
         "bajon": "Your afternoon dip, until {hasta}: it's normal, it comes from your body clock, and daylight helps.",
+        "bajonALaUna": "Your afternoon dip, until {hasta}: it's normal, it comes from your body clock, and daylight helps.",
         "bajarElRitmo": "Bedtime is {cama}: with dim light from now on, you fall asleep more easily.",
+        "bajarElRitmoALaUna": "Bedtime is {cama}: with dim light from now on, you fall asleep more easily.",
         "aLaCama": "It's your bedtime: with dim light, sleep comes sooner.",
         "pico": "This is your best time of day, until {hasta}: use it for what takes the most focus.",
+        "picoALaUna": "This is your best time of day, until {hasta}: use it for what takes the most focus.",
         "segundoPico": "Until {hasta}, your second good stretch of the day.",
+        "segundoPicoALaUna": "Until {hasta}, your second good stretch of the day.",
         "comerMasEntrena": "Eating a bit more these days may help, especially before and after training.",
         "medicoEntrena": "If your period has also stopped (in men, if you notice less sex drive), you've had a stress fracture or you've felt drained for weeks, it's worth talking to a doctor or a sports dietitian."
       },
@@ -1318,7 +1329,8 @@
         "tarde": "this afternoon",
         "antes": "before training",
         "despues": "after training",
-        "noche": "tonight"
+        "noche": "tonight",
+        "hoy": "today"
       },
       "momento": {
         "manana": {
@@ -1328,8 +1340,11 @@
         },
         "antes": {
           "baja": "For your {hora} workout, your energy is very low.",
+          "bajaALaUna": "For your {hora} workout, your energy is very low.",
           "suficiente": "For your {hora} workout, you have enough energy.",
-          "alta": "{comida}{sueno}: everything's set for your {hora} workout."
+          "suficienteALaUna": "For your {hora} workout, you have enough energy.",
+          "alta": "{comida}{sueno}: everything's set for your {hora} workout.",
+          "altaALaUna": "{comida}{sueno}: everything's set for your {hora} workout."
         },
         "despues": {
           "baja": "You trained with very low energy: now it's time to recover.",
@@ -1370,13 +1385,15 @@
           "como": {
             "muyCorta": "With {muyCorta} or less, your energy is low today: focusing and performing take more effort.",
             "corta": "With {corta} or less, your energy is low today: focusing and performing take more effort.",
+            "temprano": "You woke up {temprano} or more earlier than usual, and that weighs more than going to bed late: your energy is low today.",
             "seguidas": "Two of your last three nights were {corta} or less: that's why your energy is low today.",
             "algoCorta": "You slept over an hour less than you need: it doesn't lower your energy, but it keeps it from being high.",
             "deuda": "You slept well last night, but with {deudaMedia} or more of debt your energy doesn't get to high.",
             "bien": "You slept what you need, or close, and your debt is under {deudaMedia}: sleep isn't holding you back."
           },
-          "mira": "Moss looks at how much you slept last night, whether two of your last three nights were short, and your sleep debt over the last two weeks.",
+          "mira": "Moss looks at how much you slept last night and when you woke up, whether two of your last three nights were short, and your sleep debt over the last two weeks.",
           "seguir": "You're doing well. Your bedtime tonight is {hora}.",
+          "seguirALaUna": "You're doing well. Your bedtime tonight is {hora}.",
           "seguirSinHora": "Keep sleeping what you need."
         },
         "hoy": {
@@ -1589,7 +1606,7 @@
     "tendencia": "trend",
     "cambios": "{semana} {unidad} in 7 days · {mes} {unidad} in 30 days",
     "hoy": "today",
-    "pesoLeyenda": "The dots are your weigh-ins; the line is the trend, which is what counts. The dashed line is your goal.",
+    "pesoLeyenda": "The dots are your weigh-ins; the line is the trend, which is what counts.",
     "unaPesada": "Weigh in again on another day and your trend line appears.",
     "medidas": "Measurements",
     "medir": "Measure",
@@ -1617,7 +1634,7 @@
     "alcanza": "Enough data",
     "faltanDatos": "Needs data",
     "manana": "tomorrow",
-    "enDias": "in {n} days",
+    "enDias": "in\u00a0{n}\u00a0days",
     "diasConComida": {
       "uno": "day logged",
       "otros": "days logged"
@@ -1750,7 +1767,7 @@
         "atrasadoSinFecha": "You're slower than the plan: {ritmo} kg a week, between {desde} and {hasta} (plan: {plan}). The check-in adjusts your calories.",
         "alReves": "Your weight is going the other way: the next check-in adjusts your calories.",
         "llegaste": "You reached your goal. Next, a few weeks at maintenance.",
-        "estable": "You're holding steady: your weight moves less than 150 g a week.",
+        "estable": "You're holding steady: your weight moves less than {cuanto} a week.",
         "seMueve": "Your weight is moving {ritmo} kg a week (between {desde} and {hasta}): the check-in adjusts your calories to hold it.",
         "faltanDatos": "After two weeks of weigh-ins, Moss starts to see which way you're heading; after four to six, how fast.",
         "todaviaNo": "It's too early to tell how you're doing: so far, between {desde} and {hasta} kg a week. A few more weeks of weigh-ins and the margin narrows.",
@@ -1772,7 +1789,8 @@
       },
       "cuando": {
         "rango": "between {desde} and {hasta}",
-        "mes": "in {mes}"
+        "mes": "in {mes}",
+        "mesConAnio": "in {mes} {anio}"
       },
       "comoSeCalcula": "Your pace comes from a line through the average of each week's weigh-ins, over the last six weeks. The margin is an 80% one: four times out of five, your true pace falls inside it. It narrows with more weeks of weigh-ins and, while it's wider than your plan, Moss doesn't say whether you're ahead or behind. When you'd get there comes from what you have left, at the fastest and the slowest pace in the margin.",
       "siguiente": {
@@ -1784,7 +1802,7 @@
       }
     },
     "control": {
-      "titulo": "Check-in on {dia} · {cuando}",
+      "titulo": "Check-in on {dia}\u00a0· {cuando}",
       "comida": "{n} of {min} days logged",
       "comidaLista": "food ✓",
       "pesada": "needs a weigh-in",
@@ -1834,7 +1852,8 @@
       }
     },
     "creatina": "You started creatine: some of the new weight may be water.",
-    "controlConCreatina": "With new creatine, the check-in doesn’t lower it: some of the weight you gained may be water."
+    "controlConCreatina": "With new creatine, the check-in doesn’t lower it: some of the weight you gained may be water.",
+    "pesoLeyendaMeta": "The dashed line is your goal."
   },
   "fuerza": {
     "metas": {
@@ -1872,10 +1891,13 @@
       "tuMeta": "your goal",
       "base": [
         "Double progression: add one rep a week up to the top of your Ascent routine (or two more than your goal), and after two weeks in a row at the top, add weight and go back down. It's what the American College of Sports Medicine recommends (ACSM, 2009): add load once you can do one or two extra reps.",
-        "Weight goes up by 2.5\u00a0kg (by 1 below 20), the same step Ascent's «Next time» uses.",
         "Dropping 10% after two weeks without hitting it is a Moss rule, not a measured number: it helps you not get stuck at the same weight.",
         "The weeks assume you hit it every time: it's the shortest path, not a promise."
-      ]
+      ],
+      "paso": {
+        "metrico": "Weight goes up by 2.5\u00a0kg (by 1 below 20), the same step Ascent's “Next time” uses.",
+        "imperial": "Weight goes up by 5\u00a0lb (by 2.5 up to 44), the same step Ascent's “Next time” uses."
+      }
     },
     "semana": {
       "titulo": "For this week",
@@ -2210,7 +2232,7 @@
     "fuentesTexto": "Moss uses a single source per night: the one you choose in Profile › Devices or, if not, the one that best tells sleep from wake. It never adds two together. Without a watch or a ring, it estimates the night with your phone. If a night is missing, it stays gray: nothing is made up.",
     "noMedico": "Moss isn’t a medical device. If you’re worried about your sleep, talk to a doctor.",
     "vacio": {
-      "ejemplo": "Sample",
+      "ejemplo": "Example",
       "arriba": "Here’s how it’ll look",
       "titulo": "Your first night shows up here",
       "texto": "Moss puts each night together on its own. Choose how to start:",
@@ -2630,7 +2652,10 @@
     "estaNoche": {
       "titulo": "Tonight",
       "cama": "Your bedtime: {hora}",
+      "camaPaso": "Your bedtime was {hora}",
+      "camaPasoALaUna": "Your bedtime was {hora}",
       "comida": "Last big meal, before {hora}",
+      "comidaALaUna": "Last big meal, before {hora}",
       "comidaTexto": "Two hours before bed; after that, something light.",
       "comidaReflujo": "With reflux, three hours before bed; after that, something light."
     },
@@ -2711,6 +2736,8 @@
       },
       "empieza": "Starts at",
       "empiezaALaUna": "Starts at",
+      "empezo": "Started at",
+      "empezoALaUna": "Started at",
       "texto": "Going to bed around then can help you fall asleep faster."
     },
     "pendientes": {
@@ -3440,7 +3467,9 @@
     "corta": "{mes} {num}",
     "horasMinutos": "{h} h {m} min",
     "horas": "{h} h",
-    "minutos": "{m} min"
+    "minutos": "{m} min",
+    "cortaConAnio": "{mes} {num}, {anio}",
+    "largaConAnio": "{dia}, {mes} {num}, {anio}"
   },
   "comun": {
     "deshacer": "Undo",
@@ -4672,7 +4701,8 @@
       "pasos": "{n} steps",
       "sueno": "Sleep {n} h",
       "agua": "Water {n} L",
-      "mindfulness": "{n} min of mindfulness"
+      "mindfulness": "{n} min of mindfulness",
+      "aguaOnzas": "Water {n} fl oz"
     },
     "comidas": {
       "proteina": "Hit your protein",
@@ -4700,7 +4730,8 @@
       "leer": "Read 20 pages",
       "entrenar": "Work out",
       "escribir": "Journal",
-      "avisos": "Each one comes with a reminder at the time it helps most, and it stays quiet once done. Change or remove it in the habit."
+      "avisos": "Each one comes with a reminder at the time it helps most, and it stays quiet once done. Change or remove it in the habit.",
+      "textoSinComida": "3 to 5 to start: they make your first constellation."
     },
     "mes": {
       "titulo": "Your month",
@@ -4738,7 +4769,8 @@
       "pasos": "Another goal, in steps",
       "sueno": "Another goal, in hours",
       "agua": "Another goal, in liters",
-      "mindfulness": "Another goal, in minutes"
+      "mindfulness": "Another goal, in minutes",
+      "aguaOnzas": "Another goal, in fl oz"
     },
     "demasiados": "A day can have up to {n} habits: that's how many stars the largest constellation has.",
     "iconos": {
@@ -5057,8 +5089,8 @@
     "soloCarbohidratos": "About {c} g of carbs.",
     "despues": "After training: about {p} g of protein in this meal.",
     "despuesSinNumeros": "After training: make this meal include protein.",
-    "despuesPronto": "After training without eating first: about {p} g of protein as soon as you can.",
-    "despuesProntoSinNumeros": "After training without eating first: something with protein as soon as you can.",
+    "despuesPronto": "After training: about {p} g of protein as soon as you can.",
+    "despuesProntoSinNumeros": "After training: something with protein as soon as you can.",
     "reponer": "You train again at {hora}: add carbs now and before the session.",
     "antesDeDormir": "You are {p} g short on protein: yogurt or milk before bed counts too.",
     "antesDeDormirSinNumeros": "You are short on protein: yogurt or milk before bed counts too.",
@@ -5223,7 +5255,7 @@
       "hoyTexto": "Full access",
       "dia": "Day {n}",
       "avisoTexto": "We remind you, if you allow notifications",
-      "cobroTexto": "{precio} is charged, unless you canceled"
+      "cobroTexto": "{precio} is charged unless you cancel before then"
     },
     "anual": {
       "nombre": "Moss yearly",

@@ -112,7 +112,7 @@ Helado de tramontana | Tramontana ice cream (vanilla, dulce de leche and chocola
 Helado de menta con chispas de chocolate | Mint chocolate chip ice cream | receta#3633 Helado artesanal de vainilla 900 · Chocolate amargo 100 | 1 bola / 1 scoop=70 | menta granizada* (UY AR) · helado de menta granizada
 Helado de chocolate con almendras | Chocolate almond ice cream | receta#3634 Helado artesanal de chocolate 900 · Almendras 100 | 1 bola / 1 scoop=70 | chocolate con almendras de heladería
 Helado soft | Soft-serve ice cream | fndds:Ice cream, soft serve, vanilla | 1 vasito / 1 small cup=100 · 1 taza / 1 cup=175 | helado de máquina* (UY AR) · helado suave
-Helado en cono | Ice cream cone | fndds:Ice cream cone, scooped, vanilla | 1 cono / 1 cone=125 | cucurucho de helado* (UY AR) · barquillo con helado
+Helado en cono | Ice cream cone | fndds:Ice cream cone, scooped, vanilla | 1 cono / 1 cone=125 | cucurucho de helado* (UY AR) · barquillo con helado · cucurucho (ES AR UY) · cono de helado
 Pastel helado | Ice cream cake | fndds:Ice cream cake | 1 porción / 1 slice=100 | torta helada* (UY AR CL)
 // El almendrado: helado de crema con almendras caramelizadas (el azúcar se carameliza sin agua).
 Almendrado | Almond praline ice cream cake (almendrado) | receta#3635 Helado artesanal de vainilla 800 · Almendras 100 · Azúcar 100 | 1 porción / 1 slice=100 | postre almendrado · almendrado helado
