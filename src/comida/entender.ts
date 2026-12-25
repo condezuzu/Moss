@@ -533,6 +533,8 @@ async function esEsoPorOtroNombre(dicho: string, o: Opcion, p: ParaEntender): Pr
 /** Las papas fritas solas, de un tamaño o sin él: «Papas fritas medianas McDonald's», no la milanesa con papas fritas. */
 const SOLO_FRITAS = /^(?:papa|patata)s? fritas?(?: (?:peque[nñ]a|chica|mediana|grande|regular)s?)?$/;
 const TAMANO_DE_FRITAS: Record<Tamano, RegExp> = { pequeno: /peque|chic/, mediano: /median/, grande: /grande/ };
+/** Lo que, sin cadena, se come con papas fritas: un sándwich, una hamburguesa, un chivito o una milanesa. */
+const VA_CON_FRITAS = /hamburgues|burger|chivito|milanes|sandwich|sanguch|bocadillo/;
 
 /** Las papas fritas solas de la cadena: las del tamaño dicho, las medianas o las únicas. Ninguna si la cadena no las tiene solas. */
 async function fritasDeLaCadena(marca: string, tamano: Tamano | undefined, p: ParaEntender): Promise<string | null> {
@@ -585,13 +587,20 @@ export async function entender(dichos: readonly Dicho[], p: ParaEntender): Promi
     })))).flat();
   }))).flat();
   // «Un big mac con papas»: las papas de lo de una cadena son sus papas fritas solas, del tamaño dicho, no la papa hervida, y lo
-  // que ya las trae («una cajita feliz con papas») no suma otras. Lo que se corrija queda para «papas», lo que se dijo.
+  // que ya las trae («una cajita feliz con papas») no suma otras. Sin cadena, las de un sándwich, una hamburguesa, un chivito
+  // o una milanesa son las fritas de la base (D13, 25/12/2026). Lo que se corrija queda para «papas», lo que se dijo.
   for (let k = lista.length - 1; k > 0; k--) {
     const e = lista[k];
     const antes = lista[k - 1].opciones[lista[k - 1].elegida];
     if (!antes || antes.alimento.fuente || !e.dicho.acompanante || !/^(?:papa|patata)$/.test(llano(e.dicho.buscado)) || p.alias(e.dicho.buscado) !== undefined) continue;
     const marca = (await p.detalle(Number(antes.alimento.ref)))?.marca;
-    if (!marca) continue;
+    if (!marca) {
+      // «Una hamburguesa con papas», sin cadena: papas fritas, con la misma pregunta que la papa.
+      if (VA_CON_FRITAS.test(normalizar(`${lista[k - 1].dicho.buscado} ${antes.alimento.nombre}`))) {
+        lista[k] = { ...(await entenderUno({ ...e.dicho, buscado: `${llano(e.dicho.buscado)}s fritas` }, p)), dicho: e.dicho };
+      }
+      continue;
+    }
     if (/(?<![\p{L}])(?:papas|patatas|fries)(?![\p{L}])/iu.test(antes.alimento.nombre)) {
       lista.splice(k, 1);
       continue;

@@ -492,13 +492,12 @@ junto. Lo que cambió en esa vuelta y conviene saber:
 - **B6, vuelto atrás:** Moss cuenta una meta de fuerza de más de 10 repeticiones igual que Ascent. Los dos editores no
   dejan pasar de 10; si algún día lo dejan, se cambia en las dos apps a la vez.
 
-**Para decidir (con lo que propongo):**
-- **C1:** la noche de más de 6 h despertándote una hora antes ya no dice «6 h o menos» (tiene su texto), pero la energía
-  sigue **baja**, como en Ascent y en `spec/entreno.md` 5.13. ¿Baja o suficiente? Propongo dejarla baja: si cambia,
-  cambia en las dos apps.
-- **D13:** «una hamburguesa con papas» o «un chivito con papas», sin cadena, siguen dando la papa con su pregunta.
-  Propongo papas fritas cuando lo anterior es un sándwich, una hamburguesa, un chivito o una milanesa, con la misma
-  pregunta.
+**Decididas el 25/12/2026 («Sí, las dos»):**
+- **C1:** la noche de más de 6 h despertándote una hora antes ya no dice «6 h o menos» (tiene su texto), y la energía
+  sigue **baja**, como en Ascent y en `spec/entreno.md` 5.13. Si algún día cambia, cambia en las dos apps.
+- **D13:** sin cadena, las papas de un sándwich (también el sanguche y el bocadillo), una hamburguesa, un chivito o una
+  milanesa son las papas fritas de la base, con la misma pregunta que la papa: «una hamburguesa con papas» es la
+  hamburguesa y sus papas fritas. Las de otra cosa («un pancho con papas», «atún con papas») siguen siendo la papa.
 
 **Queda para la próxima tanda de alimentos:** D11; «0 sugar yogurt» y «0 sugar red bull» no se encuentran, y «0 calorie
 drink» trae una barra de granola (el buscador); «un vaso de leche de 300 ml»; «cero huevos» escrito con letras;

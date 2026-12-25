@@ -873,6 +873,15 @@ describe('la búsqueda de bugs del 14/12/2026', () => {
     expect((await decir('una cajita feliz con papas')).map(nombre)).toEqual([expect.stringMatching(/^Cajita Feliz/)]);
   });
 
+  it('sin cadena, las papas de un sándwich, una hamburguesa, un chivito o una milanesa son fritas, con la misma pregunta (D13)', async () => {
+    for (const [texto, plato] of [['una hamburguesa con papas', 'Hamburguesa'], ['un chivito con papas', 'Chivito'], ['una milanesa napolitana con papas', 'Milanesa a la napolitana'],
+      ['un sándwich de jamón y queso con papas', 'Sándwich de jamón y queso'], ['un sanguche de milanesa con papas', 'Milanesa al pan'], ['un bocadillo de jamón con patatas', 'Bocadillo de jamón']] as const) {
+      const lista = await decir(texto);
+      expect([texto, ...lista.map(nombre), lista[1].pregunta, lista[1].dicho.buscado]).toEqual([texto, plato, 'Papas fritas', 'cuanto', expect.stringMatching(/^(?:papa|patata)s?$/)]);
+    }
+    for (const texto of ['un pancho con papas', 'atún con papas']) expect([texto, nombre((await decir(texto))[1])]).toEqual([texto, 'Papa']);
+  });
+
   it('lo dicho con cero no se anota: «0 g de arroz y dos huevos» son los huevos', async () => {
     expect((await decir('0 g de arroz y dos huevos')).map(nombre)).toEqual(['Huevo']);
     expect(await decir('0 huevos')).toEqual([]);
