@@ -1,4 +1,4 @@
-# Lo que te toca a vos (al 15/12/2026)
+# Lo que te toca a vos (al 25/12/2026)
 
 Todo lo que no puedo hacer yo: aprobar, decidir, entrar con tus cuentas, tocar el iPhone y lo de Ascent.
 Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar hecho: no lo puedo ver desde acá.
@@ -13,7 +13,8 @@ grupo (encontraron 33 más en lo arreglado, también arreglados) y por uno sobre
 dicho ya no se anota como un vaso de 480 g; la línea del plan empieza el día del peso inicial y sus etiquetas no se pisan;
 lo de después de entrenar sale de la misma lista que lo de antes, también sin merienda; «Para hoy» y los avisos no piden la
 comida que no sueles hacer; un desayuno anotado tarde ya no mueve tu despertar (cada uno, en `spec/bugs.md`).
-- **Por aire:** falta tu sí.
+- **Por aire el 25/12** con tu «Sí, publicala» (el primer intento, el 15/12, no llegó a salir): build 8 (`ota-build8` beec285)
+  production b38c1c16, preview 62a4acc3; 1.2 (`mejoras-1.1` 811b795) production 3a174400, preview 78a17cfb.
 - **Para decidir (con lo que propongo, en `spec/bugs.md`, «Cómo quedó»):** C1, la energía de la noche de más de 6 h
   despertándote una hora antes (propongo dejarla baja, como en Ascent); D13, «una hamburguesa con papas» sin cadena
   (propongo papas fritas, con la misma pregunta).
