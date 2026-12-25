@@ -15,9 +15,9 @@ lo de después de entrenar sale de la misma lista que lo de antes, también sin 
 comida que no sueles hacer; un desayuno anotado tarde ya no mueve tu despertar (cada uno, en `spec/bugs.md`).
 - **Por aire el 25/12** con tu «Sí, publicala» (el primer intento, el 15/12, no llegó a salir): build 8 (`ota-build8` beec285)
   production b38c1c16, preview 62a4acc3; 1.2 (`mejoras-1.1` 811b795) production 3a174400, preview 78a17cfb.
-- **Para decidir (con lo que propongo, en `spec/bugs.md`, «Cómo quedó»):** C1, la energía de la noche de más de 6 h
-  despertándote una hora antes (propongo dejarla baja, como en Ascent); D13, «una hamburguesa con papas» sin cadena
-  (propongo papas fritas, con la misma pregunta).
+- **Decididas el 25/12** con tu «Sí, las dos» (en `spec/bugs.md`, «Cómo quedó»): C1, la energía de la noche de más de 6 h
+  despertándote una hora antes, sigue baja, como en Ascent; D13, «una hamburguesa con papas» sin cadena son papas
+  fritas, con la misma pregunta (también con un sándwich, un chivito o una milanesa). **D13 por aire:** falta tu sí.
 - **Para mirar en el iPhone:** la tabla «Noche por noche» con la letra más grande; Perfil › Avisos con el desayuno «No
   suelo» (elegir la merienda y después volver a desayunar: el desayuno vuelve elegido); las diapositivas de Fuerza al
   instalar o borrar Ascent (nada salta).
