@@ -405,7 +405,7 @@
       "comida": {
         "titulo": "Log it in seconds",
         "texto": "Say it all at once, search it or scan it. Your usual meal takes two taps, and your targets adjust every week.",
-        "frase": "“two scrambled eggs, a toast and a coffee with milk”",
+        "frase": "“two scrambled eggs, a slice of toast and a coffee with milk”",
         "filas": [
           "Scrambled eggs",
           "Toast",
@@ -899,10 +899,10 @@
     },
     "decir": {
       "titulo": "Say what I ate",
-      "ayuda": "Tap the microphone and say it all at once: “two scrambled eggs, a toast with butter and a coffee with milk.”",
-      "ayudaTeclado": "Type it all at once, or use the keyboard’s microphone: “two scrambled eggs, a toast with butter and a coffee with milk.”",
+      "ayuda": "Tap the microphone and say it all at once: “two scrambled eggs, a slice of toast with butter and a coffee with milk.”",
+      "ayudaTeclado": "Type it all at once, or use the keyboard’s microphone: “two scrambled eggs, a slice of toast with butter and a coffee with milk.”",
       "teEscucho": "Listening… When you’re done, tap again or pause.",
-      "ejemplo": "Two scrambled eggs, a toast with butter and a coffee with milk",
+      "ejemplo": "Two scrambled eggs, a slice of toast with butter and a coffee with milk",
       "hablar": "Speak",
       "parar": "Done",
       "entender": "Understand",
