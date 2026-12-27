@@ -5,6 +5,13 @@ Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
 
+## «a slice of toast» en inglés (27/12, lo vio marketing)
+
+En inglés, la app decía «a toast» (un brindis) en la frase de la presentación y en la ayuda de «Decir lo que comí»: ahora
+dice «a slice of toast» (commiteado; llega con la próxima actualización por aire, con tu sí). **Te toca:** la descripción
+en inglés de App Store Connect todavía dice «two scrambled eggs, a toast and a coffee with milk»; el texto nuevo está
+en `spec/revision.md`. Se cambia con la próxima versión, o antes si me das el sí para hacerlo por la API.
+
 ## Los bugs, la parte 7 del vínculo (aprobada el 14/12, «Sí, arrancá»; hecha el 15/12)
 
 Seis agentes recorrieron la app entera en la web, de 320 a 440 de ancho y en es y en, y el dominio con tests: 79
