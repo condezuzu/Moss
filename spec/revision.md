@@ -577,7 +577,7 @@ FOOD AND SLEEP, TOGETHER
 Sleeping too little makes you hungrier. Food apps can’t see your night and sleep apps can’t see your plate: Moss sees both.
 
 LOG IN A FEW TAPS
-• Say everything you ate at once (“two scrambled eggs, a toast and a coffee with milk”) and Moss logs it, with the iPhone’s speech recognition.
+• Say everything you ate at once (“two scrambled eggs, a slice of toast and a coffee with milk”) and Moss logs it, with the iPhone’s speech recognition.
 • A food database with the names used where you live, like avocado or palta, that forgives typos.
 • Scan a package’s barcode. If it isn’t there, take a photo of the nutrition label and Moss reads it on your phone.
 • Your usual meal in two taps, plus recents, favorites, saved meals and recipes, with the last serving you used. Paste a recipe as text and Moss builds it.
