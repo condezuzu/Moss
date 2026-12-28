@@ -1,9 +1,20 @@
-# Lo que te toca a vos (al 27/12/2026)
+# Lo que te toca a vos (al 28/12/2026)
 
 Todo lo que no puedo hacer yo: aprobar, decidir, entrar con tus cuentas, tocar el iPhone y lo de Ascent.
 Entre paréntesis, dónde está el detalle. Lo marcado «confirmá» puede estar hecho: no lo puedo ver desde acá.
 
 Galería (versión 71, la última: desde el 2/12 ya no se usa; lo nuevo va directo a la app): https://claude.ai/artifact/FcsCWWmMgfzmJ7G6eVSNYr
+
+## Más comidas y sus variantes (aprobado el 27/12, «Sí, arrancá»; hecho el 28/12)
+
+Unas 740 comidas nuevas de cada país, en nueve archivos `alimentos/comidas-*.txt`, más unos 120 nombres regionales en lo
+que ya estaba (cómo, en `spec/nutricion.md`, «Las comidas de cada país»). Un agente por región, otro por región que lo
+revisó contra la tabla oficial del país y uno final sobre todo junto. La base pesa 22,0 MB (el tope es 24). También lo que
+quedaba de la tanda anterior: «0 sugar» y «cero huevos», «un vaso de leche de 300 ml», «porotos» y «medialunas» con el
+teléfono en inglés y el smoothie (en `spec/bugs.md`). Commiteado y subido; **te toca:** el sí para la actualización por
+aire, que esta vez pesa más porque lleva la base entera.
+- **Para mirar:** lo que anotaste en «Para mirar» de `spec/nutricion.md` (lo frito de masa, la sal de las recetas, el
+  jamón crudo, «lomo» en España).
 
 ## «a slice of toast» en inglés (27/12, lo vio marketing)
 

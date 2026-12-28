@@ -107,7 +107,8 @@ export const empiezaCon = (palabra: string, escrita: string) => palabra.startsWi
 /** Las palabras de lo escrito, cada una como prefijo y también sin plural: «pech melones» → "pech"* AND ("melones"* OR "melon"*). */
 export function consultaDePalabras(texto: string): string | null {
   const palabras = normalizar(texto).split(' ').filter(Boolean);
-  const prefijo = (p: string) => (sinPlural(p) === p ? `"${p}"*` : `("${p}"* OR "${sinPlural(p)}"*)`);
+  // El 0 escrito con cifra también es el «zero» y el «cero» de los nombres: «0 sugar yogurt» es el yogur Zero Sugar.
+  const prefijo = (p: string) => (p === '0' ? '("0"* OR "zero"* OR "cero"*)' : sinPlural(p) === p ? `"${p}"*` : `("${p}"* OR "${sinPlural(p)}"*)`);
   // FTS5 no junta un paréntesis con lo que sigue sin el AND.
   return palabras.length ? palabras.map(prefijo).join(' AND ') : null;
 }
@@ -174,28 +175,15 @@ const marcaNombrada = (c: Candidato, escrito: string, op: Opciones) =>
  * de otro candidato. `hayExacto`: algo coincide sin errores. `comoDeAca`: se llama con una palabra que empieza un nombre de tu región, y
  * así empieza el nombre que se ve.
  */
-export function puntaje(c: Candidato, escrito: string, op: Opciones, curado: boolean, otraMarca = false, hayExacto = false, comoDeAca = false): number {
-  const q = normalizar(escrito);
-  const t = normalizar(c.texto);
-  // Con la marca nombrada, en el orden de la marca: el largo y bm25 pondrían los postres antes que las hamburguesas.
-  // La marca entera, antes que otra que empieza igual: «pepsi» es Pepsi, y después PepsiCo.
-  const enTuPais = seVendeEnTuPais(c, op);
-  const nombrada = marcaNombrada(c, escrito, op);
-  if (nombrada === 'entera') {
-    // Lo que se escribió además de la marca, primero: «leche conaprole» es antes la leche que el dulce de leche.
-    const m = normalizar(c.marca!).split(' ');
-    const sinMarca = (x: string) => x.split(' ').filter((p) => !m.includes(p) && p !== m.join('')).join(' ');
-    const resto = sinMarca(q);
-    return 8 + (resto && !sinMarca(t).startsWith(resto) ? 1 : 0) + (c.orden ?? 0) * 0.002 - (op.premio?.(c.alimento) ?? 0);
-  }
-  if (nombrada) return 11 + (otraMarca ? 12 : 0) + (c.orden ?? 0) * 0.002 - (op.premio?.(c.alimento) ?? 0);
+/** Cómo coincide el texto de un candidato con lo escrito (normalizado): 0 igual, 1 con el plural cambiado, 5 empieza con la palabra… null si no. */
+function coincidencia(t: string, q: string, idioma: Idioma) {
   const nivel = (x: string): number | null => {
     if (t === x) return 0;
     // «pan» encuentra antes «Pan blanco» (la palabra entera) que «Pancho» (el principio de otra).
     if (t.startsWith(`${x} `)) return 5;
     // En inglés el sustantivo va al final: «Grilled chicken breast» es tan «chicken breast» como
     // «Chicken breast with mushroom sauce», y el largo desempata a favor del más simple.
-    if (c.idioma === 'en' && t.endsWith(` ${x}`)) return 5;
+    if (idioma === 'en' && t.endsWith(` ${x}`)) return 5;
     if (t.startsWith(x)) return 10;
     if (` ${t} `.includes(` ${x} `)) return 15;
     return null;
@@ -210,6 +198,29 @@ export function puntaje(c: Candidato, escrito: string, op: Opciones, curado: boo
   // El mismo nombre con el plural cambiado de cualquiera de los dos lados es el de siempre, como si fuera igual: «puré de
   // papa» da «Puré de papas» antes que «puré de papa y zapallo».
   if ((encontrado === null || encontrado > 1) && igualSalvoPlural(t, q)) [comparado, encontrado] = [t, 1];
+  return { tal, comparado, encontrado };
+}
+
+/**
+ * `hayDeAca`: algo genérico de tu país o sin país, en tu idioma, se llama así (o con el plural cambiado); entonces el nombre de
+ * otro país no es el de siempre.
+ */
+export function puntaje(c: Candidato, escrito: string, op: Opciones, curado: boolean, otraMarca = false, hayExacto = false, comoDeAca = false, hayDeAca = false): number {
+  const q = normalizar(escrito);
+  const t = normalizar(c.texto);
+  // Con la marca nombrada, en el orden de la marca: el largo y bm25 pondrían los postres antes que las hamburguesas.
+  // La marca entera, antes que otra que empieza igual: «pepsi» es Pepsi, y después PepsiCo.
+  const enTuPais = seVendeEnTuPais(c, op);
+  const nombrada = marcaNombrada(c, escrito, op);
+  if (nombrada === 'entera') {
+    // Lo que se escribió además de la marca, primero: «leche conaprole» es antes la leche que el dulce de leche.
+    const m = normalizar(c.marca!).split(' ');
+    const sinMarca = (x: string) => x.split(' ').filter((p) => !m.includes(p) && p !== m.join('')).join(' ');
+    const resto = sinMarca(q);
+    return 8 + (resto && !sinMarca(t).startsWith(resto) ? 1 : 0) + (c.orden ?? 0) * 0.002 - (op.premio?.(c.alimento) ?? 0);
+  }
+  if (nombrada) return 11 + (otraMarca ? 12 : 0) + (c.orden ?? 0) * 0.002 - (op.premio?.(c.alimento) ?? 0);
+  const { tal, comparado, encontrado } = coincidencia(t, q, c.idioma);
   let p: number;
   if (encontrado !== null) p = encontrado;
   else if (!c.aproximado) p = 20;
@@ -224,8 +235,9 @@ export function puntaje(c: Candidato, escrito: string, op: Opciones, curado: boo
   // con salsa, y «arroz», el arroz antes que el arroz con leche.
   if (p <= 11 && /^,?\s*(con|with|in|en salsa)\b/.test(t.slice(comparado.length))) p += 6;
   // Con una marca nombrada, un genérico que solo empieza igual va después: «halls» no es Hallaca. Lo de USDA sin curar, también:
-  // «mcdonalds» es el menú de la cadena antes que el «McDouble (McDonalds)» de USDA.
-  if (otraMarca && !c.marca && encontrado !== null && (encontrado >= 10 || !curado)) p += 12;
+  // «mcdonalds» es el menú de la cadena antes que el «McDouble (McDonalds)» de USDA. Y lo que se llama así solo en otro país, como
+  // lo que no se vende en el tuyo: en Uruguay, «pepitos» son las galletitas y no el pepito de España (28/12/2026).
+  if (otraMarca && !c.marca && encontrado !== null) p += c.region && c.region !== op.region ? FUERA_DE_TU_PAIS : encontrado >= 10 || !curado ? 12 : 0;
   // Escrito en el otro idioma, lo genérico que coincide de verdad compite, con la app en español o en inglés (13/12/2026):
   // «bacon» es la panceta y, en inglés, «pollo» es el chicken y no el pollock. Tu idioma gana el empate: «panceta» da
   // primero lo que se llama así. En inglés, con menos de cinco letras, lo que empieza así va antes: mientras se escribe,
@@ -252,11 +264,14 @@ export function puntaje(c: Candidato, escrito: string, op: Opciones, curado: boo
   // Mientras se escribe una palabra, pasada la mitad, lo genérico que se llama solo con ella gana lo mismo que un nombre de acá que la
   // sigue con algo más: «arro» es el arroz antes que el «arroz yamaní» de Uruguay, y «lech», la leche antes que la frutillada.
   if (comoDeAca && curado && !c.marca && !otraMarca && c.idioma === op.idioma && encontrado === 10 && !q.includes(' ') && q.length * 2 >= t.length && !c.region) p -= 2;
-  // El de siempre, primero: lo genérico que se llama justo como lo escrito, o con el plural cambiado, que se vende en tu país y
-  // con un nombre de acá. Le gana a bm25, que prefiere los textos con la palabra tal cual: «empanadas» da la de carne
-  // («empanada») antes que la caprese («empanadas caprese»). También escrito en el otro idioma, que igual pierde el empate con el
-  // tuyo: con la app en inglés, «manzanas» es Apple y no los buñuelos («manzanas rebozadas»). No con una palabra corta en inglés.
-  if (curado && !c.marca && !otraMarca && (c.idioma === op.idioma || !escribiendoEnIngles) && enTuPais && (!c.region || c.region === op.region) && encontrado !== null && encontrado <= 1) {
+  // El de siempre, primero: lo genérico que se llama justo como lo escrito, o con el plural cambiado, que se vende en tu país. Le
+  // gana a bm25, que prefiere los textos con la palabra tal cual: «empanadas» da la de carne («empanada») antes que la caprese
+  // («empanadas caprese»). También escrito en el otro idioma, que igual pierde el empate con el tuyo: con la app en inglés,
+  // «manzanas» es Apple y no los buñuelos («manzanas rebozadas»). No con una palabra corta en inglés. Y con el nombre de otro
+  // país, si nada de acá se llama así: en Estados Unidos, «medialunas» es el croissant («medialuna» en Argentina) y
+  // no las medialunas de grasa (27/12/2026); en Uruguay, «humitas» es la de acá y no la chilena (28/12/2026).
+  if (curado && !c.marca && !otraMarca && (c.idioma === op.idioma || !escribiendoEnIngles) && enTuPais && (!c.region || c.region === op.region || !hayDeAca)
+    && encontrado !== null && encontrado <= 1) {
     p -= EL_DE_SIEMPRE;
   }
   p -= op.premio?.(c.alimento) ?? 0;
@@ -278,6 +293,9 @@ export function mejoresPorAlimento(candidatos: Candidato[], texto: string, op: O
   const mejores = new Map<number, { c: Candidato; puntos: number }>();
   const hayMarca = candidatos.some((c) => marcaNombrada(c, texto, op) === 'entera');
   const hayExacto = candidatos.some((c) => !c.aproximado);
+  const q = normalizar(texto);
+  const hayDeAca = candidatos.some((c) => !c.marca && !c.aproximado && c.idioma === op.idioma && (!c.region || c.region === op.region) && esCurado(c.alimento)
+    && seVendeEnTuPais(c, op) && (coincidencia(normalizar(c.texto), q, c.idioma).encontrado ?? 99) <= 1);
   // La primera palabra de los nombres de tu región que tienen más de una: «arroz» de «arroz yamaní». Gana como ellos lo que se llama
   // con esa palabra sola, si su nombre que se ve empieza con ella: «Arroz blanco cocido», no el Bife por «carne».
   const seguidas = new Set(candidatos.filter((c) => c.region === op.region && c.principal).map((c) => normalizar(c.texto).split(' '))
@@ -287,7 +305,7 @@ export function mejoresPorAlimento(candidatos: Candidato[], texto: string, op: O
     return seguidas.has(palabra) && sinPlural(normalizar(mostrado?.(c.alimento) ?? c.texto).split(' ')[0]) === palabra;
   };
   for (const c of candidatos) {
-    const puntos = puntaje(c, texto, op, esCurado(c.alimento), hayMarca, hayExacto, comoDeAca(c));
+    const puntos = puntaje(c, texto, op, esCurado(c.alimento), hayMarca, hayExacto, comoDeAca(c), hayDeAca);
     const antes = mejores.get(c.alimento);
     if (!antes || puntos < antes.puntos) mejores.set(c.alimento, { c, puntos });
   }
@@ -362,6 +380,20 @@ export async function buscarAlimentos(base: BaseDeAlimentos, texto: string, op: 
   );
   const porPalabras = await porLasPalabras(palabras);
   candidatos.push(...porPalabras.map((c) => comoCandidato(c, false)));
+  // Con más de 500, bm25 corta lo que tiene la palabra una sola vez: «papas» dejaba afuera a Papa (28/12/2026). Lo que empieza con
+  // lo escrito o con su singular, del más corto al más largo, entra igual, con el bm25 del último que entró.
+  if (porPalabras.length === 500) {
+    const enOrden = normalizar(texto).split(' ').filter(Boolean);
+    const frases = [...new Set([enOrden.join(' '), enOrden.map(sinPlural).join(' ')])].map((f) => `^"${f}"`).join(' OR ');
+    const cortos = await base.getAllAsync<FilaDeTexto>(
+      `SELECT t.alimento, t.idioma, t.region, t.principal, t.texto, bm25(palabras) AS rango, a.marca, a.orden_marca AS orden, a.paises, a.variante
+       FROM palabras JOIN textos t ON t.id = palabras.rowid JOIN alimentos a ON a.id = t.alimento WHERE palabras MATCH ? ORDER BY length(t.texto) LIMIT 30`,
+      frases,
+    );
+    const yaEstan = new Set(porPalabras.map((c) => `${c.alimento}|${c.texto}`));
+    const ultimo = porPalabras[porPalabras.length - 1].rango;
+    candidatos.push(...cortos.filter((c) => !yaEstan.has(`${c.alimento}|${c.texto}`)).map((c) => comoCandidato({ ...c, rango: ultimo }, false)));
+  }
   // Los parecidos (errores de tipeo) solo hacen falta si lo que empieza igual es poco, y solo en el idioma de la app.
   const trigramas = normalizar(texto).length >= 3 ? consultaDeTrigramas(texto) : null;
   if (trigramas && new Set(porPalabras.map((c) => c.alimento)).size < POCOS) {

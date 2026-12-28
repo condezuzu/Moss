@@ -23,7 +23,7 @@ const db = new DatabaseSync(join(__dirname, '../../assets/alimentos.db'), { read
 const base = { getAllAsync: async <T,>(sql: string, ...parametros: (string | number)[]) => db.prepare(sql).all(...parametros) as T[] };
 
 type Tipo = 'varias' | 'repetida' | 'sinComida' | 'ayer' | 'cantidad' | 'compuesto' | 'lista' | 'correccion' | 'marca' | 'plato' | 'dictado';
-type Region = 'UY' | 'AR' | 'MX' | 'ES' | 'US';
+type Region = 'UY' | 'AR' | 'MX' | 'ES' | 'US' | 'CO' | 'PE';
 /** La comida y, si es del día anterior, « ayer»: «cena ayer». */
 type EnComida = Comida | `${Comida} ayer`;
 /** En qué comida, qué alimento (el nombre de la base), cuánto se dijo (null: no se dijo) y en qué medida. */
@@ -239,7 +239,7 @@ const BANCO: Caso[] = [
   {
     f: 'en el desayuno un café con leche y una tostada con tomate y aceite',
     region: 'ES', tipos: ['compuesto'],
-    items: [['desayuno', /caf[eé] con leche/i, 1], ['desayuno', /pan con tomate/i, 1], ['desayuno', /aceite/i, null]],
+    items: [['desayuno', /caf[eé] con leche/i, 1], ['desayuno', /pan con tomate/i, 1]],
   },
   {
     f: 'para comer he comido un plato de lentejas y de segundo un filete de pollo',
@@ -354,7 +354,7 @@ const BANCO: Caso[] = [
   {
     f: 'en el desayuno un café solo y una tostada con mantequilla, y para comer un plato de arroz con pollo',
     region: 'ES', tipos: ['varias', 'compuesto'], tanda: 2,
-    items: [['desayuno', /caf[eé]/i, 1], ['desayuno', /tostad|pan/i, 1], ['desayuno', /mantequilla|manteca/i, null], ['almuerzo', /arroz con pollo/i, 1]],
+    items: [['desayuno', /caf[eé]/i, 1], ['desayuno', /(tostad|pan).* con mantequilla/i, 1], ['almuerzo', /arroz con pollo/i, 1]],
   },
   { f: 'he cenado una pizza y dos cervezas', region: 'ES', tipos: ['lista'], hora: 'almuerzo', tanda: 2, items: [['cena', /pizza/i, 1], ['cena', /cerveza/i, 2]] },
   {
@@ -365,7 +365,7 @@ const BANCO: Caso[] = [
   {
     f: 'for breakfast a bagel with cream cheese and a coffee, for lunch a salad and then for dinner two slices of pizza',
     region: 'US', tipos: ['varias', 'compuesto'], tanda: 2,
-    items: [['desayuno', /bagel/i, 1], ['desayuno', /cream cheese/i, null], ['desayuno', /coffee/i, 1], ['almuerzo', /salad/i, 1], ['cena', /pizza/i, 2, 'rebanada']],
+    items: [['desayuno', /bagel with cream cheese/i, 1], ['desayuno', /coffee/i, 1], ['almuerzo', /salad/i, 1], ['cena', /pizza/i, 2, 'rebanada']],
   },
   { f: 'last night for dinner I had chicken and rice', region: 'US', tipos: ['ayer'], hora: 'almuerzo', tanda: 2, items: [['cena ayer', /chicken/i, null], ['cena ayer', /rice/i, null]] },
   { f: 'I just had a banana and a protein shake', region: 'US', tipos: ['sinComida', 'dictado'], hora: 'snack', tanda: 2, items: [['snack', /banana/i, 1], ['snack', /protein|shake/i, 1]] },
@@ -456,6 +456,13 @@ const BANCO: Caso[] = [
   { f: 'un licuado de manzana', region: 'UY', tipos: ['compuesto'], hora: 'merienda', tanda: 3, items: [['merienda', /^licuado/i, 1]] },
   { f: 'un tostado', region: 'UY', tipos: ['compuesto'], hora: 'merienda', tanda: 3, items: [['merienda', /s[aá]ndwich|tostado de jam/i, 1]] },
   { f: 'two scoops of ice cream', region: 'US', tipos: ['cantidad'], hora: 'merienda', tanda: 3, items: [['merienda', /ice cream$/i, 2, 'medida']] },
+  // ------------------------------------------------------------ Las comidas de cada país (27/12/2026)
+  { f: 'en la comida tres tacos al pastor y un agua de horchata', region: 'MX', tipos: ['plato'], items: [['almuerzo', /tacos? al pastor/i, 3], ['almuerzo', /horchata/i, 1]] },
+  { f: 'de cena un pincho de tortilla y una caña', region: 'ES', tipos: ['plato'], items: [['cena', /pincho de tortilla/i, 1], ['cena', /cerveza|caña/i, 1]] },
+  { f: 'for breakfast overnight oats and a cold brew, for lunch a poke bowl', region: 'US', tipos: ['varias', 'plato'], items: [['desayuno', /overnight oats/i, null], ['desayuno', /cold brew/i, 1], ['almuerzo', /poke/i, 1]] },
+  { f: 'al desayuno una arepa de huevo y un tinto, y al almuerzo una bandeja paisa', region: 'CO', tipos: ['varias', 'plato'], items: [['desayuno', /arepa de huevo/i, 1], ['desayuno', /tinto|caf[eé]/i, 1], ['almuerzo', /bandeja paisa/i, 1]] },
+  { f: 'en el almuerzo un ceviche y una chicha morada', region: 'PE', tipos: ['plato'], items: [['almuerzo', /ceviche/i, 1], ['almuerzo', /chicha morada/i, 1]] },
+  { f: 'a la noche dos choripanes y una porción de fugazzeta', region: 'AR', tipos: ['plato', 'cantidad'], items: [['cena', /chorip/i, 2], ['cena', /fugazzeta/i, 1]] },
 ];
 
 type Real = { comida: EnComida; nombre: string | null; cantidad: number | null; unidad: Unidad | null };

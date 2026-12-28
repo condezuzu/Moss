@@ -1,0 +1,1262 @@
+// Las comidas de cada país (alimentos/comidas-*.txt): PAÍS idioma | lo que se escribe | el nombre que tiene que salir primero.
+
+// Comidas de Uruguay, Argentina y Paraguay (comidas-rio-de-la-plata.txt).
+// Paraguay.
+PY es | sopa paraguaya | Sopa paraguaya
+AR es | sopa paraguaya | Sopa paraguaya
+UY es | sopa paraguaya | Sopa paraguaya
+MX es | pan de maiz con queso | Pan de maíz con queso y cebolla
+UY es | pastelito | Pastelito de membrillo
+PY es | chipa guasu | Chipa guasu
+PY es | chipa guazu | Chipa guasu
+AR es | chipa guazú | Chipa guasu
+PY es | mbeju | Mbejú
+PY es | vori vori | Vori vori
+PY es | bori bori | Vori vori
+PY es | so'o yosopy | So'o yosopy
+PY es | soyo | So'o yosopy
+PY es | pastel mandio | Pastel mandi'o
+AR es | empanada de mandioca | Pastel mandi'o
+PY es | kiveve | Kiveve
+PY es | pajagua mascada | Pajagua mascada
+PY es | tortilla paraguaya | Tortitas fritas de queso
+CO es | tortillas | Tortilla de maíz
+US es | tortillas | Tortilla de maíz
+UY es | buñuelos de queso | Buñuelos de queso
+UY es | buñuelo de queso | Buñuelos de queso
+AR es | tortitas de queso | Buñuelos de queso
+PY es | chipa soo | Chipa so'o
+PY es | bife koygua | Bife koygua
+UY es | bife con cebolla y huevo | Bife con cebolla y huevo
+PY es | pira caldo | Pira caldo
+PY es | arroz quesu | Arroz quesú
+PY es | cocido quemado | Cocido quemado
+PY es | cocido | Cocido quemado
+// Uruguay y Argentina.
+AR es | cazuela de mariscos | Cazuela de mariscos
+UY es | cazuela de mariscos | Cazuela de mariscos
+UY es | mejillones a la provenzal | Mejillones a la provenzal
+UY es | chupin de pescado | Chupín de pescado
+AR es | chupin | Chupín de pescado
+UY es | zapallo relleno | Zapallo relleno
+MX es | calabaza rellena | Calabaza rellena
+AR es | humita en chala | Humita
+AR es | humita | Humita
+UY es | humita en chala | Humita en chala
+MX es | humita con calabaza | Humita con calabaza y queso
+UY es | humita | Humita en chala
+AR es | picada | Picada
+UY es | picada | Picada
+PY es | picada | Picada
+UY es | sandwich de vacio | Sándwich de vacío
+AR es | vaciopan | Sándwich de vacío
+AR es | lomito | Lomito completo
+PY es | lomito | Lomito completo
+UY es | lomito | Lomo ahumado
+ES es | lomito | Lomo ahumado
+MX es | lomito | Tocino canadiense
+AR es | lomito completo | Lomito completo
+UY es | pollo al verdeo | Pollo al verdeo
+AR es | salpicon de pollo | Salpicón de pollo
+UY es | revuelto de zapallitos | Revuelto de zapallitos
+MX es | revuelto de calabacin | Revuelto de calabacín
+AR es | pionono salado | Pionono salado
+UY es | panqueques de verdura | Panqueques de verdura
+UY es | panqueques de jamon y queso | Panqueques de jamón y queso
+AR es | postre balcarce | Postre Balcarce
+AR es | pastelitos de membrillo | Pastelito de membrillo
+AR es | pastelitos criollos | Pastelito de membrillo
+UY es | pastelitos | Pastelito de membrillo
+AR es | pastelitos | Pastelito de membrillo
+UY es | pastelito de boniato | Pastelito de boniato
+AR es | pastelito de batata | Pastelito de batata
+AR es | lagrima | Lágrima
+MX es | leche manchada | Leche manchada
+// Las variantes.
+AR es | empanada arabe | Empanada árabe
+UY es | empanada de carne frita | Empanada de carne frita
+AR es | empanada de jamon y queso frita | Empanada de jamón y queso frita
+AR es | empanada cortada a cuchillo | Empanada de carne cortada a cuchillo
+UY es | empanada de roquefort | Empanada de roquefort
+UY es | empanada de espinaca | Empanada de espinaca
+PY es | pastel mandio de pollo | Pastel mandi'o de pollo
+UY es | pizza calabresa | Pizza calabresa
+AR es | pizza de rucula y jamon crudo | Pizza de rúcula y jamón crudo
+UY es | pizza de jamon y morrones | Pizza de jamón y morrones
+AR es | fugazzeta rellena | Fugazzeta rellena
+UY es | milanesa rellena | Milanesa rellena
+AR es | milanesa a la fugazzeta | Milanesa a la fugazzeta
+UY es | sorrentinos de zapallo | Sorrentinos de zapallo
+UY es | sorrentinos de verdura | Sorrentinos de verdura
+UY es | canelones de choclo | Canelones de choclo
+AR es | choripan con chimichurri | Choripán con chimichurri
+AR es | langostinos a la provenzal | Langostinos a la provenzal
+UY es | pejerrey frito | Pejerrey frito
+CL es | pejerrey frito | Pejerrey frito
+PE es | pejerrey frito | Pejerrey frito
+UY es | polenta frita | Polenta frita
+// En inglés.
+US en | chipa guasu | Fresh corn and cheese bake (chipa guasu)
+US en | fried polenta | Fried polenta
+AR es | lomito árabe | Shawarma
+ES es | picada | Carne picada
+UY es | pionono | Arrollado de dulce de leche
+AR es | bife encebollado | Bistec encebollado
+
+// Chile: lo que se escribe y el nombre que tiene que salir primero (el que se ve en Chile).
+CL es | pino | Pino
+CL es | mote | Mote
+CL es | mote de trigo | Mote
+CL es | congrio | Congrio al horno
+CL es | congrio crudo | Congrio crudo
+CL es | hallulla | Hallulla
+CL es | hallullas | Hallulla
+CL es | pan amasado | Pan amasado
+CL es | dobladita | Dobladita
+CL es | tortilla de rescoldo | Tortilla de rescoldo
+CL es | pan con palta | Marraqueta con palta
+CL es | marraqueta con palta | Marraqueta con palta
+CL es | completo italiano | Completo italiano
+CL es | italiano | Completo italiano
+CL es | completo dinamico | Completo dinámico
+CL es | as italiano | As italiano
+CL es | churrasco italiano | Churrasco italiano
+CL es | chacarero | Chacarero
+CL es | barros luco | Barros Luco
+CL es | barros jarpa | Barros Jarpa
+CL es | lomito italiano | Lomito italiano
+CL es | ave palta | Ave palta
+CL es | empanada de pino | Empanada de pino
+CL es | empanadas de pino | Empanada de pino
+CL es | empanada de queso frita | Empanada de queso frita
+CL es | empanada de mariscos | Empanada de mariscos
+CL es | pastel de choclo | Pastel de choclo
+CL es | humita | Humita
+CL es | humitas | Humita
+CL es | cazuela | Cazuela de vacuno
+CL es | cazuela de vacuno | Cazuela de vacuno
+CL es | cazuela de carne | Cazuela de vacuno
+CL es | cazuela de ave | Cazuela de ave
+CL es | cazuela de pollo | Cazuela de ave
+CL es | porotos con riendas | Porotos con riendas
+CL es | porotos granados | Porotos granados
+CL es | charquican | Charquicán
+CL es | tomatican | Tomaticán
+CL es | pollo arvejado | Pollo arvejado
+CL es | pantrucas | Sopa de pantrucas
+CL es | curanto | Curanto
+CL es | chorrillana | Chorrillana
+CL es | lomo a lo pobre | Lomo a lo pobre
+CL es | bistec a lo pobre | Lomo a lo pobre
+CL es | palta reina | Palta reina
+CL es | pastel de jaiba | Pastel de jaiba
+CL es | chupe de jaiba | Pastel de jaiba
+CL es | chupe de locos | Chupe de locos
+CL es | machas a la parmesana | Machas a la parmesana
+CL es | ostiones a la parmesana | Ostiones a la parmesana
+CL es | caldillo de congrio | Caldillo de congrio
+CL es | paila marina | Paila marina
+CL es | camarones al pil pil | Camarones al pil pil
+CL es | congrio frito | Congrio frito
+CL es | budin de zapallo italiano | Budín de zapallo italiano
+CL es | chancho en piedra | Chancho en piedra
+CL es | mote con huesillo | Mote con huesillo
+CL es | kuchen | Kuchen de manzana
+CL es | kuchen de manzana | Kuchen de manzana
+CL es | calzones rotos | Calzones rotos
+CL es | sopaipillas pasadas | Sopaipillas pasadas
+CL es | leche asada | Leche asada
+CL es | leche nevada | Leche nevada
+CL es | chilenitos | Chilenitos
+CL es | cuchufli | Cuchuflí
+CL es | empolvados | Empolvados
+CL es | chirimoya alegre | Chirimoya alegre
+CL es | pisco sour | Pisco sour
+CL es | piscola | Piscola
+CL es | terremoto | Terremoto
+CL es | ponche a la romana | Ponche a la romana
+CL es | cola de mono | Cola de mono
+CL es | borgoña | Borgoña
+CL es | fanschop | Fanschop
+CL es | hallulla con palta | Hallulla con palta
+CL es | cazuela de pava | Cazuela de pava
+CL es | charquican con huevo | Charquicán con huevo frito
+CL es | pollo a lo pobre | Pollo a lo pobre
+CL es | empanada de camaron queso | Empanada de camarón y queso
+CL es | kuchen de frambuesa | Kuchen de frambuesa
+CL es | navegado | Navegado
+// Fuera de Chile, el nombre neutro.
+AR es | completo italiano | Hot dog con aguacate, tomate y mayonesa
+MX es | pastel de choclo | Pastel de choclo
+US en | pisco sour | Pisco sour
+CL es | pan con huevo | Pan con huevo
+CL es | carne mechada | Carne mechada
+CL es | mechada | Carne mechada
+CL es | mechada italiana | Mechada italiana
+CL es | handroll | Handroll de pollo
+CL es | handroll de pollo | Handroll de pollo
+CL es | handroll de salmon | Handroll de salmón
+CL es | handroll de camaron | Handroll de camarón
+CL es | arroz con huevo | Arroz con huevo frito
+CL es | pollo asado con papas fritas | Pollo asado con papas fritas
+CL es | pan con manjar | Pan con manjar
+CL es | mango sour | Mango sour
+CL es | aliado | Barros Jarpa
+VE es | carne mechada | Carne mechada
+MX es | temaki de pollo | Temaki grande de pollo
+// La revisión (27/12): los nombres nuevos y los alias que ahora son de Chile.
+PE es | humita con albahaca | Humita con albahaca
+CL es | pollo asado con papas | Pollo asado con papas fritas
+CL es | posta mechada | Carne mechada
+MX es | temaki grande de salmon | Temaki grande de salmón
+CL es | temaki de camaron | Handroll de camarón
+US en | large salmon hand roll | Large salmon hand roll (handroll)
+CL es | sandwich de carne mechada | Mechada italiana
+CL es | cazuela de pavo | Cazuela de pava
+CL es | congrio a la plancha | Congrio al horno
+
+// Perú, Bolivia y Ecuador: PAÍS idioma | lo que se escribe | lo que tiene que salir primero
+PE es | chuño | Chuño
+BO es | chuno | Chuño
+BO es | chuño cocido | Chuño cocido
+PE es | chuño sancochado | Chuño cocido
+PE es | papa seca | Papa seca
+PE es | olluco | Olluco
+EC es | melloco | Melloco
+BO es | papa lisa | Papalisa
+PE es | lucuma | Lúcuma
+PE es | lúcuma | Lúcuma
+PE es | charqui | Charqui
+BO es | charque | Charque
+PE es | ají de gallina | Ají de gallina
+PE es | aji de gallina | Ají de gallina
+PE es | causa limeña | Causa limeña
+PE es | causa | Causa limeña
+PE es | causa de pollo | Causa limeña
+PE es | anticuchos | Anticuchos
+PE es | anticucho | Anticuchos
+BO es | anticucho | Anticuchos
+PE es | anticuchos de corazon | Anticuchos
+PE es | picarones | Picarones
+PE es | picaron | Picarones
+PE es | ceviche de pescado | Ceviche de pescado
+PE es | cebiche de pescado | Ceviche de pescado
+PE es | leche de tigre | Leche de tigre
+PE es | tiradito | Tiradito
+PE es | tallarin saltado | Tallarín saltado
+PE es | tallarines saltados | Tallarín saltado
+PE es | seco de res | Seco de res
+PE es | seco de carne | Seco de res
+PE es | arroz con pato | Arroz con pato
+PE es | tacu tacu | Tacu tacu
+PE es | tacutacu | Tacu tacu
+PE es | rocoto relleno | Rocoto relleno
+PE es | ocopa | Ocopa
+PE es | carapulcra | Carapulcra
+PE es | chupe de camarones | Chupe de camarones
+PE es | chupe de camaron | Chupe de camarones
+PE es | juane | Juane
+PE es | cau cau | Cau cau
+PE es | caucau | Cau cau
+PE es | tallarines verdes | Tallarines verdes
+PE es | caldo de gallina | Caldo de gallina
+PE es | pan con chicharron | Pan con chicharrón
+PE es | pan con chicharrón | Pan con chicharrón
+PE es | butifarra | Butifarra
+PE es | choclo con queso | Choclo con queso
+PE es | chicha morada | Chicha morada
+PE es | mazamorra morada | Mazamorra morada
+PE es | suspiro a la limeña | Suspiro a la limeña
+PE es | suspiro limeño | Suspiro a la limeña
+PE es | chilcano | Chilcano
+PE es | emoliente | Emoliente
+PE es | quinua con manzana | Quinua con manzana
+BO es | quinua con manzana | Quinua con manzana
+PE es | helado de lucuma | Helado de lúcuma
+PE es | olluquito | Olluquito con charqui
+PE es | olluquito con charqui | Olluquito con charqui
+PE es | ceviche mixto | Ceviche mixto
+PE es | cebiche mixto | Ceviche mixto
+PE es | causa de atun | Causa de atún
+PE es | tallarin saltado de pollo | Tallarín saltado de pollo
+PE es | humita dulce | Humita dulce
+PE es | humita con queso | Humita con queso
+BO es | humintas | Humita con queso
+BO es | salteña | Salteña
+BO es | saltena | Salteña
+BO es | salteñas | Salteña
+BO es | salteña de pollo | Salteña de pollo
+BO es | silpancho | Silpancho
+BO es | pique macho | Pique macho
+BO es | pique a lo macho | Pique macho
+BO es | api | Api morado
+BO es | api morado | Api morado
+BO es | majadito | Majadito
+BO es | sonso | Sonso
+BO es | zonzo | Sonso
+BO es | sonso de yuca | Sonso
+BO es | fricase | Fricasé
+BO es | fricasé | Fricasé
+BO es | saice | Saice
+BO es | tucumana | Tucumana
+BO es | tucumanas | Tucumana
+BO es | chairo | Chairo
+BO es | sandwich de chola | Sándwich de chola
+BO es | mocochinchi | Mocochinchi
+BO es | sopa de quinua | Sopa de quinua
+EC es | encebollado | Encebollado
+EC es | encebollado de pescado | Encebollado
+EC es | bolon de verde | Bolón
+EC es | bolón | Bolón
+EC es | bolon de queso | Bolón
+EC es | bolon mixto | Bolón mixto
+EC es | bolon de chicharron | Bolón mixto
+EC es | llapingachos | Llapingachos
+EC es | llapingacho | Llapingachos
+EC es | fanesca | Fanesca
+EC es | seco de pollo | Seco de pollo
+EC es | seco de gallina | Seco de pollo
+EC es | hornado | Hornado
+EC es | locro de papa | Locro
+EC es | colada morada | Colada morada
+EC es | guatita | Guatita
+EC es | mondongo en salsa de mani | Guatita
+EC es | ceviche de camaron | Ceviche de camarón
+EC es | ceviche de camarones | Ceviche de camarón
+EC es | tigrillo | Tigrillo
+EC es | empanada de viento | Empanada de viento
+EC es | empanadas de viento | Empanada de viento
+EC es | morocho | Morocho
+EC es | encocado de pescado | Encocado de pescado
+EC es | encocado | Encocado de pescado
+EC es | encocado de camaron | Encocado de camarón
+EC es | menestra | Menestra
+EC es | menestra de lentejas | Menestra
+EC es | menestra de frejol | Menestra de frijoles
+EC es | arroz con menestra y carne | Arroz con menestra y carne
+EC es | mote pillo | Mote pillo
+EC es | cevichocho | Cevichocho
+EC es | fritada | Fritada
+PE es | menestra de lentejas | Menestra de lentejas
+UY es | causa limeña | Causa limeña
+AR es | aji de gallina | Ají de gallina
+US en | lucuma | Lucuma
+US en | chuño | Freeze-dried potato (chuño)
+BO es | papalisa | Papalisa
+PE es | mazamorra | Mazamorra morada
+EC es | bolon de platano verde | Bolón
+CO es | bolon de platano verde | Bolón de plátano verde
+AR es | choclo con queso | Choclo con queso
+MX es | maiz dulce con queso | Maíz dulce con queso
+EC es | locro | Locro
+PE es | tallarín saltado de carne | Tallarín saltado
+EC es | locro de maíz | Locro de maíz
+
+// Colombia: cada comida nueva sale primera (país e idioma | lo que se escribe | el nombre que se ve ahí)
+CO es | hogao | Hogao
+CO es | ají casero | Ají casero
+CO es | aji de empanada | Ají casero
+CO es | chontaduro | Chontaduro
+CR es | pejibaye | Pejibaye
+PE es | pijuayo | Pijuayo
+CO es | arepa con queso | Arepa con queso
+CO es | arepa de queso | Arepa con queso
+CO es | arepa con mantequilla | Arepa con mantequilla
+CO es | arepa con mantequilla y queso | Arepa con mantequilla y queso
+CO es | arepa rellena | Arepa rellena
+CO es | arepa de huevo | Arepa de huevo
+CO es | arepa e huevo | Arepa de huevo
+CO es | arepa de choclo | Arepa de choclo
+CO es | arepa de chocolo | Arepa de choclo
+CO es | arepa de choclo con queso | Arepa de choclo con queso
+CO es | arepa boyacense | Arepa boyacense
+CO es | changua | Changua
+CO es | calentado | Calentado
+CO es | calentao | Calentado
+CO es | caldo de papa | Caldo de papa
+CO es | tamal tolimense | Tamal tolimense
+CO es | tamal colombiano | Tamal tolimense
+CO es | empanada colombiana | Empanada de maíz con carne y papa
+CO es | empanada de maiz | Empanada de maíz con carne y papa
+CO es | buñuelo | Buñuelo
+CO es | buñuelos | Buñuelo
+CO es | bunuelo | Buñuelo
+CO es | almojabana | Almojábana
+CO es | aborrajado | Aborrajado
+CO es | carimañola | Carimañola
+CO es | carimanola | Carimañola
+CO es | roscon | Roscón de bocadillo
+CO es | pastel gloria | Pastel gloria
+CO es | pastel de pollo hojaldrado | Pastel de pollo hojaldrado
+CO es | bollo de yuca | Bollo de yuca
+CO es | envuelto de mazorca | Envuelto de mazorca
+CO es | sancocho de pescado | Sancocho de pescado
+CO es | sancocho trifasico | Sancocho trifásico
+CO es | mute | Mute
+CO es | cuchuco | Cuchuco de trigo
+CO es | mote de queso | Mote de queso
+CO es | sopa de platano | Sopa de plátano
+CO es | frijoles antioqueños | Frijoles antioqueños
+CO es | frijoles con garra | Frijoles antioqueños
+CO es | cazuela de frijoles | Cazuela de frijoles
+CO es | arroz atollado | Arroz atollado
+CO es | arroz paisa | Arroz paisa
+CO es | pollo sudado | Pollo sudado
+CO es | sudado de pollo | Pollo sudado
+CO es | carne sudada | Carne sudada
+CO es | posta negra | Posta negra
+CO es | cazuela de mariscos con coco | Cazuela de mariscos con coco
+CO es | cazuela de mariscos costeña | Cazuela de mariscos con coco
+CO es | lechona | Lechona
+CO es | fritanga | Fritanga
+CO es | papas chorreadas | Papas chorreadas
+CO es | aguapanela | Aguapanela
+CO es | agua de panela | Aguapanela
+CO es | agua panela | Aguapanela
+CO es | aguapanela con limon | Aguapanela con limón
+CO es | chocolate santafereño | Chocolate con queso
+CO es | chocolate con queso | Chocolate con queso
+CO es | avena colombiana | Avena en leche
+CO es | avena en leche | Avena en leche
+CO es | kumis | Kumis
+CO es | lulada | Lulada
+CO es | jugo de lulo | Jugo de lulo
+EC es | jugo de naranjilla | Jugo de naranjilla
+CO es | jugo de guanabana en leche | Jugo de guanábana en leche
+CO es | jugo de mora en leche | Jugo de mora en leche
+CO es | salpicon | Salpicón de frutas
+CO es | salpicon de frutas | Salpicón de frutas
+CO es | cholado | Cholado
+CO es | champus | Champús
+CO es | refajo | Refajo
+CO es | limonada de coco | Limonada de coco
+CO es | mazamorra | Mazamorra
+CO es | mazamorra paisa | Mazamorra
+CO es | natilla | Natilla
+CO es | postre de natas | Postre de natas
+CO es | brevas con arequipe | Brevas con arequipe
+CO es | merengon | Merengón
+CO es | bocadillo con queso | Bocadillo con queso
+CO es | cuajada con melao | Cuajada con melao
+CO es | oblea | Oblea con arequipe
+CO es | obleas con arequipe | Oblea con arequipe
+CO es | patacon con hogao | Patacón con hogao
+CO es | maduro con queso | Maduro con queso
+CO es | sobrebarriga en salsa | Sobrebarriga en salsa
+CO es | aguapanela con queso | Aguapanela con queso
+CO es | chontaduro con miel | Chontaduro con miel y sal
+US en | arepa with cheese | Arepa with cheese
+US en | kumis | Kumis (sweetened fermented milk)
+CO es | buñuelo de queso | Buñuelo
+US en | cheese and cassava starch fritter | Cheese and cassava starch fritter (buñuelo)
+MX es | empanada de maiz con carne y papa | Empanada de maíz con carne y papa
+MX es | sopa de platano verde | Sopa de plátano verde
+AR es | dulce de guayaba con queso | Dulce de guayaba con queso
+ES es | queso fresco con miel de panela | Queso fresco con miel de panela
+ES es | roscon de guayaba | Roscón de guayaba
+MX es | oblea con cajeta | Oblea con dulce de leche
+UY es | oblea con dulce de leche | Oblea con dulce de leche
+
+// Venezuela, el Caribe y Centroamérica: PAÍS idioma | lo que se escribe | lo que tiene que salir primero (el nombre que se ve ahí)
+VE es | crema de coco | Crema de coco
+VE es | tequeños | Tequeños
+VE es | tequenos | Tequeños
+VE es | tequeño | Tequeños
+VE es | cachapa | Cachapa
+VE es | cachapas | Cachapa
+VE es | pan de jamon | Pan de jamón
+VE es | empanada de carne mechada | Empanada de carne mechada
+VE es | empanada de maiz con carne | Empanada de carne mechada
+CO es | empanada de maíz con carne mechada | Empanada de maíz con carne desmechada
+VE es | empanada de queso | Empanada de queso
+VE es | empanada de pollo | Empanada de pollo
+VE es | empanada de cazon | Empanada de cazón
+VE es | asado negro | Asado negro
+VE es | golfeados | Golfeados
+VE es | golfeado | Golfeados
+VE es | chicha | Chicha
+VE es | chicha de arroz | Chicha
+PA es | chicha de arroz | Chicha de arroz
+VE es | tizana | Tizana
+VE es | bollitos pelones | Bollitos pelones
+VE es | mandocas | Mandocas
+VE es | cachito | Cachito
+VE es | cachito de jamon | Cachito
+VE es | pisca andina | Pisca andina
+VE es | pisca | Pisca andina
+VE es | patacon maracucho | Patacón maracucho
+VE es | patacón relleno | Patacón maracucho
+PA es | patacón relleno | Patacón relleno
+VE es | ensalada de gallina | Ensalada de gallina
+CO es | ensalada de papa con pollo | Ensalada de papa con pollo
+DO es | salami frito | Salami frito
+DO es | queso frito | Queso frito
+DO es | los tres golpes | Los tres golpes
+DO es | tres golpes | Los tres golpes
+DO es | mangu con salami | Los tres golpes
+PR es | mangu con salami, queso y huevo | Mangú con salami, queso y huevo
+DO es | moro de guandules | Moro de guandules
+DO es | moro | Moro de guandules
+PR es | moro de gandules | Moro de guandules
+PR es | arroz con gandules | Arroz con gandules
+PA es | arroz con guandu | Arroz con gandules
+DO es | habichuelas con dulce | Habichuelas con dulce
+DO es | chicharron de pollo | Chicharrón de pollo
+DO es | pica pollo | Chicharrón de pollo
+PR es | chicharrón de pollo | Chicharrón de pollo
+DO es | chimi | Chimi
+DO es | hamburguesa chimi | Chimi
+DO es | morir soñando | Morir soñando
+DO es | morir sonando | Morir soñando
+CU es | jugo de naranja con leche | Jugo de naranja con leche
+CU es | batido de mamey | Batido de mamey
+VE es | merengada de mamey | Merengada de mamey
+MX es | batido de mamey con leche | Batido de mamey con leche
+DO es | batida de lechosa | Batida de lechosa
+VE es | merengada de lechosa | Merengada de lechosa
+CU es | batido de fruta bomba | Batido de fruta bomba
+CO es | batido de papaya con leche | Batido de papaya con leche
+PR es | habichuelas guisadas | Habichuelas guisadas
+DO es | habichuelas guisadas | Habichuelas guisadas
+CO es | frijoles rosados guisados | Frijoles rosados guisados
+DO es | la bandera | La bandera
+DO es | bandera dominicana | La bandera
+DO es | majarete | Majarete
+CO es | natilla de maiz | Natilla de maíz
+PR es | alcapurrias | Alcapurrias
+PR es | alcapurria | Alcapurrias
+PR es | empanadilla de carne | Empanadilla de carne
+PR es | empanadillas | Empanadilla de carne
+DO es | pastelito de carne | Pastelito de carne
+VE es | pastelito andino | Pastelito andino
+VE es | pastelitos andinos | Pastelito andino
+PR es | tembleque | Tembleque
+PR es | arroz con dulce | Arroz con dulce
+PR es | coquito | Coquito
+MX es | ponche de coco | Ponche de coco
+PR es | quesito | Quesito
+PR es | quesitos | Quesito
+CU es | sandwich cubano | Sándwich de cerdo, jamón y queso
+CU es | cubano | Sándwich de cerdo, jamón y queso
+PR es | sándwich cubano | Sándwich de cerdo, jamón y queso
+CU es | medianoche | Medianoche
+CU es | yuca con mojo | Yuca con mojo
+CU es | pan con bistec | Pan con bistec
+CU es | vaca frita | Vaca frita
+CU es | masitas de puerco | Masitas de puerco
+CU es | masitas de cerdo | Masitas de puerco
+PR es | masitas de cerdo fritas | Masitas de cerdo fritas
+CU es | potaje de frijoles negros | Potaje de frijoles negros
+CU es | frijoles negros guisados | Potaje de frijoles negros
+MX es | frijoles negros guisados | Frijoles negros guisados
+CU es | tasajo | Tasajo
+CU es | pastelito de carne | Pastelito de carne
+CU es | pastelitos de carne | Pastelito de carne
+CR es | casado | Casado
+CR es | casado con pollo | Casado con pollo
+CR es | casado con pescado | Casado con pescado
+CR es | chifrijo | Chifrijo
+CR es | olla de carne | Olla de carne
+CR es | sopa negra | Sopa negra
+HN es | sopa de frijoles negros con huevo | Sopa de frijoles negros con huevo
+CR es | rondon | Rondón
+NI es | rondón | Rondón
+HN es | sopa de caracol | Sopa de caracol
+NI es | nacatamal | Nacatamal
+NI es | nacatamales | Nacatamal
+NI es | vigoron | Vigorón
+NI es | indio viejo | Indio viejo
+GT es | pepian | Pepián
+GT es | pepián de pollo | Pepián
+MX es | pepian de pollo | Pepián de pollo
+GT es | chuchitos | Chuchito
+GT es | chuchito | Chuchito
+GT es | platanos en mole | Plátanos en mole
+GT es | mole de platano | Plátanos en mole
+SV es | yuca con chicharron | Yuca con chicharrón
+HN es | yuca frita con chicharron | Yuca con chicharrón
+NI es | yuca con chicharrón | Vigorón
+SV es | pastelitos de carne | Pastelito de carne
+HN es | pastelito de carne | Pastelito de carne
+SV es | empanada de platano | Empanada de plátano
+GT es | empanadas de plátano | Empanada de plátano
+GT es | rellenitos | Rellenitos
+GT es | rellenitos de platano | Rellenitos
+GT es | shuco | Shuco
+GT es | shucos | Shuco
+NI es | pinolillo | Pinolillo
+HN es | pollo con tajadas | Pollo con tajadas
+NI es | quesillo | Quesillo
+NI es | tortilla con quesillo | Quesillo
+NI es | rosquillas | Rosquillas
+HN es | rosquillas de maiz | Rosquillas
+SV es | semita | Semita
+HN es | semita de piña | Semita
+VE es | arepa pelua | Arepa pelúa
+VE es | arepa catira | Arepa catira
+VE es | arepa domino | Arepa dominó
+VE es | arepa de pernil | Arepa de pernil
+VE es | arepa de carne mechada | Arepa de carne mechada
+VE es | arepa con perico | Arepa con perico
+VE es | arepa de jamon y queso | Arepa de jamón y queso
+VE es | cachapa con queso | Cachapa con queso de mano
+VE es | cachapa con queso de mano | Cachapa con queso de mano
+HN es | baleada con todo | Baleada con todo
+HN es | baleada especial | Baleada con todo
+SV es | pupusa de loroco | Pupusa de loroco
+SV es | pupusa de queso con loroco | Pupusa de loroco
+VE es | arepa | Arepa
+HN es | baleada | Baleada
+SV es | pupusa | Pupusa
+DO es | mangu | Mangú
+// Revisión (27/12): la crema de coco de cocinar sigue primera fuera del Caribe; los nombres nuevos
+ES es | crema de coco | Leche de coco para cocinar
+AR es | crema de coco | Leche de coco para cocinar
+PR es | crema de coco | Crema de coco
+MX es | crema de coco endulzada | Crema de coco endulzada
+MX es | arroz con frijoles y pollo guisado | Arroz con frijoles y pollo guisado
+MX es | empanada de maiz con carne desmechada | Empanada de maíz con carne desmechada
+CO es | arepa de carne desmechada | Arepa de carne desmechada
+MX es | sandwich de bistec | Sándwich de bistec
+UY es | chimichurri | Chimichurri
+UY es | chimi | Chimichurri
+UY es | coquitos | Coquitos
+
+// México: cada comida nueva sale primera (país e idioma | lo que se escribe | el nombre que se ve ahí)
+MX es | tacos al pastor | Tacos al pastor
+MX es | taco al pastor | Tacos al pastor
+MX es | al pastor | Tacos al pastor
+MX es | tacos de trompo | Tacos al pastor
+MX es | tacos de suadero | Tacos de suadero
+MX es | suadero | Tacos de suadero
+MX es | tacos de lengua | Tacos de lengua
+MX es | tacos de cabeza | Tacos de cabeza
+MX es | tacos de tripa | Tacos de tripa
+MX es | tacos de chorizo | Tacos de chorizo
+MX es | birria | Birria
+MX es | birria de res | Birria
+MX es | tacos de birria | Tacos de birria
+MX es | quesabirria | Quesabirria
+MX es | quesabirrias | Quesabirria
+MX es | tacos de canasta | Tacos de canasta
+MX es | tacos de papa | Tacos de canasta
+MX es | tacos de camaron | Tacos de camarón
+MX es | cochinita pibil | Cochinita pibil
+MX es | cochinita | Cochinita pibil
+MX es | tacos de cochinita | Tacos de cochinita
+MX es | sope | Sope
+MX es | huarache | Huarache
+MX es | tlacoyo | Tlacoyo
+MX es | tlayuda | Tlayuda
+MX es | tostada de tinga | Tostada de tinga
+MX es | tostadas de tinga | Tostada de tinga
+MX es | tostada de pollo | Tostada de tinga
+MX es | tostada de ceviche | Tostada de ceviche
+MX es | elote preparado | Elote preparado
+MX es | enfrijoladas | Enfrijoladas
+MX es | entomatadas | Entomatadas
+MX es | chalupas | Chalupa
+MX es | chalupa | Chalupa
+MX es | panuchos | Panucho
+MX es | pambazo | Pambazo
+MX es | torta ahogada | Torta ahogada
+MX es | guajolota | Guajolota
+MX es | marquesita | Marquesita
+MX es | menudo | Menudo
+MX es | chiles en nogada | Chiles en nogada
+MX es | chile en nogada | Chiles en nogada
+MX es | carne en su jugo | Carne en su jugo
+MX es | chicharron en salsa verde | Chicharrón en salsa verde
+MX es | carne de puerco en salsa verde | Carne de puerco en salsa verde
+MX es | cerdo en salsa verde | Carne de puerco en salsa verde
+MX es | pollo en salsa verde | Pollo en salsa verde
+MX es | bistec a la mexicana | Bistec con tomate y chile
+MX es | calabacitas guisadas | Calabacitas guisadas
+MX es | calabacitas a la mexicana | Calabacitas guisadas
+MX es | rajas con crema | Rajas con crema
+MX es | ensalada de nopales | Ensalada de nopales
+MX es | papas con chorizo | Papas con chorizo
+MX es | salchichas a la mexicana | Salchichas con tomate y chile
+MX es | mole de olla | Mole de olla
+MX es | espagueti rojo | Espagueti rojo
+MX es | espagueti blanco | Espagueti blanco
+MX es | espagueti a la crema | Espagueti blanco
+MX es | nopales con huevo | Huevos con nopales
+MX es | huevos con nopales | Huevos con nopales
+MX es | huevos con chorizo | Huevos con chorizo
+MX es | machaca con huevo | Machaca con huevo
+MX es | aguachile | Aguachile
+MX es | camarones a la diabla | Camarones a la diabla
+MX es | sopa de lima | Sopa de lima
+MX es | agua de tamarindo | Agua de tamarindo
+MX es | agua de pepino | Agua de pepino
+MX es | tepache | Tepache
+MX es | concha | Concha
+MX es | conchas | Concha
+MX es | pan de muerto | Pan de muerto
+MX es | jericalla | Jericalla
+MX es | nieve de limon | Nieve de limón
+MX es | capirotada | Capirotada
+MX es | pan de elote | Pan de elote
+MX es | chocoflan | Chocoflan
+MX es | enchiladas verdes | Enchiladas verdes
+MX es | enchiladas rojas | Enchiladas rojas
+MX es | enchiladas suizas | Enchiladas suizas
+MX es | enmoladas | Enmoladas
+MX es | enchiladas de mole | Enmoladas
+MX es | pozole rojo | Pozole rojo
+MX es | pozole verde | Pozole verde
+MX es | pozole blanco | Pozole blanco
+MX es | quesadilla de flor de calabaza | Quesadilla de flor de calabaza
+MX es | quesadilla de tinga | Quesadilla de tinga
+MX es | quesadilla de champiñones | Quesadilla de champiñones
+MX es | quesadilla de hongos | Quesadilla de champiñones
+MX es | quesadilla de papa | Quesadilla de papa
+MX es | quesadilla de chicharron | Quesadilla de chicharrón
+MX es | tamal verde | Tamal verde
+MX es | tamales verdes | Tamal verde
+MX es | tamal rojo | Tamal rojo
+MX es | tamal oaxaqueño | Tamal oaxaqueño
+MX es | tamal de elote | Tamal de elote
+MX es | uchepos | Tamal de elote
+MX es | sope de pollo | Sope de pollo
+MX es | gordita de chicharron | Gordita de chicharrón
+MX es | chilaquiles con pollo | Chilaquiles con pollo
+MX es | chilaquiles con huevo | Chilaquiles con huevo
+MX es | atole de fresa | Atole de fresa
+MX es | atole de maicena | Atole de maicena
+US es | tacos al pastor | Tacos al pastor
+US es | birria | Birria
+US en | al pastor tacos | Al pastor tacos
+US en | birria tacos | Birria tacos
+US en | franks with tomato and chiles | Franks with tomato and chiles
+US en | steak with tomato and chiles | Steak with tomato and chiles
+US en | lime sorbet | Lime sorbet (nieve de limón)
+MX es | nieve de limón | Nieve de limón
+MX es | torta de tamal | Guajolota
+
+// Comidas de España (comidas-espana.txt).
+ES es | tomate frito | Tomate frito
+ES es | sardinas frescas | Sardinas crudas
+ES es | queso manchego | Queso manchego
+ES es | manchego | Queso manchego
+ES es | queso curado | Queso curado
+ES es | queso semicurado | Queso semicurado
+ES es | queso tierno | Queso tierno
+ES es | queso de burgos | Queso de Burgos
+ES es | queso fresco de burgos | Queso de Burgos
+ES es | lomo embuchado | Lomo embuchado
+ES es | jamon iberico | Jamón ibérico
+ES es | jamón ibérico de bellota | Jamón ibérico de bellota
+ES es | pata negra | Jamón ibérico de bellota
+ES es | sobrasada | Sobrasada
+ES es | fuet | Fuet
+ES es | cuajada | Cuajada
+ES es | gofio | Gofio
+ES es | lentejas estofadas | Lentejas estofadas
+ES es | lentejas con chorizo | Lentejas estofadas
+ES es | cocido madrileño | Cocido madrileño
+ES es | cocido madrileno | Cocido madrileño
+ES es | potaje de garbanzos | Potaje de garbanzos
+ES es | potaje | Potaje de garbanzos
+ES es | espinacas con garbanzos | Espinacas con garbanzos
+ES es | caldo gallego | Caldo gallego
+ES es | judías verdes con patatas | Judías verdes con patatas
+ES es | judias verdes con patatas | Judías verdes con patatas
+AR es | chauchas con papas | Chauchas con papas
+UY es | chauchas con papas | Chauchas con papas
+MX es | ejotes con papas | Ejotes con papas
+ES es | menestra de verduras | Menestra de verduras
+ES es | menestra | Menestra de verduras
+ES es | crema de calabacín | Crema de calabacín
+ES es | crema de calabacin | Crema de calabacín
+UY es | crema de zapallitos | Crema de zapallitos
+MX es | crema de calabacita | Crema de calabacita
+ES es | sopa de ajo | Sopa de ajo
+ES es | sopa castellana | Sopa de ajo
+ES es | ajoblanco | Ajoblanco
+ES es | gazpachuelo | Gazpachuelo
+ES es | marmitako | Marmitako
+ES es | callos a la madrileña | Callos a la madrileña
+ES es | patatas a la riojana | Patatas a la riojana
+ES es | arroz a la cubana | Arroz a la cubana
+ES es | arroz negro | Arroz negro
+ES es | arroz al horno | Arroz al horno
+ES es | arroz del senyoret | Arroz del senyoret
+ES es | arroz del señorito | Arroz del senyoret
+ES es | arroz con bogavante | Arroz con bogavante
+ES es | fideuá | Fideuá
+ES es | fideua | Fideuá
+ES es | pollo al ajillo | Pollo al ajillo
+ES es | conejo al ajillo | Conejo al ajillo
+ES es | lomo a la plancha | Lomo a la plancha
+AR es | lomo | Lomo
+ES es | pinchos morunos | Pinchos morunos
+ES es | pincho moruno | Pinchos morunos
+ES es | flamenquín | Flamenquín
+ES es | flamenquin | Flamenquín
+ES es | san jacobo | San Jacobo
+ES es | cachopo | Cachopo
+ES es | oreja a la plancha | Oreja a la plancha
+ES es | cochinillo | Cochinillo asado
+ES es | cochinillo asado | Cochinillo asado
+ES es | bacalao al pil pil | Bacalao al pil pil
+ES es | bacalao al pilpil | Bacalao al pil pil
+ES es | merluza en salsa verde | Merluza en salsa verde
+ES es | merluza a la romana | Merluza a la romana
+ES es | merluza a la gallega | Merluza a la gallega
+ES es | bacalao con tomate | Bacalao con tomate
+ES es | boquerones en vinagre | Boquerones en vinagre
+ES es | boquerones fritos | Boquerones fritos
+ES es | pescaíto frito | Pescaíto frito
+ES es | pescaito frito | Pescaíto frito
+ES es | fritura de pescado | Pescaíto frito
+ES es | sepia a la plancha | Sepia a la plancha
+ES es | almejas a la marinera | Almejas a la marinera
+ES es | sardinas asadas | Sardinas asadas
+ES es | espetos de sardinas | Sardinas asadas
+ES es | dorada a la plancha | Dorada a la plancha
+ES es | dorada | Dorada a la plancha
+ES es | patatas bravas | Patatas bravas
+ES es | bravas | Patatas bravas
+ES es | patatas alioli | Patatas alioli
+ES es | patatas a lo pobre | Patatas a lo pobre
+ES es | escalivada | Escalivada
+ES es | berenjenas con miel | Berenjenas con miel
+ES es | pimientos de padrón | Pimientos de padrón
+ES es | pimientos de padron | Pimientos de padrón
+ES es | champiñones al ajillo | Champiñones al ajillo
+ES es | champinones al ajillo | Champiñones al ajillo
+ES es | ensalada de pimientos | Ensalada de pimientos
+AR es | ensalada de morrones asados | Ensalada de morrones asados
+ES es | pisto con huevo | Pisto con huevo
+ES es | revuelto de setas | Revuelto de setas
+ES es | huevos a la flamenca | Huevos a la flamenca
+ES es | migas | Migas
+ES es | migas manchegas | Migas
+ES es | pincho de tortilla | Pincho de tortilla
+ES es | bocadillo de lomo | Bocadillo de lomo
+ES es | bocadillo de chorizo | Bocadillo de chorizo
+ES es | bocadillo de queso | Bocadillo de queso
+ES es | bocadillo de atún | Bocadillo de atún
+ES es | bocadillo de atun | Bocadillo de atún
+ES es | bocadillo de pechuga | Bocadillo de pollo
+ES es | bocadillo de pollo | Bocadillo de pollo
+ES es | serranito | Serranito
+ES es | pepito de ternera | Pepito de ternera
+ES es | montadito de lomo | Montadito de lomo
+ES es | montadito | Montadito de lomo
+ES es | tostada con tomate y jamón | Tostada con tomate y jamón
+ES es | empanada gallega | Empanada gallega
+ES es | croquetas de bacalao | Croquetas de bacalao
+ES es | palmera de chocolate | Palmera de chocolate
+ES es | leche frita | Leche frita
+ES es | tarta de santiago | Tarta de Santiago
+ES es | bizcocho de yogur | Bizcocho de yogur
+ES es | bizcocho casero | Bizcocho de yogur
+ES es | rosquillas | Rosquillas
+ES es | buñuelos de viento | Buñuelos de viento
+ES es | bunuelos de viento | Buñuelos de viento
+ES es | pestiños | Pestiños
+ES es | panellets | Panellets
+ES es | torrijas | Torrijas
+ES es | torrija | Torrijas
+ES es | tarta de la abuela | Tarta de la abuela
+ES es | tocino de cielo | Tocino de cielo
+ES es | turrón de jijona | Turrón de Jijona
+ES es | turron blando | Turrón de Jijona
+ES es | sobao | Sobao pasiego
+ES es | clara | Clara de huevo
+ES es | clara con limón | Clara con limón
+ES es | clara de limon | Clara con limón
+ES es | cerveza con limón | Clara con limón
+ES es | carajillo | Carajillo
+ES es | café bombón | Café bombón
+ES es | cafe bombon | Café bombón
+ES es | rebujito | Rebujito
+ES es | horchata de chufa | Horchata
+ES es | mojo picón | Mojo picón
+ES es | mojo picon | Mojo picón
+ES es | papas arrugadas | Papas arrugadas
+ES es | papas arrugadas con mojo | Papas arrugadas con mojo
+ES es | tortilla de patatas con chorizo | Tortilla de patatas con chorizo
+ES es | tortilla de chorizo | Tortilla de patatas con chorizo
+ES es | arroz tres delicias | Arroz tres delicias
+// Lo que ya estaba tiene que seguir saliendo.
+ES es | tortilla de patatas | Tortilla de patatas
+ES es | lentejas | Lentejas
+ES es | paella | Paella
+ES es | gazpacho | Gazpacho
+ES es | jamón serrano | Jamón serrano
+UY es | puchero | Puchero
+UY es | lomo | Lomo
+// Lo que en otros países es otra cosa.
+UY es | rosquillas fritas | Rosquillas fritas
+CO es | cuajada de oveja | Cuajada de leche de oveja
+MX es | clara de huevo | Clara de huevo
+UY es | clara | Clara de huevo
+ES es | clara de huevo | Clara de huevo
+UY es | tostadas francesas | Tostadas francesas
+// De la revisión: los nombres que se ven fuera de España, los alias nuevos y los que chocaban.
+ES es | horchata | Horchata
+ES es | dorada cruda | Dorada cruda
+ES es | oreja | Oreja a la plancha
+ES es | menestra | Menestra de verduras
+ES es | cocido | Cocido madrileño
+ES es | cerveza con gaseosa | Clara con limón
+UY es | bizcocho de yogur | Bizcochuelo de yogur
+AR es | revuelto de hongos | Revuelto de champiñones
+MX es | revuelto de champiñones | Revuelto de champiñones
+UY es | pincho de tortilla | Pincho de tortilla de papas
+MX es | oreja de cerdo a la plancha | Oreja de cerdo a la plancha
+EC es | chaulafán de cerdo | Chaulafán de cerdo
+CL es | crema de zapallo italiano | Crema de zapallo italiano
+PR es | tostones | Tostones
+
+// Estados Unidos: cada comida nueva sale primera (país e idioma | lo que se escribe | el nombre que se ve ahí)
+US en | bagel with cream cheese | Bagel with cream cheese
+US en | bagel and cream cheese | Bagel with cream cheese
+US en | egg bites | Egg bites
+US en | overnight oats | Overnight oats
+US en | protein pancakes | Protein pancakes
+US en | acai bowl | Açaí bowl
+US en | smoothie bowl | Smoothie bowl
+US en | biscuits and gravy | Biscuits and gravy
+US en | peanut butter toast | Peanut butter toast
+US en | chicken and waffles | Chicken and waffles
+US en | shrimp and grits | Shrimp and grits
+US en | breakfast bowl | Breakfast bowl
+US en | breakfast taco | Breakfast taco
+US en | greek yogurt parfait | Greek yogurt parfait
+US en | tuna melt | Tuna melt
+US en | patty melt | Patty melt
+US en | pastrami sandwich | Pastrami sandwich
+US en | buffalo chicken wrap | Buffalo chicken wrap
+US en | chicken caesar wrap | Chicken Caesar wrap
+US en | lobster roll | Lobster roll
+US en | shrimp po boy | Shrimp po' boy
+US en | lettuce wrapped burger | Lettuce-wrapped burger
+US en | protein style burger | Lettuce-wrapped burger
+US en | nashville hot chicken | Nashville hot chicken
+US en | hot chicken | Nashville hot chicken
+US en | poke bowl | Poke bowl
+US en | poke | Poke bowl
+US en | quinoa bowl | Quinoa bowl
+US en | buddha bowl | Quinoa bowl
+US en | hummus and pita | Hummus and pita
+US en | chicken teriyaki bowl | Chicken teriyaki bowl
+US en | teriyaki bowl | Chicken teriyaki bowl
+US en | chef salad | Chef salad
+US en | wedge salad | Wedge salad
+US en | kale salad | Kale salad
+US en | chicken fried steak | Chicken fried steak
+US en | country fried steak | Chicken fried steak
+US en | pot roast | Pot roast
+US en | penne alla vodka | Penne alla vodka
+US en | penne vodka | Penne alla vodka
+US en | chicken marsala | Chicken marsala
+US en | loaded fries | Loaded fries
+US en | loaded baked potato | Loaded baked potato
+US en | buffalo cauliflower | Buffalo cauliflower
+US en | buffalo chicken dip | Buffalo chicken dip
+US en | ranch dip | Ranch dip
+US en | veggies and ranch | Veggies and ranch dip
+US en | pimento cheese | Pimento cheese
+US en | energy balls | Energy balls
+US en | rice cake with peanut butter | Rice cake with peanut butter
+US en | apple with peanut butter | Apple with peanut butter
+US en | celery and peanut butter | Celery with peanut butter
+US en | chips and salsa | Chips and salsa
+US en | cheese and crackers | Cheese and crackers
+US en | crab rangoon | Crab rangoon
+US en | cauliflower rice | Cauliflower rice
+US en | zucchini noodles | Zucchini noodles
+US en | zoodles | Zucchini noodles
+US en | smores | S'mores
+US en | sugar cookies | Sugar cookies
+US en | sweet potato pie | Sweet potato pie
+US en | cold brew with milk | Cold brew with milk
+US en | root beer float | Root beer float
+US en | chai latte | Chai latte
+US en | matcha latte | Matcha latte
+US en | peanut butter banana smoothie | Peanut butter banana smoothie
+US en | malted milkshake | Malted milkshake
+US en | bagel with butter | Bagel with butter
+US en | bagel and lox | Bagel with lox and cream cheese
+US en | lox bagel | Bagel with lox and cream cheese
+US en | bacon egg and cheese bagel | Bacon, egg and cheese bagel
+US en | peanut butter banana toast | Peanut butter banana toast
+US en | english muffin with peanut butter | English muffin with peanut butter
+US en | pancakes with syrup | Pancakes with syrup
+US en | waffles with syrup | Waffles with syrup
+US en | protein oatmeal | Protein oatmeal
+US en | chicken bacon ranch wrap | Chicken bacon ranch wrap
+US en | buffalo chicken sandwich | Buffalo chicken sandwich
+US en | chicken parm sandwich | Chicken parmesan sandwich
+US en | pimento cheese sandwich | Pimento cheese sandwich
+US en | salmon poke | Salmon poke bowl
+US en | pot roast with potatoes and carrots | Pot roast with potatoes and carrots
+US en | turkey chili | Chicken and bean chili
+US en | white chicken chili | Chicken and bean chili
+US en | bacon mac and cheese | Bacon mac and cheese
+US en | lobster mac and cheese | Lobster mac and cheese
+US en | buffalo mac and cheese | Buffalo chicken mac and cheese
+US en | garlic parmesan wings | Garlic parmesan wings
+US en | lemon pepper wings | Lemon pepper wings
+US en | blackened chicken | Blackened chicken
+US en | blackened salmon | Blackened salmon
+US en | ants on a log | Ants on a log
+US en | protein balls | Protein balls
+US en | loaded potato soup | Loaded potato soup
+US en | brownie sundae | Brownie sundae
+// En español, en Estados Unidos
+US es | bagel con queso crema | Bagel con queso crema
+US es | poke | Poke de atún
+US es | avena remojada | Avena remojada
+US es | bowl de acai | Bowl de açaí
+US es | papas cargadas | Papas fritas cargadas
+US es | papa cargada | Papa al horno cargada
+US es | pollo con waffles | Pollo con waffles
+US es | wrap de pollo bufalo | Wrap de pollo búfalo
+US es | wrap cesar | Wrap César de pollo
+US es | hamburguesa sin pan | Hamburguesa envuelta en lechuga
+US es | bisquet con gravy | Bísquet con gravy
+US es | carne a la olla | Carne a la olla
+US es | camarones con grits | Camarones con grits
+US es | taco de desayuno | Taco de desayuno
+US es | ensalada del chef | Ensalada del chef
+US es | arroz de coliflor | Arroz de coliflor
+US es | tostada con mantequilla de mani | Pan tostado con mantequilla de maní
+US es | pan tostado con mantequilla de mani | Pan tostado con mantequilla de maní
+US es | manzana con mantequilla de mani | Manzana con mantequilla de maní
+US es | bolitas energeticas | Bolitas energéticas
+US es | totopos con salsa | Totopos con salsa
+US es | pollo cajun | Pollo cajún a la plancha
+// Los nombres de otros países
+MX es | hot cakes de proteína | Hot cakes de proteína
+ES es | tortitas de proteína | Tortitas de proteína
+ES es | bol de açaí | Bol de açaí
+MX es | pan tostado con crema de cacahuate | Pan tostado con crema de cacahuate
+AR es | tostada con pasta de maní | Tostada con pasta de maní
+UY es | apio con pasta de maní | Apio con pasta de maní
+ES es | manzana con crema de cacahuete | Manzana con crema de cacahuete
+AR es | nachos con salsa | Nachos con salsa
+UY es | fideos de zapallito | Fideos de zapallito
+MX es | espagueti de calabacita | Espagueti de calabacita
+MX es | pay de camote | Pay de camote
+ES es | tarta de boniato | Tarta de boniato
+ES es | patatas fritas cargadas | Patatas fritas cargadas
+AR es | hummus con pan árabe | Hummus con pan árabe
+UY es | pasta de queso con morrones | Pasta de queso con morrones
+MX es | hot cakes con miel | Hot cakes con miel
+ES es | bagel con queso de untar | Bagel con queso de untar
+// Lo de la revisión
+US en | matcha powder | Matcha powder
+US es | matcha en polvo | Matcha en polvo
+US es | milanesa con gravy | Milanesa con gravy
+MX es | bistec empanizado con gravy | Bistec empanizado con gravy
+UY es | tarta de boniato | Tarta de boniato
+CL es | fideos de zapallo italiano | Fideos de zapallo italiano
+US en | pot roast dinner | Pot roast with potatoes and carrots
+US es | carne a la olla con papas | Carne a la olla con papas y zanahorias
+
+// India
+UY es | tikka masala | Pollo tikka masala
+UY es | pollo tikka masala | Pollo tikka masala
+US en | chicken tikka masala | Chicken tikka masala
+UY es | butter chicken | Pollo a la manteca
+UY es | pollo a la manteca | Pollo a la manteca
+MX es | pollo a la mantequilla | Pollo a la mantequilla
+US en | butter chicken | Butter chicken
+UY es | chana masala | Chana masala
+ES es | curry de garbanzos | Chana masala
+UY es | pollo tandoori | Pollo tandoori
+US en | tandoori chicken | Tandoori chicken
+UY es | korma | Pollo korma
+US en | chicken korma | Chicken korma
+UY es | vindaloo | Vindaloo de cerdo
+UY es | aloo gobi | Aloo gobi
+UY es | raita | Raita
+UY es | tempura de camarones | Tempura de camarones
+ES es | tempura de gambas | Tempura de gambas
+US en | shrimp tempura | Shrimp tempura
+UY es | lassi | Lassi
+UY es | lassi de mango | Lassi de mango
+US en | mango lassi | Mango lassi
+UY es | chai | Masala chai
+UY es | masala chai | Masala chai
+// Japón
+UY es | onigiri | Onigiri
+US en | onigiri | Onigiri
+UY es | tonkatsu | Tonkatsu
+UY es | pollo katsu | Pollo katsu
+US en | chicken katsu | Chicken katsu
+UY es | katsu curry | Katsu curry
+UY es | curry japones | Curry japonés con arroz
+UY es | karaage | Karaage
+UY es | gyudon | Gyudon
+UY es | oyakodon | Oyakodon
+UY es | chirashi | Chirashi
+UY es | temaki | Temaki de salmón
+US en | hand roll | Salmon hand roll
+UY es | roll philadelphia | Roll Philadelphia
+US en | philadelphia roll | Philadelphia roll
+US en | spicy tuna roll | Spicy tuna roll
+UY es | spicy tuna | Roll de atún picante
+UY es | sashimi | Sashimi de salmón
+UY es | sashimi de salmon | Sashimi de salmón
+UY es | takoyaki | Takoyaki
+UY es | okonomiyaki | Okonomiyaki
+UY es | sopa udon | Sopa udon
+UY es | fideos udon | Fideos udon
+UY es | yakitori | Yakitori
+// Corea
+UY es | bulgogi | Bulgogi
+UY es | japchae | Japchae
+UY es | kimchi jjigae | Kimchi jjigae
+UY es | kimbap | Kimbap
+UY es | pollo frito coreano | Pollo frito coreano
+US en | korean fried chicken | Korean fried chicken
+// China
+UY es | siu mai | Siu mai
+UY es | shumai | Siu mai
+UY es | har gow | Har gow
+UY es | char siu | Char siu
+UY es | mapo tofu | Mapo tofu
+UY es | pato laqueado | Pato laqueado
+UY es | pato pekin | Pato laqueado
+US en | peking duck | Peking duck
+// Tailandia, Vietnam e Indonesia
+UY es | tom yum | Tom yum
+UY es | tom kha | Tom kha gai
+UY es | pad see ew | Pad see ew
+UY es | curry verde | Curry verde de pollo
+US en | green curry | Thai green curry with chicken
+UY es | curry rojo | Curry rojo de pollo
+UY es | massaman | Curry massaman
+UY es | laksa | Laksa
+UY es | banh mi | Bánh mì
+UY es | nasi goreng | Nasi goreng
+UY es | satay | Satay de pollo
+UY es | pollo satay | Satay de pollo
+// Medio Oriente y el norte de África
+UY es | shakshuka | Shakshuka
+UY es | fattoush | Fattoush
+UY es | borek | Börek de espinaca y queso
+UY es | manakish | Manakish de zaatar
+UY es | kofta | Kofta
+UY es | tajin | Tayín de pollo
+UY es | tajine | Tayín de pollo
+UY es | tajin de cordero | Tayín de cordero con ciruelas
+MX es | tajine de borrego | Tayín de borrego con ciruelas
+UY es | cuscus con verduras | Cuscús con verduras
+UY es | shawarma de pollo | Shawarma de pollo
+ES es | kebab de pollo | Kebab de pollo
+// Italia
+UY es | risotto | Risotto
+US en | risotto | Risotto
+UY es | risotto de hongos | Risotto de hongos
+US en | mushroom risotto | Mushroom risotto
+UY es | cacio e pepe | Cacio e pepe
+UY es | amatriciana | Pasta a la amatriciana
+UY es | arrabbiata | Penne all'arrabbiata
+UY es | puttanesca | Pasta a la puttanesca
+UY es | aglio e olio | Espaguetis aglio e olio
+UY es | vongole | Espaguetis con almejas
+UY es | arancini | Arancini
+UY es | panna cotta | Panna cotta
+// Francia
+UY es | croque monsieur | Croque monsieur
+UY es | croque madame | Croque madame
+UY es | coq au vin | Coq au vin
+UY es | ensalada nicoise | Ensalada niçoise
+UY es | macaron | Macaron
+// Europa central
+UY es | goulash | Gulash
+UY es | gulash | Gulash
+UY es | spatzle | Spätzle con queso
+UY es | currywurst | Currywurst
+// Reino Unido
+UY es | fish and chips | Fish and chips
+UY es | desayuno ingles | Desayuno inglés
+US en | full english breakfast | Full English breakfast
+UY es | beans on toast | Tostadas con porotos en salsa de tomate
+US en | beans on toast | Beans on toast
+ES es | tostadas con alubias | Tostadas con alubias
+UY es | papa asada rellena | Papa al horno rellena de porotos y queso
+US en | jacket potato | Jacket potato with beans and cheese
+UY es | sausage roll | Sausage roll
+UY es | bangers and mash | Salchichas con puré y gravy
+UY es | yorkshire pudding | Yorkshire pudding
+UY es | scotch egg | Huevo escocés
+UY es | huevo escoces | Huevo escocés
+UY es | cornish pasty | Cornish pasty
+// Las variantes, con su nombre entero
+UY es | tikka masala con arroz | Pollo tikka masala con arroz
+UY es | butter chicken con arroz | Pollo a la manteca con arroz
+UY es | curry verde con arroz | Curry verde de pollo con arroz
+UY es | naan de ajo | Pan naan con ajo
+UY es | onigiri de atun | Onigiri de atún con mayonesa
+UY es | sashimi de atun | Sashimi de atún
+UY es | ñoquis a la sorrentina | Ñoquis a la sorrentina
+UY es | ñoquis cuatro quesos | Ñoquis a los cuatro quesos
+UY es | ñoquis con manteca y salvia | Ñoquis con manteca y salvia
+UY es | panqueque de jamon y queso | Panqueque de jamón y queso
+MX es | crepa de jamon y queso | Crepa de jamón y queso
+ES es | crepe de jamon y queso | Crepe de jamón y queso
+UY es | crepe de nutella | Panqueque con crema de avellanas
+UY es | currywurst con papas fritas | Currywurst con papas fritas
+// Los ingredientes nuevos
+UY es | masa filo | Masa filo
+ES es | pasta filo | Pasta filo
+UY es | paneer | Queso paneer
+UY es | masa wantan | Masa de wantán
+// Lo que ya estaba: el crepe es el panqueque en Uruguay
+UY es | crepe | Panqueques
+ES es | crepe | Crepes
+MX es | crepa | Crepas
+// La revisión final (28/12/2026): lo de siempre con muchos que empiezan igual, el nombre de acá antes que el de otro país, y
+// la marca nombrada antes que lo que se llama así en otro país.
+UY es | papas | Papa
+MX es | papas | Papa
+ES es | papas | Patata
+UY es | humitas | Humita en chala
+AR es | humitas | Humita
+PE es | humita | Humita con queso
+MX es | margaritas | Margarita
+CL es | guatitas | Guatita
+ES es | roscones | Roscón de reyes
+ES es | natas | Nata
+CO es | pimentón | Pimentón rojo
+CU es | pastelito | Pastelito de carne
+MX es | pan | Bolillo
+CL es | pan | Marraqueta
+ES es | pan | Pan de barra
+PE es | pan | Pan francés
+AR es | churrasco | Bife
+MX es | pastel de carne | Albondigón
+HN es | quesillo | Queso Oaxaca
+PE es | chicha | Chicha morada
+US en | club | Club sandwich
+US en | medialunas | Croissant
+UY es | pepitos | Galletitas Pepitos
+UY es | cabrales | Súper Cabrales
+UY es | crema | Crema de leche
+CL es | crema | Crema de leche
+CU es | crema | Crema de leche
+ES es | crema | Nata
+ES es | medialunas | Cruasán
+CO es | medialunas | Croissant
+CO es | torta | Pastel
+CO es | bebida | Gaseosa
+ES es | bebida | Refresco
+CL es | pimentón | Pimentón rojo
+VE es | pimentón | Pimentón rojo
+PE es | perico | Perico crudo
+CO es | perico | Huevos pericos
+VE es | perico | Perico
+CL es | chicha | Chicha
+VE es | chicha | Chicha
+UY es | chicha | Chicha morada
+AR es | pastel de carne | Pastel de papa
+CO es | tortillas | Tortilla de maíz

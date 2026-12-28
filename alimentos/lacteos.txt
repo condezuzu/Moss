@@ -66,7 +66,7 @@ Yogur griego bajo en grasa con frutas | Low-fat Greek fruit yogurt | fndds:Yogur
 Yogur griego bajo en grasa saborizado | Low-fat flavored Greek yogurt | fndds:Yogurt, Greek, low fat milk, flavors other than fruit | 1 envase / 1 container=150 · 1 envase grande / 1 large container=170 · 1 taza / 1 cup=245 | yogur griego bajo en grasa de vainilla · yogur griego 2% de vainilla
 Yogur griego descremado con frutas | Nonfat Greek fruit yogurt | fndds:Yogurt, Greek, nonfat milk, fruit | 1 envase / 1 container=150 · 1 envase grande / 1 large container=170 · 1 taza / 1 cup=245 | yogur griego desnatado con frutas* (ES) · yogurt griego light con frutas · yogur griego 0% con frutas
 Yogur griego descremado saborizado | Nonfat flavored Greek yogurt | fndds:Yogurt, Greek, nonfat milk, flavors other than fruit | 1 envase / 1 container=150 · 1 envase grande / 1 large container=170 · 1 taza / 1 cup=245 | yogur griego desnatado saborizado* (ES) · yogur griego descremado de vainilla · yogur griego 0% de vainilla
-Yogur griego saborizado | Flavored Greek yogurt | fndds:Yogurt, Greek, whole milk, flavors other than fruit | 1 envase / 1 container=150 · 1 envase grande / 1 large container=170 · 1 taza / 1 cup=245 | yogur griego de vainilla · yogur griego con miel · yogurt griego saborizado
+Yogur griego saborizado | Flavored Greek yogurt | fndds:Yogurt, Greek, whole milk, flavors other than fruit | 1 envase / 1 container=150 · 1 envase grande / 1 large container=170 · 1 taza / 1 cup=245 | yogur griego de vainilla · yogur griego con miel · yogurt griego saborizado · greek yogurt with honey
 Yogur griego con avena | Greek yogurt with oats | fndds:Yogurt, Greek, with oats | 1 envase / 1 container=150 · 1 taza / 1 cup=245 | yogur griego con cereales · yogur con avena · yogurt griego con avena
 Yogur en tubo | Yogurt tube | fndds:Yogurt tube | 1 tubo / 1 tube=75 | tubito de yogur · yogur para chupar · yogur infantil en tubo
 Yogur vegetal de almendras | Almond milk yogurt | fndds:Yogurt, almond milk | 1 envase / 1 container=150 · 1 envase grande / 1 large container=170 · 1 taza / 1 cup=226 | yogur de almendras · yogur de leche de almendras · yogur sin lácteos de almendras
@@ -102,7 +102,7 @@ Queso Monterey light | Reduced-fat Monterey Jack | fndds:Cheese, Monterey, reduc
 Queso brick | Brick cheese | fndds:Cheese, Brick | 30 g / 30 g=30 · 1 rebanada / 1 slice=21 · 1 taza rallado / 1 cup shredded=113 | brick
 
 // Mozzarella. La fresca es la de leche entera y mucha humedad; la de leche entera y poca humedad, la de pizza.
-Queso mozzarella fresco | Fresh mozzarella | sr:Cheese, mozzarella, whole milk | 30 g / 30 g=30 · 1 taza rallado / 1 cup shredded=112 | muzzarella fresca* (AR UY) · mozzarella fresca · mozzarella en bola · bocconcini
+Queso mozzarella fresco | Fresh mozzarella | sr:Cheese, mozzarella, whole milk | 30 g / 30 g=30 · 1 taza rallado / 1 cup shredded=112 | muzzarella fresca* (AR UY) · mozzarella fresca · mozzarella en bola · bocconcini · queso de mano* (VE) · queso telita (VE)
 Queso mozzarella de leche entera | Whole-milk low-moisture mozzarella | sr:Cheese, mozzarella, whole milk, low moisture | 30 g / 30 g=30 | muzzarella de leche entera* (AR UY) · mozzarella entera · mozzarella para pizza · mozzarella en barra
 Queso mozzarella sin grasa | Fat-free mozzarella | fndds:Cheese, Mozzarella, nonfat or fat free | 30 g / 30 g=30 · 1 rebanada / 1 slice=21 · 1 taza rallado / 1 cup shredded=113 | muzzarella sin grasa* (AR UY) · mozzarella sin grasa · mozzarella descremada
 Queso mozzarella bajo en sodio | Low-sodium mozzarella | fndds:Cheese, Mozzarella, reduced sodium | 30 g / 30 g=30 · 1 rebanada / 1 slice=21 · 1 taza rallado / 1 cup shredded=113 | muzzarella baja en sodio* (AR UY) · mozzarella baja en sodio · mozzarella sin sal
@@ -209,7 +209,7 @@ Malteada de comida rápida | Fast-food milkshake | fndds:Milk shake, fast food, 
 Malteada de chocolate de comida rápida | Fast-food chocolate milkshake | fndds:Milk shake, fast food, chocolate | 1 pequeña / 1 small=405 · 1 mediana / 1 medium=526 · 1 grande / 1 large=690 | merengada de chocolate de comida rápida* (VE) · malteada espesa de chocolate · milkshake de chocolate de comida rápida | ml
 Malteada de fresa de comida rápida | Fast-food strawberry milkshake | sr:Beverages, shake, fast food, strawberry | 1 pequeña / 1 small=282 · 1 mediana / 1 medium=376 · 1 grande / 1 large=494 | malteada de frutilla de comida rápida* (AR UY CL PY BO EC) · merengada de fresa de comida rápida* (VE) · milkshake de fresa | ml
 // El batido de frutas con lácteos y proteína agregada, como el de las casas de smoothies.
-Smoothie de frutas con proteína | Fruit smoothie with protein | fndds:Fruit smoothie, with whole fruit and dairy, added protein | 1 vaso (200 ml) / 1 glass (200 ml)=183 · 1 porción / 1 serving=324 | smoothie proteico · batido de frutas con proteína · licuado con proteína | ml
+Smoothie de frutas con proteína | Fruit smoothie with protein | fndds:Fruit smoothie, with whole fruit and dairy, added protein | 1 vaso grande (350 ml) / 1 large glass (12 fl oz)=320 · 1 vaso (200 ml) / 1 glass (200 ml)=183 | smoothie proteico · batido de frutas con proteína · licuado con proteína | ml
 
 # salsas
 // «Salsa de queso» (la de frasco) está en genericos.txt.

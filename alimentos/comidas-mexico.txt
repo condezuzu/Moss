@@ -1,0 +1,153 @@
+// Las comidas de todos los días en México que faltaban (27/12/2026): los tacos de la calle, los antojitos de masa (sope,
+// huarache, tlacoyo, tlayuda), las tortas, los guisos de casa, los mariscos, las aguas frescas y el pan y los dulces de
+// temporada. Mismo formato que genericos.txt (ver su encabezado).
+// Valores: de USDA cuando tiene el plato (la concha); si no, recetas caseras típicas con ingredientes curados.
+// Lo que se arma con cosas ya cocidas pesa lo que suma; lo que se cocina pierde (o absorbe) agua con los rendimientos de
+// Bognár (2002, ver uruguay.txt) o, en lo horneado, con la humedad de un producto parecido de USDA. El chile poblano no
+// está en USDA: va el pimiento verde, que tiene casi lo mismo. Lo que ya estaba (tacos de carne, enchiladas, tamales,
+// quesadillas, chilaquiles, pozole, barbacoa, carnitas, esquites) no se repite: sus sabores van en las variantes.
+
+# platos
+// Los tacos de la calle: la tortilla chica de maíz (25 g), la carne, cebolla, cilantro y salsa. El pastor es cerdo
+// adobado (la paleta asada) con piña; el suadero se confita en su grasa (pecho de res con manteca).
+Tacos al pastor | Al pastor tacos | receta#4370 Tortilla de maíz 25 · Bondiola asada 45 · Piña 8 · Cebolla 8 · Cilantro 2 · Salsa verde 15 | 1 unidad / 1 taco=103 · 1 orden (5 tacos) / 1 order (5 tacos)=515 | taco al pastor · tacos de trompo · taco de trompo · tacos de adobada
+Tacos de suadero | Suadero tacos | receta#4371 Tortilla de maíz 25 · Pecho de res 45 · Manteca de cerdo 4 · Cebolla 8 · Cilantro 2 · Salsa verde 15 | 1 unidad / 1 taco=99 · 1 orden (5 tacos) / 1 order (5 tacos)=495 | taco de suadero
+Tacos de lengua | Beef tongue tacos | receta#4372 Tortilla de maíz 25 · Lengua 45 · Cebolla 8 · Cilantro 2 · Salsa verde 15 | 1 unidad / 1 taco=95 · 1 orden (5 tacos) / 1 order (5 tacos)=475 | taco de lengua · tacos de lengua de res
+Tacos de cabeza | Beef head tacos | receta#4373 Tortilla de maíz 25 · Cabeza de res 45 · Cebolla 8 · Cilantro 2 · Salsa verde 15 | 1 unidad / 1 taco=95 · 1 orden (5 tacos) / 1 order (5 tacos)=475 | taco de cabeza · tacos de cachete · tacos de cabeza de res
+// La tripa de los tacos es el intestino delgado de res, que no está en USDA (lo que tiene es la panza, el mondongo):
+// va el de cerdo hervido, dorado en manteca.
+Tacos de tripa | Tripe tacos | receta#4374 Tortilla de maíz 25 · Tripas de cerdo hervidas 40 · Manteca de cerdo 5 · Cebolla 8 · Cilantro 2 · Salsa roja 15 | 1 unidad / 1 taco=95 · 1 orden (5 tacos) / 1 order (5 tacos)=475 | taco de tripa · tacos de tripita · tacos de tripas
+Tacos de chorizo | Chorizo tacos | receta#4375 Tortilla de maíz 25 · Chorizo 40 · Cebolla 8 · Cilantro 2 · Salsa verde 15 | 1 unidad / 1 taco=90 · 1 orden (5 tacos) / 1 order (5 tacos)=450 | taco de chorizo
+// La birria: res guisada en adobo de chiles secos (la salsa roja para enchiladas) y su caldo.
+Birria | Birria (beef stew in chili broth) | receta#4376 Aguja guisada 150 · Caldo de carne 180 · Salsa para enchiladas 40 · Cebolla 10 · Cilantro 2 · Jugo de lima 5 | 1 plato / 1 bowl=387 · 1 taza / 1 cup=240 | birria de res · birria de chivo · birria tatemada
+Tacos de birria | Birria tacos | receta#4377 Tortilla de maíz 25 · Aguja guisada 45 · Salsa para enchiladas 10 · Manteca de cerdo 3 · Cebolla 8 · Cilantro 2 · Sal 0.6 | 1 unidad / 1 taco=93 · 1 orden (4 tacos) / 1 order (4 tacos)=372 | taco de birria · tacos de birria de res
+Quesabirria | Quesabirria taco | receta#4378 Tortilla de maíz 25 · Aguja guisada 40 · Queso Oaxaca 25 · Salsa para enchiladas 10 · Manteca de cerdo 4 · Cebolla 6 · Cilantro 2 | 1 unidad / 1 taco=112 · 1 orden (3 tacos) / 1 order (3 tacos)=336 | quesabirrias · taco de quesabirria · tacos de quesabirria
+// Los de canasta: chicos, sudados en su canasta con manteca; el relleno más común es la papa.
+Tacos de canasta | Basket tacos (tacos de canasta) | receta#4379 Tortilla de maíz 25 · Papa hervida 30 · Manteca de cerdo 5 · Salsa verde 10 | 1 unidad / 1 taco=70 · 1 orden (5 tacos) / 1 order (5 tacos)=350 | taco de canasta · tacos sudados · tacos al vapor · tacos de papa
+Tacos de camarón | Shrimp tacos | receta#4380 Tortilla de maíz 25 · Camarones fritos 50 · Repollo 15 · Mayonesa 8 · Salsa roja 10 | 1 unidad / 1 taco=108 · 1 orden (3 tacos) / 1 order (3 tacos)=324 | taco de camarón · tacos de camarón capeado | aceite=incluido
+// La cochinita: cerdo en naranja agria, lima y achiote (poco, y USDA no lo tiene), con cebolla curtida; absorbe el jugo.
+Cochinita pibil | Cochinita pibil (citrus-marinated pork) | receta#4381 Bondiola asada 150 · Jugo de naranja 25 · Jugo de lima 5 · Cebolla 20 · Vinagre 5 · Sal 1.2 → 200 | 1 plato / 1 plate=200 · 1 taza / 1 cup=140 | cochinita · cerdo pibil
+Tacos de cochinita | Cochinita pibil tacos | receta#4382 Tortilla de maíz 25 · Cochinita pibil 50 · Cebolla 10 | 1 unidad / 1 taco=85 · 1 orden (4 tacos) / 1 order (4 tacos)=340 | taco de cochinita · tacos de cochinita pibil
+
+// Los antojitos de masa. La base del sope y del huarache es la de USDA (la gordita sin relleno, ya frita).
+Sope | Sope | receta#4383 Gordita sin relleno 47 · Frijoles refritos 30 · Salsa verde 15 · Lechuga 8 · Crema agria 10 · Queso fresco 8 · Cebolla 5 | 1 unidad / 1 sope=123 · 3 unidades / 3 sopes=369 | sopes · sope de frijoles · sope sencillo
+Huarache | Huarache | receta#4384 Gordita sin relleno 100 · Frijoles refritos 30 · Bistec 50 · Salsa verde 30 · Queso fresco 15 · Cebolla 10 · Crema agria 10 | 1 unidad / 1 huarache=245 | huaraches · huarache de bistec · huarache sencillo
+// El tlacoyo: masa (harina nixtamalizada y agua) rellena de frijol, cocida en comal; la masa pierde un sexto de su peso
+// (la tortilla, más fina, un poco más).
+Tlacoyo | Tlacoyo | receta#4385 Harina de maíz nixtamalizado 40 · Agua 50 · Frijoles refritos 30 · Nopal 30 · Salsa verde 20 · Queso fresco 10 · Cebolla 5 · Cilantro 1 → 170 | 1 unidad / 1 tlacoyo=170 | tlacoyos · tlacoyo de frijol
+// La tlayuda: la tortilla grande y tostada, con asiento (manteca), frijoles, quesillo, repollo y carne.
+Tlayuda | Tlayuda | receta#4386 Tortilla de maíz 100 · Manteca de cerdo 15 · Frijoles refritos 80 · Queso Oaxaca 60 · Repollo 25 · Tomate 20 · Aguacate 30 · Bistec 70 · Salsa roja 20 | 1 unidad / 1 tlayuda=420 · ½ unidad / ½ tlayuda=210 | tlayudas · clayuda · tlayuda con tasajo
+Tostada de tinga | Chicken tinga tostada | receta#4387 Tostadas de maíz 13 · Frijoles refritos 25 · Pollo guisado con tomate 50 · Lechuga 10 · Crema agria 10 · Queso fresco 8 | 1 unidad / 1 tostada=116 · 3 unidades / 3 tostadas=348 | tostadas de tinga · tostada de tinga de pollo · tostada de pollo · tostadas de pollo
+Tostada de ceviche | Ceviche tostada | receta#4388 Tostadas de maíz 13 · Ceviche 70 · Aguacate 15 | 1 unidad / 1 tostada=98 · 3 unidades / 3 tostadas=294 | tostadas de ceviche
+// El elote de la calle: la mazorca cocida con mayonesa, queso cotija, chile y limón.
+Elote preparado | Mexican street corn (elote) | receta#4389 Maíz dulce cocido 120 · Mayonesa 15 · Queso cotija 10 · Chile en polvo 1 · Jugo de lima 5 | 1 unidad / 1 ear=151 | elote con mayonesa · elote loco · elotes preparados
+// Las enfrijoladas y las entomatadas: la tortilla pasada por aceite y bañada en frijol o en tomate guisado.
+Enfrijoladas | Enfrijoladas (bean-sauce tortillas) | receta#4390 Tortilla de maíz 28 · Aceite vegetal 3 · Frijoles refritos 40 · Agua 15 · Queso fresco 10 · Crema agria 10 · Cebolla 5 | 3 unidades / 3 enfrijoladas=333 · 1 unidad / 1 enfrijolada=111 | enfrijolada · enfrijoladas con queso
+Entomatadas | Entomatadas (tomato-sauce tortillas) | receta#4391 Tortilla de maíz 28 · Aceite vegetal 5 · Tomate 45 · Cebolla 5 · Queso fresco 15 · Crema agria 10 → 100 | 3 unidades / 3 entomatadas=300 · 1 unidad / 1 entomatada=100 | entomatada · entomatadas con queso
+// La chalupa poblana: la tortilla chica y gruesa frita en manteca o aceite, con salsa, pollo deshebrado y cebolla.
+Chalupa | Chalupa (fried tortilla with salsa) | receta#4441 Tortilla de maíz 25 · Aceite vegetal 5 · Salsa verde 20 · Pechuga de pollo hervida 20 · Cebolla 5 · Queso fresco 5 | 1 unidad / 1 chalupa=80 · 5 unidades / 5 chalupas=400 | chalupas · chalupas poblanas | aceite=incluido
+// El panucho: la tortilla inflada, rellena de frijol y frita, con pollo, lechuga, tomate, cebolla y aguacate.
+Panucho | Panucho (bean-stuffed fried tortilla) | receta#4442 Tortilla de maíz 30 · Frijoles refritos 20 · Aceite vegetal 6 · Pechuga de pollo hervida 30 · Lechuga 10 · Tomate 15 · Cebolla 5 · Aguacate 10 · Sal 0.8 | 1 unidad / 1 panucho=126 · 3 unidades / 3 panuchos=378 | panuchos · panucho de pollo | aceite=incluido
+
+// Las tortas. El pan del pambazo es blando y va frito en salsa roja; el de la torta ahogada, el birote, es como el bolillo.
+Pambazo | Pambazo | receta#4392 Pan blanco 80 · Salsa para enchiladas 30 · Aceite vegetal 10 · Papa hervida 70 · Chorizo 30 · Lechuga 15 · Crema agria 15 · Queso fresco 15 | 1 unidad / 1 pambazo=265 | pambazos · pambazo de papa con chorizo | aceite=incluido
+Torta ahogada | Torta ahogada (drowned pork sandwich) | receta#4393 Pan francés 100 · Carnitas 100 · Frijoles refritos 30 · Salsa roja 150 · Cebolla 10 | 1 unidad / 1 torta=390 | tortas ahogadas
+// La guajolota: el bolillo con un tamal verde de la calle, que es más grande y lleva más manteca que el de USDA; el tamal
+// va con su receta (la de «Tamal verde», más abajo).
+Guajolota | Tamale sandwich (guajolota) | receta#4394 Pan francés 80 · Harina de maíz nixtamalizado 40 · Agua 45 · Manteca de cerdo 14 · Caldo de pollo 15 · Polvo de hornear 1 · Sal 1 · Pechuga de pollo hervida 35 · Salsa verde 25 → 245 | 1 unidad / 1 guajolota=245 | guajolotas · torta de tamal
+// La marquesita: una crepa que se tuesta hasta quedar crocante como un barquillo (pierde casi toda el agua de la masa),
+// con queso de bola, que es el edam (el de USDA es «Gouda or Edam»), y crema de avellanas.
+Marquesita | Marquesita (crispy rolled crepe) | receta#4395 Harina de trigo 25 · Huevo 10 · Leche entera 35 · Azúcar 6 · Mantequilla 2 · Queso gouda 30 · Crema de avellanas 20 → 88 | 1 unidad / 1 marquesita=88 | marquesitas · marquesita de queso
+
+// Los guisos de casa.
+// El menudo: la panza hervida en su caldo con chile guajillo (la salsa roja para enchiladas) y maíz pozolero.
+Menudo | Menudo (tripe soup) | receta#4440 Mondongo hervido 150 · Caldo de carne casero 250 · Maíz nixtamalizado en lata 40 · Salsa para enchiladas 30 · Cebolla 10 · Jugo de lima 5 · Orégano 0.5 | 1 plato / 1 bowl=450 · 1 taza / 1 cup=245 | pancita · caldo de pancita · menudo rojo · caldo de menudo
+// El chile en nogada: el poblano asado y pelado (pierde un 20 %), el picadillo con frutas (pierde un 20 %), la nogada de
+// nuez, queso de cabra y crema, y la granada.
+Chiles en nogada | Chiles en nogada (stuffed poblano in walnut sauce) | receta#4396 Pimiento verde 120 · Cerdo molido crudo 30 · Carne molida cruda 30 · Manzana 15 · Pera 15 · Durazno 15 · Plátano maduro 10 · Pasas de uva 5 · Almendras 5 · Tomate 20 · Cebolla 10 · Aceite vegetal 5 · Nueces 30 · Queso de cabra 15 · Crema de leche 30 · Leche entera 15 · Azúcar 3 · Granada 15 · Perejil 2 → 334 | 1 unidad / 1 pepper=334 | chile en nogada · chiles en nogada capeados
+Carne en su jugo | Carne en su jugo (beef in its juices) | receta#4397 Bistec 120 · Tocino 15 · Frijoles pintos 80 · Caldo de carne 250 · Cebolla 15 · Cilantro 3 · Salsa verde 20 | 1 plato / 1 bowl=503 · 1 taza / 1 cup=245 | carne en su jugo con frijoles
+// Guisado en la salsa: se reduce un poco.
+Chicharrón en salsa verde | Pork rinds in green salsa | receta#4398 Chicharrón 60 · Salsa verde 200 · Aceite vegetal 5 · Cebolla 10 → 260 | 1 porción / 1 serving=200 · 1 taza / 1 cup=230 | chicharrón en salsa · chicharrón en salsa roja · chicharrón guisado
+Cerdo en salsa verde | Pork in green salsa | receta#4399 Bondiola asada 150 · Salsa verde 100 · Aceite vegetal 5 → 250 | 1 plato / 1 plate=250 · 1 taza / 1 cup=230 | carne de puerco en salsa verde* (MX) · puerco en salsa verde · costillas en salsa verde
+Pollo en salsa verde | Chicken in green salsa | receta#4400 Pollo hervido sin piel 150 · Salsa verde 100 · Aceite vegetal 5 → 250 | 1 plato / 1 plate=250 · 1 taza / 1 cup=230 | pollo con salsa verde · pollo en salsa verde con papas
+// Las verduras guisadas pierden un 15 % de agua (Bognár 2002).
+Bistec con tomate y chile | Steak with tomato and chiles | receta#4401 Bistec 120 · Tomate 60 · Cebolla 25 · Chile serrano 5 · Aceite vegetal 8 → 195 | 1 plato / 1 plate=195 · 1 taza / 1 cup=200 | bistec a la mexicana · bistec ranchero · bistec en salsa
+Calabacín guisado con tomate | Stewed zucchini with tomato | receta#4402 Calabacín 200 · Tomate 60 · Cebolla 30 · Chile serrano 5 · Maíz dulce cocido 30 · Aceite vegetal 8 · Sal 1 → 285 | 1 taza / 1 cup=190 · 1 plato / 1 plate=285 | calabacitas guisadas* (MX) · calabacitas a la mexicana · calabacitas con elote
+Rajas con crema | Poblano strips in cream (rajas con crema) | receta#4403 Pimiento verde 150 · Cebolla 40 · Crema agria 60 · Maíz dulce cocido 40 · Queso fresco 20 · Aceite vegetal 6 · Sal 1.7 → 280 | 1 taza / 1 cup=200 · 1 porción / 1 serving=140 | rajas poblanas · rajas con elote · rajas con crema y elote
+Ensalada de nopales | Nopales salad | receta#4404 Nopal 150 · Tomate 50 · Cebolla 20 · Cilantro 5 · Queso fresco 20 · Jugo de lima 10 · Aceite de oliva 5 · Chile serrano 3 | 1 taza / 1 cup=170 · 1 plato / 1 plate=263 | ensalada de nopal · nopales en ensalada
+Papas con chorizo | Potatoes with chorizo | receta#4405 Papa hervida 200 · Chorizo crudo 60 · Cebolla 20 → 255 | 1 taza / 1 cup=180 · 1 plato / 1 plate=255 | papa con chorizo · papas con chorizo para tacos
+Salchichas con tomate y chile | Franks with tomato and chiles | receta#4443 Salchicha 100 · Tomate 80 · Cebolla 20 · Chile serrano 5 · Aceite vegetal 5 → 195 | 1 plato / 1 plate=195 · 1 taza / 1 cup=180 | salchichas a la mexicana · salchichas con jitomate
+// El mole de olla: caldo de res con chile y verduras (calabacita, ejotes, elote y papa).
+Mole de olla | Mole de olla (beef and vegetable chili soup) | receta#4444 Aguja guisada 120 · Caldo de carne 300 · Salsa para enchiladas 50 · Calabacín 50 · Judías verdes 30 · Maíz dulce cocido 50 · Papa hervida 50 · Epazote 1 | 1 plato / 1 bowl=651 · 1 taza / 1 cup=245 | caldo de mole de olla
+// El espagueti de la comida de casa: con tomate licuado y crema (el rojo) o solo con crema y queso (el blanco); la salsa se reduce.
+Espagueti rojo | Spaghetti in tomato cream sauce | receta#4445 Pasta cocida 200 · Tomate 80 · Caldo de pollo 30 · Crema agria 30 · Queso crema 15 · Cebolla 10 · Ajo 2 · Mantequilla 5 · Sal 2 → 340 | 1 taza / 1 cup=170 · 1 plato / 1 plate=340 | espagueti rojo con crema · sopa de espagueti rojo
+Espagueti blanco | Spaghetti in cream sauce | receta#4446 Pasta cocida 200 · Crema agria 50 · Queso crema 20 · Mantequilla 10 · Queso Chihuahua 15 · Cebolla 10 · Ajo 2 · Sal 1.8 → 300 | 1 taza / 1 cup=150 · 1 plato / 1 plate=300 | espagueti a la crema · espagueti con crema · espagueti blanco con queso
+// Los huevos: el chorizo suelta grasa y agua (pierde un 25 %) y el huevo revuelto, un 10 %.
+Huevos con chorizo | Eggs with chorizo | receta#4406 Huevo 100 · Chorizo crudo 40 → 120 | 1 porción (2 huevos) / 1 serving (2 eggs)=120 | huevo con chorizo · chorizo con huevo
+Huevos con nopales | Eggs with cactus (nopales) | receta#4447 Huevo 100 · Nopal 60 · Tomate 20 · Cebolla 10 · Sal 1 → 170 | 1 porción (2 huevos) / 1 serving (2 eggs)=170 | nopales con huevo · huevo con nopales | aceite
+// La machaca es la carne seca salada, deshebrada; se rehidrata con el tomate.
+Machaca con huevo | Eggs with dried beef (machaca) | receta#4407 Huevo 100 · Carne curada seca 30 · Tomate 30 · Cebolla 15 · Chile serrano 5 → 165 | 1 porción (2 huevos) / 1 serving (2 eggs)=165 | huevo con machaca · machacado con huevo | aceite
+
+// Los mariscos.
+Aguachile | Aguachile (lime-cured shrimp) | receta#4408 Camarones crudos 120 · Jugo de lima 40 · Pepino 50 · Cebolla 20 · Chile serrano 5 · Cilantro 3 · Sal 1 | 1 plato / 1 plate=239 | aguachile verde · aguachile de camarón · aguachile rojo
+Camarones a la diabla | Shrimp in spicy red sauce (a la diabla) | receta#4409 Camarones 150 · Salsa para enchiladas 60 · Chile seco 3 · Mantequilla 10 · Ajo 3 → 215 | 1 plato / 1 plate=215 | camarón a la diabla · camarones enchilados
+// La sopa de lima: caldo de pollo con pollo deshebrado, tomate, chile dulce, tiras de tortilla frita y lima.
+Sopa de lima | Lime soup (sopa de lima) | receta#4410 Caldo de pollo casero 300 · Pechuga de pollo hervida 60 · Tomate 30 · Cebolla 15 · Pimiento verde 15 · Totopos 15 · Jugo de lima 10 | 1 plato / 1 bowl=445 · 1 taza / 1 cup=245 | sopa de lima yucateca · caldo de lima
+
+# bebidas
+// Las aguas frescas: la fruta licuada con agua y azúcar, sin colar.
+Agua de tamarindo | Tamarind agua fresca | receta#4411 Tamarindo 120 · Azúcar 160 · Agua 2000 | 1 vaso (250 ml) / 1 glass (250 ml)=255 · 1 litro / 1 liter=1020 | agua fresca de tamarindo | ml
+Agua de pepino | Cucumber agua fresca | receta#4412 Pepino 300 · Jugo de lima 60 · Azúcar 120 · Agua 1500 | 1 vaso (250 ml) / 1 glass (250 ml)=252 · 1 litro / 1 liter=1010 | agua fresca de pepino · agua de pepino con limón | ml
+// El tepache: cáscara y pulpa de piña fermentadas con piloncillo y canela. La fermentación corta se come poco azúcar.
+Tepache | Tepache (fermented pineapple drink) | receta#4413 Panela 250 · Piña 100 · Agua 2000 · Canela 2 | 1 vaso (250 ml) / 1 glass (250 ml)=255 · 1 litro / 1 liter=1020 | tepache de piña | ml
+
+# dulces
+Concha | Concha (Mexican sweet bread) | fndds:Pan Dulce, with sugar topping | 1 mediana / 1 medium=93 · 1 chica / 1 small=70 · 1 grande / 1 large=116 · 1 mini / 1 mini=40 | conchas · concha de vainilla · concha de chocolate
+// El pan de muerto pierde agua al hornearse hasta quedar con la humedad del pan dulce de USDA (21 %).
+Pan de muerto | Pan de muerto (Day of the Dead bread) | receta#4414 Harina de trigo 500 · Azúcar 160 · Mantequilla 155 · Huevo 200 · Leche entera 120 · Agua 60 · Levadura seca 10 · Sal 5 · Ralladura de naranja 5 → 1023 | 1 pan individual / 1 individual loaf=110 · 1 rebanada / 1 slice=80 | pan de muertos · pan de muerto relleno
+// La jericalla: natilla de leche, huevo y canela, horneada hasta quemarse arriba (pierde un 13 %).
+Jericalla | Jericalla (baked custard) | receta#4415 Leche entera 1000 · Huevo 200 · Yema de huevo 60 · Azúcar 200 · Canela 3 · Extracto de vainilla 5 → 1270 | 1 unidad / 1 cup=120 | jericallas · jericaya
+// La capirotada: el pan dorado en mantequilla y empapado en la miel de piloncillo, que se reduce al hornearse.
+Capirotada | Capirotada (Mexican bread pudding) | receta#4417 Pan francés 300 · Mantequilla 50 · Panela 250 · Agua 500 · Canela 5 · Clavo de olor 1 · Queso cotija 100 · Pasas de uva 50 · Maní 50 → 1100 | 1 porción / 1 serving=150 | capirotada de cuaresma
+// El pan de elote: el elote crudo licuado con huevo y leche condensada; horneado, pierde un 10 %.
+Pan de elote | Sweet corn cake (pan de elote) | receta#4418 Maíz dulce 500 · Huevo 200 · Leche condensada 390 · Mantequilla 120 · Harina de trigo 60 · Polvo de hornear 8 → 1150 | 1 rebanada / 1 slice=100 | panqué de elote · pastel de elote
+// El chocoflan, de un pastel de chocolate y un flan ya hechos.
+Chocoflan | Chocoflan | receta#4419 Pastel de chocolate 500 · Flan 500 | 1 rebanada / 1 slice=130 | chocoflán · pastel imposible
+
+@variantes
+# platos
+// Las enchiladas de cada salsa: la tortilla pasada por aceite, rellena de pollo y bañada.
+Enchiladas verdes | Green enchiladas | receta#4420 Tortilla de maíz 28 · Aceite vegetal 3 · Pechuga de pollo hervida 30 · Salsa verde 50 · Crema agria 10 · Queso fresco 7 · Cebolla 5 | 3 unidades / 3 enchiladas=399 · 1 unidad / 1 enchilada=133 | enchilada verde · enchiladas verdes de pollo
+Enchiladas rojas | Red enchiladas | receta#4421 Tortilla de maíz 28 · Aceite vegetal 3 · Pechuga de pollo hervida 30 · Salsa para enchiladas 50 · Crema agria 10 · Queso fresco 7 · Cebolla 5 | 3 unidades / 3 enchiladas=399 · 1 unidad / 1 enchilada=133 | enchilada roja · enchiladas rojas de pollo
+Enchiladas suizas | Enchiladas suizas (creamy green enchiladas) | receta#4422 Tortilla de maíz 28 · Aceite vegetal 3 · Pechuga de pollo hervida 30 · Salsa verde 40 · Crema de leche 15 · Queso Chihuahua 15 | 3 unidades / 3 enchiladas=393 · 1 unidad / 1 enchilada=131 | enchilada suiza
+Enmoladas | Enmoladas (mole enchiladas) | receta#4423 Tortilla de maíz 28 · Aceite vegetal 3 · Pechuga de pollo hervida 30 · Mole 50 · Queso fresco 7 · Cebolla 5 · Sésamo 1 | 3 unidades / 3 enmoladas=372 · 1 unidad / 1 enmolada=124 | enmolada · enchiladas de mole
+// El pozole de cada color: el maíz pozolero, la carne de cerdo, el caldo y su chile; arriba, repollo, cebolla y lima.
+Pozole rojo | Red pozole | receta#4424 Maíz nixtamalizado en lata 100 · Pierna de cerdo al horno 70 · Caldo de carne casero 250 · Chile ancho 5 · Repollo 20 · Cebolla 10 · Jugo de lima 5 · Orégano 0.5 | 1 plato / 1 bowl=400 · 1 taza / 1 cup=245 | pozole rojo de cerdo · pozole rojo de puerco
+Pozole verde | Green pozole | receta#4425 Maíz nixtamalizado en lata 100 · Pierna de cerdo al horno 70 · Caldo de carne casero 250 · Salsa verde 50 · Semillas de calabaza 10 · Repollo 20 · Cebolla 10 · Jugo de lima 5 | 1 plato / 1 bowl=400 · 1 taza / 1 cup=245 | pozole verde de cerdo · pozole verde de pollo
+Pozole blanco | White pozole | receta#4426 Maíz nixtamalizado en lata 100 · Pierna de cerdo al horno 70 · Caldo de carne casero 250 · Repollo 20 · Cebolla 10 · Jugo de lima 5 · Orégano 0.5 | 1 plato / 1 bowl=400 · 1 taza / 1 cup=245 | pozole blanco de cerdo · pozole blanco de puerco
+// Las quesadillas de comal: tortilla de maíz grande (40 g), quesillo y el guisado.
+Quesadilla de flor de calabaza | Squash blossom quesadilla | receta#4427 Tortilla de maíz 40 · Queso Oaxaca 25 · Flor de calabaza cocida 30 · Salsa verde 15 | 1 unidad / 1 quesadilla=110 | quesadillas de flor de calabaza · quesadilla de flor
+Quesadilla de tinga | Chicken tinga quesadilla | receta#4428 Tortilla de maíz 40 · Queso Oaxaca 25 · Pollo guisado con tomate 40 · Salsa verde 10 | 1 unidad / 1 quesadilla=115 | quesadillas de tinga · quesadilla de tinga de pollo
+Quesadilla de champiñones | Mushroom quesadilla | receta#4429 Tortilla de maíz 40 · Queso Oaxaca 25 · Champiñones salteados 40 · Epazote 1 · Salsa verde 10 | 1 unidad / 1 quesadilla=116 | quesadillas de champiñones · quesadilla de hongos · quesadilla de champiñón
+Quesadilla de papa | Potato quesadilla | receta#4430 Tortilla de maíz 40 · Queso Oaxaca 25 · Papa hervida 40 · Salsa verde 10 | 1 unidad / 1 quesadilla=115 | quesadillas de papa
+Quesadilla de chicharrón | Chicharrón quesadilla | receta#4448 Tortilla de maíz 40 · Queso Oaxaca 25 · Chicharrón de cerdo con carne 30 · Salsa verde 10 | 1 unidad / 1 quesadilla=105 | quesadillas de chicharrón · quesadilla de chicharrón prensado
+// Los tamales de cada salsa: la masa (harina nixtamalizada, manteca y caldo, batida con polvo de hornear) y el relleno,
+// al vapor; pierden poco.
+Tamal verde | Green salsa tamale | receta#4431 Harina de maíz nixtamalizado 40 · Agua 45 · Manteca de cerdo 14 · Caldo de pollo 15 · Polvo de hornear 1 · Sal 1 · Pechuga de pollo hervida 35 · Salsa verde 25 → 165 | 1 unidad / 1 tamale=165 | tamales verdes · tamal de pollo en salsa verde · tamal de salsa verde
+Tamal rojo | Red pork tamale | receta#4432 Harina de maíz nixtamalizado 40 · Agua 45 · Manteca de cerdo 14 · Caldo de pollo 15 · Polvo de hornear 1 · Sal 1 · Pierna de cerdo al horno 35 · Salsa para enchiladas 25 → 165 | 1 unidad / 1 tamale=165 | tamales rojos · tamal de puerco en chile rojo · tamal de rojo
+Tamal oaxaqueño | Mole tamale in banana leaf | receta#4433 Harina de maíz nixtamalizado 40 · Agua 45 · Manteca de cerdo 14 · Caldo de pollo 15 · Polvo de hornear 1 · Sal 1 · Pechuga de pollo hervida 35 · Mole 30 → 170 | 1 unidad / 1 tamale=170 | tamales oaxaqueños · tamal de mole · tamal en hoja de plátano
+// El de elote (el uchepo): elote tierno molido con mantequilla y azúcar, al vapor.
+Tamal de elote | Sweet corn tamale (uchepo) | receta#4449 Maíz dulce 500 · Mantequilla 60 · Azúcar 80 · Leche entera 60 · Harina de maíz nixtamalizado 40 · Polvo de hornear 5 · Sal 2 → 700 | 1 unidad / 1 tamale=80 · 3 unidades / 3 tamales=240 | tamales de elote · uchepo · uchepos
+Sope de pollo | Chicken sope | receta#4434 Gordita sin relleno 47 · Frijoles refritos 30 · Pollo guisado con tomate 40 · Salsa verde 15 · Lechuga 8 · Crema agria 10 · Queso fresco 8 | 1 unidad / 1 sope=158 · 3 unidades / 3 sopes=474 | sopes de pollo · sope de tinga
+Gordita de chicharrón | Chicharrón gordita | receta#4435 Gordita sin relleno 60 · Chicharrón de cerdo con carne 30 · Salsa verde 20 · Queso fresco 10 · Cebolla 5 · Cilantro 1 | 1 unidad / 1 gordita=126 | gorditas de chicharrón · gordita de chicharrón prensado
+Chilaquiles con pollo | Chilaquiles with chicken | receta#4436 Totopos 60 · Salsa verde 120 · Pechuga de pollo hervida 60 · Crema agria 20 · Queso fresco 15 · Cebolla 10 | 1 plato / 1 plate=285 | chilaquiles verdes con pollo · chilaquiles rojos con pollo
+Chilaquiles con huevo | Chilaquiles with fried egg | receta#4437 Totopos 60 · Salsa verde 120 · Huevo frito 92 · Crema agria 20 · Queso fresco 15 · Cebolla 10 | 1 plato / 1 plate=317 | chilaquiles con huevo estrellado · chilaquiles verdes con huevo
+
+# bebidas
+// Los atoles de leche: se espesan con fécula y se reducen un poco al hervir.
+Atole de fresa | Strawberry atole | receta#4438 Leche entera 750 · Agua 250 · Fresas 200 · Azúcar 100 · Maicena 40 · Extracto de vainilla 2 → 1280 | 1 taza (240 ml) / 1 cup (240 ml)=252 · 1 vaso (200 ml) / 1 glass (200 ml)=210 | atole de fresas | ml
+Atole de maicena | Vanilla cornstarch atole | receta#4439 Leche entera 1000 · Maicena 50 · Azúcar 100 · Canela 3 · Extracto de vainilla 3 → 1100 | 1 taza (240 ml) / 1 cup (240 ml)=252 · 1 vaso (200 ml) / 1 glass (200 ml)=210 | atole de vainilla · atole blanco | ml
+
+# dulces
+// La nieve de limón es el sorbete de siempre, con lima.
+Nieve de limón | Lime sorbet (nieve de limón) | receta#4416 Agua 750 · Azúcar 250 · Jugo de lima 200 | 1 bola / 1 scoop=70 · ½ taza / ½ cup=90 | nieve de limón verde · nieve de agua de limón

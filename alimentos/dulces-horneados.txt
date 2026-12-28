@@ -85,7 +85,7 @@ Tarta de cerezas | Cherry pie | fndds:Pie, cherry | 1 porción / 1 slice=150 · 
 Tarta de durazno | Peach pie | fndds:Pie, peach | 1 porción / 1 slice=150 · 1 porción pequeña / 1 small slice=75 · 1 porción grande / 1 large slice=250 | tarta de melocotón* (ES) · pay de durazno* (MX) · pie de durazno* (CO PE CL VE)
 Tarta de fresas | Strawberry pie | fndds:Pie, strawberry | 1 porción / 1 slice=150 · 1 taza / 1 cup=250 | tarta de frutillas* (AR UY PY BO EC) · pie de frutillas* (CL) · pay de fresa* (MX) · pie de fresa* (CO PE VE)
 Tarta de nuez pecana | Pecan pie | fndds:Pie, pecan | 1 porción / 1 slice=150 · 1 porción pequeña / 1 small slice=75 · 1 porción grande / 1 large slice=250 | tarta de pecanas* (AR UY) · pay de nuez* (MX) · pie de nuez pecana* (CO PE CL VE) · tarta de pacanas (ES) · pecan pie
-Pie de calabaza | Pumpkin pie | fndds:Pie, pumpkin | 1 porción / 1 slice=150 · 1 porción pequeña / 1 small slice=75 · 1 porción grande / 1 large slice=250 | pay de calabaza* (MX) · pumpkin pie · tarta dulce de calabaza
+Pie de calabaza | Pumpkin pie | fndds:Pie, pumpkin | 1 porción / 1 slice=150 · 1 porción pequeña / 1 small slice=75 · 1 porción grande / 1 large slice=250 | pay de calabaza* (MX) · pumpkin pie · tarta dulce de calabaza · pastel de calabaza
 Tarta de crema de banana | Banana cream pie | fndds:Pie, banana cream | 1 porción / 1 slice=150 · 1 taza / 1 cup=250 | pay de plátano* (MX) · banana cream pie
 Tarta de crema de chocolate | Chocolate cream pie | fndds:Pie, chocolate cream | 1 porción / 1 slice=150 · 1 taza / 1 cup=250 | pay de chocolate* (MX) · pie de chocolate* (CO PE CL VE)
 Tarta de crema de coco | Coconut cream pie | fndds:Pie, coconut cream | 1 porción / 1 slice=150 · 1 taza / 1 cup=250 | pay de coco* (MX) · pie de coco* (CO PE CL VE)

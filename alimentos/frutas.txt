@@ -169,9 +169,9 @@ Néctar de banana | Banana nectar | fndds:Banana nectar | 1 vaso (200 ml) / 1 gl
 Néctar de papaya | Papaya nectar | fndds:Papaya nectar | 1 vaso (200 ml) / 1 glass (200 ml)=210 | néctar de lechosa* (VE DO) · néctar de fruta bomba* (CU) · néctar de mamón* (PY) · jugo de papaya | ml
 Néctar de maracuyá | Passion fruit nectar | fndds:Passion fruit nectar | 1 vaso (200 ml) / 1 glass (200 ml)=210 | néctar de parchita* (VE) · néctar de chinola* (DO) · néctar de parcha* (PR) · néctar de fruta de la pasión* (ES) | ml
 Néctar de melón | Cantaloupe nectar | fndds:Cantaloupe nectar | 1 vaso (200 ml) / 1 glass (200 ml)=210 | jugo de melón · agua de melón (MX) | ml
-Néctar de guanábana | Soursop nectar | fndds:Soursop, nectar | 1 vaso (200 ml) / 1 glass (200 ml)=210 | jugo de guanábana | ml
-Néctar de tamarindo | Tamarind nectar | sr:Tamarind nectar, canned | 1 vaso (200 ml) / 1 glass (200 ml)=212 | jugo de tamarindo · agua de tamarindo (MX) · refresco de tamarindo | ml
+Néctar de guanábana | Soursop nectar | fndds:Soursop, nectar | 1 vaso (200 ml) / 1 glass (200 ml)=210 | jugo de guanábana · jugo de guanábana* (CO) | ml
+Néctar de tamarindo | Tamarind nectar | sr:Tamarind nectar, canned | 1 vaso (200 ml) / 1 glass (200 ml)=212 | jugo de tamarindo · refresco de tamarindo | ml
 Limonada casera | Homemade-style lemonade | sr:Lemonade, frozen concentrate, white, prepared with water | 1 vaso (200 ml) / 1 glass (200 ml)=209 | limonada natural | ml
 Agua de coco endulzada | Sweetened coconut water | fndds:Coconut water, sweetened | 1 vaso (200 ml) / 1 glass (200 ml)=203 · 1 lata / 1 can=360 | agua de coco con azúcar | ml
-Smoothie de frutas y verduras | Fruit and vegetable smoothie | fndds:Fruit and vegetable smoothie, no dairy | 1 vaso (200 ml) / 1 glass (200 ml)=183 | jugo verde · smoothie verde · batido verde | ml
+Smoothie de frutas y verduras | Fruit and vegetable smoothie | fndds:Fruit and vegetable smoothie, no dairy | 1 vaso grande (350 ml) / 1 large glass (12 fl oz)=320 · 1 vaso (200 ml) / 1 glass (200 ml)=183 | jugo verde · smoothie verde · batido verde · green smoothie · licuado verde* (MX AR UY) | ml
 Smoothie de frutas envasado | Bottled fruit smoothie | fndds:Fruit smoothie, bottled | 1 vaso (200 ml) / 1 glass (200 ml)=210 | smoothie de botella | ml

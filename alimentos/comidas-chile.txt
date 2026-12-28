@@ -1,0 +1,146 @@
+// Comidas de todos los días en Chile que faltaban (27/12/2026): los panes, los sándwiches de la fuente de soda,
+// las empanadas, los guisos y las sopas, lo del mar, los dulces y los tragos. Mismo formato que genericos.txt (ver
+// su encabezado). El nombre de Chile va como alias con asterisco y (CL) cuando el plato tiene un nombre más
+// neutro; si no, el plato lleva su nombre propio.
+//
+// Valores: de USDA, directo o como receta casera típica con ingredientes curados. El peso final sale de lo que
+// pierde o absorbe cada cosa al cocinarse (Bognár 2002, como en uruguay.txt): la carne guisada queda en 0,65, el
+// pollo guisado en 0,70, el morrón en 0,74, los porotos secos absorben ×2,43 (lo que separa a los pintos crudos de
+// los cocidos en USDA) y los fideos secos ×2,10; en las sopas se descuenta el agua que se evapora. Lo horneado
+// pesa la materia seca de los ingredientes ÷ (1 − la humedad de un pan o una masa parecida de USDA).
+
+# ingredientes
+// El pino: la carne molida con mucha cebolla, el ají de color (paprika) y el comino. La carne queda en 0,65 y la
+// cebolla, cocida despacio, en 0,60.
+Pino de carne | Beef and onion filling (pino) | receta#3810 Carne molida cruda 500 · Cebolla 600 · Aceite de girasol 20 · Paprika 5 · Comino 2 · Orégano 1 · Sal 6 → 720 | 100 g / 100 g=100 | pino* (CL) · relleno de empanada de pino · pino para empanadas
+// El mote: el trigo pelado y cocido. USDA no tiene el trigo cocido: es el grano entero con el agua que absorbe (un
+// mote cocido tiene un 69 % de agua; el trigo crudo, un 13 %).
+Mote de trigo | Cooked hulled wheat (mote) | receta#3811 Trigo en grano 100 · Agua 200 → 280 | ½ taza / ½ cup=80 · 1 taza / 1 cup=160 | mote* (CL) · mote cocido · trigo mote | crudo=Trigo en grano
+// La carne mechada: la posta negra (la cuadrada) mechada con zanahoria y ajo, a la olla con cebolla y pimiento, en
+// su jugo y sin salsa de tomate. La carne queda en 0,64 (lo que separa la cuadrada cruda de la guisada en USDA) y
+// queda una taza de jugo. La carne a la olla de USDA (más grasa) ya es «Carne a la olla».
+Carne mechada a la olla | Larded braised beef (carne mechada) | receta#3887 Cuadrada cruda 1000 · Zanahoria 100 · Ajo 15 · Cebolla 300 · Pimiento rojo 100 · Aceite de girasol 30 · Comino 2 · Orégano 1 · Sal 12 · Agua 500 → 1300 | 1 porción / 1 serving=150 · 100 g / 100 g=100 | carne mechada* (CL) · mechada (CL) · posta negra mechada (CL) · posta mechada (CL)
+// El congrio: USDA no lo tiene; el pescado más parecido, blanco y magro, es el «cusk».
+Congrio crudo | Raw cusk-eel (congrio) | sr:Fish, cusk, raw | 100 g / 100 g=100 · 1 posta / 1 steak=200 | congrio colorado crudo · congrio dorado crudo · congrio negro crudo
+Congrio al horno | Baked cusk-eel (congrio) | sr:Fish, cusk, cooked, dry heat | 1 posta / 1 steak=160 · 100 g / 100 g=100 | congrio a la plancha · congrio | crudo=Congrio crudo · aceite
+
+# panes
+// Lo horneado: la materia seca ÷ (1 − 0,30), la humedad de un pan blanco de panadería (USDA); la dobladita y la
+// hallulla, más secas (0,28), y la tortilla de rescoldo, más húmeda (0,32).
+Hallulla | Hallulla (flat white bread roll) | receta#3812 Harina de trigo 1000 · Manteca de cerdo 80 · Agua 480 · Levadura fresca 20 · Sal 18 · Azúcar 10 → 1380 | 1 unidad / 1 roll=90 · ½ unidad / ½ roll=45 | hallullas · pan hallulla · hallulla de panadería
+Pan amasado | Kneaded lard bread (pan amasado) | receta#3813 Harina de trigo 1000 · Manteca de cerdo 150 · Agua 450 · Leche entera 100 · Levadura fresca 20 · Sal 18 · Azúcar 10 → 1540 | 1 unidad / 1 roll=100 · ½ unidad / ½ roll=50 | pan amasado casero · pan de campo amasado
+Dobladita | Folded lard bread (dobladita) | receta#3814 Harina de trigo 1000 · Manteca de cerdo 200 · Agua 450 · Levadura fresca 15 · Sal 18 → 1530 | 1 unidad / 1 roll=80 | dobladitas · pan doblado
+Tortilla de rescoldo | Ember-baked bread (tortilla de rescoldo) | receta#3815 Harina de trigo 1000 · Manteca de cerdo 80 · Agua 550 · Polvo de hornear 20 · Sal 15 → 1460 | 1 trozo / 1 piece=100 · 1 tortilla / 1 loaf=600 | tortilla al rescoldo · pan de rescoldo
+Pan francés con aguacate | French roll with avocado | receta#3816 Pan francés 100 · Aguacate 60 · Sal 1 | 1 unidad / 1 roll=161 · ½ unidad / ½ roll=80 | marraqueta con palta* (CL) · pan con palta (CL) · pan batido con palta (CL) · marraqueta con palta molida
+Pan francés con huevos revueltos | French roll with scrambled eggs | receta#3878 Pan francés 100 · Huevos revueltos 100 | 1 unidad / 1 roll=200 · ½ unidad / ½ roll=100 | pan con huevo* (CL) · marraqueta con huevo · pan con huevo revuelto
+
+# platos
+// El completo y el as van en el pan de hot dog (el de hamburguesa en USDA) y la vienesa de carne y pollo; el
+// churrasco es un bistec fino. El pan frica de la fuente de soda pesa 100 g.
+Hot dog con aguacate, tomate y mayonesa | Hot dog with avocado, tomato and mayonnaise | receta#3817 Pan de hamburguesa 60 · Salchicha de Viena de carne y pollo 50 · Tomate 40 · Aguacate 50 · Mayonesa 20 | 1 unidad / 1 hot dog=220 | completo italiano* (CL) · italiano (CL) · completo con palta (CL) · pancho con palta y tomate (AR UY)
+Hot dog con aguacate, tomate y chucrut | Hot dog with avocado, tomato, sauerkraut and relish | receta#3818 Pan de hamburguesa 60 · Salchicha de Viena de carne y pollo 50 · Tomate 30 · Aguacate 40 · Chucrut 20 · Relish de pepinillos 15 · Mayonesa 20 | 1 unidad / 1 hot dog=235 | completo dinámico* (CL) · dinámico (CL) · completo con todo (CL)
+Hot dog de bistec con aguacate y tomate | Steak hot dog with avocado and tomato | receta#3819 Pan de hamburguesa 70 · Bistec 90 · Tomate 40 · Aguacate 50 · Mayonesa 20 | 1 unidad / 1 sandwich=270 | as italiano* (CL) · as (CL) · as de carne (CL)
+Sándwich de bistec con aguacate y tomate | Steak sandwich with avocado and tomato | receta#3820 Pan de hamburguesa 100 · Bistec 120 · Tomate 50 · Aguacate 60 · Mayonesa 25 | 1 sándwich / 1 sandwich=355 | churrasco italiano* (CL) · churrasco palta (CL) · sándwich de churrasco italiano (CL)
+Sándwich de bistec con judías verdes | Steak sandwich with green beans and chili | receta#3821 Pan de hamburguesa 100 · Bistec 120 · Judías verdes 60 · Tomate 50 · Chile verde picante 5 · Mayonesa 20 | 1 sándwich / 1 sandwich=355 | chacarero* (CL) · sándwich chacarero (CL) · churrasco chacarero (CL)
+Pan francés con bistec y queso | Steak and melted cheese sandwich | receta#3822 Pan francés 100 · Bistec 120 · Queso gouda 50 | 1 sándwich / 1 sandwich=270 | Barros Luco* (CL) · sándwich Barros Luco (CL) · churrasco con queso (CL)
+Pan francés con jamón y queso fundido | Hot ham and melted cheese sandwich | receta#3823 Pan francés 100 · Jamón cocido 50 · Queso gouda 50 · Mantequilla 5 | 1 sándwich / 1 sandwich=205 | Barros Jarpa* (CL) · sándwich Barros Jarpa (CL) · marraqueta con jamón y queso caliente (CL) · aliado (CL) · aliado caliente (CL)
+Sándwich de lomo de cerdo con aguacate y tomate | Pork loin sandwich with avocado and tomato | receta#3824 Pan de hamburguesa 100 · Lomo de cerdo 120 · Tomate 50 · Aguacate 60 · Mayonesa 25 | 1 sándwich / 1 sandwich=355 | lomito italiano* (CL) · lomito palta (CL) · sándwich de lomito italiano (CL)
+Sándwich de pollo con aguacate | Chicken and avocado sandwich | receta#3825 Pan de hamburguesa 100 · Pechuga de pollo hervida 100 · Aguacate 60 · Mayonesa 20 | 1 sándwich / 1 sandwich=280 | ave palta* (CL) · sándwich ave palta (CL) · sándwich de pollo con palta
+Sándwich de carne mechada con aguacate y tomate | Braised beef sandwich with avocado and tomato | receta#3879 Pan de hamburguesa 100 · Carne mechada a la olla 120 · Tomate 50 · Aguacate 60 · Mayonesa 25 | 1 sándwich / 1 sandwich=355 | mechada italiana* (CL) · sándwich de mechada italiana (CL) · sándwich de mechada (CL)
+// El handroll: el arroz de sushi (con vinagre, azúcar y sal), el alga y el relleno. Es casi el doble de un temaki
+// («Temaki de salmón», en comidas-mundo.txt).
+Temaki grande de pollo | Large chicken hand roll (handroll) | receta#3880 Arroz blanco cocido 120 · Vinagre 6 · Azúcar 4 · Sal 1 · Alga nori 3 · Pollo teriyaki 50 · Aguacate 25 · Queso crema 20 | 1 unidad / 1 hand roll=229 | handroll de pollo* (CL) · handroll (CL) · hand roll de pollo · temaki de pollo · temaki de pollo teriyaki
+Temaki grande de salmón | Large salmon hand roll (handroll) | receta#3881 Arroz blanco cocido 120 · Vinagre 6 · Azúcar 4 · Sal 1 · Alga nori 3 · Salmón crudo 50 · Aguacate 25 · Queso crema 20 | 1 unidad / 1 hand roll=229 | handroll de salmón* (CL) · hand roll de salmón · temaki de salmón y queso crema
+
+// La masa: harina, manteca y leche tibia (la de horno) o agua (la de freír). Al horno, la masa pierde parte de su
+// agua; las fritas absorben un 7 % de aceite.
+Empanada de pino | Beef, egg and olive empanada (pino) | receta#3826 Harina de trigo 280 · Manteca de cerdo 55 · Leche entera 70 · Agua 70 · Sal 5 · Pino de carne 720 · Huevo duro 120 · Aceitunas negras 30 · Pasas de uva 30 · Huevo 25 → 1345 | 1 empanada / 1 empanada=225 · 1 de cóctel / 1 mini=40 | empanadas de pino · empanada de pino de horno · empanada de horno (CL)
+Empanada de queso frita | Fried cheese empanada | receta#3827 Harina de trigo 235 · Manteca de cerdo 40 · Agua 120 · Sal 5 · Queso gouda 400 · Aceite de girasol 60 → 820 | 1 empanada / 1 empanada=80 · 1 de cóctel / 1 mini=25 | empanadas de queso fritas · empanada frita de queso · empanadita de queso | aceite=incluido
+Empanada de mariscos | Fried seafood and cheese empanada | receta#3828 Harina de trigo 235 · Manteca de cerdo 40 · Agua 120 · Sal 5 · Mejillones crudos 150 · Almejas crudas 150 · Camarones crudos 100 · Cebolla salteada 100 · Queso gouda 150 · Aceite de girasol 60 → 950 | 1 empanada / 1 empanada=95 | empanadas de mariscos · empanada de marisco frita · empanada de mariscos con queso | aceite=incluido
+
+// El pastel de choclo: el pino y el pollo abajo, y el choclo molido con albahaca y leche arriba, con azúcar. La
+// pastelera se cocina antes (pierde un 10 %) y la paila, al horno, otro 5 %.
+Pastel de choclo | Corn and beef pie (pastel de choclo) | receta#3829 Pino de carne 720 · Pechuga de pollo hervida 300 · Huevo duro 180 · Aceitunas negras 60 · Pasas de uva 40 · Maíz dulce 1500 · Leche entera 250 · Mantequilla 60 · Albahaca 10 · Sal 8 · Azúcar 30 → 2830 | 1 paila / 1 bowl=470 · 1 porción / 1 serving=300 | pastel de choclo con pollo
+// La humita: el choclo rallado con cebolla, manteca y albahaca, hervido en sus hojas. La de queso y calabaza es
+// «Humita con calabaza y queso» (comidas-rio-de-la-plata.txt).
+Humita con albahaca | Fresh corn and basil tamale (humita) | receta#3830 Maíz dulce 1500 · Cebolla 200 · Manteca de cerdo 60 · Leche entera 100 · Albahaca 10 · Sal 10 → 1800 | 1 unidad / 1 humita=150 · 2 unidades / 2 humitas=300 | humita* (CL) · humitas (CL) · humita en chala (CL) · humita chilena
+// Las cazuelas: un trozo de carne con una papa, zapallo y choclo en su caldo. Se descuenta el agua que se evapora.
+Cazuela de vacuno | Beef and vegetable soup (cazuela) | receta#3831 Carne de res cruda 800 · Papa 750 · Calabaza 600 · Maíz dulce 450 · Judías verdes crudas 150 · Arroz blanco crudo 90 · Zanahoria 120 · Cebolla 150 · Pimiento rojo 60 · Ajo 5 · Aceite de girasol 20 · Orégano 1 · Sal 15 · Agua 1800 → 4600 | 1 plato / 1 bowl=600 | cazuela (CL) · cazuela de carne · cazuela de res · cazuela de vacuno con papas
+Cazuela de ave | Chicken and vegetable soup (cazuela) | receta#3832 Pollo crudo 900 · Papa 750 · Calabaza 600 · Maíz dulce 450 · Judías verdes crudas 150 · Arroz blanco crudo 90 · Zanahoria 120 · Cebolla 150 · Pimiento rojo 60 · Ajo 5 · Aceite de girasol 20 · Orégano 1 · Sal 15 · Agua 1800 → 4700 | 1 plato / 1 bowl=600 | cazuela de pollo · cazuela de ave con papas
+// Los porotos: los secos absorben ×2,43 y los fideos ×2,10; el zapallo se deshace y espesa. Los porotos granados
+// (frescos) son los coscorrones (los cranberry de USDA) y van como su materia seca: 1 kg frescos son 400 g secos.
+Porotos con riendas | Bean stew with pasta and squash | receta#3833 Frijoles pintos crudos 500 · Pasta seca 150 · Calabaza 400 · Cebolla 150 · Pimiento rojo 60 · Ajo 5 · Paprika 4 · Aceite de girasol 30 · Sal 12 · Agua 2200 → 2500 | 1 plato / 1 bowl=400 | porotos con tallarines · porotos con fideos · porotos con rienda
+Porotos granados | Fresh bean, corn and squash stew | receta#3834 Frijoles cranberry crudos 400 · Maíz dulce 500 · Calabaza 500 · Cebolla 150 · Albahaca 10 · Paprika 4 · Aceite de girasol 30 · Sal 12 · Agua 1500 → 2300 | 1 plato / 1 bowl=400 | porotos granados con choclo · porotos con mazamorra · porotos granados con pilco
+Charquicán | Beef, potato and squash hash (charquicán) | receta#3835 Carne molida cruda 500 · Papa 1000 · Calabaza 600 · Maíz dulce 200 · Arvejas crudas 150 · Cebolla 200 · Pimiento rojo 80 · Ajo 5 · Paprika 4 · Comino 2 · Orégano 1 · Aceite de girasol 30 · Sal 12 · Agua 400 → 2600 | 1 plato / 1 plate=400 | charquican · charquicán de carne · charquicán de charqui
+Tomaticán | Beef, tomato and corn stew (tomaticán) | receta#3836 Carne de res cruda 400 · Tomate 1000 · Maíz dulce 300 · Cebolla 200 · Ajo 5 · Aceite de girasol 30 · Paprika 3 · Orégano 1 · Sal 8 → 1500 | 1 plato / 1 plate=350 | tomatican · tomaticán de carne
+Pollo arvejado | Braised chicken with peas and carrots | receta#3837 Pollo crudo 800 · Arvejas crudas 300 · Zanahoria 250 · Cebolla 200 · Pimiento rojo 80 · Ajo 5 · Aceite de girasol 25 · Vino blanco 100 · Paprika 3 · Orégano 1 · Sal 8 · Agua 300 → 1600 | 1 plato / 1 plate=350 | pollo con arvejas · pollo arvejado con zanahoria
+Sopa de pantrucas | Beef broth with hand-torn noodles (pantrucas) | receta#3838 Harina de trigo 250 · Huevo 150 · Carne de res cruda 400 · Papa 400 · Zanahoria 120 · Cebolla 120 · Aceite de girasol 15 · Sal 12 · Agua 2300 → 3400 | 1 plato / 1 bowl=500 | pantrucas · pancutras · sopa de pancutras · caldo de pantrucas
+// El curanto en olla: los mariscos y las carnes al vapor, con papas, milcao y chapalele (que son papa, harina y
+// manteca). Las carnes pierden un 25 % y los mariscos un 35 %.
+Curanto | Steamed seafood, meat and potato feast (curanto) | receta#3839 Mejillones crudos 600 · Almejas crudas 600 · Pollo crudo 600 · Costillas de cerdo crudas 500 · Salchicha de cerdo cruda 300 · Papa 1200 · Harina de trigo 150 · Manteca de cerdo 50 → 3250 | 1 plato / 1 plate=550 | curanto en olla · pulmay · curanto al hoyo
+// La chorrillana es para compartir: la fuente entera es para tres.
+Chorrillana | Fries topped with steak, onion, sausage and eggs | receta#3840 Papas fritas 500 · Bistec 300 · Cebolla salteada 250 · Huevo frito 138 · Salchicha de cerdo 150 | 1 porción / 1 serving=450 · 1 fuente / 1 platter=1338 | chorrillana para compartir · papas chorrillana
+Lomo a lo pobre | Steak with fries, fried eggs and onion | receta#3841 Bistec 250 · Papas fritas 200 · Huevo frito 92 · Cebolla salteada 100 | 1 plato / 1 plate=642 | bistec a lo pobre · filete a lo pobre · churrasco a lo pobre (CL)
+Arroz con huevo frito | Rice with a fried egg | receta#3882 Arroz blanco cocido 200 · Huevo frito 46 | 1 plato / 1 plate=246 | arroz con huevo · arroz blanco con huevo frito
+Pollo asado con papas fritas | Rotisserie chicken with fries | receta#3883 Pollo asado 200 · Papas fritas 200 | 1 plato / 1 plate=400 | pollo con papas fritas · cuarto de pollo con papas fritas · pollo asado con papas (CL)
+// Lo del mar. La palta reina es la palta con ave mayo.
+Aguacate relleno de pollo | Avocado stuffed with chicken salad | receta#3842 Aguacate 150 · Ensalada de pollo 100 · Lechuga 20 | 1 plato / 1 plate=270 | palta reina* (CL) · palta rellena con ave mayo · palta rellena de pollo
+Pastel de jaiba | Crab gratin (pastel de jaiba) | receta#3843 Cangrejo 400 · Pan blanco 80 · Leche entera 200 · Cebolla salteada 150 · Crema de leche 100 · Queso parmesano 60 · Mantequilla 20 · Paprika 2 · Sal 3 → 935 | 1 paila / 1 bowl=230 | chupe de jaiba · pastel de jaibas · chupe de jaibas
+Chupe de locos | Abalone gratin (chupe de locos) | receta#3844 Abulón crudo 500 · Pan blanco 150 · Leche entera 400 · Cebolla salteada 150 · Crema de leche 100 · Queso parmesano 60 · Mantequilla 30 · Paprika 2 · Sal 4 → 1170 | 1 paila / 1 bowl=290 | chupe de loco · pastel de locos
+// A la parmesana: al grill, los mariscos pierden un 25 % y el vino se evapora.
+Machas a la parmesana | Surf clams with parmesan (machas) | receta#3845 Almejas crudas 400 · Queso parmesano 80 · Mantequilla 30 · Vino blanco 40 · Jugo de limón 10 → 430 | 1 plato / 1 plate=215 · 1 unidad / 1 clam=18 | machas parmesana · almejas a la parmesana · machas gratinadas
+Ostiones a la parmesana | Scallops with parmesan | receta#3846 Vieiras crudas 400 · Queso parmesano 80 · Mantequilla 30 · Vino blanco 40 · Jugo de limón 10 → 430 | 1 plato / 1 plate=215 · 1 unidad / 1 scallop=20 | ostiones parmesana · vieiras gratinadas
+Caldillo de congrio | Cusk-eel and potato soup (caldillo de congrio) | receta#3847 Congrio crudo 800 · Papa 600 · Cebolla 200 · Zanahoria 150 · Tomate 250 · Pimiento rojo 80 · Ajo 10 · Aceite de girasol 30 · Vino blanco 150 · Crema de leche 100 · Cilantro 10 · Orégano 1 · Sal 12 · Agua 1500 → 3600 | 1 plato / 1 bowl=600 | caldillo (CL) · caldillo de pescado (CL) · caldillo de congrio con papas
+Paila marina | Seafood and fish soup (paila marina) | receta#3848 Mejillones crudos 300 · Almejas crudas 300 · Camarones crudos 150 · Congrio crudo 300 · Cebolla 150 · Pimiento rojo 60 · Ajo 10 · Aceite de girasol 20 · Vino blanco 150 · Cilantro 10 · Paprika 2 · Sal 6 · Agua 800 → 2000 | 1 plato / 1 bowl=500 | paila de mariscos · paila marina con congrio
+Camarones al pil pil | Shrimp in garlic and chili oil (pil pil) | receta#3849 Camarones crudos 300 · Aceite de oliva 60 · Ajo 15 · Pimienta de cayena 2 · Perejil 5 · Sal 3 → 310 | 1 cazuela / 1 dish=155 | pil pil de camarones · camarones pil pil · gambas al pil pil
+// El pescado frito con harina y huevo: el pescado pierde un 20 % de agua y la masa absorbe el aceite.
+Congrio frito | Fried battered cusk-eel | receta#3850 Congrio crudo 100 · Harina de trigo 10 · Huevo 10 · Leche entera 5 · Aceite de girasol 8 · Sal 0.7 → 108 | 1 posta / 1 piece=180 · 100 g / 100 g=100 | congrio frito con harina · pescado frito de congrio | aceite=incluido
+// El budín: el zapallo italiano salteado pierde un 25 % de agua y al horno, otro 10 %.
+Budín de calabacín | Zucchini bake | receta#3851 Calabacín 1000 · Cebolla 150 · Aceite de girasol 15 · Huevo 200 · Leche entera 200 · Pan rallado 60 · Queso gouda 100 · Sal 8 → 1300 | 1 porción / 1 serving=200 | budín de zapallo italiano* (CL) · pastel de calabacín (ES) · budín de zucchini
+Chancho en piedra | Mortar-ground tomato and chili salsa | receta#3852 Tomate 500 · Cebolla 60 · Ajo 10 · Chile verde picante 15 · Cilantro 10 · Aceite de girasol 20 · Sal 5 | 2 cucharadas / 2 tbsp=30 · ½ taza / ½ cup=120 | salsa chancho en piedra · chancho en piedra casero
+
+# dulces
+// Lo dulce. El mote con huesillo: el mote, los duraznos secos y su jugo con chancaca; los huesillos absorben agua y
+// se evapora un 10 %.
+Mote con huesillo | Hulled wheat with dried peaches in syrup | receta#3853 Mote de trigo 300 · Duraznos secos 300 · Azúcar 200 · Panela 100 · Agua 2400 · Canela 2 → 3050 | 1 vaso / 1 glass=350 | mote con huesillos · motemei · mote con huesillo casero
+// El kuchen: una masa quebrada con manzanas y crumble arriba. Al horno, la manzana pierde un 20 % de agua.
+Kuchen de manzana | Apple kuchen | receta#3854 Harina de trigo 330 · Mantequilla 185 · Azúcar 240 · Huevo 50 · Leche entera 30 · Polvo de hornear 5 · Manzana 700 · Canela 3 → 1370 | 1 porción / 1 slice=115 | kuchen · küchen de manzana · kuchen de manzana con crumble
+Calzones rotos | Fried dough twists with powdered sugar | receta#3855 Harina de trigo 500 · Azúcar 100 · Huevo 100 · Mantequilla 50 · Leche entera 100 · Polvo de hornear 10 · Aceite de girasol 100 · Azúcar en polvo 30 → 900 | 1 unidad / 1 piece=25 · 4 unidades / 4 pieces=100 | calzón roto · calzones rotos con azúcar flor | aceite=incluido
+// Las sopaipillas pasadas: las sopaipillas en almíbar de chancaca, que se reduce a la mitad.
+Sopaipillas pasadas | Fried pumpkin dough in brown sugar syrup | receta#3856 Sopaipilla 400 · Panela 250 · Agua 600 · Canela 2 · Clavo de olor 1 → 800 | 1 unidad / 1 piece=80 · 2 unidades / 2 pieces=160 | sopaipilla pasada · sopaipillas en chancaca · sopaipillas con chancaca | aceite=incluido
+// La leche asada: la leche con huevos y azúcar, al horno a baño María (pierde un 8 %), con su caramelo.
+Leche asada | Baked milk custard (leche asada) | receta#3857 Leche entera 1000 · Huevo 300 · Azúcar 280 · Extracto de vainilla 5 → 1460 | 1 pocillo / 1 cup=150 | leche asada casera · flan de leche asada
+Leche nevada | Vanilla custard with poached meringue | receta#3858 Leche entera 1000 · Azúcar 200 · Yema de huevo 70 · Clara de huevo 120 · Maicena 20 · Extracto de vainilla 5 → 1270 | 1 pocillo / 1 cup=200 | leche nevada casera
+// Los chilenitos: dos hojas de masa de yemas al horno (pierden casi toda su agua), manjar y merengue italiano.
+Chilenitos | Thin pastry sandwiches with dulce de leche and meringue | receta#3859 Harina de trigo 250 · Yema de huevo 100 · Mantequilla 30 · Agua 40 · Dulce de leche 300 · Clara de huevo 60 · Azúcar 120 → 780 | 1 unidad / 1 piece=38 | chilenito · chilenitos con manjar
+Cuchuflí | Wafer tube filled with dulce de leche | receta#3860 Cono de galleta sin helado 8 · Dulce de leche 14 | 1 unidad / 1 piece=22 · 3 unidades / 3 pieces=66 | cuchuflíes · cuchufli · cuchuflí con manjar · barquillo relleno de manjar
+Empolvados | Sponge cake sandwiches with dulce de leche | receta#3861 Bizcocho 40 · Dulce de leche 15 · Azúcar en polvo 5 | 1 unidad / 1 piece=60 | empolvado · empolvados de manjar
+Chirimoya alegre | Cherimoya in orange juice | receta#3862 Chirimoya 200 · Jugo de naranja 120 | 1 porción / 1 serving=320 | chirimoya con jugo de naranja
+
+# alcohol
+// Los tragos: el pisco y el aguardiente son el destilado de 40° (el pisco de 35° tiene un poco menos), el pipeño es
+// vino blanco y el helado de piña, el sorbete cremoso de USDA.
+Pisco sour | Pisco sour | receta#3863 Destilado 60 · Jugo de limón 30 · Azúcar en polvo 20 · Clara de huevo 15 · Agua 25 | 1 copa / 1 glass=150 | pisco sour casero | ml · densidad=1.03
+Piscola | Pisco and cola | receta#3864 Destilado 60 · Refresco de cola 240 | 1 vaso (300 ml) / 1 glass (300 ml)=303 | pisco con cola · piscola con coca | ml · densidad=1.01
+Terremoto | White wine with pineapple ice cream and grenadine | receta#3866 Vino blanco 300 · Sorbete cremoso 80 · Granadina 10 | 1 vaso / 1 glass=390 | terremoto con helado de piña | ml · densidad=1.04
+Ponche a la romana | Sparkling wine with pineapple ice cream | receta#3867 Vino espumoso 150 · Sorbete cremoso 60 | 1 copa / 1 glass=210 | champaña con helado de piña · ponche de año nuevo | ml · densidad=1.04
+Cola de mono | Spiked coffee milk with cinnamon (cola de mono) | receta#3868 Destilado 240 · Leche entera 1000 · Café 200 · Azúcar 150 · Canela 2 · Clavo de olor 1 → 1540 | 1 vaso / 1 glass=150 | colemono · cola de mono casera | ml · densidad=1.04
+Borgoña | Red wine with strawberries | receta#3869 Vino tinto 750 · Fresas 300 · Azúcar 60 | 1 vaso / 1 glass=200 | vino con frutillas · borgoña de frutillas | ml · densidad=1.03
+Fanschop | Beer with orange soda | receta#3870 Cerveza 200 · Refresco de naranja 150 | 1 vaso (350 ml) / 1 glass (350 ml)=360 | cerveza con fanta · fanschop de cerveza | ml · densidad=1.03
+
+@variantes
+
+# platos
+// Variantes de lo de arriba: salen después, salvo que se escriba el nombre entero.
+Hallulla con aguacate | Hallulla roll with avocado | receta#3871 Hallulla 90 · Aguacate 50 · Sal 1 | 1 unidad / 1 roll=141 | hallulla con palta* (CL)
+Cazuela de pava | Turkey and vegetable soup (cazuela) | receta#3872 Pata de pavo con piel cruda 900 · Papa 750 · Calabaza 600 · Maíz dulce 450 · Judías verdes crudas 150 · Arroz blanco crudo 90 · Zanahoria 120 · Cebolla 150 · Pimiento rojo 60 · Ajo 5 · Aceite de girasol 20 · Orégano 1 · Sal 15 · Agua 1800 → 4700 | 1 plato / 1 bowl=600 | cazuela de pavo
+Charquicán con huevo frito | Charquicán topped with a fried egg | receta#3873 Charquicán 400 · Huevo frito 46 | 1 plato / 1 plate=446 | charquicán con huevo · charquican con huevo frito
+Pollo a lo pobre | Chicken breast with fries, fried eggs and onion | receta#3874 Pechuga de pollo a la plancha 200 · Papas fritas 200 · Huevo frito 92 · Cebolla salteada 100 | 1 plato / 1 plate=592 | pechuga a lo pobre · pollo a lo pobre con papas fritas
+Empanada de camarón y queso | Fried shrimp and cheese empanada | receta#3875 Harina de trigo 235 · Manteca de cerdo 40 · Agua 120 · Sal 5 · Camarones crudos 250 · Queso gouda 250 · Aceite de girasol 60 → 860 | 1 empanada / 1 empanada=86 | empanada de camarón queso · empanadas de camarón y queso | aceite=incluido
+Kuchen de frambuesa | Raspberry kuchen | receta#3876 Harina de trigo 250 · Mantequilla 125 · Azúcar 200 · Huevo 50 · Leche entera 30 · Polvo de hornear 5 · Frambuesas 600 · Maicena 20 → 1130 | 1 porción / 1 slice=115 | kuchen de frambuesas · kuchen de frutos rojos
+// El navegado: el vino tinto caliente con naranja y especias (se evapora un 5 %; el alcohol se cuenta entero).
+Navegado | Mulled red wine with orange | receta#3877 Vino tinto 750 · Naranja 150 · Azúcar 80 · Canela 2 · Clavo de olor 1 → 930 | 1 taza / 1 cup=250 | vino navegado · vino caliente | ml · densidad=1.03
+Pan francés con dulce de leche | French roll with dulce de leche | receta#3884 Pan francés 100 · Dulce de leche 30 | 1 unidad / 1 roll=130 | pan con manjar* (CL) · marraqueta con manjar
+Temaki grande de camarón | Large shrimp hand roll (handroll) | receta#3885 Arroz blanco cocido 120 · Vinagre 6 · Azúcar 4 · Sal 1 · Alga nori 3 · Camarones 50 · Aguacate 25 · Queso crema 20 | 1 unidad / 1 hand roll=229 | handroll de camarón* (CL) · hand roll de camarón · temaki de camarón
+// El mango sour: como el pisco sour, con pulpa de mango.
+Mango sour | Mango pisco sour | receta#3886 Destilado 60 · Mango 80 · Jugo de limón 20 · Azúcar 20 · Agua 30 | 1 copa / 1 glass=210 | mango sour de pisco | ml · densidad=1.04

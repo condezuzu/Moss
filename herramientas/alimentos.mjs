@@ -601,7 +601,15 @@ for (const g of curados) {
 // Los platos: los valores por 100 g de lo terminado salen de los ingredientes. De lo secundario, lo
 // que un ingrediente no dice cuenta como cero; lo que no dice ninguno, no está. Un plato puede ser
 // ingrediente de otro que venga después.
-const porEspanol = new Map([...alimentos.values()].filter((a) => a.es).map((a) => [a.es, a]));
+// Un nombre en español es de un solo alimento: si no, un plato que lo usa no sabría cuál es. Un producto de marca puede
+// llamarse igual en dos países («Sprite»).
+const porEspanol = new Map();
+for (const a of alimentos.values()) {
+  if (!a.es) continue;
+  const antes = porEspanol.get(a.es);
+  if (antes && antes.fuente !== 'producto' && a.fuente !== 'producto') errores.push(`${a.donde}: «${a.es}» ya es otro alimento (${antes.donde})`);
+  porEspanol.set(a.es, a);
+}
 const ingredientes = [];
 const pesosFinales = [];
 for (const g of recetas) {

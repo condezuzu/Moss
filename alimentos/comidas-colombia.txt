@@ -1,0 +1,127 @@
+// Las comidas de todos los días en Colombia que faltaban (27/12/2026): el desayuno (arepas, changua, calentado),
+// las masas y lo frito (empanada de maíz, buñuelo, almojábana, aborrajado), las sopas y los platos de olla, las bebidas
+// (aguapanela, avena, kumis, jugos en agua y en leche) y los dulces. Mismo formato que genericos.txt (ver su encabezado).
+// Valores: de USDA cuando tiene el plato; si no, recetas caseras típicas con ingredientes curados. Su peso final sale de lo
+// que pierde (o absorbe) cada cosa al cocinarse, con los rendimientos de Bognár (2002, ver uruguay.txt) o, en lo horneado
+// y lo frito, de la humedad de un producto parecido de la TACO (NEPA-UNICAMP, 2011). La referencia de Colombia es la
+// Tabla de Composición de Alimentos Colombianos del ICBF, que solo está en PDF: lo único que no se puede armar, el
+// chontaduro, sale de la TACO. Lo que ya estaba (la arepa, la bandeja paisa, el ajiaco, el sancocho, los tequeños, que
+// son los deditos de queso, y el néctar de guanábana) no se repite. Con la caracterización de 18 preparaciones
+// tradicionales del ICBF (por 100 g) se revisaron la lechona (224 kcal), el mute (101) y el mote de queso (89).
+
+# ingredientes
+// El hogao: tomate y cebolla larga sofritos hasta deshacerse; pierde un 30 % de agua (salsa de tomate guisada, Bognár 2002).
+Hogao | Tomato and green onion sauce (hogao) | receta#4090 Tomate 400 · Cebollín 150 · Aceite vegetal 30 · Ajo 5 · Sal 4 · Comino 1 → 410 | 2 cucharadas / 2 tbsp=30 · ½ taza / ½ cup=120 | hogo · hogao casero · sofrito de tomate y cebolla larga
+// El ají de mesa, crudo: pesa lo que suma.
+Ají casero | Hot pepper sauce with cilantro and onion (ají) | receta#4091 Chile picante 30 · Cebollín 30 · Cebolla 30 · Cilantro 10 · Vinagre 30 · Agua 60 · Jugo de lima 10 · Sal 3 | 1 cucharada / 1 tbsp=15 · 2 cucharadas / 2 tbsp=30 | ají de empanada · ají picante casero · ají de cebolla
+// El chontaduro cocido, de la TACO («Pupunha, cozida»): USDA no lo tiene.
+Chontaduro | Peach palm fruit (chontaduro), cooked | propio#600 218.5 2.5 29.6 12.8 | 1 unidad / 1 fruit=25 · 5 unidades / 5 fruits=125 | pejibaye* (CR NI PA) · pijuayo* (PE) · chontaduro cocido · pupunha | fibra=4.3 · sodio=0.9
+
+# platos
+// El desayuno. La arepa va con su receta, la de mundo.txt (50 g de harina por arepa de 110 g): una receta solo puede usar
+// las de los archivos que se arman antes. El queso es el fresco (el campesino o la cuajada).
+Arepa con queso | Arepa with cheese | receta#4092 Harina de maíz blanca 50 · Agua 97 · Sal 1 · Queso fresco 30 → 140 | 1 unidad / 1 arepa=140 | arepa de queso · arepa con quesito · arepa con queso campesino
+Arepa con mantequilla | Arepa with butter | receta#4093 Harina de maíz blanca 50 · Agua 97 · Sal 1 · Mantequilla 8 → 118 | 1 unidad / 1 arepa=118 | arepa con mantequilla y sal · arepa asada con mantequilla
+Arepa con mantequilla y queso | Arepa with butter and cheese | receta#4094 Harina de maíz blanca 50 · Agua 97 · Sal 1 · Mantequilla 8 · Queso fresco 30 → 148 | 1 unidad / 1 arepa=148 | arepa con queso y mantequilla
+Arepa rellena | Arepa stuffed with shredded beef and cheese | receta#4095 Harina de maíz blanca 50 · Agua 97 · Sal 1 · Carne desmechada 60 · Queso fresco 20 → 190 | 1 unidad / 1 arepa=190 | arepa rellena de carne · arepa con carne desmechada · arepa rellena de carne desmechada
+// La arepa de huevo: la masa de maíz amarillo se fríe, se abre, se le mete el huevo crudo y se vuelve a freír. Pierde
+// más o menos un cuarto del agua (la de la masa y la del huevo) y absorbe el aceite.
+Arepa de huevo | Fried corn arepa stuffed with egg | receta#4096 Polenta 60 · Agua 70 · Sal 1 · Huevo 50 · Aceite vegetal 15 → 165 | 1 unidad / 1 arepa=165 | arepa e huevo · arepa e' huevo · arepa de huevo costeña | aceite=incluido
+// La de choclo y la boyacense, a la plancha: pierden un 10–15 % de agua (lo horneado plano, Bognár 2002).
+Arepa de choclo | Sweet corn arepa | receta#4097 Maíz dulce 300 · Harina de maíz blanca 60 · Azúcar 20 · Mantequilla 20 · Leche entera 30 · Sal 2 → 370 | 1 unidad / 1 arepa=120 | arepa de chócolo · arepa de mazorca · arepa dulce de maíz
+Arepa de choclo con queso | Sweet corn arepa with cheese | receta#4098 Arepa de choclo 120 · Queso fresco 40 | 1 unidad / 1 arepa=160 | arepa de chócolo con queso · arepa de choclo con quesito · arepa de mazorca con queso
+Arepa boyacense | Sweet cheese-filled corn arepa | receta#4099 Harina de maíz blanca 150 · Harina de trigo 60 · Queso fresco 180 · Mantequilla 40 · Azúcar 40 · Leche entera 120 · Sal 2 → 530 | 1 unidad / 1 arepa=90 | arepa boyacense de queso · arepa dulce de queso
+// La changua hierve unos minutos: pierde un 4 %. El calado (el pan tostado) va adentro.
+Changua | Milk and egg breakfast soup (changua) | receta#4100 Leche entera 250 · Agua 150 · Huevo 50 · Cebollín 15 · Cilantro 2 · Sal 1 · Pan tostado 15 → 465 | 1 plato / 1 bowl=465 | changua con huevo · changua santafereña · caldo de leche con huevo
+Calentado | Reheated rice and beans with egg and arepa | receta#4101 Arroz blanco cocido 150 · Frijoles rojos 120 · Hogao 20 · Aceite vegetal 5 · Huevo frito 46 · Harina de maíz blanca 27 · Agua 53 · Sal 0.5 → 401 | 1 plato / 1 plate=401 | calentado paisa · calentao · calentado de frijoles
+Caldo de papa | Potato and green onion broth | receta#4102 Agua 300 · Papa hervida 120 · Cebollín 10 · Cilantro 2 · Sal 2 | 1 plato / 1 bowl=434 | caldo de papas · caldo de papa con cilantro
+// El tamal: la masa de maíz cocida en caldo, con arroz, arvejas, zanahoria, papa, pollo, cerdo, tocino y huevo, envuelto
+// en hoja de plátano. Al vapor, lo que absorbe la masa compensa lo que se pierde: un 8 % menos (Bognár 2002). El ICBF
+// midió 108 kcal por 100 g en el suyo, pero su propia receta (con menos carne) da unas 150 con la humedad que midió;
+// el tamal entero, de 615 a 1.100 kcal según el tamaño.
+Tamal tolimense | Pork and chicken tamale in plantain leaf (tamal tolimense) | receta#4103 Harina de maíz blanca 90 · Caldo de pollo 200 · Manteca de cerdo 10 · Arroz blanco cocido 50 · Arvejas 30 · Zanahoria 20 · Papa hervida 40 · Muslo de pollo 60 · Carne de cerdo magra cocida 50 · Tocino 15 · Huevo duro 25 · Hogao 20 → 560 | 1 unidad / 1 tamale=560 · ½ unidad / ½ tamale=280 | tamal colombiano · tamal santafereño · tamal de pollo y cerdo · tamal (CO)
+
+// Las masas y lo frito. Lo frito pierde agua de la masa y absorbe aceite: el peso final sale de la humedad de un producto
+// parecido de la TACO (la coxinha frita, 42 %, en la masa de la empanada, con el relleno igual; el pão de queijo
+// horneado, 34 %). La carimañola, de masa gruesa de yuca, pierde en agua más o menos lo que absorbe de aceite.
+Empanada de maíz con carne y papa | Fried corn empanada with beef and potato | receta#4104 Polenta 220 · Agua 300 · Sal 4 · Papa hervida 180 · Carne molida 90 · Hogao 50 · Aceite vegetal 90 → 760 | 1 unidad / 1 empanada=80 · 1 pequeña / 1 small=40 | empanada colombiana · empanada (CO) · empanada paisa · empanada valluna · empanada de carne y papa (CO) · empanada de maíz (CO) | aceite=incluido
+Buñuelo de queso y almidón de yuca | Cheese and cassava starch fritter (buñuelo) | receta#4105 Queso blanco 120 · Almidón de yuca 60 · Harina de maíz blanca 20 · Huevo 30 · Azúcar 8 · Leche entera 10 · Polvo de hornear 1 · Aceite vegetal 20 → 240 | 1 unidad / 1 buñuelo=40 · 1 grande / 1 large=60 | buñuelo* (CO) · buñuelos (CO) · buñuelo de queso (CO) · buñuelos colombianos · buñuelo costeño | aceite=incluido
+Almojábana | Corn and fresh cheese roll (almojábana) | receta#4106 Queso fresco 250 · Harina de maíz blanca 100 · Huevo 50 · Mantequilla 20 · Azúcar 10 · Leche entera 30 · Polvo de hornear 3 · Sal 2 → 390 | 1 unidad / 1 roll=60 | almojábanas · almojabana
+Aborrajado | Batter-fried ripe plantain stuffed with cheese | receta#4107 Maduros fritos 100 · Queso fresco 30 · Harina de trigo 15 · Huevo 15 · Leche entera 15 · Azúcar 3 · Aceite vegetal 10 → 175 | 1 unidad / 1 piece=175 | aborrajados · aborrajado de maduro · aborrajado con queso | aceite=incluido
+Carimañola | Fried cassava fritter stuffed with meat | receta#4108 Yuca cocida 700 · Carne molida 200 · Queso blanco 50 · Aceite vegetal 80 → 950 | 1 unidad / 1 piece=95 | carimañolas · carimañola de carne | aceite=incluido
+// El roscón: la masa dulce con levadura, rellena de bocadillo y horneada; 25 % de humedad, la de un pan dulce (TACO).
+Roscón de guayaba | Guava-filled sweet bread ring | receta#4110 Harina de trigo 500 · Azúcar 110 · Mantequilla 80 · Huevo 100 · Leche entera 200 · Levadura fresca 20 · Sal 5 · Dulce de guayaba 200 → 1100 | 1 unidad / 1 roll=100 | roscón de bocadillo* (CO) · roscón (CO) · roscones (CO)
+// Con el hojaldre ya horneado, pesan lo que suman.
+Pastel gloria | Puff pastry with guava paste and dulce de leche | receta#4111 Hojaldre horneado 50 · Dulce de guayaba 20 · Dulce de leche 15 · Azúcar 5 | 1 unidad / 1 pastry=90 | pastel de gloria · pastelito gloria
+Pastel de pollo hojaldrado | Chicken puff pastry | receta#4112 Hojaldre horneado 70 · Pechuga de pollo hervida 35 · Hogao 10 | 1 unidad / 1 pastry=115 | pastel hojaldrado de pollo · pastel de pollo de panadería · pastel de pollo (CO)
+// En la costa: la masa de yuca cruda (o de maíz) cocida en su hoja; la yuca casi no cambia de peso.
+Bollo de yuca | Steamed cassava roll | receta#4113 Yuca 300 · Sal 2 · Anís 1 → 300 | 1 unidad / 1 roll=150 | bollos de yuca · bollo de yuca costeño
+Envuelto de mazorca | Sweet corn wrapped in husks | receta#4114 Maíz dulce 300 · Azúcar 30 · Mantequilla 20 · Queso fresco 50 · Sal 1 → 380 | 1 unidad / 1 piece=100 | envuelto de choclo · envuelto de chócolo · envueltos de mazorca
+
+// Las sopas y los platos de olla: casi todo va ya cocido, así que pesan lo que suman.
+Sancocho de pescado | Fish sancocho | receta#4115 Caldo de pescado 250 · Pescado blanco al vapor 120 · Yuca cocida 80 · Plátano verde hervido 70 · Papa hervida 40 · Cilantro 2 | 1 plato / 1 bowl=562 | sancocho de bocachico · sancocho costeño de pescado
+Sancocho trifásico | Three-meat sancocho | receta#4116 Caldo de pollo 250 · Gallina hervida 50 · Asado de tira 50 · Carne de cerdo magra cocida 50 · Yuca cocida 70 · Plátano verde hervido 60 · Papa hervida 50 · Maíz dulce 40 | 1 plato / 1 bowl=620 | sancocho de tres carnes · sancocho valluno
+// El mute y el mote de queso, más cerca de lo que midió el ICBF (más carne en el mute, más queso en el mote).
+Mute | Hominy, pork and tripe soup (mute) | receta#4117 Maíz nixtamalizado en lata 80 · Costillas de cerdo 60 · Mondongo hervido 60 · Carne para guiso 30 · Papa hervida 60 · Garbanzos 30 · Calabaza cocida 30 · Agua 180 · Sal 2 | 1 plato / 1 bowl=532 | mute santandereano · sopa de mute · mute de maíz
+Cuchuco de trigo | Cracked wheat soup with pork | receta#4118 Trigo burgol 120 · Costillas de cerdo 60 · Papa hervida 60 · Arvejas 30 · Repollo 30 · Agua 200 · Sal 2 | 1 plato / 1 bowl=502 | cuchuco · cuchuco con espinazo · cuchuco de trigo con espinazo
+Mote de queso | Yam and cheese soup | receta#4119 Ñame cocido 120 · Queso blanco 90 · Agua 230 · Hogao 30 · Ajo 3 | 1 plato / 1 bowl=473 | mote de queso costeño · sopa de ñame con queso
+Sopa de plátano verde | Green plantain soup | receta#4120 Caldo de pollo 250 · Plátano verde hervido 100 · Carne para guiso 40 · Papa hervida 40 · Hogao 20 · Cilantro 2 | 1 plato / 1 bowl=452 | sopa de plátano* (CO) · sopa de plátano con carne (CO)
+Frijoles antioqueños | Red beans with pork and plantain | receta#4121 Frijoles rojos 200 · Plátano verde hervido 40 · Zanahoria 15 · Hogao 30 · Tocino 15 · Patitas de cerdo hervidas 40 | 1 plato / 1 bowl=340 · 1 taza / 1 cup=240 | frijoles paisas · frijoles con garra · frijoles con pezuña · frijoles con plátano · frijoles colombianos
+Cazuela de frijoles | Bean casserole with pork rinds, chorizo and plantain | receta#4122 Frijoles antioqueños 250 · Chicharrón de cerdo con carne 30 · Chorizo 30 · Maduros fritos 40 · Aguacate 30 | 1 cazuela / 1 bowl=380 | cazuela de frijoles paisa · cazuela paisa
+Arroz atollado | Soupy rice with chicken, pork and sausage | receta#4123 Arroz blanco cocido 200 · Pechuga de pollo hervida 50 · Carne de cerdo magra cocida 40 · Chorizo 30 · Papa hervida 40 · Hogao 30 · Caldo de pollo 80 | 1 plato / 1 plate=470 | arroz atollao · arroz atollado valluno
+Arroz paisa | Rice with pork rinds, chorizo, egg and plantain | receta#4124 Arroz blanco cocido 150 · Chicharrón de cerdo con carne 30 · Chorizo 40 · Hogao 20 · Huevo frito 46 · Maduros fritos 50 | 1 plato / 1 plate=336 | arroz montañero · arroz paisa con huevo
+Pollo sudado | Chicken stewed with potatoes and cassava (pollo sudado) | receta#4125 Pata y muslo de pollo hervido 180 · Papa hervida 100 · Yuca cocida 50 · Hogao 60 | 1 plato / 1 plate=390 | sudado de pollo · pollo sudado con papa
+Carne sudada | Beef stewed with potatoes and cassava (carne sudada) | receta#4126 Carne para guiso 150 · Papa hervida 100 · Yuca cocida 50 · Hogao 60 | 1 plato / 1 plate=360 | sudado de carne · sudado de res · carne sudada con papa
+// La posta negra: el muchacho (el redondo) en salsa de panela, cebolla y salsa inglesa, que se reduce.
+Posta negra | Beef eye of round in dark panela sauce | receta#4127 Redondo de res al horno 180 · Panela 15 · Cebolla 20 · Salsa inglesa 5 · Aceite vegetal 5 → 215 | 1 porción / 1 serving=215 | posta negra cartagenera · posta cartagenera · muchacho en salsa negra
+Cazuela de mariscos con coco | Seafood stew with coconut milk | receta#4128 Camarones 60 · Calamar 40 · Mejillones 30 · Pescado blanco al vapor 40 · Leche de coco para cocinar 80 · Crema de leche 20 · Hogao 40 · Caldo de pescado 60 | 1 plato / 1 bowl=370 | cazuela de mariscos costeña · cazuela costeña de mariscos
+// La lechona: el cerdo asado con su cuero, relleno de arvejas secas (y arroz, en Bogotá).
+Lechona | Stuffed roast pork (lechona) | receta#4129 Bondiola asada 150 · Arvejas partidas 80 · Arroz blanco cocido 40 · Chicharrón 20 · Cebollín 10 | 1 porción / 1 serving=300 | lechona tolimense · lechona con arroz
+Fritanga | Fried pork and sausage platter (fritanga) | receta#4130 Chorizo 75 · Morcilla 60 · Chicharrón de cerdo con carne 50 · Costillas de cerdo 60 · Papa hervida 80 · Maduros fritos 50 · Harina de maíz blanca 23 · Agua 44 · Sal 0.5 → 425 | 1 porción / 1 serving=425 · ½ porción / ½ serving=213 | fritanga bogotana · fritanga con todo
+Papas chorreadas | Potatoes with cheese and tomato cream sauce | receta#4131 Papa hervida 250 · Hogao 50 · Crema de leche 30 · Queso mozzarella 30 | 1 porción / 1 serving=360 | papas chorriadas · papa chorreada
+
+# bebidas
+// En agua, en leche o en jarra: la panela, el azúcar y la fruta suman peso pero no volumen, así que pesan más que el agua.
+Aguapanela | Panela drink (aguapanela) | receta#4132 Agua 240 · Panela 30 | 1 taza (250 ml) / 1 cup (250 ml)=260 · 1 vaso (300 ml) / 1 glass (300 ml)=312 | agua de panela · agua panela · aguadulce · aguapanela caliente · agua dulce* (CR) | ml · densidad=1.04
+Aguapanela con limón | Panela limeade | receta#4133 Agua 240 · Panela 30 · Jugo de lima 15 | 1 vaso (300 ml) / 1 glass (300 ml)=312 | agua de panela con limón · aguapanela fría con limón · panela con limón · papelón con limón* (VE) | ml · densidad=1.04
+Chocolate con queso | Hot chocolate with fresh cheese | receta#4134 Chocolate caliente 250 · Queso fresco 40 | 1 taza con queso / 1 cup with cheese=290 | chocolate santafereño · chocolate con queso campesino · chocolate con cuajada
+// La avena hierve con la leche y se enfría: pierde un 9 % de agua.
+Avena en leche | Sweet oat and milk drink (avena) | receta#4135 Leche entera 250 · Avena 25 · Azúcar 20 · Canela 1 → 270 | 1 vaso (250 ml) / 1 glass (250 ml)=262 | avena colombiana · avena fría · avena en vaso · bebida de avena con leche | ml · densidad=1.05
+// El kumis casero: leche entera con azúcar, fermentada; fermentar no cambia el peso.
+Kumis | Kumis (sweetened fermented milk) | receta#4136 Leche entera 100 · Azúcar 8 | 1 vaso (200 ml) / 1 glass (200 ml)=208 | kumis casero · kumys | ml · densidad=1.04
+Lulada | Lulo and lime drink with lulo pieces | receta#4137 Lulo 100 · Jugo de lima 10 · Azúcar 25 · Agua 150 | 1 vaso (300 ml) / 1 glass (300 ml)=315 | lulada caleña · lulada con hielo | ml · densidad=1.05
+Jugo de lulo | Lulo juice | receta#4138 Lulo 80 · Agua 170 · Azúcar 20 | 1 vaso (250 ml) / 1 glass (250 ml)=260 | jugo de naranjilla* (EC) · jugo natural de lulo | ml · densidad=1.04
+// Como los batidos de uruguay-almacen.txt: la fruta licuada con leche y azúcar.
+Batido de guanábana con leche | Soursop milkshake (licuado) | receta#4140 Guanábana 100 · Leche entera 150 · Azúcar 20 | 1 vaso (250 ml) / 1 glass (250 ml)=262 | jugo de guanábana en leche* (CO) · licuado de guanábana · jugo de guanábana con leche | ml · densidad=1.05
+Batido de mora con leche | Blackberry milkshake (licuado) | receta#4141 Moras 100 · Leche entera 150 · Azúcar 20 | 1 vaso (250 ml) / 1 glass (250 ml)=262 | jugo de mora en leche* (CO) · licuado de mora · jugo de mora con leche | ml · densidad=1.05
+Frutas picadas en jugo de sandía | Fruit cocktail in watermelon juice | receta#4142 Jugo de sandía 120 · Papaya 40 · Piña 30 · Banana 30 · Manzana 30 · Fresas 20 | 1 vaso / 1 glass=270 | salpicón de frutas* (CO) · salpicón colombiano (CO) · salpicón de frutas con sandía (CO)
+Cholado | Shaved ice with fruit and condensed milk | receta#4143 Hielo raspado con jarabe 150 · Papaya 30 · Piña 30 · Banana 30 · Mango 30 · Fresas 20 · Leche condensada 30 · Coco rallado 5 | 1 vaso / 1 cup=325 | cholado caleño · cholao · raspado con frutas (CO)
+// El champús: el maíz trillado cocido con panela, lulo y piña; pierde un 16 % al hervir.
+Champús | Corn, lulo and pineapple drink (champús) | receta#4144 Maíz blanco partido 40 · Agua 400 · Panela 60 · Lulo 60 · Piña 60 · Canela 1 · Clavo de olor 0.5 → 520 | 1 vaso (250 ml) / 1 glass (250 ml)=263 | champuz · champús de maíz · champús valluno | ml · densidad=1.05
+Refajo | Beer with soda (refajo) | receta#4145 Cerveza 200 · Refresco de cola 150 | 1 vaso (350 ml) / 1 glass (350 ml)=355 | cerveza con gaseosa (CO) · refajo con colombiana | ml · densidad=1.01
+Limonada de coco | Coconut limeade | receta#4146 Jugo de lima 30 · Leche de coco para cocinar 80 · Azúcar 25 · Agua 180 | 1 vaso (300 ml) / 1 glass (300 ml)=309 | limonada de coco frappé · limonada con coco | ml · densidad=1.03
+// La mazamorra paisa: el maíz peto cocido horas en su agua, servido con leche y panela.
+Mazamorra paisa | Hominy in its broth with milk and panela | receta#4147 Maíz blanco partido 30 · Agua 170 · Leche entera 100 · Panela 15 → 265 | 1 vaso / 1 glass=265 | mazamorra* (CO) · mazamorra antioqueña · mazamorra con leche y panela
+
+# dulces
+// La natilla de diciembre: la leche con panela y maicena, cocida hasta espesar; pierde un 16 %.
+Natilla de panela | Panela custard (natilla) | receta#4148 Leche entera 1000 · Panela 200 · Maicena 100 · Mantequilla 30 · Coco rallado 30 · Canela 3 → 1150 | 1 porción / 1 piece=100 | natilla* (CO) · natilla navideña · natilla colombiana
+// El postre de natas: la leche hervida hasta la mitad, con sus natas, yemas, pasas y ron.
+Postre de natas | Milk skin pudding with raisins | receta#4149 Leche entera 1000 · Azúcar 200 · Yema de huevo 60 · Pasas de uva 30 · Ron 15 → 700 | 1 porción / 1 serving=100 | natas (CO) · postre de natas santafereño
+Higos en almíbar con dulce de leche | Figs in syrup with dulce de leche | receta#4150 Higos en lata en almíbar 60 · Dulce de leche 25 | 1 porción / 1 serving=85 | brevas con arequipe* (CO) · brevas caladas con arequipe · higos con dulce de leche
+Merengón | Meringue with whipped cream and fruit | receta#4151 Merengue 40 · Crema batida 40 · Fresas 50 · Guanábana 30 | 1 porción / 1 serving=160 | merengón de fresa · merengón de guanábana · merengón de frutas
+// El bocadillo, la cuajada y el arequipe, solo como alias de Colombia: en España un bocadillo es un sándwich y la
+// cuajada, un postre de leche de oveja.
+Dulce de guayaba con queso | Guava paste with fresh cheese | receta#4152 Dulce de guayaba 30 · Queso fresco 30 | 1 porción / 1 serving=60 | bocadillo con queso* (CO) · bocadillo con quesito (CO) · bocadillo veleño con queso (CO) · queso con bocadillo (CO) · guayaba con queso
+// El melao: la panela derretida en un poco de agua, que se reduce.
+Queso fresco con miel de panela | Fresh cheese with panela syrup | receta#4153 Queso fresco 100 · Panela 30 · Agua 20 → 140 | 1 porción / 1 serving=140 | cuajada con melao* (CO) · cuajada con melado (CO) · cuajada con miel de panela (CO) · quesito con melao (CO)
+// La oblea: dos láminas de barquillo (como el cono de helado) con arequipe.
+Oblea con dulce de leche | Wafers with dulce de leche | receta#4154 Cono de galleta sin helado 12 · Dulce de leche 30 | 1 unidad / 1 oblea=42 | oblea con arequipe* (CO) · oblea (CO) · obleas con arequipe (CO) · oblea sencilla (CO) · oblea de arequipe (CO) · oblea con cajeta (MX)
+
+@variantes
+# platos
+Patacón con hogao | Fried green plantain with hogao | receta#4155 Tostones 100 · Hogao 30 · Sal 0.8 | 1 porción / 1 serving=130 | patacones con hogao · patacón con guiso | aceite=incluido
+Plátano maduro con queso | Baked ripe plantain with cheese | receta#4156 Plátano maduro al horno 150 · Queso fresco 30 | 1 unidad / 1 plantain=180 | maduro asado con queso · plátano asado con queso · maduro con queso* (CO EC)
+Sobrebarriga en salsa | Flank steak in tomato and onion sauce | receta#4157 Falda 150 · Hogao 60 | 1 porción / 1 serving=210 | sobrebarriga criolla · sobrebarriga en salsa criolla · sobrebarriga sudada
+Aguapanela con queso | Panela drink with fresh cheese | receta#4158 Aguapanela 260 · Queso fresco 40 | 1 taza con queso / 1 cup with cheese=300 | agua de panela con queso · aguapanela caliente con queso
+Chontaduro con miel y sal | Peach palm fruit with honey and salt | receta#4159 Chontaduro 125 · Miel 15 · Sal 1 | 1 porción (5 unidades) / 1 serving (5 fruits)=141 | chontaduro con miel · chontaduro con sal y miel

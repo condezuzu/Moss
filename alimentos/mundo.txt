@@ -91,10 +91,10 @@ Filete de pescadilla crudo | Raw seatrout fillet | sr:Fish, seatrout, mixed spec
 Filete de pescadilla a la plancha | Grilled seatrout fillet | sr:Fish, seatrout, mixed species, cooked, dry heat | 100 g / 100 g=100 | pescadilla a la plancha · pescadilla al horno · pescadilla de red | crudo=Filete de pescadilla crudo · aceite
 Filete de bagre crudo | Raw catfish fillet | sr:Fish, catfish, channel, farmed, raw | 1 filete / 1 fillet=159 · 100 g / 100 g=100 | bagre crudo · pez gato crudo* (ES) · catfish crudo
 Filete de bagre al horno | Baked catfish fillet | sr:Fish, catfish, channel, farmed, cooked, dry heat | 1 filete / 1 fillet=143 · 100 g / 100 g=100 | bagre al horno · bagre a la plancha · pez gato al horno* (ES) · catfish | crudo=Filete de bagre crudo
-Filete de bagre frito | Fried catfish fillet | sr:Fish, catfish, channel, cooked, breaded and fried | 1 filete / 1 fillet=87 · 100 g / 100 g=100 | bagre frito · bagre empanizado* (MX) · bagre apanado* (CO PE EC) · pez gato frito* (ES) | crudo=Filete de bagre crudo · aceite=incluido
+Filete de bagre frito | Fried catfish fillet | sr:Fish, catfish, channel, cooked, breaded and fried | 1 filete / 1 fillet=87 · 100 g / 100 g=100 | bagre frito · bagre empanizado* (MX) · bagre apanado* (CO PE EC) · pez gato frito* (ES) · surubí frito (PY AR) · milanesa de surubí (PY AR) | crudo=Filete de bagre crudo · aceite=incluido
 Filete de mero crudo | Raw grouper fillet | sr:Fish, grouper, mixed species, raw | 100 g / 100 g=100 | mero crudo · cherna cruda (VE CU)
 Filete de mero a la plancha | Grilled grouper fillet | sr:Fish, grouper, mixed species, cooked, dry heat | 100 g / 100 g=100 | mero a la plancha · mero al horno · cherna (VE CU) | crudo=Filete de mero crudo · aceite
-Filete de dorado crudo | Raw mahi-mahi fillet | sr:Fish, mahimahi, raw | 100 g / 100 g=100 | dorado crudo · mahi mahi crudo · perico crudo* (PE) · lampuga cruda* (ES)
+Filete de dorado crudo | Raw mahi-mahi fillet | sr:Fish, mahimahi, raw | 100 g / 100 g=100 | dorado crudo · mahi mahi crudo · perico crudo* (PE) · lampuga cruda* (ES) · perico (PE)
 Filete de dorado a la plancha | Grilled mahi-mahi fillet | sr:Fish, mahimahi, cooked, dry heat | 100 g / 100 g=100 | dorado a la plancha · dorado al horno · mahi mahi · perico a la plancha* (PE) · lampuga a la plancha* (ES) | crudo=Filete de dorado crudo · aceite
 Filete de lubina crudo | Raw sea bass fillet | sr:Fish, sea bass, mixed species, raw | 1 filete / 1 fillet=129 · 100 g / 100 g=100 | lubina cruda · róbalo crudo · robalo crudo
 Filete de lubina a la plancha | Grilled sea bass fillet | sr:Fish, sea bass, mixed species, cooked, dry heat | 1 filete / 1 fillet=101 · 100 g / 100 g=100 | lubina a la plancha · lubina al horno · róbalo a la plancha · robalo | crudo=Filete de lubina crudo · aceite
@@ -144,7 +144,7 @@ Sándwich de pollo con mayonesa | Chicken salad sandwich | fndds:Chicken salad s
 Sándwich de tocino, lechuga y tomate | Bacon, lettuce and tomato sandwich | fndds:Bacon, lettuce, tomato sandwich on white | 1 unidad / 1 sandwich=105 | BLT · sándwich BLT · sándwich de panceta, lechuga y tomate (AR UY) · sándwich de beicon, lechuga y tomate (ES)
 Sándwich de mantequilla de maní y mermelada | Peanut butter and jelly sandwich | fndds:Peanut butter and jelly sandwich, NFS | 1 unidad / 1 sandwich=112 · 1 sándwich abierto / 1 open-faced sandwich=56 | sándwich de crema de cacahuete y mermelada* (ES) · sándwich de crema de cacahuate y mermelada* (MX) · PB&J · en:pb&j
 Pizza de carne | Meat pizza | fndds:Pizza with meat other than pepperoni, from restaurant or fast food, medium crust | 1 porción / 1 slice=98 | pizza de jamón · pizza de salchicha · pizza con carne
-Pizza de carne y verduras | Meat and vegetable pizza | fndds:Pizza with meat and vegetables, from restaurant or fast food, medium crust | 1 porción / 1 slice=102 | pizza suprema · pizza especial · pizza completa
+Pizza de carne y verduras | Meat and vegetable pizza | fndds:Pizza with meat and vegetables, from restaurant or fast food, medium crust | 1 porción / 1 slice=102 | pizza suprema · pizza completa
 Calzone | Calzone | fndds:Calzone, with meat and cheese | 1 unidad / 1 calzone=424 | calzone de jamón y queso
 Alitas de pollo fritas | Fried chicken wings | fndds:Chicken wing, fried, coated, from raw | 6 alitas / 6 wings=330 · 1 alita / 1 wing=55 | alitas empanizadas* (MX) · alitas apanadas* (CO PE CL EC) · alas de pollo fritas | aceite=incluido
 Alitas de pollo en salsa | Chicken wings with sauce | fndds:Chicken wing, grilled with sauce | 6 alitas / 6 wings=330 · 1 alita / 1 wing=55 | alitas BBQ · alitas búfalo · alitas picantes · alitas a la barbacoa
@@ -152,7 +152,7 @@ Tiras de pollo empanizadas | Breaded chicken tenders | fndds:Chicken tenders or 
 Aros de cebolla | Onion rings | fndds:Fried onion rings | 1 porción / 1 order=120 · 1 aro / 1 ring=10 | aros de cebolla fritos · onion rings | aceite=incluido
 Corn dog | Corn dog | fndds:Corn dog | 1 unidad / 1 corn dog=88 | banderilla* (MX) · salchicha empanizada · perro de maíz | aceite=incluido
 Burrito de pollo | Chicken burrito | fndds:Burrito, chicken, cheese | 1 unidad / 1 burrito=220 | burrito de pollo con queso
-Shawarma | Gyro | fndds:Gyro sandwich | 1 unidad / 1 sandwich=200 | kebab* (ES) · döner kebab · gyro · gyros · shawarma de carne · dürüm
+Shawarma | Gyro | fndds:Gyro sandwich | 1 unidad / 1 sandwich=200 | kebab* (ES) · döner kebab · gyro · gyros · shawarma de carne · dürüm · lomito árabe (AR)
 Falafel | Falafel | sr:Falafel, home-prepared | 4 unidades / 4 falafels=68 · 1 unidad / 1 falafel=17 | faláfel · croquetas de garbanzo | aceite=incluido
 Sándwich de falafel | Falafel pita sandwich | fndds:Falafel sandwich | 1 unidad / 1 sandwich=215 | falafel en pan pita · pita de falafel
 
@@ -162,13 +162,13 @@ Sándwich de falafel | Falafel pita sandwich | fndds:Falafel sandwich | 1 unidad
 // Arepa: con 2 tazas de harina de maíz blanca precocida (260 g), 500 ml de agua y sal salen 5
 // arepas. El peso final da 169 kcal por 100 g, como la arepa asada de Álvarez (1981, Ecology of
 // Food and Nutrition 11:201): 54,8 % de humedad y 168,5 kcal.
-Arepa | Arepa | receta#1012 Harina de maíz blanca 260 · Agua 500 · Sal 5 → 570 | 1 unidad / 1 arepa=110 · 1 pequeña / 1 small arepa=60 | arepas · arepa asada · arepa blanca
+Arepa | Arepa | receta#1012 Harina de maíz blanca 260 · Agua 500 · Sal 5 → 570 | 1 unidad / 1 arepa=110 · 1 pequeña / 1 small arepa=60 | arepas · arepa asada · arepa blanca · arepa venezolana
 Arepa reina pepiada | Arepa with chicken and avocado | receta#1013 Arepa 110 · Pechuga de pollo hervida 60 · Aguacate 40 · Mayonesa 15 | 1 unidad / 1 arepa=225 | reina pepiada · arepa de pollo con aguacate
 Salchipapas | Fries with sliced hot dogs | receta#1000 Papas fritas 150 · Salchicha 90 · Kétchup 15 · Mayonesa 15 | 1 porción / 1 serving=270 | salchipapa
 Espaguetis con albóndigas | Spaghetti and meatballs | receta#1001 Pasta cocida 200 · Albóndigas en salsa 150 | 1 plato / 1 plate=350 | spaghetti con albóndigas · pasta con albóndigas · fideos con albóndigas
 Ensalada caprese | Caprese salad | receta#1002 Tomate 150 · Queso mozzarella 80 · Aceite de oliva 10 | 1 porción / 1 serving=240 | caprese · tomate con mozzarella
 Pulpo a la gallega | Octopus with paprika and olive oil | receta#1003 Pulpo 200 · Aceite de oliva 15 · Paprika 2 · Sal 2 | 1 porción / 1 serving=219 | pulpo á feira · pulpo con pimentón
-Pan con tomate | Bread with tomato and olive oil | receta#1004 Pan francés 60 · Tomate 40 · Aceite de oliva 7 · Sal 1 | 1 unidad / 1 slice=108 | pa amb tomàquet · pan tumaca · tostada con tomate
+Pan con tomate | Bread with tomato and olive oil | receta#1004 Pan francés 60 · Tomate 40 · Aceite de oliva 7 · Sal 1 | 1 unidad / 1 slice=108 | pa amb tomàquet · pan tumaca · tostada con tomate · tostada con tomate y aceite (ES)
 Pan tostado con aceite de oliva | Toast with olive oil | receta#3660 Pan tostado 50 · Aceite de oliva 8 | 1 tostada / 1 toast=58 | tostada con aceite* (ES) · tostada con aceite de oliva · pan con aceite
 Bocadillo de jamón | Cured ham baguette sandwich | receta#3661 Pan francés 100 · Jamón crudo 50 · Aceite de oliva 5 | 1 unidad / 1 sandwich=155 | bocadillo de jamón serrano (ES) · bocata de jamón (ES) · bocadillo (ES)
 Bocadillo de calamares | Fried squid baguette sandwich | receta#3663 Pan francés 100 · Calamares fritos 100 | 1 unidad / 1 sandwich=200 | bocata de calamares (ES)
@@ -180,18 +180,18 @@ Lomo saltado | Beef stir-fry with fries and rice | receta#1007 Lomo 150 · Cebol
 Papa a la huancaína | Potatoes in spicy cheese sauce | receta#1008 Papa hervida 200 · Queso fresco 40 · Leche evaporada 30 · Galletas de soda 8 · Aceite vegetal 15 · Chile picante 15 · Huevo duro 25 · Aceitunas negras 10 | 1 porción / 1 serving=343 | papas a la huancaína · huancaína
 Bandeja paisa | Bandeja paisa | receta#1009 Frijoles rojos 200 · Arroz blanco cocido 150 · Carne molida 100 · Panceta 60 · Chorizo 75 · Huevo frito 46 · Maduros fritos 80 · Aguacate 50 · Arepa 60 | 1 plato / 1 plate=821 | plato paisa · bandeja montañera
 Ajiaco | Chicken and potato soup | receta#1010 Caldo de pollo 250 · Papa hervida 150 · Pechuga de pollo hervida 80 · Maíz dulce 50 · Crema de leche 15 | 1 plato / 1 bowl=545 | ajiaco santafereño · ajiaco de pollo
-Sancocho | Sancocho | receta#1011 Caldo de pollo 250 · Gallina hervida 100 · Yuca cocida 80 · Plátano verde hervido 70 · Papa hervida 60 · Maíz dulce 40 | 1 plato / 1 bowl=600 | sancocho de gallina · sancocho de pollo
+Sancocho | Sancocho | receta#1011 Caldo de pollo 250 · Gallina hervida 100 · Yuca cocida 80 · Plátano verde hervido 70 · Papa hervida 60 · Maíz dulce 40 | 1 plato / 1 bowl=600 | sancocho de gallina · sancocho de pollo · hervido* (VE) · hervido de gallina (VE)
 Pabellón criollo | Shredded beef with rice, beans and plantain | receta#1014 Arroz blanco cocido 150 · Frijoles negros 150 · Carne desmechada 120 · Maduros fritos 80 | 1 plato / 1 plate=500 | pabellón
 Feijoada | Black bean and pork stew | receta#1015 Frijoles negros 250 · Carne para guiso 40 · Costillas de cerdo 30 · Chorizo 40 · Panceta 20 | 1 plato / 1 bowl=380 | feijoada completa · frijoles negros con cerdo
 Baleada | Baleada | receta#1016 Tortilla de harina 70 · Frijoles refritos 60 · Queso fresco 20 · Crema agria 15 | 1 unidad / 1 baleada=165 | baleada sencilla
-Mangú | Mashed green plantain | receta#1017 Plátano verde hervido 250 · Mantequilla 10 · Cebolla 30 · Aceite de oliva 5 · Vinagre 5 | 1 porción / 1 serving=300 | puré de plátano verde · mangú de plátano
+Mangú | Mashed green plantain | receta#1017 Plátano verde hervido 250 · Mantequilla 10 · Cebolla 30 · Aceite de oliva 5 · Vinagre 5 | 1 porción / 1 serving=300 | puré de plátano verde · mangú de plátano · fufú de plátano (CU)
 Pan con aguacate | Avocado toast | receta#1018 Pan tostado 30 · Aguacate 50 · Sal 0.5 | 1 rebanada / 1 slice=80.5 | tostada con aguacate* (MX CO VE ES) · tostada con palta* (AR UY CL PE) · avocado toast
 
 # platos
 // México y Centroamérica.
 Tacos de pollo | Chicken tacos | fndds:Taco, corn tortilla, chicken, cheese | 1 unidad / 1 taco=105 | taco de pollo · tacos de pollo con queso
 Tacos de pescado | Fish tacos | fndds:Taco, fish | 1 unidad / 1 taco=100 | taco de pescado
-Tacos de carne sin queso | Meat tacos without cheese | fndds:Taco, meat, no cheese | 1 unidad / 1 taco=100 | tacos al pastor · tacos de asada · tacos de bistec · tacos de carnitas · tacos de suadero · tacos callejeros
+Tacos de carne sin queso | Meat tacos without cheese | fndds:Taco, meat, no cheese | 1 unidad / 1 taco=100 | tacos de asada · tacos de bistec · tacos de carnitas · tacos callejeros
 Quesadilla de pollo | Chicken quesadilla | fndds:Quesadilla, chicken | 1 unidad / 1 quesadilla=140 | quesadilla con pollo
 Fajitas de res | Beef fajitas | fndds:Fajita, beef or pork | 1 unidad / 1 fajita=95 | fajitas de carne · fajita de res · fajitas de cerdo
 Nachos con carne | Nachos with meat | fndds:Nachos, beef or pork | 1 porción / 1 order=250 | nachos con carne molida · nachos supremos
@@ -212,12 +212,12 @@ Pastelón | Sweet plantain and beef casserole | fndds:Ripe plantain meat pie, Pu
 Fricasé de pollo | Chicken fricassee | fndds:Chicken fricassee, Puerto Rican style | 1 porción / 1 serving=223 | pollo guisado* (DO PR) · pollo en fricasé
 Arroz caldoso con pollo | Soupy chicken and rice | fndds:Soupy rice with chicken, Puerto Rican style | 1 plato / 1 bowl=263 | asopao de pollo* (PR DO) · aguadito de pollo (PE) · arroz caldoso
 Chivo guisado | Stewed goat | fndds:Stewed goat, Puerto Rican style | 1 porción / 1 serving=177 | cabrito guisado · seco de chivo (PE EC) · seco de cabrito (PE) · chivo en salsa
-Bistec encebollado | Steak with onions | fndds:Beef steak with onions, Puerto Rican style | 1 porción / 1 serving=134 | bistec con cebolla · filete encebollado | aceite=incluido
+Bistec encebollado | Steak with onions | fndds:Beef steak with onions, Puerto Rican style | 1 porción / 1 serving=134 | bistec con cebolla · filete encebollado · bife encebollado (AR UY) | aceite=incluido
 Lengua guisada | Braised beef tongue | fndds:Tongue pot roast, Puerto Rican style | 1 rebanada / 1 slice=110 | lengua en salsa · lengua estofada
-Mondongo guisado | Tripe stew with potatoes | fndds:Stewed tripe, with potatoes, Puerto Rican style | 1 plato / 1 bowl=280 | sopa de mondongo* (CO VE PR DO PA) · callos guisados · guatitas guisadas (CL)
+Mondongo guisado | Tripe stew with potatoes | fndds:Stewed tripe, with potatoes, Puerto Rican style | 1 plato / 1 bowl=280 | sopa de mondongo* (CO VE PR DO PA) · callos guisados · guatitas guisadas (CL) · guiso de mondongo
 Papa rellena | Stuffed potato fritter | fndds:Fried stuffed potatoes, Puerto Rican style | 1 unidad / 1 piece=95 | papas rellenas · patata rellena | aceite=incluido
 Kibbeh | Kibbeh | fndds:Kibby, Puerto Rican style | 1 unidad / 1 piece=55 | quipe* (DO) · kipe* (PR) · quibe · kibbe | aceite=incluido
-Carne desmechada | Shredded beef in tomato sauce | fndds:Beef with tomato-based sauce | 1 porción / 1 serving=187 | carne mechada* (VE) · ropa vieja* (CU PR) · carne deshebrada* (MX) · carne en salsa de tomate
+Carne desmechada | Shredded beef in tomato sauce | fndds:Beef with tomato-based sauce | 1 porción / 1 serving=187 | carne mechada* (VE) · ropa vieja* (CU PR) · carne deshebrada* (MX) · carne en salsa de tomate · hilachas (GT)
 Arroz con coco | Coconut rice | fndds:Rice, cooked with coconut milk | 1 taza / 1 cup=200 | arroz con leche de coco · arroz de coco
 
 # platos
@@ -244,7 +244,7 @@ Pollo kung pao | Kung pao chicken | fndds:Kung pao chicken | 1 taza / 1 cup=162 
 Carne con brócoli | Beef and broccoli | fndds:Beef and broccoli | 1 taza / 1 cup=217 | res con brócoli · ternera con brócoli (ES)
 Pollo a la naranja | Orange chicken | fndds:Orange chicken | 1 taza / 1 cup=252 | pollo naranja | aceite=incluido
 Pollo General Tso | General Tso's chicken | fndds:General Tso chicken | 1 taza / 1 cup=146 | pollo del general Tso | aceite=incluido
-Lo mein de pollo | Chicken lo mein | fndds:Lo mein, with chicken | 1 plato / 1 plate=300 · 1 taza / 1 cup=200 | chow mein de pollo · tallarines salteados con pollo · tallarín saltado de pollo (PE)
+Lo mein de pollo | Chicken lo mein | fndds:Lo mein, with chicken | 1 plato / 1 plate=300 · 1 taza / 1 cup=200 | chow mein de pollo · tallarines salteados con pollo
 Rollito primavera | Egg roll | fndds:Egg roll, with beef and/or pork | 1 unidad / 1 egg roll=64 | rollito de primavera* (ES) · rollo primavera* (MX) · arrollado primavera* (AR UY) · egg roll · lumpia | aceite=incluido
 Dumplings fritos | Fried dumplings | fndds:Wonton, dumpling or pot sticker, fried | 6 unidades / 6 pieces=150 · 1 unidad / 1 piece=25 | gyozas · wantán frito* (PE) · wonton frito · potstickers | aceite=incluido
 Dumplings al vapor | Steamed dumplings | fndds:Wonton, dumpling or pot sticker, steamed | 6 unidades / 6 pieces=150 · 1 unidad / 1 piece=25 | dim sum · jiaozi · gyozas al vapor
@@ -259,7 +259,7 @@ Pollo teriyaki | Teriyaki chicken | fndds:Chicken or turkey with teriyaki | 1 po
 Sopa miso | Miso soup | fndds:Soup, miso or tofu | 1 tazón / 1 bowl=245 | sopa de miso · miso | ml
 Bibimbap | Bibimbap | fndds:Bibimbap, Korean | 1 plato / 1 bowl=486 · 1 taza / 1 cup=162 | bibimbab
 Tteokbokki | Tteokbokki | fndds:Dukboki or Tteokbokki, Korean | 1 taza / 1 cup=250 | topokki · ddeokbokki
-Carne con salsa de soja | Beef with soy sauce | fndds:Beef with soy-based sauce | 1 porción / 1 serving=183 | bulgogi · carne con salsa de soya* (MX CO VE) · carne salteada con soja
+Carne con salsa de soja | Beef with soy sauce | fndds:Beef with soy-based sauce | 1 porción / 1 serving=183 | carne con salsa de soya* (MX CO VE) · carne salteada con soja
 Pollo al curry | Chicken curry | fndds:Chicken curry | 1 taza / 1 cup=240 | curry de pollo · pollo en curry
 Curry de res | Beef curry | fndds:Beef curry | 1 taza / 1 cup=240 | carne al curry · curry de ternera* (ES)
 Curry de verduras | Vegetable curry | fndds:Vegetable curry | 1 taza / 1 cup=240 | verduras al curry · curry vegetariano
@@ -305,7 +305,7 @@ Crema de almejas | Clam chowder | fndds:Soup, New England clam chowder | 1 plato
 Guiso de pollo | Chicken stew | fndds:Stew, chicken | 1 plato / 1 bowl=300 | estofado de pollo* (ES CL PE) · pollo estofado
 Guiso de cerdo | Pork stew | fndds:Stew, pork | 1 plato / 1 bowl=300 | estofado de cerdo* (ES CL PE) · cerdo guisado · puerco guisado (MX) · chancho guisado (CL PE)
 Strogonoff de carne | Beef stroganoff | fndds:Beef stroganoff | 1 porción / 1 serving=192 · 1 taza / 1 cup=256 | stroganoff · estrogonof · strogonoff · carne a la strogonoff
-Pan de carne | Meatloaf | fndds:Meat loaf made with beef | 1 rebanada / 1 slice=108 | albondigón* (MX) · rollo de carne · meatloaf
+Pan de carne | Meatloaf | fndds:Meat loaf made with beef | 1 rebanada / 1 slice=108 | albondigón* (MX) · rollo de carne · meatloaf · pastel de carne (MX)
 Pimientos rellenos | Stuffed peppers | fndds:Stuffed pepper, with rice and meat | 1 unidad / 1 pepper=298 · ½ unidad / ½ pepper=149 | morrones rellenos* (AR UY) · pimentones rellenos* (CO VE CL)
 Repollo relleno | Stuffed cabbage rolls | fndds:Stuffed cabbage, with meat, Puerto Rican style | 2 unidades / 2 rolls=150 · 1 unidad / 1 roll=75 | niños envueltos · hojas de repollo rellenas · rollos de col · charutos
 
@@ -325,12 +325,12 @@ Ensalada de camarones | Shrimp salad | fndds:Shrimp salad | ½ taza / ½ cup=91 
 
 # platos
 // Desayunos.
-Huevos revueltos con jamón | Scrambled eggs with ham | fndds:Egg omelet or scrambled egg, with meat, made with oil | 2 huevos / 2 eggs=150 | huevos con jamón · huevos con tocino · huevos con salchicha · huevos con chorizo | aceite=incluido
-Huevos revueltos con tomate | Scrambled eggs with tomato | fndds:Egg omelet or scrambled egg, with tomatoes, fat added | 2 huevos / 2 eggs=150 | huevos pericos (CO VE) · huevos con jitomate (MX) · huevos con tomate y cebolla · huevos con tomate | aceite=incluido
+Huevos revueltos con jamón | Scrambled eggs with ham | fndds:Egg omelet or scrambled egg, with meat, made with oil | 2 huevos / 2 eggs=150 | huevos con jamón · huevos con tocino · huevos con salchicha | aceite=incluido
+Huevos revueltos con tomate | Scrambled eggs with tomato | fndds:Egg omelet or scrambled egg, with tomatoes, fat added | 2 huevos / 2 eggs=150 | huevos con jitomate (MX) · huevos con tomate y cebolla · huevos con tomate · huevos pericos* (CO) · huevos pericos (VE) · perico* (VE) · perico (CO) | aceite=incluido
 Huevos revueltos con verduras | Scrambled eggs with vegetables | fndds:Egg omelet or scrambled egg, with vegetables other than dark green and/or tomatoes, fat added | 2 huevos / 2 eggs=150 | omelet de verduras · tortilla de verduras (ES) · revuelto de verduras (ES) | aceite=incluido
 Omelet de jamón y queso | Ham and cheese omelet | fndds:Egg omelet or scrambled egg, with cheese and meat, made with oil | 2 huevos / 2 eggs=170 | tortilla de jamón y queso (ES) · omelette de jamón y queso | aceite=incluido
 Huevos benedictinos | Eggs Benedict | fndds:Egg, Benedict | 2 huevos / 2 eggs=310 · 1 huevo / 1 egg=155 | huevos Benedict · eggs benedict
-Tostadas francesas | French toast | fndds:French toast, plain | 2 rebanadas / 2 slices=130 · 1 rebanada / 1 slice=65 | french toast · torrijas (ES) · torrejas | aceite=incluido
+Tostadas francesas | French toast | fndds:French toast, plain | 2 rebanadas / 2 slices=130 · 1 rebanada / 1 slice=65 | french toast · torrejas | aceite=incluido
 Avena con leche | Oatmeal made with milk | fndds:Oatmeal, regular or quick, made with milk, no added fat | 1 taza / 1 cup=240 | avena cocida con leche · porridge con leche · gachas de avena con leche (ES)
 Burrito de desayuno | Breakfast burrito | fndds:Egg burrito, with sausage | 1 unidad / 1 burrito=190 | burrito de huevo con salchicha · burrito de huevo
 Sándwich de desayuno | Egg and bacon breakfast sandwich | fndds:Egg sandwich on English muffin, with bacon | 1 unidad / 1 sandwich=150 | sándwich de huevo y tocino · muffin de huevo y tocino · sándwich de huevo

@@ -677,6 +677,8 @@ describe('el tamaño de una sola cosa (14/12/2026)', () => {
     expect(resumen('a 500 ml coke', undefined, 'en')).toEqual([[500, 'ml', 'coke', false]]);
     // Con la cantidad ya dicha, como siempre: dos cocas de 500 ml no son 500 ml.
     expect(resumen('dos cocas de 500 ml')[0][0]).toBe(2);
+    // Con la medida dicha, el tamaño manda: un vaso de leche de 300 ml son 300 ml (27/12/2026).
+    expect(resumen('un vaso de leche de 300 ml')).toEqual([[300, 'ml', 'leche', false]]);
   });
 
   it('el cero de un nombre es parte del nombre; el de una cantidad, no', () => {
@@ -684,6 +686,11 @@ describe('el tamaño de una sola cosa (14/12/2026)', () => {
     expect(resumen('0% fat yogurt', undefined, 'en')).toEqual([[null, null, '0% fat yogurt', false]]);
     expect(resumen('0 grasa leche')).toEqual([[null, null, '0 grasa leche', false]]);
     expect(resumen('0 huevos')[0][0]).toBe(0);
+    // Con letras, igual (27/12/2026).
+    expect(resumen('cero huevos')[0][0]).toBe(0);
+    expect(resumen('zero sugar yogurt', undefined, 'en')).toEqual([[null, null, '0 sugar yogurt', false]]);
+    expect(resumen('zero coke', undefined, 'en')).toEqual([[null, null, '0 coke', false]]);
+    expect(resumen('cero lactosa leche')).toEqual([[null, null, '0 lactosa leche', false]]);
   });
 
   it('el «and» que se dijo queda, también con Moss en español: «mac and cheese»', () => {

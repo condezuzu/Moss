@@ -24,7 +24,7 @@ Pasta casera cocida | Cooked homemade egg pasta | sr:Pasta, homemade, made with 
 
 // Fideos asiáticos. USDA no tiene udon: los somen (fideos japoneses de trigo) son lo más parecido.
 Fideos somen crudos | Dry somen noodles | sr:Noodles, japanese, somen, dry | 60 g / 60 g=60 | somen seco · fideos japoneses de trigo secos · udon seco
-Fideos somen | Somen noodles | sr:Noodles, japanese, somen, cooked | 1 taza / 1 cup=176 | somen · fideos somen cocidos · fideos japoneses de trigo · udon · fideos udon | crudo=Fideos somen crudos
+Fideos somen | Somen noodles | sr:Noodles, japanese, somen, cooked | 1 taza / 1 cup=176 | somen · fideos somen cocidos · fideos japoneses de trigo | crudo=Fideos somen crudos
 Fideos de celofán crudos | Dry cellophane noodles | sr:Noodles, chinese, cellophane or long rice (mung beans), dehydrated | 60 g / 60 g=60 · 1 taza / 1 cup=140 | fideos de celofán secos · fideos de cristal crudos · fideos de frijol mungo secos · fideos transparentes secos · vermicelli de frijol mungo
 Fideos de celofán | Cellophane noodles | fndds:Long rice noodles, made from mung beans, cooked | 1 taza / 1 cup=190 | fideos de celofán cocidos · fideos de cristal · fideos de vidrio · fideos de frijol mungo · fideos transparentes · glass noodles | crudo=Fideos de celofán crudos
 Fideos de soja crudos | Dry soybean vermicelli | sr:Vermicelli, made from soy | 60 g / 60 g=60 · 1 taza / 1 cup=140 | fideos de soya crudos* (MX CO VE) · fideos de soja secos · vermicelli de soja seco · fideos chinos de soja secos
@@ -59,7 +59,7 @@ Pasta saborizada | Flavored pasta mix | fndds:Flavored pasta | 1 taza / 1 cup=18
 // (panceta, jamón) es la carbonara como se hace en Estados Unidos, con crema.
 Fettuccine Alfredo con pollo | Chicken fettuccine Alfredo | fndds:Pasta with cream sauce and poultry, home recipe | 1 taza / 1 cup=250 | pasta Alfredo con pollo · fettuccini alfredo con pollo · pasta con pollo y crema · fideos con pollo y crema
 Fettuccine Alfredo con pollo y verduras | Chicken fettuccine Alfredo with vegetables | fndds:Pasta with cream sauce, poultry, and added vegetables, home recipe | 1 taza / 1 cup=250 | pasta Alfredo con pollo y verduras · fettuccine Alfredo con pollo y brócoli · pasta con pollo, crema y verduras · fideos con pollo, crema y verduras
-Fettuccine Alfredo con mariscos | Seafood fettuccine Alfredo | fndds:Pasta with cream sauce and seafood, home recipe | 1 taza / 1 cup=250 | fettuccine Alfredo con camarones · pasta Alfredo con camarones · pasta Alfredo con mariscos · pasta con mariscos y crema · pasta con camarones y crema · fideos con mariscos y crema
+Fettuccine Alfredo con mariscos | Seafood fettuccine Alfredo | fndds:Pasta with cream sauce and seafood, home recipe | 1 taza / 1 cup=250 | fettuccine Alfredo con camarones · pasta Alfredo con camarones · pasta Alfredo con mariscos · pasta con mariscos y crema · pasta con camarones y crema · fideos con mariscos y crema · shrimp alfredo
 Fettuccine Alfredo con verduras | Fettuccine Alfredo with vegetables | fndds:Pasta with cream sauce and added vegetables, from home recipe | 1 taza / 1 cup=250 | pasta Alfredo con verduras · pasta con crema y verduras · fideos con crema y verduras · pasta primavera con crema · fettuccine Alfredo con brócoli
 Pasta carbonara | Pasta carbonara | fndds:Pasta with cream sauce and meat, home recipe | 1 taza / 1 cup=250 | fideos a la carbonara* (AR UY CL PE BO PY VE) · espaguetis a la carbonara · pasta con crema y panceta · pasta con crema y jamón
 
@@ -146,7 +146,7 @@ Ensalada de pasta con cangrejo | Pasta salad with crab | fndds:Macaroni or pasta
 
 // Fideos salteados al estilo chino y tailandés. «Lo mein de pollo» y el pad thai con pollo o camarones están en
 // mundo.txt. El chow mein con fideos de USDA da lo mismo que el lo mein, así que va como alias; lo mismo el yakisoba.
-Lo mein de carne | Beef lo mein | fndds:Lo mein, with beef | 1 taza / 1 cup=200 | chow mein de carne · chow mein de res · yakisoba · yakisoba de carne · tallarines salteados con carne · tallarín saltado de carne (PE)
+Lo mein de carne | Beef lo mein | fndds:Lo mein, with beef | 1 taza / 1 cup=200 | chow mein de carne · chow mein de res · yakisoba · yakisoba de carne · tallarines salteados con carne
 Lo mein de cerdo | Pork lo mein | fndds:Lo mein, with pork | 1 taza / 1 cup=200 | chow mein de cerdo · yakisoba de cerdo · tallarines salteados con cerdo
 Lo mein de camarones | Shrimp lo mein | fndds:Lo mein, with shrimp | 1 taza / 1 cup=200 | chow mein de camarones · lo mein de gambas* (ES) · yakisoba de camarones · tallarines salteados con camarones
 Lo mein de verduras | Vegetable lo mein | fndds:Lo mein, meatless | 1 taza / 1 cup=200 | chow mein de verduras · lo mein vegetariano · yakisoba de verduras · tallarines salteados con verduras · fideos chinos salteados

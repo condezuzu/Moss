@@ -113,7 +113,7 @@ Cuello de res | Beef neck bones | fndds:Beef, neck bones | 100 g / 100 g=100 · 
 Rosbif en rebanadas | Deli roast beef | fndds:Beef, prepackaged or deli, luncheon meat | 2 rebanadas / 2 slices=56 · 1 rebanada / 1 slice=28 | rosbif en fetas* (AR UY) · rosbif en lonchas* (ES) · fiambre de rosbif · fiambre de res · roast beef en rebanadas · roast beef de fiambrería
 Pastrami bajo en grasa | Low-fat pastrami | sr:Pastrami, beef, 98% fat-free | 6 rebanadas / 6 slices=57 | pastrami magro · pastrami light · pastrami 98% sin grasa
 // USDA no tiene cecina ni bresaola: esto es lo más parecido (carne vacuna curada y seca, en rebanadas finas).
-Carne curada seca | Dried cured beef | sr:Beef, cured, dried | 10 rebanadas / 10 slices=28 | cecina · bresaola · carne seca en rebanadas · carne seca en lonchas (ES) · carne curada · chipped beef · dried beef
+Carne curada seca | Dried cured beef | sr:Beef, cured, dried | 10 rebanadas / 10 slices=28 | cecina · bresaola · carne seca en rebanadas · carne seca en lonchas (ES) · carne curada · chipped beef · dried beef · machaca (MX)
 // El tocino de res: carne vacuna curada y ahumada, en tiras, como el de cerdo.
 Tocino de res crudo | Raw beef bacon | sr:Beef, cured, breakfast strips, raw or unheated | 3 tiras / 3 slices=68 · 100 g / 100 g=100 | panceta de res cruda* (AR UY) · beicon de res crudo* (ES) · tocineta de res cruda* (CO VE) · bacon de res crudo · beef bacon crudo
 Tocino de res frito | Cooked beef bacon | sr:Beef, cured, breakfast strips, cooked | 3 tiras / 3 slices=34 · 100 g / 100 g=100 | panceta de res* (AR UY) · beicon de res* (ES) · tocineta de res* (CO VE) · bacon de res · tocino de res · beef bacon | crudo=Tocino de res crudo

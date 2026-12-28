@@ -1,0 +1,195 @@
+// Las comidas del resto del mundo que faltaban (27/12/2026): India, Japón, Corea, China, Tailandia, Vietnam e Indonesia,
+// Medio Oriente y el norte de África, Italia, Francia, Europa central y el Reino Unido. Lo que se pide o se cocina en
+// cualquier ciudad. Mismo formato que genericos.txt (ver su encabezado); los platos llevan su nombre propio, nunca el de un
+// país. USDA casi no tiene estos platos: son recetas caseras típicas con ingredientes curados, y su peso final sale de lo
+// que pierde (o absorbe) cada cosa al cocinarse, con los rendimientos de Bognár (2002), como en uruguay.txt. Las especias
+// que USDA no tiene se cambian por la más parecida: el garam masala y la pasta de curry, por el curry en polvo, los chiles
+// y las hierbas; el mirin, por sake y azúcar; el dashi, por agua (casi no tiene nada: 2 kcal cada 100 g en la tabla
+// japonesa, MEXT 2020, «かつお・昆布だし»); el guanciale, por la panceta.
+// Lo que ya estaba en mundo.txt, platos-del-mundo.txt y las familias se usa como ingrediente y no se repite.
+
+# platos
+// India. Los curries se cocinan tapados: pierden un 10 a 20 % (el pollo un 25 %, la salsa se reduce).
+Chana masala | Chana masala | receta#4793 Garbanzos 500 · Tomate triturado 250 · Cebolla 150 · Aceite vegetal 25 · Ajo 10 · Jengibre 10 · Chile verde picante 10 · Curry en polvo 6 · Comino 3 · Cilantro 5 · Sal 5 → 880 | 1 porción / 1 serving=250 · 1 taza / 1 cup=240 | curry de garbanzos · garbanzos al curry · chole · chana
+Vindaloo de cerdo | Pork vindaloo | receta#4796 Carne de cerdo cruda 600 · Cebolla 200 · Tomate triturado 150 · Vinagre 40 · Aceite vegetal 30 · Ajo 20 · Jengibre 10 · Chile seco 8 · Paprika 6 · Comino 3 · Azúcar 5 · Sal 6 → 900 | 1 porción / 1 serving=300 · 1 taza / 1 cup=240 | vindaloo · vindaloo de chancho (CL PE) · vindaloo de puerco (MX) · pork vindaloo
+Aloo gobi | Aloo gobi | receta#4797 Papa 400 · Coliflor 400 · Cebolla 100 · Tomate 100 · Aceite vegetal 35 · Ajo 8 · Jengibre 8 · Cúrcuma 3 · Comino 3 · Curry en polvo 4 · Cilantro 5 · Sal 6 → 940 | 1 porción / 1 serving=250 · 1 taza / 1 cup=200 | aloo gobi · papas con coliflor al curry · patatas con coliflor al curry (ES) · alu gobi
+Raita | Raita | receta#4798 Yogur natural 150 · Pepino 80 · Menta 2 · Comino 1 · Sal 1 | 1 porción / 1 serving=80 · 1 taza / 1 cup=240 | raita de pepino
+
+// Japón. El arroz es el de grano corto cocido; el del sushi lleva vinagre, azúcar y sal.
+Onigiri | Onigiri | receta#4800 Arroz de grano corto cocido 110 · Salmón 15 · Alga nori 2 · Sal 0.5 | 1 unidad / 1 piece=128 | onigiri de salmón · omusubi · bola de arroz japonesa · triángulo de arroz
+// El empanado del katsu, como el de la milanesa: el cerdo y el pollo fritos pierden un 20 % y el pan rallado absorbe el aceite.
+Tonkatsu | Tonkatsu | receta#4801 Carne de cerdo cruda 150 · Harina de trigo 8 · Huevo 20 · Pan rallado 35 · Aceite vegetal 14 · Salsa inglesa 10 · Kétchup 10 → 210 | 1 unidad / 1 cutlet=210 · ½ unidad / ½ cutlet=105 | katsu de cerdo · tonkatsu de cerdo · chuleta empanizada japonesa | aceite=incluido
+// El karaage: el muslo marinado y pasado por almidón; frito, el pollo pierde un 25 % y absorbe el aceite.
+Karaage | Karaage | receta#4805 Muslo de pollo crudo 500 · Salsa de soja 30 · Sake 15 · Jengibre 5 · Ajo 5 · Maicena 60 · Aceite vegetal 45 → 500 | 1 porción / 1 serving=150 · 1 unidad / 1 piece=30 | pollo karaage · pollo frito japonés · tori karaage | aceite=incluido
+// Los donburi: el bol de arroz con lo de arriba hervido en caldo, salsa de soja, sake y azúcar.
+Gyudon | Gyudon | receta#4806 Arroz de grano corto cocido 250 · Carne de res cruda 100 · Cebolla 60 · Salsa de soja 15 · Sake 10 · Azúcar 8 · Agua 60 → 450 | 1 bol / 1 bowl=450 | gyudon · bol de arroz con carne · tazón de arroz con carne · beef bowl
+Oyakodon | Oyakodon | receta#4807 Arroz de grano corto cocido 250 · Muslo de pollo crudo 80 · Huevo 100 · Cebolla 50 · Salsa de soja 15 · Sake 10 · Azúcar 8 · Agua 60 → 520 | 1 bol / 1 bowl=520 | oyakodon · bol de arroz con pollo y huevo · tazón de arroz con pollo y huevo
+Chirashi | Chirashi | receta#4808 Arroz de grano corto cocido 200 · Vinagre 10 · Azúcar 6 · Sal 1 · Salmón crudo 50 · Atún crudo 50 · Camarones 20 · Pepino 20 · Alga nori 1 | 1 bol / 1 bowl=358 | chirashi sushi · chirashizushi · bol de sashimi · kaisendon
+Temaki de salmón | Salmon hand roll | receta#4809 Arroz de grano corto cocido 60 · Vinagre 3 · Azúcar 2 · Salmón crudo 35 · Aguacate 15 · Queso crema 10 · Alga nori 3 | 1 unidad / 1 hand roll=128 | temaki · temaki de salmón y palta · cono de sushi · hand roll
+Roll Philadelphia | Philadelphia roll | receta#4810 Arroz de grano corto cocido 100 · Vinagre 5 · Azúcar 3 · Salmón crudo 35 · Queso crema 25 · Alga nori 2 · Sésamo 2 | 1 rollo (8 piezas) / 1 roll (8 pieces)=172 · 1 pieza / 1 piece=22 | philadelphia roll · sushi philadelphia · roll de salmón y queso crema · uramaki · uramaki de salmón
+Roll de atún picante | Spicy tuna roll | receta#4811 Arroz de grano corto cocido 100 · Vinagre 5 · Azúcar 3 · Atún crudo 40 · Mayonesa 10 · Salsa sriracha 5 · Alga nori 2 · Sésamo 2 | 1 rollo (8 piezas) / 1 roll (8 pieces)=167 · 1 pieza / 1 piece=21 | spicy tuna roll · spicy tuna · roll de atún spicy · sushi de atún picante
+Sashimi de salmón | Salmon sashimi | receta#4812 Salmón crudo 100 | 1 porción (5 cortes) / 1 serving (5 slices)=75 · 1 corte / 1 slice=15 | sashimi · sake sashimi · sashimi de salmón fresco
+// Las bolitas de takoyaki: la masa, el dashi y el pulpo pesan 400 g cocidos, con un 65 % de agua (la tabla japonesa no
+// las tiene). Con la salsa (la inglesa y el kétchup en lugar de la de takoyaki) y la mayonesa.
+Takoyaki | Takoyaki | receta#4813 Harina de trigo 100 · Huevo 50 · Agua 360 · Pulpo 60 · Cebollín 15 · Jengibre encurtido 10 · Aceite vegetal 10 · Salsa inglesa 20 · Kétchup 20 · Mayonesa 30 → 470 | 8 unidades / 8 pieces=160 · 1 unidad / 1 piece=20 | takoyaki · bolitas de pulpo · tako yaki
+// El okonomiyaki: el repollo, la masa y la panceta en la plancha (pierde un 15 %), con salsa y mayonesa.
+Okonomiyaki | Okonomiyaki | receta#4814 Harina de trigo 100 · Agua 120 · Huevo 100 · Repollo 300 · Panceta cruda 80 · Cebollín 20 · Aceite vegetal 15 · Salsa inglesa 20 · Kétchup 20 · Mayonesa 20 → 660 | 1 unidad / 1 pancake=330 · ½ unidad / ½ pancake=165 | okonomiyaki · tortilla japonesa de repollo · pizza japonesa
+Tempura de camarones | Shrimp tempura | receta#4799 Camarones crudos 200 · Harina de trigo 40 · Maicena 10 · Huevo 25 · Agua 60 · Aceite vegetal 30 → 260 | 5 unidades / 5 pieces=130 · 1 unidad / 1 piece=26 | tempura de gambas* (ES) · tempura de langostinos · ebi tempura · camarones en tempura | aceite=incluido
+// El yakitori: el muslo a la parrilla (72 %), con la salsa tare reducida.
+Yakitori | Yakitori | receta#4816 Muslo de pollo crudo 400 · Salsa de soja 40 · Sake 30 · Azúcar 25 · Cebollín 60 → 375 | 1 brocheta / 1 skewer=35 · 4 brochetas / 4 skewers=140 | yakitori de pollo · brochetas de pollo japonesas · negima
+
+// Corea.
+// El bulgogi: el bife ancho en láminas marinado con la pera, a la plancha (pierde un 25 %).
+Bulgogi | Bulgogi | receta#4817 Rib eye crudo 500 · Salsa de soja 45 · Azúcar 30 · Pera 60 · Cebolla 100 · Aceite de sésamo 15 · Ajo 15 · Cebollín 30 · Sésamo 5 → 600 | 1 porción / 1 serving=200 · 1 taza / 1 cup=150 | bulgogi de res · carne bulgogi · bulgogi coreano
+// El japchae: los fideos de batata son como los de celofán (de almidón, cocidos).
+Japchae | Japchae | receta#4818 Fideos de celofán 300 · Espinaca 100 · Zanahoria 60 · Cebolla 80 · Shiitake 50 · Carne de res cruda 100 · Salsa de soja 40 · Azúcar 20 · Aceite de sésamo 20 · Aceite vegetal 15 · Ajo 8 · Sésamo 5 → 700 | 1 plato / 1 plate=250 · 1 taza / 1 cup=140 | japchae · chapchae · fideos coreanos salteados · japche
+// El kimchi jjigae: el gochujang es el chile en polvo con azúcar.
+Kimchi jjigae | Kimchi stew | receta#4819 Kimchi 300 · Panceta cruda 100 · Tofu firme 150 · Cebolla 50 · Cebollín 15 · Chile en polvo 5 · Azúcar 3 · Aceite de sésamo 5 · Agua 500 → 960 | 1 bol / 1 bowl=400 | kimchi jjigae · kimchi chigae · guiso de kimchi · sopa de kimchi
+Kimbap | Kimbap | receta#4820 Arroz de grano corto cocido 200 · Aceite de sésamo 5 · Sal 1 · Alga nori 3 · Huevo 50 · Zanahoria 30 · Espinaca 30 · Jamón cocido 30 · Rábano encurtido 20 → 360 | 1 rollo / 1 roll=360 · 1 pieza / 1 piece=36 | gimbap · kimbap · rollo de arroz coreano · sushi coreano
+
+// China.
+// Los dim sum al vapor: el relleno pierde un 15 a 20 % y la masa absorbe un poco de agua.
+Siu mai | Shumai | receta#4822 Cerdo molido crudo 300 · Camarones crudos 100 · Shiitake 30 · Cebollín 20 · Salsa de soja 15 · Aceite de sésamo 5 · Maicena 10 · Azúcar 3 · Masa de wantán 160 → 590 | 4 unidades / 4 pieces=120 · 1 unidad / 1 piece=30 | shumai · siu mai · siomai · shaomai · dim sum de cerdo
+// El har gow: la masa transparente es de almidón (de trigo y de mandioca): el almidón de maíz es lo más parecido.
+Har gow | Har gow (shrimp dumplings) | receta#4823 Camarones crudos 300 · Brotes de bambú en lata 50 · Aceite de sésamo 5 · Maicena 110 · Almidón de yuca 30 · Agua 150 · Aceite vegetal 5 · Azúcar 3 · Sal 3 → 600 | 4 unidades / 4 pieces=100 · 1 unidad / 1 piece=25 | har gow · ha gow · dim sum de camarones · dim sum de gambas (ES) · dumplings de camarones
+// El char siu: la bondiola laqueada al horno (rinde un 70 %), con lo que queda del glaseado.
+Char siu | Char siu (Chinese barbecue pork) | receta#4824 Bondiola cruda 600 · Salsa hoisin 40 · Salsa de soja 30 · Miel 40 · Azúcar 20 · Sake 15 · Ajo 5 → 520 | 1 porción / 1 serving=120 · 100 g / 100 g=100 | cerdo char siu · cerdo laqueado · cerdo asado chino · cerdo a la barbacoa china · chashu
+
+// Tailandia, Vietnam e Indonesia. La pasta de curry es el chile, el ajo, la hierba limón, la cebolla y el jengibre.
+Tom yum | Tom yum soup | receta#4827 Caldo de pollo 600 · Camarones crudos 150 · Champiñones 100 · Tomate 60 · Hierba limón 15 · Jengibre 10 · Lima 30 · Salsa de pescado 20 · Chile picante 10 · Azúcar 5 · Cilantro 5 → 900 | 1 bol / 1 bowl=350 · 1 taza / 1 cup=240 | tom yum goong · sopa tom yum · sopa tailandesa picante · tom yam
+Tom kha gai | Tom kha gai (coconut chicken soup) | receta#4828 Caldo de pollo 400 · Leche de coco para cocinar 400 · Pechuga de pollo cruda 200 · Champiñones 100 · Hierba limón 15 · Jengibre 15 · Lima 30 · Salsa de pescado 20 · Azúcar 5 · Chile picante 5 → 1070 | 1 bol / 1 bowl=350 · 1 taza / 1 cup=240 | tom kha · tom kha kai · sopa de pollo con coco · sopa tailandesa de coco
+Pad see ew | Pad see ew | receta#4829 Fideos de arroz 300 · Pechuga de pollo cruda 150 · Brócoli 150 · Huevo 50 · Salsa de soja 30 · Salsa de ostras 20 · Azúcar 10 · Aceite vegetal 30 · Ajo 8 → 680 | 1 plato / 1 plate=350 | pad see ew · pad siew · fideos de arroz salteados con pollo · pad see ew de pollo
+Laksa | Laksa | receta#4833 Fideos de arroz 150 · Caldo de pollo 250 · Leche de coco para cocinar 120 · Camarones crudos 50 · Pechuga de pollo cruda 50 · Tofu frito 25 · Brotes de soja 30 · Huevo duro 25 · Curry en polvo 3 · Chile picante 5 · Hierba limón 5 · Aceite vegetal 8 · Azúcar 3 → 680 | 1 bol / 1 bowl=680 | laksa · sopa laksa · laksa de pollo
+Bánh mì | Banh mi | receta#4834 Pan francés 100 · Bondiola asada 70 · Paté 15 · Mayonesa 10 · Zanahoria 20 · Rábano daikon 15 · Vinagre 5 · Azúcar 3 · Pepino 20 · Cilantro 3 · Chile picante 3 · Salsa de soja 3 | 1 unidad / 1 sandwich=267 | banh mi · bánh mì de cerdo · sándwich vietnamita · baguette vietnamita
+// El nasi goreng: el kecap manis es la salsa de soja con azúcar morena; salteado, el pollo y los camarones pierden un 25 %.
+Nasi goreng | Nasi goreng | receta#4835 Arroz blanco cocido 600 · Pechuga de pollo cruda 150 · Camarones crudos 100 · Huevo 100 · Cebolla 60 · Ajo 10 · Chile picante 10 · Salsa de soja 30 · Azúcar morena 15 · Aceite vegetal 40 → 1020 | 1 plato / 1 plate=340 | nasi goreng · arroz frito indonesio · nasi goreng de pollo
+// El satay: el muslo a la parrilla (72 %), con la salsa de maní reducida.
+Satay de pollo | Chicken satay | receta#4836 Muslo de pollo crudo 500 · Salsa de soja 30 · Azúcar morena 25 · Cúrcuma 3 · Ajo 8 · Aceite vegetal 15 · Mantequilla de maní 80 · Leche de coco para cocinar 80 · Lima 10 · Agua 40 → 600 | 4 brochetas / 4 skewers=160 · 1 brocheta / 1 skewer=40 | satay · sate de pollo · brochetas de pollo con salsa de maní · brochetas de pollo con salsa de cacahuate (MX)
+
+// Medio Oriente y el norte de África.
+Shakshuka | Shakshuka | receta#4837 Tomate triturado 400 · Pimiento rojo 150 · Cebolla 100 · Aceite de oliva 30 · Ajo 8 · Comino 3 · Paprika 4 · Chile en polvo 2 · Sal 2 · Huevo 200 → 720 | 1 porción (2 huevos) / 1 serving (2 eggs)=360 · 1 huevo con salsa / 1 egg with sauce=180 | shakshouka · chakchouka · huevos en salsa de tomate · huevos con tomate y pimiento
+Fattoush | Fattoush | receta#4838 Lechuga 100 · Tomate 100 · Pepino 100 · Rabanito 30 · Cebollín 20 · Perejil 15 · Menta 5 · Pan pita 40 · Aceite de oliva 25 · Limón 20 · Sal 2 | 1 plato / 1 plate=250 · 1 taza / 1 cup=90 | fatush · fattush · ensalada fattoush · ensalada libanesa con pan
+// El börek: horneado, la espinaca y el yogur pierden agua (un 15 %).
+Börek de espinaca y queso | Spinach and cheese börek | receta#4839 Masa filo 250 · Queso feta 200 · Espinaca 200 · Huevo 100 · Yogur natural 100 · Aceite de oliva 40 · Mantequilla 30 → 780 | 1 porción / 1 piece=150 · 1 rollito / 1 small roll=50 | börek · borek · burek · borek de espinaca · börek de queso · ispanaklı börek
+// El manakish: el pan chato con aceite, tomillo y sésamo (el za'atar), horneado con un 30 % de agua.
+Manakish de zaatar | Za'atar manakish | receta#4840 Harina de trigo 70 · Agua 42 · Levadura fresca 3 · Aceite de oliva 15 · Tomillo 4 · Sésamo 4 · Sal 1.5 → 125 | 1 unidad / 1 piece=125 | manakish · manakeesh · manaish · man'oushe · pan con zaatar · pan árabe con zaatar
+// La kofta: la carne picada de vaca y cordero, a la parrilla (72 %).
+Kofta | Kofta kebab | receta#4841 Carne molida 90% magra cruda 300 · Cordero molido crudo 200 · Cebolla 80 · Perejil 15 · Comino 3 · Paprika 3 · Canela 1 · Sal 6 → 440 | 1 brocheta / 1 skewer=75 · 1 porción / 1 serving=150 | kafta · kefta · köfte · kofta kebab · brochetas de carne picada
+// Los tayines: el pollo y el cordero guisados (rinden un 75 % y un 70 %), con la cebolla y el líquido reducidos. El
+// limón confitado es el limón. En México, Tajín es el chile en polvo con limón: por eso ningún nombre ni alias empieza
+// con «tajín» («tajine» sí, que pierde con la marca nombrada).
+Tayín de pollo | Chicken tagine | receta#4842 Muslo de pollo crudo 600 · Cebolla 200 · Aceitunas verdes 60 · Limón 40 · Aceite de oliva 30 · Ajo 10 · Jengibre en polvo 3 · Cúrcuma 3 · Comino 2 · Canela 1 · Cilantro 10 · Agua 150 · Sal 3 → 850 | 1 porción / 1 serving=350 · 1 taza / 1 cup=240 | tajine de pollo · tajine · tayín · tayín marroquí · pollo con aceitunas y limón
+Tayín de cordero con ciruelas | Lamb tagine with prunes | receta#4843 Cordero para guiso crudo 600 · Cebolla 200 · Ciruelas pasas 120 · Almendras 40 · Miel 30 · Aceite de oliva 30 · Canela 2 · Jengibre en polvo 3 · Cúrcuma 2 · Agua 300 · Sal 5 → 1000 | 1 porción / 1 serving=350 · 1 taza / 1 cup=240 | tayín de borrego con ciruelas* (MX) · tajine de cordero · tajine de borrego (MX) · cordero con ciruelas
+Cuscús con verduras | Vegetable couscous | receta#4844 Cuscús 400 · Garbanzos 150 · Zanahoria 100 · Calabacín 150 · Cebolla 80 · Tomate 100 · Aceite de oliva 30 · Caldo vegetal 300 · Comino 2 · Cúrcuma 2 · Canela 1 · Sal 2 → 1150 | 1 plato / 1 plate=400 · 1 taza / 1 cup=200 | cuscús de verduras · couscous con verduras · cous cous con verduras · cuscús marroquí · cuscús con garbanzos
+Shawarma de pollo | Chicken shawarma wrap | receta#4845 Pan pita 60 · Muslo de pollo asado 100 · Tomate 30 · Lechuga 15 · Cebolla 15 · Mayonesa 15 · Pepino 15 | 1 unidad / 1 wrap=250 | kebab de pollo* (ES) · döner de pollo · dürüm de pollo · gyros de pollo · lomito árabe de pollo (AR)
+
+// Italia.
+// El risotto: el arroz absorbe el caldo y triplica su peso; con la mantequilla y el queso, 320 g de arroz dan unos 1.250 g.
+Risotto | Risotto | receta#4846 Arroz de grano corto crudo 320 · Caldo de pollo casero 1100 · Cebolla 80 · Mantequilla 40 · Queso parmesano 60 · Vino blanco 100 · Aceite de oliva 15 → 1250 | 1 plato / 1 plate=300 · 1 taza / 1 cup=200 | risotto parmesano · risotto alla parmigiana · risotto blanco · risoto · rissotto
+// Los champiñones salteados pierden un 40 %.
+Risotto de hongos | Mushroom risotto | receta#4847 Arroz de grano corto crudo 320 · Champiñones 300 · Caldo de pollo casero 1100 · Cebolla 80 · Mantequilla 40 · Queso parmesano 50 · Vino blanco 100 · Aceite de oliva 20 → 1420 | 1 plato / 1 plate=300 · 1 taza / 1 cup=200 | risotto de champiñones · risotto de setas (ES) · risotto ai funghi · risotto de porcini · risotto de hongos portobello
+Cacio e pepe | Cacio e pepe | receta#4848 Pasta cocida 250 · Queso romano 40 · Pimienta negra 2 | 1 plato / 1 plate=290 | cacio e pepe · espaguetis cacio e pepe · pasta cacio e pepe · pasta con queso y pimienta
+// La salsa se reduce un 20 % en la sartén.
+Pasta a la amatriciana | Pasta all'amatriciana | receta#4849 Pasta cocida 250 · Tomate triturado 120 · Panceta cruda 35 · Queso romano 15 · Aceite de oliva 5 · Vino blanco 5 → 400 | 1 plato / 1 plate=400 | amatriciana · bucatini all'amatriciana · espaguetis a la amatriciana · fideos a la amatriciana · pasta amatriciana
+Penne all'arrabbiata | Penne all'arrabbiata | receta#4850 Pasta cocida 250 · Tomate triturado 150 · Aceite de oliva 15 · Ajo 5 · Chile seco 1 · Perejil 2 · Sal 2.3 → 390 | 1 plato / 1 plate=390 | arrabbiata · penne arrabbiata · pasta all'arrabbiata · pasta arrabiata · penne a la arrabiata
+Pasta a la puttanesca | Pasta alla puttanesca | receta#4851 Pasta cocida 250 · Tomate triturado 120 · Aceitunas negras 20 · Alcaparras 8 · Anchoas 6 · Aceite de oliva 15 · Ajo 5 · Chile seco 0.5 · Perejil 2 → 400 | 1 plato / 1 plate=400 | puttanesca · espaguetis a la puttanesca · spaghetti alla puttanesca · pasta puttanesca
+Espaguetis aglio e olio | Spaghetti aglio e olio | receta#4852 Pasta cocida 250 · Aceite de oliva 25 · Ajo 10 · Chile seco 1 · Perejil 3 · Sal 1.7 | 1 plato / 1 plate=289 | aglio e olio · aglio olio · spaghetti aglio olio e peperoncino · pasta con ajo y aceite · espaguetis al ajillo
+Espaguetis con almejas | Spaghetti alle vongole | receta#4853 Pasta cocida 250 · Almejas 80 · Aceite de oliva 20 · Vino blanco 30 · Ajo 6 · Perejil 3 · Chile seco 0.5 · Sal 2 → 370 | 1 plato / 1 plate=370 | spaghetti alle vongole · vongole · pasta con almejas · linguine alle vongole · fideos con almejas
+// Los arancini: el risotto relleno de mozzarella, empanado y frito (pierde un 8 % y absorbe el aceite).
+Arancini | Arancini | receta#4854 Risotto 500 · Queso mozzarella 80 · Huevo 50 · Harina de trigo 30 · Pan rallado 80 · Aceite vegetal 50 → 730 | 1 unidad / 1 piece=90 · 1 grande / 1 large=150 | arancino · arancine · bolas de arroz fritas · croquetas de risotto · supplì | aceite=incluido
+Panna cotta | Panna cotta | receta#4855 Crema de leche 500 · Leche entera 100 · Azúcar 80 · Gelatina sin sabor 8 · Extracto de vainilla 4 | 1 porción / 1 serving=120 | pannacotta · panacota · panna cota
+
+// Francia.
+// El croque monsieur: el pan de molde con jamón, gruyère y bechamel, al horno.
+Croque monsieur | Croque monsieur | receta#4856 Pan blanco 60 · Jamón cocido 40 · Queso gruyère 40 · Salsa blanca 40 · Mantequilla 8 → 175 | 1 unidad / 1 sandwich=175 | croque-monsieur · tostado gratinado de jamón y queso · sándwich croque monsieur
+// El coq au vin: el pollo guisado (75 %) con el vino, que se reduce a la mitad. Lleva 300 g de vino, pero después de dos
+// horas de guiso queda un 10 % del alcohol (USDA, Table of Nutrient Retention Factors, release 6): cuenta 65 g, lo que
+// suman el vino sin alcohol y el alcohol que queda.
+Coq au vin | Coq au vin | receta#4857 Muslo de pollo crudo 800 · Vino tinto 65 · Panceta cruda 80 · Champiñones 200 · Cebolla 150 · Zanahoria 100 · Mantequilla 30 · Harina de trigo 20 · Ajo 10 · Caldo de pollo 200 · Tomillo 1 · Laurel 0.5 · Sal 6 → 1300 | 1 porción / 1 serving=350 | pollo al vino · pollo al vino tinto · gallo al vino · coq au vin
+Ensalada niçoise | Niçoise salad | receta#4858 Lechuga 80 · Atún en aceite 60 · Huevo duro 50 · Papa hervida 80 · Judías verdes 50 · Tomate 60 · Aceitunas negras 15 · Anchoas 5 · Aceite de oliva 15 · Vinagre 5 | 1 plato / 1 plate=420 · 1 taza / 1 cup=100 | ensalada nicoise · ensalada nizarda · salade niçoise · ensalada niza
+// Los macarons: la almendra, el azúcar y las claras; horneados, las claras pierden casi toda el agua. Con relleno de crema
+// de mantequilla.
+Macaron | Macaron | receta#4859 Harina de almendras 100 · Azúcar 300 · Clara de huevo 75 · Mantequilla 60 → 480 | 1 unidad / 1 piece=12 · 3 unidades / 3 pieces=36 | macarons · macarrón francés · macaron francés
+
+// Europa central.
+// El gulash: la carne guisada (68 %), la cebolla y el morrón ablandados y el caldo reducido a la mitad.
+Gulash | Goulash | receta#4860 Carne de res cruda 800 · Cebolla 400 · Papa 300 · Pimiento rojo 150 · Tomate triturado 150 · Paprika 20 · Aceite vegetal 30 · Ajo 10 · Comino 2 · Caldo de carne 800 · Sal 8 → 2000 | 1 plato / 1 plate=400 · 1 taza / 1 cup=245 | goulash · gulyás · gulasch · guiso húngaro · gulash húngaro
+// Los spätzle: la masa hervida absorbe agua (605 g dan 700 g); con el queso y la cebolla dorada en mantequilla.
+Spätzle con queso | Käsespätzle | receta#4861 Harina de trigo 300 · Huevo 200 · Leche entera 100 · Sal 5 · Agua 95 · Queso suizo 200 · Cebolla 200 · Mantequilla 40 → 1040 | 1 plato / 1 plate=350 | käsespätzle · kaesespaetzle · spaetzle con queso · spätzle · spaetzle
+Currywurst | Currywurst | receta#4862 Bratwurst 150 · Kétchup 50 · Curry en polvo 2 · Paprika 1 · Aceite vegetal 5 | 1 porción / 1 serving=208 | currywurst · salchicha al curry · salchicha con salsa de curry
+
+// Reino Unido.
+Fish and chips | Fish and chips | receta#4863 Bacalao frito 200 · Papas fritas 200 | 1 porción / 1 serving=400 | fish & chips · fish n chips · pescado con papas fritas · pescado con patatas fritas (ES) · pescado rebozado con papas fritas | aceite=incluido
+Desayuno inglés | Full English breakfast | receta#4864 Huevo frito 46 · Tocino 30 · Salchicha de cerdo 50 · Frijoles horneados 120 · Tomate asado 60 · Champiñones salteados 50 · Pan tostado 30 · Morcilla 30 | 1 plato / 1 plate=416 | full english · desayuno inglés completo · fry up · full breakfast · english breakfast
+Pan tostado con frijoles horneados | Beans on toast | receta#4865 Pan tostado 60 · Frijoles horneados 200 · Mantequilla 5 | 1 porción / 1 serving=265 | beans on toast · tostadas con porotos en salsa de tomate* (AR UY CL) · tostadas con alubias* (ES) · pan con porotos en salsa de tomate
+Papa al horno rellena de frijoles y queso | Jacket potato with beans and cheese | receta#4866 Papa al horno 250 · Frijoles horneados 120 · Queso cheddar 30 · Mantequilla 10 | 1 unidad / 1 potato=410 | jacket potato · papa asada rellena · papa al horno rellena de porotos y queso* (AR UY CL) · patata asada rellena de alubias y queso* (ES) · papa rellena con frijoles y queso
+// El Yorkshire pudding: la masa de huevo, leche y harina inflada en el horno con aceite (pierde un 25 %).
+Yorkshire pudding | Yorkshire pudding | receta#4869 Harina de trigo 140 · Huevo 200 · Leche entera 200 · Aceite vegetal 20 · Sal 2 → 440 | 1 unidad / 1 pudding=50 · 1 grande / 1 large=150 | yorkshire · pudín de Yorkshire · budín de Yorkshire
+// El pasty: la masa de manteca y mantequilla con carne, papa, nabo y cebolla crudos, al horno (pierde un 14 %).
+Cornish pasty | Cornish pasty | receta#4871 Harina de trigo 250 · Mantequilla 60 · Manteca de cerdo 60 · Agua 80 · Sal 6 · Carne de res cruda 250 · Papa 200 · Nabo 100 · Cebolla 100 · Pimienta negra 2 → 950 | 1 unidad / 1 pasty=240 | pasty · empanada de Cornualles · pastel de Cornualles
+
+# bebidas
+// El lassi de siempre, dulce y sin fruta.
+Lassi | Sweet lassi | receta#4885 Yogur natural 200 · Agua 80 · Azúcar 12 | 1 vaso (250 ml) / 1 glass (250 ml)=260 | lassi dulce · lassi natural | densidad=1.04
+
+@variantes
+# ingredientes
+Masa filo | Phyllo dough | sr:Phyllo dough | 1 hoja / 1 sheet=19 · 100 g / 100 g=100 | pasta filo* (ES) · hojas de filo · masa phyllo · filo
+Masa de wantán | Wonton wrappers | sr:Wonton wrappers (includes egg roll wrappers) | 1 tapa / 1 wrapper=8 · 1 tapa de rollito / 1 egg roll wrapper=32 | tapas de wantán · masa wonton · masa para gyozas · obleas de wantán
+# quesos
+// El paneer de USDA sale de la leche entera con toda su lactosa (22 g de carbohidratos): es el de la tabla del Reino Unido
+// (CoFID 2021, 12-495, nueve muestras). La taza en cubos, como la del queso cheddar.
+Queso paneer | Paneer | propio#1100 328 26 0.9 24.5 | 100 g / 100 g=100 · 1 taza en cubos / 1 cup cubed=132 | paneer | fibra=0 · azucares=0.9 · saturadas=15.4 · sodio=19
+# pastas
+// El udon es harina, agua y sal: hervido tiene un 75 % de agua, 105 kcal y 120 mg de sodio cada 100 g (MEXT 2020,
+// Tabla estándar de composición de alimentos de Japón, «うどん ゆで», 01039), así que 100 g de harina dan 350 g de
+// fideos cocidos.
+Fideos udon | Udon noodles | receta#4790 Harina de trigo 100 · Agua 250 · Sal 1 → 350 | 1 porción / 1 serving=250 · 1 taza / 1 cup=175 | udon · fideos udon cocidos
+# platos
+// Los platos que empiezan con lo de siempre (pollo, curry, sopa, pato, huevo, tofu, sausage, salchichas), después: si
+// no, «pollo» daría el katsu antes que el pollo. Escritos enteros no pierden.
+Pollo tikka masala | Chicken tikka masala | receta#4791 Pechuga de pollo cruda 500 · Yogur natural 100 · Tomate triturado 400 · Crema de leche 120 · Cebolla 150 · Mantequilla 30 · Aceite vegetal 15 · Ajo 15 · Jengibre 10 · Curry en polvo 8 · Paprika 5 · Comino 3 · Sal 6 → 1100 | 1 porción / 1 serving=300 · 1 taza / 1 cup=240 | tikka masala · chicken tikka masala · pollo tikka masala con salsa · tikka masala de pollo
+Pollo a la mantequilla | Butter chicken | receta#4792 Muslo de pollo crudo 500 · Yogur natural 80 · Puré de tomate 300 · Mantequilla 50 · Crema de leche 120 · Cebolla 100 · Ajo 12 · Jengibre 10 · Curry en polvo 6 · Paprika 5 · Azúcar 8 · Sal 6 → 1000 | 1 porción / 1 serving=300 · 1 taza / 1 cup=240 | pollo a la manteca* (AR UY PY) · butter chicken · murgh makhani · pollo makhani
+// El pollo marinado en yogur y asado rinde un 72 % (pollo asado sin piel, Bognár 2002).
+Pollo tandoori | Tandoori chicken | receta#4794 Muslo de pollo crudo 600 · Yogur natural 150 · Limón 20 · Ajo 10 · Jengibre 10 · Paprika 6 · Curry en polvo 6 · Aceite vegetal 10 · Sal 4 → 580 | 1 porción / 1 serving=200 · 1 presa / 1 piece=100 | tandoori · pollo tikka · chicken tandoori · pollo tandoor
+Pollo korma | Chicken korma | receta#4795 Pechuga de pollo cruda 500 · Cebolla 200 · Yogur natural 150 · Crema de leche 100 · Almendras 40 · Ghee 30 · Ajo 10 · Jengibre 10 · Curry en polvo 5 · Cardamomo 1 · Canela 1 · Azúcar 5 · Sal 5 → 900 | 1 porción / 1 serving=300 · 1 taza / 1 cup=240 | korma · korma de pollo · chicken korma
+Pollo katsu | Chicken katsu | receta#4802 Pechuga de pollo cruda 150 · Harina de trigo 8 · Huevo 20 · Pan rallado 35 · Aceite vegetal 12 · Salsa inglesa 10 · Kétchup 10 → 205 | 1 unidad / 1 cutlet=205 · ½ unidad / ½ cutlet=103 | chicken katsu · katsu de pollo · torikatsu | aceite=incluido
+Katsu curry | Katsu curry | receta#4803 Pollo katsu 150 · Arroz de grano corto cocido 200 · Salsa de curry 150 | 1 plato / 1 plate=500 | katsu kare · curry katsu · chicken katsu curry · curry japonés con katsu | aceite=incluido
+// El curry japonés (kare raisu): la carne, la papa y la zanahoria guisadas con el roux de curry, y el arroz al lado. El
+// guiso pierde un 25 % al hervir.
+Curry japonés con arroz | Japanese curry rice | receta#4804 Carne de res cruda 60 · Papa 60 · Zanahoria 30 · Cebolla 40 · Aceite vegetal 3 · Mantequilla 8 · Harina de trigo 8 · Curry en polvo 3 · Azúcar 2 · Salsa de soja 3 · Sal 1.5 · Agua 120 · Arroz de grano corto cocido 200 → 450 | 1 plato / 1 plate=450 | curry japonés · kare raisu · curry rice · arroz con curry japonés
+Sopa udon | Udon noodle soup | receta#4815 Fideos udon 250 · Agua 350 · Salsa de soja 20 · Sake 10 · Azúcar 5 · Cebollín 10 | 1 bol / 1 bowl=645 | udon en caldo · kake udon · sopa de udon · udon soup
+Pollo frito coreano | Korean fried chicken | receta#4821 Alitas de pollo fritas 300 · Kétchup 20 · Miel 20 · Salsa de soja 10 · Chile en polvo 5 · Ajo 5 | 1 porción / 1 serving=180 · 1 alita / 1 wing=30 | yangnyeom chicken · pollo coreano · alitas coreanas · korean fried chicken | aceite=incluido
+// El pato laqueado: la carne con la piel, en tres panqueques (las tortillas de harina finas), con salsa hoisin.
+Pato laqueado | Peking duck | receta#4826 Pato con piel 100 · Tortilla de harina 45 · Salsa hoisin 20 · Pepino 20 · Cebollín 10 | 1 porción (3 panqueques) / 1 serving (3 pancakes)=195 | pato pekín · pato a la pekinesa · pato laqueado con panqueques
+// Los curries tailandeses: el pollo guisado en la leche de coco con caldo; el pollo pierde un 25 % y la salsa se reduce
+// un 15 %.
+Curry verde de pollo | Thai green curry with chicken | receta#4830 Pechuga de pollo cruda 400 · Leche de coco para cocinar 400 · Caldo de pollo 200 · Berenjena 150 · Albahaca 10 · Chile verde picante 30 · Hierba limón 15 · Ajo 10 · Cebolla 40 · Jengibre 10 · Salsa de pescado 25 · Azúcar 10 · Aceite vegetal 15 → 1130 | 1 porción / 1 serving=300 · 1 taza / 1 cup=240 | curry verde · curry verde tailandés · green curry · gaeng keow wan · curry verde con pollo
+Curry rojo de pollo | Thai red curry with chicken | receta#4831 Pechuga de pollo cruda 400 · Leche de coco para cocinar 400 · Caldo de pollo 200 · Brotes de bambú en lata 100 · Pimiento rojo 80 · Chile seco 8 · Paprika 5 · Hierba limón 15 · Ajo 10 · Cebolla 40 · Jengibre 10 · Salsa de pescado 25 · Azúcar 10 · Aceite vegetal 15 · Albahaca 5 → 1130 | 1 porción / 1 serving=300 · 1 taza / 1 cup=240 | curry rojo · curry rojo tailandés · red curry · gaeng daeng · curry rojo con pollo
+// El massaman: la carne guisada mucho tiempo pierde un 35 % y la leche de coco con el agua se reduce un tercio.
+Curry massaman | Massaman curry | receta#4832 Carne de res cruda 400 · Papa 300 · Leche de coco para cocinar 300 · Agua 300 · Cebolla 100 · Maní 30 · Tamarindo 15 · Azúcar morena 15 · Salsa de pescado 20 · Curry en polvo 8 · Canela 1 · Cardamomo 1 · Aceite vegetal 10 → 1150 | 1 porción / 1 serving=300 · 1 taza / 1 cup=240 | massaman · curry massaman de res · massaman curry · curry mussaman
+Huevo escocés | Scotch egg | receta#4870 Huevo duro 50 · Salchicha de cerdo cruda 50 · Pan rallado 15 · Harina de trigo 5 · Huevo 10 · Aceite vegetal 5 → 125 | 1 unidad / 1 egg=125 | scotch egg · huevo a la escocesa · huevo envuelto en salchicha
+Mapo tofu | Mapo tofu | receta#4825 Tofu blando 400 · Cerdo molido crudo 100 · Caldo de pollo 200 · Salsa de soja 15 · Chile en polvo 8 · Ajo 8 · Jengibre 8 · Cebollín 15 · Maicena 10 · Aceite vegetal 20 · Aceite de sésamo 5 · Azúcar 4 → 700 | 1 porción / 1 serving=300 · 1 taza / 1 cup=240 | mapo tofu · mapo doufu
+// El sausage roll: el hojaldre envuelve la carne de salchicha; horneado pierde un 16 % y guarda la grasa.
+Sausage roll | Sausage roll | receta#4867 Masa de hojaldre 180 · Salchicha de cerdo cruda 400 · Cebolla 50 · Pan rallado 30 · Huevo 30 → 600 | 1 unidad / 1 roll=90 · 1 mini / 1 mini roll=30 | enrollado de salchicha · hojaldre de salchicha · salchicha envuelta en hojaldre · sausage rolls
+Salchichas con puré y gravy | Bangers and mash | receta#4868 Salchicha de cerdo 150 · Puré de papas 250 · Salsa de carne 80 | 1 plato / 1 plate=480 | bangers and mash · salchichas con puré y salsa · salchichas de cerdo con puré
+// Con el arroz al lado.
+Pollo tikka masala con arroz | Chicken tikka masala with rice | receta#4872 Pollo tikka masala 300 · Arroz basmati cocido 180 | 1 plato / 1 plate=480 | tikka masala con arroz · chicken tikka masala con arroz
+Pollo a la mantequilla con arroz | Butter chicken with rice | receta#4873 Pollo a la mantequilla 300 · Arroz basmati cocido 180 | 1 plato / 1 plate=480 | pollo a la manteca con arroz* (AR UY PY) · butter chicken con arroz
+Curry verde de pollo con arroz | Thai green curry with rice | receta#4874 Curry verde de pollo 300 · Arroz jazmín cocido 180 | 1 plato / 1 plate=480 | curry verde con arroz · green curry con arroz
+Pan naan con ajo | Garlic naan | receta#4875 Pan naan 90 · Mantequilla 8 · Ajo 3 · Cilantro 1 | 1 unidad / 1 piece=102 | naan de ajo · naan con ajo · garlic naan
+Onigiri de atún con mayonesa | Tuna mayo onigiri | receta#4876 Arroz de grano corto cocido 110 · Atún en aceite 15 · Mayonesa 8 · Alga nori 2 · Sal 0.3 | 1 unidad / 1 piece=135 | onigiri de atún · onigiri de atún mayo · tuna mayo onigiri
+Sashimi de atún | Tuna sashimi | receta#4877 Atún crudo 100 | 1 porción (5 cortes) / 1 serving (5 slices)=75 · 1 corte / 1 slice=15 | maguro sashimi · sashimi de maguro
+// Los ñoquis: «Ñoquis» y las salsas de siempre están en genericos.txt y uruguay.txt.
+Ñoquis a la sorrentina | Gnocchi alla sorrentina | receta#4878 Ñoquis 250 · Salsa de tomate 125 · Queso mozzarella 60 · Queso parmesano 8 · Albahaca 2 → 420 | 1 plato / 1 plate=420 | ñoquis gratinados con tomate y mozzarella · ñoquis a la sorrentina gratinados
+Ñoquis a los cuatro quesos | Four-cheese gnocchi | receta#4879 Ñoquis 250 · Crema de leche 60 · Queso parmesano 15 · Queso mozzarella 20 · Queso azul 15 · Queso gruyère 15 → 360 | 1 plato / 1 plate=360 | gnocchi ai quattro formaggi · ñoquis cuatro quesos · ñoquis con salsa de cuatro quesos
+Ñoquis con mantequilla y salvia | Gnocchi with butter and sage | receta#4880 Ñoquis 250 · Mantequilla 20 · Queso parmesano 10 · Salvia 1 | 1 plato / 1 plate=281 | ñoquis con manteca y salvia* (AR UY PY) · gnocchi burro e salvia · ñoquis a la mantequilla
+// Los crepes rellenos. «Crepes» y los de chocolate, fruta y carne están en genericos.txt y galletas-y-masas.txt.
+Crepe de jamón y queso | Ham and cheese crepe | receta#4881 Crepes 65 · Jamón cocido 30 · Queso gruyère 25 · Mantequilla 3 | 1 unidad / 1 crepe=123 | panqueque de jamón y queso* (AR UY) · crepa de jamón y queso* (MX) · crêpe de jamón y queso · galette complète · crepe salado
+Crepe con crema de avellanas | Chocolate hazelnut crepe | receta#4882 Crepes 65 · Crema de avellanas 30 | 1 unidad / 1 crepe=95 | panqueque con crema de avellanas* (AR UY) · crepa con crema de avellanas* (MX) · crepe de nutella · panqueque de nutella · crepa de nutella
+Croque madame | Croque madame | receta#4883 Croque monsieur 175 · Huevo frito 46 | 1 unidad / 1 sandwich=221 | croque-madame
+Currywurst con papas fritas | Currywurst with fries | receta#4884 Currywurst 208 · Papas fritas 150 | 1 porción / 1 serving=358 | currywurst con patatas fritas* (ES) · currywurst mit pommes · salchicha al curry con papas fritas
+# bebidas
+Lassi de mango | Mango lassi | receta#4886 Yogur natural 150 · Mango 100 · Leche entera 50 · Azúcar 10 | 1 vaso (300 ml) / 1 glass (300 ml)=315 | batido de yogur y mango · licuado de mango con yogur | densidad=1.05
+// El té hervido con la leche y las especias se reduce un 10 %.
+Masala chai | Masala chai | receta#4887 Té negro 150 · Leche entera 100 · Azúcar 10 · Jengibre 3 · Cardamomo 0.5 · Canela 0.5 → 240 | 1 taza (240 ml) / 1 cup (240 ml)=247 | chai · té chai · chai con leche · té masala · té indio con especias | densidad=1.03

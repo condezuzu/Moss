@@ -14,7 +14,7 @@ Chocolate amargo con frutos secos | Dark chocolate with nuts | fndds:Dark chocol
 Chocolate sin azúcar | Sugar-free chocolate | fndds:Chocolate candy, sugar free | 1 porción / 1 serving=30 · 1 unidad / 1 piece=15 · 1 paquete / 1 package=45 | chocolate diet · chocolate con edulcorante · chocolate sin azúcar añadida
 Chocolate para repostería sin azúcar | Unsweetened baking chocolate | sr:Baking chocolate, unsweetened, squares | 1 cuadrado / 1 square=29 · 1 taza rallado / 1 cup grated=132 | chocolate 100 % cacao · chocolate amargo para hornear · chocolate sin azúcar para cocinar
 // El chocolate de mesa es el de tableta para preparar en taza (con azúcar y canela).
-Chocolate de mesa | Drinking chocolate tablet | sr:Baking chocolate, mexican, squares | 1 tableta / 1 tablet=20 | chocolate mexicano · chocolate en tableta para taza · chocolate para bebida
+Chocolate de mesa | Drinking chocolate tablet | sr:Baking chocolate, mexican, squares | 1 tableta / 1 tablet=20 | chocolate mexicano · chocolate en tableta para taza · chocolate para bebida · chocolate de pastilla (CO)
 Barra de algarroba sin azúcar | Unsweetened carob bar | sr:Candies, carob, unsweetened | 30 g / 30 g=30 · 1 barra / 1 bar=87 | chocolate de algarroba · algarroba en barra
 Granos de café cubiertos de chocolate | Chocolate-covered coffee beans | sr:Candies, dark chocolate coated coffee beans | 1 porción / 1 serving=40 | granos de café con chocolate · café bañado en chocolate
 
