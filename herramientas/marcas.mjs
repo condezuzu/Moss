@@ -113,7 +113,7 @@ const MAS_EN_INGLES = /\b(dark|nuts?|seeds?|salt|sea|oil|fruits?|dried|dates|pla
 // Europa o de Marruecos, con Estados Unidos por error: «Sidi Ali», «Prince Goût Chocolat».
 const CODIGO_DE_ESTADOS_UNIDOS = /^(\d{12}|0\d{12}|1[0-3]\d{11}|4099100\d{6}|[01]\d{7})$/;
 // Lo que no es una marca, o lo que nadie busca como marca.
-const NO_ES_MARCA = /^(uruguay|argentina|sin marca|unbranded|generico|generica|varios|otro|otros|na|n a|none|vegana|popcorn|cinnamon)$/;
+const NO_ES_MARCA = /^(uruguay|argentina|sin marca|unbranded|generico|generica|varios|otro|otros|na|n a|none|vegana|popcorn|cinnamon|camote)$/;
 // Lo de Brasil o Portugal que llega con su nombre: en una búsqueda en español, no ayuda.
 const EN_PORTUGUES = /\b(biscoito|bolacha|leite|suco|refrigerante|acucar|achocolatado|recheado|sabor de|queijo|manteiga|pao|baunilha|morango|tropicais|molho|ervilha|branco|salgadinho|rosquinhas|tortinhas|vermelhas|meio amargo|pacote|cacau|caixa|picole|tablete|azeitona|maionese|ovo|amendoim)\b|[ãõç]/i;
 

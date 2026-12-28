@@ -455,11 +455,13 @@ function dichoDeLinea(texto: string, l: LineaDeReceta, idioma: Idioma): Dicho {
 /** Lo que se dice con un nombre corto y la base tiene con otro: en el Río de la Plata, «un tostado» es el de jamón y queso, no el maíz tostado. */
 const DICHO_CORTO: Record<string, string> = { tostado: 'tostado de jamón y queso' };
 
-/** El cero que es parte del nombre: «0 sugar yogurt», «0% fat yogurt», «0 grasa leche». «0 huevos» es que no se comió. */
-const CERO_DEL_NOMBRE = /^0\s*(?:%|(?=(?:az[uú]car|grasas?|calor[ií]as?|sugar|fat|calories?|cal|kcal)(?![\p{L}])))/iu;
+/** El cero que es parte del nombre: «0 sugar yogurt», «0 grasa leche», «zero coke», «cero lactosa leche». «0 huevos» es que no se comió. */
+const CERO_DEL_NOMBRE = /^0\s*(?:%|(?=(?:az[uú]car|grasas?|calor[ií]as?|sugar|fat|calories?|cal|kcal|carbs?|carbohidratos?|alcohol|lactosa|lactose|cafe[ií]na|caffeine|coke|coca|pepsi|sprite)(?![\p{L}])))/iu;
 
 /** Un pedazo: con recetaDeTexto; si no encuentra el alimento («un cortado» le parece una preparación), lo que queda sin la cantidad. */
-function leerUno(original: string, idioma: Idioma): Dicho {
+function leerUno(dicho: string, idioma: Idioma): Dicho {
+  // «Cero huevos», con letras, es «0 huevos»; y «zero sugar yogurt», «0 sugar yogurt».
+  const original = dicho.replace(/^(?:cero|zero)(?=\s)/iu, '0');
   const leido = leerTalCual(original, idioma);
   const cero = leido.cantidad === 0 ? CERO_DEL_NOMBRE.exec(original) : null;
   if (cero) return { ...leido, cantidad: null, buscado: `${cero[0].trim()} ${leido.buscado.replace(/^%\s*/, '')}` };
@@ -471,6 +473,8 @@ function leerUno(original: string, idioma: Idioma): Dicho {
 const DEL_TAMANO = String.raw`(?:\d+(?:[.,]\d+)?|un|medio)\s*(?:ml|cc|cl|l|lts?|litros?|liters?|litres?|g|gr|gramos?|grams?|oz|onzas?|ounces?|fl\.?\s*oz)`;
 const TAMANO_DESPUES = new RegExp(String.raw`^(?:una?|1)\s+(?<cosa>.+?)\s+de\s+(?<cuanto>${DEL_TAMANO})$`, 'iu');
 const TAMANO_ANTES = new RegExp(String.raw`^(?:an?|one|1)\s+(?<cuanto>${DEL_TAMANO})\s+(?<cosa>.+)$`, 'iu');
+/** Con la medida ya dicha, el tamaño queda al final de lo buscado: «un vaso de leche de 300 ml». */
+const TAMANO_AL_FINAL = new RegExp(String.raw`^(?<cosa>.+?)\s+de\s+(?<cuanto>${DEL_TAMANO})$`, 'iu');
 
 function leerTalCual(original: string, idioma: Idioma): Dicho {
   const cuanto = POCO.exec(original) ?? MUCHO.exec(original);
@@ -478,8 +482,9 @@ function leerTalCual(original: string, idioma: Idioma): Dicho {
   const recipiente = RECIPIENTE.exec(original);
   if (!recipiente) {
     const leido = leerSinRecipiente(original, original, idioma);
-    // El tamaño de una sola cosa es lo que se tomó, no parte del nombre: «una coca de 500 ml» son 500 ml de coca.
-    const tamano = leido.cantidad === 1 && !leido.unidad ? TAMANO_DESPUES.exec(original) ?? TAMANO_ANTES.exec(original) : null;
+    // El tamaño de una sola cosa es lo que se tomó, no parte del nombre: «una coca de 500 ml» son 500 ml de coca, y «un vaso
+    // de leche de 300 ml», 300 ml de leche.
+    const tamano = leido.cantidad !== 1 ? null : !leido.unidad ? TAMANO_DESPUES.exec(original) ?? TAMANO_ANTES.exec(original) : TAMANO_AL_FINAL.exec(leido.buscado);
     if (!tamano?.groups) return leido;
     const conSuTamano = leerSinRecipiente(original, `${tamano.groups.cuanto} ${idioma === 'en' ? 'of' : 'de'} ${tamano.groups.cosa}`, idioma);
     return conSuTamano.unidad ? conSuTamano : leido;

@@ -59,7 +59,7 @@ Pancakes integrales de mezcla | Whole wheat pancakes from mix | sr:Pancakes, who
 
 // Waffles. Los de siempre (fndds:Waffle, plain) están en genericos.txt.
 Waffles caseros | Homemade waffles | sr:Waffles, plain, prepared from recipe | 1 unidad (18 cm) / 1 round waffle (7")=75 | gofres caseros* (ES) · wafles caseros · waffles hechos en casa
-Waffles de restaurante | Restaurant waffles | fndds:Waffle, plain, fast food / restaurant | 1 mediano / 1 medium=75 · 1 pequeño / 1 small=40 · 1 grande / 1 large=125 · 1 belga / 1 Belgian waffle=135 | gofres de restaurante* (ES) · waffles de cafetería · wafles de restaurante
+Waffles de restaurante | Restaurant waffles | fndds:Waffle, plain, fast food / restaurant | 1 mediano / 1 medium=75 · 1 pequeño / 1 small=40 · 1 grande / 1 large=125 · 1 belga / 1 Belgian waffle=135 | gofres de restaurante* (ES) · waffles de cafetería · wafles de restaurante · belgian waffle · waffle belga
 Waffles integrales | Whole grain waffles | fndds:Waffle, whole grain | 1 mediano / 1 medium=75 · 1 pequeño / 1 small=40 · 1 grande / 1 large=125 · 1 belga / 1 Belgian waffle=135 | gofres integrales* (ES) · wafles integrales
 Waffles con fruta | Fruit waffles | fndds:Waffle, fruit | 1 mediano / 1 medium=75 · 1 pequeño / 1 small=40 · 1 grande / 1 large=125 · 1 belga / 1 Belgian waffle=135 | gofres con fruta* (ES) · wafles con fruta · waffles de arándanos
 Waffles de chocolate | Chocolate waffles | fndds:Waffle, chocolate | 1 mediano / 1 medium=75 · 1 pequeño / 1 small=40 · 1 grande / 1 large=125 · 1 belga / 1 Belgian waffle=135 | gofres de chocolate* (ES) · wafles de chocolate
@@ -72,7 +72,7 @@ Waffles con chispas de chocolate | Chocolate chip waffles | sr:Waffles, chocolat
 
 // De maíz.
 Tortilla de maíz sin sal | Unsalted corn tortilla | sr:Tortillas, ready-to-bake or -fry, corn, without added salt | 1 mediana / 1 medium=26 | tortilla de maíz sin sal agregada · tortilla de nixtamal sin sal
-Gordita sin relleno | Plain gordita (sope shell) | fndds:Gordita/sope shell, plain, no filling | 1 porción / 1 serving=47 · 1 taza en trozos / 1 cup pieces=100 | sope sin relleno · base para sopes · gordita sola · sope · sopes
+Gordita sin relleno | Plain gordita (sope shell) | fndds:Gordita/sope shell, plain, no filling | 1 porción / 1 serving=47 · 1 taza en trozos / 1 cup pieces=100 | sope sin relleno · base para sopes · gordita sola
 Pan de maíz de mezcla | Cornbread from mix | sr:Bread, cornbread, dry mix, prepared with 2% milk, 80% margarine, and eggs | 1 trozo / 1 piece=60 · 1 muffin / 1 muffin=51 | pan de maíz de caja · cornbread de mezcla · pan de maíz de premezcla
 Mezcla para pan de maíz | Cornbread mix | sr:Bread, cornbread, dry mix, enriched (includes corn muffin mix) | 30 g / 30 g=30 · 1 paquete / 1 package (8.5 oz)=241 | mezcla para muffins de maíz · premezcla para pan de maíz · harina preparada para cornbread
 Relleno de pan de maíz | Cornbread stuffing | fndds:Cornbread stuffing | ½ taza / ½ cup=100 · 1 taza / 1 cup=200 | relleno de cornbread · stuffing de pan de maíz

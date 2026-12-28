@@ -167,7 +167,7 @@ Arvejas con wasabi | Wasabi peas | fndds:Wasabi peas | 1 porción / 1 serving=30
 Chili vegetariano | Vegetarian chili | fndds:Chili, vegetarian | 1 taza / 1 cup=255 | chili sin carne · chili vegano · chili de frijoles
 Frijoles con tomate | Beans with tomatoes | fndds:Beans and tomatoes, no added fat | 1 taza / 1 cup=255 · ½ taza / ½ cup=127 | porotos con tomate* (AR UY CL) · caraotas con tomate* (VE) · habichuelas con tomate* (PR DO) · frijoles guisados con tomate
 Curry de lentejas con arroz | Lentil curry with rice | fndds:Lentil curry with rice | 1 taza / 1 cup=200 | dal con arroz · lentejas al curry con arroz
-Pupusa de frijoles | Bean pupusa | fndds:Pupusa, with beans | 1 unidad / 1 pupusa=130 | pupusa de frijol · pupusa de frijoles refritos
+Pupusa de frijoles | Bean pupusa | fndds:Pupusa, with beans | 1 unidad / 1 pupusa=130 | pupusa de frijol · pupusa de frijoles refritos · pupusa de frijol con queso
 Tofu salteado con verduras | Tofu and vegetable stir-fry | fndds:Tofu and vegetables including carrots, broccoli, and/or dark-green leafy; no potatoes, with soy-based sauce | 1 taza / 1 cup=217 · 1 porción / 1 serving=163 | tofu con verduras · salteado de tofu · wok de tofu
 Hot dog vegetal | Veggie hot dog | fndds:Hot dog sandwich, vegetarian, on bun | 1 unidad / 1 hot dog=115 | perro caliente vegetal* (CO VE) · completo vegetal* (CL) · pancho vegetal* (AR UY PY) · hot dog vegetariano · hot dog vegano · perrito caliente vegetal (ES)
 Hamburguesa vegetal con pan | Veggie burger on a bun | fndds:Veggie burger, on bun | 1 unidad / 1 burger=160 | hamburguesa vegetariana · hamburguesa vegana con pan · hamburguesa de soja con pan

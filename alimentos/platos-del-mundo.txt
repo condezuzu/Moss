@@ -46,8 +46,8 @@ Ensalada de taco vegetariana | Meatless taco salad | fndds:Taco or tostada salad
 
 // Tamales, nachos y otros. «Tamal» y los nachos con queso o carne están en genericos.txt y mundo.txt; USDA da el de pollo
 // y el de cerdo con los mismos valores que el tamal de siempre.
-Tamal de pollo | Chicken tamale | fndds:Tamale, chicken | 1 unidad / 1 tamale=140 · 1 taza / 1 cup=170 | tamales de pollo
-Tamal de cerdo | Pork tamale | fndds:Tamale, pork | 1 unidad / 1 tamale=140 · 1 taza / 1 cup=170 | tamales de cerdo · tamal de puerco (MX) · tamal de chancho (CL PE)
+Tamal de pollo | Chicken tamale | fndds:Tamale, chicken | 1 unidad / 1 tamale=140 · 1 taza / 1 cup=170 | tamales de pollo · tamal de gallina (SV)
+Tamal de cerdo | Pork tamale | fndds:Tamale, pork | 1 unidad / 1 tamale=140 · 1 taza / 1 cup=170 | tamales de cerdo · tamal de puerco (MX) · tamal de chancho (CL PE) · tamal colorado (GT)
 Tamal sin carne | Meatless tamale | fndds:Tamale, no meat | 1 unidad / 1 tamale=140 · 1 taza / 1 cup=170 | tamal de rajas con queso · tamal de queso · tamal vegetariano
 Tamal dulce | Sweet tamale | fndds:Tamale, sweet | 1 unidad / 1 tamale=35 · 1 porción / 1 serving=70 | tamales dulces · tamal de dulce
 Pastel de tamal | Tamale pie | fndds:Tamale casserole with meat | 1 taza / 1 cup=250 | tamale pie · cazuela de tamal · tamal de cazuela
@@ -108,7 +108,7 @@ Cerdo agridulce con arroz | Sweet and sour pork with rice | fndds:Sweet and sour
 Pollo salteado con verduras y arroz | Chicken stir-fry with rice | fndds:Chicken or turkey, rice, and vegetables including carrots, broccoli, and/or dark-green leafy; soy-based sauce | 1 taza / 1 cup=217 | stir fry de pollo con arroz · pollo con verduras y arroz en salsa de soja · salteado de pollo con arroz
 Carne salteada con verduras y arroz | Beef stir-fry with rice | fndds:Beef, rice, and vegetables including carrots, broccoli, and/or dark-green leafy; soy-based sauce | 1 taza / 1 cup=217 | stir fry de carne con arroz · carne con verduras y arroz en salsa de soja · res salteada con verduras y arroz
 Cerdo salteado con verduras y arroz | Pork stir-fry with rice | fndds:Pork, rice, and vegetables including carrots, broccoli, and/or dark-green leafy; soy-based sauce | 1 taza / 1 cup=217 | stir fry de cerdo con arroz · chancho salteado con verduras y arroz (CL PE) · puerco salteado con verduras y arroz (MX)
-Pollo en salsa de soja con arroz | Chicken and rice in soy sauce | fndds:Chicken or turkey and rice with soy-based sauce | 1 taza / 1 cup=244 | pollo en salsa de soya con arroz* (MX CO VE) · pollo en sillao con arroz* (PE) · pollo teriyaki con arroz · bowl de pollo teriyaki
+Pollo en salsa de soja con arroz | Chicken and rice in soy sauce | fndds:Chicken or turkey and rice with soy-based sauce | 1 taza / 1 cup=244 | pollo en salsa de soya con arroz* (MX CO VE) · pollo en sillao con arroz* (PE) · pollo teriyaki con arroz
 Carne en salsa de soja con arroz | Beef and rice in soy sauce | fndds:Beef and rice with soy-based sauce | 1 taza / 1 cup=244 | carne en salsa de soya con arroz* (MX CO VE) · carne en sillao con arroz* (PE) · bulgogi con arroz · carne teriyaki con arroz
 Adobo con arroz | Adobo with rice | fndds:Adobo, with rice | 1 taza / 1 cup=244 | adobo de pollo con arroz · adobo de cerdo con arroz
 Congee con carne | Congee with meat | fndds:Congee, with meat, poultry, and/or seafood | 1 taza / 1 cup=255 | congee de pollo · congee de cerdo · jook · gachas de arroz con carne

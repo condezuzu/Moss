@@ -36,11 +36,11 @@ Café de cereales | Grain coffee substitute | fndds:Coffee substitute | 1 taza (
 Té oolong | Oolong tea | fndds:Tea, hot, leaf, oolong | 1 taza (240 ml) / 1 cup (240 ml)=243 · 1 tazón (350 ml) / 1 mug (350 ml)=355 | té azul · té wulong | ml
 Té de jengibre | Ginger tea | fndds:Tea, ginger | 1 taza (240 ml) / 1 cup (240 ml)=243 · 1 tazón (350 ml) / 1 mug (350 ml)=355 | té de kion* (PE) · infusión de jengibre | ml
 Té de burbujas | Bubble tea | fndds:Tea, bubble | 1 vaso / 1 drink=435 · 1 taza (240 ml) / 1 cup (240 ml)=243 | bubble tea · té con perlas de tapioca · boba | ml
-Té helado con azúcar | Sweet iced tea | fndds:Tea, iced, brewed, black, pre-sweetened with sugar | 1 vaso (200 ml) / 1 glass (200 ml)=210 · 1 vaso grande (355 ml) / 1 large glass (355 ml)=372 | té frío con azúcar · té helado endulzado · sweet tea | ml
+Té helado con azúcar | Sweet iced tea | fndds:Tea, iced, brewed, black, pre-sweetened with sugar | 1 vaso (200 ml) / 1 glass (200 ml)=210 · 1 vaso grande (355 ml) / 1 large glass (355 ml)=372 | té frío con azúcar · té helado endulzado · sweet tea · té dulce | ml
 Té helado light | Diet iced tea | fndds:Tea, iced, bottled, black, diet | 1 botella (500 ml) / 1 bottle (500 ml)=507 · 1 vaso (200 ml) / 1 glass (200 ml)=203 | té helado zero · té frío light · ice tea light | ml
 Té verde helado | Bottled green iced tea | fndds:Tea, iced, bottled, green | 1 botella (500 ml) / 1 bottle (500 ml)=524 · 1 vaso (200 ml) / 1 glass (200 ml)=210 | té verde frío · té verde embotellado | ml
 Té verde helado sin azúcar | Unsweetened green iced tea | fndds:Tea, iced, bottled, green, unsweetened | 1 botella (500 ml) / 1 bottle (500 ml)=507 · 1 vaso (200 ml) / 1 glass (200 ml)=203 | té verde frío sin azúcar | ml
-Té helado con limonada | Iced tea lemonade | fndds:Iced Tea / Lemonade juice drink | 1 vaso (200 ml) / 1 glass (200 ml)=203 · 1 botella (355 ml) / 1 bottle (355 ml)=360 · 1 botella grande (590 ml) / 1 large bottle (590 ml)=600 | té con limonada · limonada con té | ml
+Té helado con limonada | Iced tea lemonade | fndds:Iced Tea / Lemonade juice drink | 1 vaso (200 ml) / 1 glass (200 ml)=203 · 1 botella (355 ml) / 1 bottle (355 ml)=360 · 1 botella grande (590 ml) / 1 large bottle (590 ml)=600 | té con limonada · limonada con té · arnold palmer | ml
 // El atole, la horchata y lo de chocolate.
 Atole de chocolate | Chocolate atole (champurrado) | fndds:Atole de chocolate | 1 taza (240 ml) / 1 cup (240 ml)=252 · 1 vaso (200 ml) / 1 glass (200 ml)=210 | champurrado · atole de cacao | ml
 Atole de avena | Oat atole | fndds:Atole de avena | 1 taza (240 ml) / 1 cup (240 ml)=252 · 1 vaso (200 ml) / 1 glass (200 ml)=210 | atol de avena | ml
@@ -74,7 +74,7 @@ Agua con vitaminas | Vitamin water | fndds:Water, enhanced, regular | 1 botella 
 Agua con vitaminas sin azúcar | Sugar-free vitamin water | fndds:Water, enhanced, diet | 1 botella (590 ml) / 1 bottle (590 ml)=600 · 1 vaso (200 ml) / 1 glass (200 ml)=203 | agua vitaminada sin azúcar · agua vitaminada zero | ml
 Suero oral | Oral rehydration solution | fndds:Fluid replacement, electrolyte solution | 1 vaso (200 ml) / 1 glass (200 ml)=210 · 1 botella (500 ml) / 1 bottle (500 ml)=524 | suero de rehidratación · suero rehidratante · bebida de electrolitos | ml
 // Los batidos.
-Smoothie de frutas con yogur | Fruit smoothie with yogurt | fndds:Fruit smoothie, with whole fruit and dairy | 1 vaso (200 ml) / 1 glass (200 ml)=183 · 1 porción / 1 serving=324 | smoothie con yogur · batido de frutas con yogur | ml
+Smoothie de frutas con yogur | Fruit smoothie with yogurt | fndds:Fruit smoothie, with whole fruit and dairy | 1 vaso grande (350 ml) / 1 large glass (12 fl oz)=320 · 1 vaso (200 ml) / 1 glass (200 ml)=183 | smoothie con yogur · batido de frutas con yogur | ml
 Piña colada sin alcohol | Virgin piña colada | fndds:Pina Colada, nonalcoholic | 1 vaso (250 ml) / 1 glass (250 ml)=254 · 1 porción / 1 serving=225 | piña colada virgen | ml
 
 # alcohol

@@ -504,3 +504,12 @@ drink» trae una barra de granola (el buscador); «un vaso de leche de 300 ml»;
 «porotos» y «medialunas» con la app en inglés; el smoothie de siempre es 1 vaso de 200 ml (99 kcal); y, de los primeros
 resultados que cambiaron mientras escribes, tres para mirar: «panc» en Colombia (Pancakes antes que Panceta), «hel»
 (Helado de vainilla antes que Helado de agua) y «gall» en México (dulces antes que saladas).
+
+**Arreglado con «más comidas y sus variantes» (27/12/2026):** el 0 escrito con cifra también es el «zero» y el «cero» de
+los nombres («0 sugar yogurt» es el yogur Zero Sugar, «0 sugar red bull» el Red Bull Sugarfree y «0 calorie drink» la
+gaseosa sin azúcar); «cero huevos», con letras, es 0 huevos; con la medida dicha, el tamaño queda al final («un vaso de
+leche de 300 ml» son 300 ml de leche); el de siempre también gana con el nombre de otro país, así en Estados Unidos
+«porotos» son los porotos rojos y «medialunas» el croissant; y el smoothie de siempre es el vaso grande de 350 ml. Los
+tres para mirar quedan como están, por la regla del 13/12 (lo genérico antes que lo de acá con un nombre más largo):
+«panc» en Colombia da Pancakes (allá la panceta es «tocineta»), «hel» da Helado de vainilla (el «helado» genérico) y
+«gall» en México, Galletas dulces (las «galletas» genéricas). D11 queda afuera. La revisión final (28/12) encontró que el nombre de otro país le ganaba al de acá («humitas» en Uruguay, «margaritas» en México): ahora gana solo si nada de acá se llama así. También que «papas» ya no daba Papa (con más de 500 resultados, bm25 la dejaba afuera) y que la marca nombrada enterraba lo genérico («club» en Estados Unidos): las dos, arregladas (en Colombia, «camote» da primero las tortillas Camote, una marca que Open Food Facts tiene mal: es el sabor; `herramientas/marcas.mjs` ya no la toma, y sale la próxima vez que se armen las marcas). Además, «zero coke» y «cero lactosa leche» ya no son cero de algo.

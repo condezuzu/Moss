@@ -1,0 +1,184 @@
+// Las comidas de todos los días de Venezuela, el Caribe (Puerto Rico, República Dominicana y Cuba) y Centroamérica
+// que faltaban (27/12/2026): lo de la panadería y lo frito (tequeños, cachapa, pan de jamón, empanadas de maíz,
+// alcapurrias, pastelitos), los platos del almuerzo (casado, chifrijo, la bandera, los tres golpes, nacatamal, pepián),
+// las sopas, las bebidas y los dulces. Mismo formato que genericos.txt (ver su encabezado).
+// Valores: de USDA cuando tiene el plato (FNDDS trae varios de Puerto Rico y Cuba); si no, recetas caseras típicas con
+// ingredientes curados. El peso final sale de lo que pierde (o absorbe) cada cosa al cocinarse, con los rendimientos de
+// Bognár (2002, ver uruguay.txt): la masa frita queda en 0,74 y absorbe 7 g de aceite cada 100 g (como una dona), el
+// pan y lo horneado en 0,90, la carne guisada en 0,65 y lo que se cuaja como una natilla en 0,95; lo que se arma con
+// cosas ya cocidas pesa lo que suma. Lo que ya estaba (la arepa, el pabellón, la hallaca, el mofongo, el mangú, la
+// pupusa, el gallo pinto, la baleada, el sancocho, el asopao) no se repite. Una receta solo puede usar las de los
+// archivos que se arman antes: la arepa, el mangú y la baleada (mundo.txt) van con sus ingredientes.
+
+# ingredientes
+// La crema de coco endulzada (la del coquito y la piña colada), de USDA. En el Caribe es «crema de coco»; en otros
+// lados la crema de coco es la de cocinar, sin azúcar (alias de «Leche de coco para cocinar»).
+Crema de coco endulzada | Cream of coconut | sr:Nuts, coconut cream, canned, sweetened | 1 cucharada / 1 tbsp=19 · ¼ taza / ¼ cup=74 · 1 taza / 1 cup=296 | crema de coco* (PR DO CU VE) · crema de coco para cócteles
+
+# platos
+// Venezuela. Los tequeños: masa de harina con mantequilla y huevo envolviendo bastones de queso blanco duro, fritos;
+// la masa queda en 0,74 y el queso en 0,95, con 7 g de aceite cada 100 g de lo crudo.
+Tequeños | Cheese sticks wrapped in dough (tequeños) | receta#4230 Harina de trigo 250 · Mantequilla 40 · Huevo 50 · Agua 80 · Azúcar 5 · Sal 3 · Queso blanco 300 · Aceite vegetal 51 → 653 | 1 unidad / 1 piece=30 · 5 unidades / 5 pieces=150 | tequeño · tequeños de queso · tequeñitos · deditos de queso* (CO) · dedito de queso (CO) · palitos de queso (CO) | aceite=incluido
+// La cachapa: maíz tierno licuado con un poco de harina, leche y mantequilla, a la plancha; pierde un 15 %, como un
+// panqueque.
+Cachapa | Sweet corn pancake (cachapa) | receta#4231 Maíz dulce 500 · Harina de maíz blanca 50 · Azúcar 30 · Leche entera 100 · Mantequilla 20 · Sal 3 → 598 | 1 unidad / 1 cachapa=170 | cachapas · cachapa sola · cachapa de maíz tierno · cachapa de jojoto (VE)
+// El pan de jamón: masa dulce enrollada con jamón, tocino, aceitunas y pasas, al horno (0,90).
+Pan de jamón | Ham bread roll with olives and raisins (pan de jamón) | receta#4232 Harina de trigo 500 · Leche entera 150 · Agua 80 · Azúcar 60 · Mantequilla 60 · Huevo 50 · Levadura fresca 20 · Sal 8 · Jamón cocido 300 · Tocino 40 · Aceitunas verdes 80 · Pasas de uva 60 · Panela 20 → 1285 | 1 rebanada / 1 slice=70 · 1 rebanada gruesa / 1 thick slice=100 | pan de jamón navideño · pan de jamón con aceitunas
+// Las empanadas de harina de maíz, fritas: la masa (harina, agua, un poco de azúcar y sal) queda en 0,74 y absorbe 7 g
+// de aceite cada 100 g; el relleno ya va cocido. Diez empanadas. El cazón se guisa con sus verduras (0,86).
+Empanada de maíz con carne desmechada | Fried corn empanada with shredded beef | receta#4233 Harina de maíz blanca 400 · Agua 600 · Azúcar 20 · Sal 10 · Carne desmechada 600 · Aceite vegetal 72 → 1434 | 1 unidad / 1 empanada=143 · 1 pequeña / 1 small=70 | empanada de carne mechada* (VE) · empanada de maíz con carne mechada · empanada de mechada · empanada de carne desmechada | aceite=incluido
+Empanada de maíz con queso | Fried corn empanada with cheese | receta#4234 Harina de maíz blanca 400 · Agua 600 · Azúcar 20 · Sal 10 · Queso blanco 500 · Aceite vegetal 72 → 1334 | 1 unidad / 1 empanada=133 · 1 pequeña / 1 small=65 | empanada de queso* (VE) · empanada de queso blanco · empanada de queso rallado | aceite=incluido
+Empanada de maíz con pollo | Fried corn empanada with stewed chicken | receta#4235 Harina de maíz blanca 400 · Agua 600 · Azúcar 20 · Sal 10 · Pollo guisado con tomate 600 · Aceite vegetal 72 → 1434 | 1 unidad / 1 empanada=143 · 1 pequeña / 1 small=70 | empanada de pollo* (VE) · empanada de pollo guisado | aceite=incluido
+Empanada de cazón | Fried corn empanada with dogfish (cazón) | receta#4236 Harina de maíz blanca 400 · Agua 600 · Azúcar 20 · Sal 10 · Cazón crudo 450 · Cebolla 120 · Pimiento rojo 50 · Tomate 60 · Ajo 5 · Aceite vegetal 87 → 1434 | 1 unidad / 1 empanada=143 · 1 pequeña / 1 small=70 | empanadas de cazón · empanada margariteña · empanada de pescado (VE) | aceite=incluido
+// El asado negro: el redondo dorado en papelón y guisado con sus verduras; la carne queda en 0,65 y la salsa se reduce.
+Asado negro | Beef eye of round braised in dark panela sauce (asado negro) | receta#4237 Redondo de res crudo 1000 · Panela 80 · Aceite vegetal 30 · Cebolla 200 · Pimiento rojo 100 · Ajo 15 · Salsa inglesa 30 · Agua 400 · Sal 8 → 1150 | 1 porción / 1 serving=200 · 1 rebanada con salsa / 1 slice with sauce=120 | asado negro caraqueño · carne en asado negro
+// Los golfeados: masa dulce con anís enrollada con papelón y queso, al horno (0,90) y bañada en melado de papelón
+// (el agua del melado se evapora casi toda). Doce.
+Golfeados | Sweet rolls with panela and cheese (golfeados) | receta#4238 Harina de trigo 500 · Leche entera 200 · Azúcar 50 · Mantequilla 100 · Huevo 50 · Levadura fresca 20 · Sal 5 · Anís 5 · Panela 350 · Queso blanco 150 · Agua 100 → 1300 | 1 unidad / 1 piece=110 | golfeado · golfeado con queso · golfeados con queso de mano
+// La chicha: arroz cocido en el agua (se evaporan 120 g) y licuado con leche, leche condensada y canela.
+Chicha de arroz | Rice and milk drink (chicha) | receta#4239 Arroz blanco crudo 100 · Agua 700 · Leche entera 500 · Leche condensada 200 · Azúcar 30 · Canela 2 · Extracto de vainilla 3 → 1415 | 1 vaso (300 ml) / 1 glass (300 ml)=318 · 1 vaso chico (200 ml) / 1 small glass (200 ml)=212 | chicha* (VE) · chicha venezolana · chicha de arroz con leche | ml · densidad=1.06
+// La tizana: frutas picadas en jugo de naranja con granadina; pesa lo que suma.
+Tizana | Diced fruit in orange juice (tizana) | receta#4240 Piña 80 · Melón 60 · Papaya 60 · Manzana 40 · Banana 40 · Jugo de naranja 250 · Granadina 30 · Azúcar 15 → 575 | 1 vaso (300 ml) / 1 glass (300 ml)=315 | tisana de frutas (VE) · tizana de frutas · frutas picadas en jugo | ml · densidad=1.05
+// Los bollitos pelones: bolitas de masa de maíz rellenas de carne molida y cocidas en salsa de tomate (la masa no
+// pierde peso; la salsa se reduce).
+Bollitos pelones | Corn dumplings stuffed with ground beef in tomato sauce | receta#4241 Harina de maíz blanca 300 · Agua 500 · Sal 5 · Picadillo 250 · Salsa de tomate 300 → 1250 | 1 porción / 1 serving=250 · 1 bollito / 1 dumpling=55 | bollito pelón · bollitos pelones en salsa · bolitas de maíz rellenas de carne
+// Las mandocas: aros de masa de maíz con plátano maduro, papelón y queso, fritos (0,74 y 7 g de aceite cada 100 g).
+Mandocas | Fried corn and ripe plantain rings (mandocas) | receta#4242 Harina de maíz blanca 300 · Plátano maduro 250 · Panela 80 · Queso blanco 80 · Agua 150 · Sal 3 · Aceite vegetal 60 → 699 | 1 unidad / 1 piece=50 · 3 unidades / 3 pieces=150 | mandoca · mandocas zulianas · mandoca de plátano | aceite=incluido
+// Los cachitos: masa de pan dulce enrollada con jamón, al horno (0,90).
+Cachito de jamón | Ham-filled crescent roll (cachito) | receta#4243 Harina de trigo 500 · Leche entera 150 · Agua 100 · Azúcar 60 · Mantequilla 80 · Huevo 50 · Levadura fresca 20 · Sal 8 · Jamón cocido 300 → 1141 | 1 unidad / 1 piece=80 · 1 grande / 1 large=110 | cachito* (VE) · cachitos · cachito de jamón y queso
+// La pisca andina: caldo de pollo con papa, huevo, leche y queso; pesa lo que suma.
+Pisca andina | Andean chicken broth with potato, egg and cheese (pisca) | receta#4244 Caldo de pollo 300 · Papa hervida 100 · Huevo 50 · Leche entera 50 · Queso blanco 30 · Cebolla 15 · Cilantro 3 → 548 | 1 plato / 1 bowl=450 | pisca · pizca andina · caldo andino
+// El patacón: dos tostones grandes rellenos de carne mechada, queso amarillo, repollo, tomate y salsas.
+Patacón relleno | Fried green plantain sandwich with shredded beef and cheese | receta#4245 Tostones 150 · Carne desmechada 60 · Queso gouda 30 · Repollo 30 · Tomate 20 · Mayonesa 15 · Kétchup 10 → 315 | 1 unidad / 1 patacón=315 | patacón maracucho* (VE) · patacón zuliano · patacón de carne · patacón con carne mechada
+// La ensalada de gallina: pollo hervido, papa, zanahoria, arvejas y manzana con mayonesa; pesa lo que suma.
+Ensalada de papa con pollo | Chicken and potato salad with mayonnaise | receta#4247 Pollo hervido sin piel 300 · Papa hervida 400 · Zanahoria cocida 150 · Arvejas 80 · Manzana 80 · Cebolla 30 · Mayonesa 150 · Sal 4 → 1194 | 1 porción / 1 serving=200 · 1 taza / 1 cup=210 | ensalada de gallina* (VE) · ensalada de pollo con papa · ensalada rusa con pollo
+
+// República Dominicana. El salami y el queso de freír, en rodajas a la sartén: el salami queda en 0,85 y el queso en
+// 0,90 (Bognár 2002, embutidos y queso a la plancha); el aceite se pregunta.
+Salami frito | Fried salami slices | receta#4250 Salame cotto 100 → 85 | 1 porción / 1 serving=60 · 1 rodaja / 1 slice=20 | salami dominicano frito · rodajas de salami fritas | crudo=Salame cotto · aceite
+Queso frito | Fried cheese slices | receta#4251 Queso blanco 100 → 90 | 1 porción / 1 serving=60 · 1 rebanada / 1 slice=30 | queso de freír frito · queso blanco frito | crudo=Queso blanco · aceite
+// Los tres golpes: el mangú (el de mundo.txt, con sus ingredientes) con salami frito, queso frito y un huevo frito.
+Mangú con salami, queso y huevo | Mashed plantains with fried salami, cheese and egg (los tres golpes) | receta#4252 Plátano verde hervido 250 · Mantequilla 10 · Cebolla 30 · Aceite de oliva 5 · Vinagre 5 · Salami frito 80 · Queso frito 70 · Huevo frito 46 → 496 | 1 plato / 1 plate=496 | los tres golpes* (DO) · tres golpes · mangú con los tres golpes · mangú con salami
+// El moro y el arroz con gandules: el arroz se cuece con los gandules, el sofrito y aceite hasta quedar graneado. Va
+// el arroz blanco con aceite de USDA (el de Puerto Rico), más seco y con más grasa que el hervido, como el arroz con
+// gandules de restaurante latino de USDA (182 kcal y 5 g de grasa cada 100 g); pesan lo que suman.
+Moro de guandules | Rice with pigeon peas (moro) | receta#4253 Arroz blanco con aceite 1300 · Gandules verdes 400 · Sofrito 60 · Sal 8 → 1768 | 1 porción / 1 serving=250 · 1 taza / 1 cup=190 | moro (DO) · moro de gandules · moro de guandules verdes
+Arroz con gandules | Rice with pigeon peas and ham | receta#4254 Arroz blanco con aceite 1300 · Gandules verdes 400 · Jamón cocido 100 · Sofrito 80 · Aceitunas verdes 40 · Salsa de tomate 60 · Sal 8 → 1988 | 1 porción / 1 serving=250 · 1 taza / 1 cup=190 | arroz con guandú (PA) · arroz con guandules · arroz con gandules y jamón
+// Las habichuelas con dulce: habichuelas licuadas y coladas, cocidas con leche, coco, batata y especias (se reducen
+// un 10 %).
+Habichuelas con dulce | Sweet cream of beans (habichuelas con dulce) | receta#4259 Frijoles rojos 500 · Leche evaporada 350 · Leche de coco para cocinar 400 · Azúcar 250 · Batata hervida 250 · Pasas de uva 60 · Agua 300 · Mantequilla 20 · Canela 3 · Clavo de olor 1 · Sal 2 → 1920 | 1 taza / 1 cup=250 · 1 porción / 1 serving=200 | habichuela con dulce · frijoles con dulce · crema de habichuelas dulce
+// El chicharrón de pollo: trozos de pollo con piel pasados por harina y fritos (USDA).
+Chicharrón de pollo | Fried chicken bites (chicharrón de pollo) | sr:Chicken, broilers or fryers, meat and skin, cooked, fried, flour | 1 porción / 1 serving=150 · 1 trozo / 1 piece=35 | pica pollo (DO) · chicharrones de pollo | aceite=incluido
+// El chimi: hamburguesa en pan de agua con repollo, tomate, cebolla y salsas.
+Hamburguesa chimi | Chimi burger | receta#4261 Pan de agua 80 · Hamburguesa de carne 100 · Repollo 40 · Tomate 30 · Cebolla 15 · Mayonesa 15 · Kétchup 15 → 295 | 1 unidad / 1 chimi=295 | chimi* (DO) · chimichurri (DO) · chimi de res · chimi burger
+// El morir soñando: jugo de naranja con leche evaporada y azúcar.
+Jugo de naranja con leche | Orange juice with milk (morir soñando) | receta#4264 Jugo de naranja 200 · Leche evaporada 100 · Azúcar 15 → 315 | 1 vaso (300 ml) / 1 glass (300 ml)=315 | morir soñando* (DO) · morisoñando · naranja con leche | ml · densidad=1.05
+// Los batidos: fruta licuada con leche y azúcar; pesan lo que suman.
+Batido de mamey con leche | Mamey milkshake | receta#4265 Mamey 120 · Leche entera 250 · Azúcar 15 → 385 | 1 vaso (300 ml) / 1 glass (300 ml)=312 | batido de mamey* (CU PR DO) · merengada de mamey* (VE) | ml · densidad=1.04
+Batido de papaya con leche | Papaya milkshake | receta#4266 Papaya 150 · Leche entera 200 · Azúcar 15 → 365 | 1 vaso (300 ml) / 1 glass (300 ml)=312 | batida de lechosa* (DO) · merengada de lechosa* (VE) · batido de fruta bomba* (CU) · batido de lechosa (PR) | ml · densidad=1.04
+// Las habichuelas guisadas (se reduce el caldo) y la bandera: arroz blanco, habichuelas y pollo guisado (el fricasé
+// de USDA), con ensalada.
+Frijoles rosados guisados | Stewed pink beans with squash (habichuelas guisadas) | receta#4271 Frijoles rosados 1000 · Calabaza cocida 150 · Sofrito 60 · Salsa de tomate 120 · Jamón cocido 60 · Aceitunas verdes 30 · Aceite vegetal 20 · Agua 400 · Sal 8 → 1650 | ½ taza / ½ cup=120 · 1 taza / 1 cup=240 | habichuelas guisadas* (PR DO) · habichuelas rosadas guisadas · habichuelas rojas guisadas (DO)
+Arroz con frijoles y pollo guisado | Rice, stewed beans and stewed chicken plate (la bandera) | receta#4272 Arroz blanco cocido 200 · Frijoles rosados guisados 150 · Fricasé de pollo 150 · Ensalada mixta 60 → 560 | 1 plato / 1 plate=560 | la bandera* (DO) · bandera dominicana · arroz, habichuelas y carne · arroz con habichuelas y pollo guisado
+// El majarete: maíz tierno licuado y colado, cocido con leche, azúcar y maicena como una natilla (0,95).
+Natilla de maíz | Sweet corn pudding (majarete) | receta#4273 Maíz dulce 500 · Leche entera 700 · Azúcar 150 · Maicena 30 · Canela 2 · Sal 1 → 1310 | 1 porción / 1 serving=120 | majarete* (DO PR CU VE) · majarete de maíz · crema de maíz dulce
+
+// Puerto Rico. Las alcapurrias: masa cruda de yautía y guineo verde rellena de carne molida, frita (0,74 y 7 g de
+// aceite cada 100 g de masa). USDA no tiene el guineo verde: va la banana cruda, que tiene casi su misma agua y sus
+// mismas calorías (el plátano verde tiene la mitad más).
+Alcapurrias | Fried taro and green banana fritters stuffed with beef (alcapurrias) | receta#4255 Yautía blanca 300 · Banana 300 · Sal 5 · Aceite vegetal 42 · Picadillo 200 → 690 | 1 unidad / 1 fritter=120 | alcapurria · alcapurrias de carne | aceite=incluido
+// Las empanadillas (los pastelitos en República Dominicana y los pastelitos andinos): masa de harina con manteca
+// rellena de carne molida guisada, frita (la masa queda en 0,74 y absorbe 7 g de aceite cada 100 g).
+Empanadilla frita de carne | Fried beef turnover (empanadilla) | receta#4260 Harina de trigo 300 · Manteca vegetal 40 · Agua 130 · Sal 5 · Polvo de hornear 3 · Picadillo 300 · Aceite vegetal 33 → 687 | 1 unidad / 1 piece=85 | empanadilla de carne* (PR) · empanadillas (PR) · pastelillo de carne (PR) · pastelito de carne* (DO) · pastelito (DO) · pastelito andino* (VE) · pastelitos andinos (VE) | aceite=incluido
+// El tembleque: leche de coco con azúcar y maicena, cuajada como una natilla (0,95).
+Tembleque | Coconut pudding (tembleque) | receta#4258 Leche de coco para cocinar 800 · Azúcar 150 · Maicena 80 · Sal 1 · Canela 2 → 981 | 1 porción / 1 serving=120 | tembleque de coco · budín de coco con maicena
+// El arroz con dulce: arroz cocido en leche de coco con jengibre, especias y pasas (0,91, como el arroz con leche).
+Arroz con dulce | Coconut rice pudding with spices (arroz con dulce) | receta#4262 Arroz blanco crudo 200 · Leche de coco para cocinar 400 · Agua 600 · Azúcar 150 · Pasas de uva 60 · Jengibre 10 · Canela 3 · Clavo de olor 1 · Anís 2 · Sal 2 → 1300 | 1 porción / 1 serving=150 | arroz con dulce de coco · arroz dulce con coco
+// El coquito: crema y leche de coco con leches evaporada y condensada y ron, sin cocinar.
+Ponche de coco | Coconut eggnog with rum (coquito) | receta#4263 Crema de coco endulzada 300 · Leche de coco para cocinar 400 · Leche evaporada 350 · Leche condensada 400 · Ron 250 · Canela 2 → 1702 | 1 copa (120 ml) / 1 glass (120 ml)=130 · 1 vaso (200 ml) / 1 glass (200 ml)=216 | coquito* (PR) · coquito navideño · ponche de coco con ron | ml · densidad=1.08
+// Los quesitos: hojaldre relleno de queso crema con azúcar (el hojaldre ya horneado; el relleno pesa lo que suma).
+Quesito de hojaldre | Puff pastry with sweet cream cheese (quesito) | receta#4274 Hojaldre horneado 45 · Queso crema 28 · Azúcar 7 → 80 | 1 unidad / 1 piece=80 | quesito* (PR) · quesitos · quesito de queso crema
+
+// Cuba. El sándwich cubano, de USDA. USDA lo pesa en 190 g, como la medianoche de abajo, que es el chico; el de
+// siempre, en un pan cubano entero, pesa unos 300 (100 de pan y 200 de cerdo, jamón, queso y pepinillos).
+Sándwich de cerdo, jamón y queso | Cuban sandwich | fndds:Cuban sandwich | 1 sándwich / 1 sandwich=300 · 1 sándwich pequeño / 1 small sandwich=190 | sándwich cubano · cubano (CU) · sándwich de pernil, jamón y queso
+// La medianoche: lo mismo en pan dulce; prensado, pesa lo que suma.
+Sándwich de cerdo, jamón y queso en pan dulce | Medianoche sandwich | receta#4257 Pan de leche 70 · Cerdo al horno 40 · Jamón cocido 30 · Queso suizo 25 · Pepinillos 10 · Mostaza 5 · Mantequilla 5 → 185 | 1 sándwich / 1 sandwich=185 | medianoche* (CU) · sándwich medianoche · media noche
+// La yuca con mojo: yuca hervida con ajo, cebolla, aceite y jugo de naranja y limón tibios.
+Yuca con mojo | Boiled cassava with garlic citrus sauce (yuca con mojo) | receta#4256 Yuca cocida 160 · Aceite de oliva 12 · Ajo 5 · Cebolla 25 · Jugo de naranja 15 · Jugo de limón 8 → 225 | 1 porción / 1 serving=225 | yuca con mojo criollo · yuca al mojo
+// El pan con bistec: pan cubano con un bistec fino, cebolla y papitas fritas.
+Pan con bistec | Steak sandwich on Cuban bread (pan con bistec) | receta#4268 Pan cubano 100 · Bistec 100 · Cebolla salteada 30 · Papas fritas 15 · Mantequilla 5 → 250 | 1 sándwich / 1 sandwich=250 | pan con palomilla · pan con bistec de palomilla
+// La vaca frita: falda ya cocida y desmechada, dorada en la sartén con cebolla, ajo y limón (pierde un 10 %).
+Vaca frita | Crispy fried shredded beef (vaca frita) | receta#4269 Falda 160 · Cebolla 60 · Aceite de oliva 10 · Ajo 5 · Jugo de limón 10 · Sal 1.3 → 220 | 1 porción / 1 serving=220 | vaca frita con cebolla · carne desmechada frita
+// Las masitas: paleta de cerdo asada en trozos, marinada en mojo y dorada (pierde un 11 %).
+Masitas de cerdo fritas | Fried pork chunks (masitas de puerco) | receta#4276 Paleta de cerdo al horno 700 · Ajo 10 · Jugo de naranja 50 · Jugo de limón 25 · Sal 8 · Aceite vegetal 15 → 720 | 1 porción / 1 serving=150 | masitas de puerco* (CU) · masitas de cerdo · carne frita de cerdo (PR) · trozos de cerdo fritos | aceite=incluido
+// Los frijoles negros guisados: los hervidos con sofrito de cebolla, ají y ajo, comino, orégano, vinagre y un poco
+// de azúcar (el caldo se reduce).
+Frijoles negros guisados | Stewed black beans | receta#4270 Frijoles negros 1000 · Cebolla 150 · Pimiento verde 100 · Ajo 15 · Aceite de oliva 50 · Comino 2 · Orégano 2 · Vinagre 15 · Azúcar 10 · Sal 8 · Agua 300 → 1350 | ½ taza / ½ cup=120 · 1 taza / 1 cup=240 | potaje de frijoles negros* (CU) · frijoles negros dormidos · habichuelas negras guisadas (PR DO)
+// El tasajo: la carne seca guisada de USDA.
+Tasajo guisado | Stewed dried beef (tasajo) | fndds:Stewed dried beef, Puerto Rican style | 1 porción / 1 serving=150 · 1 taza / 1 cup=200 | tasajo* (CU DO) · carne seca guisada
+// El pastelito de carne: hojaldre relleno de picadillo, como el de guayaba.
+Pastelito de hojaldre con carne | Puff pastry with seasoned ground beef | receta#4275 Hojaldre horneado 55 · Picadillo 30 · Azúcar 3 → 88 | 1 unidad / 1 piece=88 | pastelito de carne* (CU) · pastelito de picadillo · pastelito (CU)
+
+// Centroamérica. El casado: arroz, frijoles, carne, plátano maduro frito y ensalada de repollo, en un plato.
+Casado | Rice, beans, steak, plantain and salad plate (casado) | receta#4280 Arroz blanco cocido 150 · Frijoles negros 120 · Bistec encebollado 120 · Maduros fritos 60 · Repollo 40 · Tomate 30 · Jugo de limón 5 → 525 | 1 plato / 1 plate=525 | casado de carne · casado con bistec · plato casado
+Chifrijo | Rice, beans and pork cracklings bowl (chifrijo) | receta#4281 Arroz blanco cocido 100 · Frijoles rojos 100 · Chicharrón de cerdo con carne 80 · Pico de gallo 60 · Aguacate 30 · Totopos 25 → 395 | 1 plato / 1 bowl=395 | chifrijos · chifrijo con chicharrón
+// Las sopas: un plato cada receta, pesan lo que suman (la sopa negra pierde un poco al hervir).
+Olla de carne | Beef and vegetable soup (olla de carne) | receta#4282 Caldo de carne 300 · Carne para guiso 110 · Yuca cocida 60 · Papa hervida 50 · Chayote cocido 50 · Maíz dulce cocido 50 · Plátano verde hervido 40 · Calabaza cocida 40 · Zanahoria cocida 30 → 730 | 1 plato / 1 bowl=730 | sopa de carne con verduras · olla de carne con verduras
+Sopa de frijoles negros con huevo | Black bean soup with boiled egg (sopa negra) | receta#4283 Frijoles negros 150 · Agua 200 · Huevo duro 50 · Cebolla 20 · Pimiento rojo 10 · Cilantro 3 · Aceite vegetal 5 · Sal 2.5 → 420 | 1 plato / 1 bowl=420 | sopa negra* (CR) · sopa negra con huevo
+Sopa de pescado con coco | Fish and root vegetable coconut stew (rondón) | receta#4284 Leche de coco para cocinar 150 · Agua 150 · Pescado blanco al vapor 120 · Camarones 40 · Yuca cocida 60 · Plátano verde hervido 60 · Ñame cocido 40 · Cebolla 20 · Pimiento rojo 10 · Sal 3.9 → 650 | 1 plato / 1 bowl=650 | rondón* (CR NI PA HN) · rundown · sopa de pescado y mariscos con coco
+Sopa de caracol | Conch and coconut soup | receta#4285 Leche de coco para cocinar 120 · Agua 150 · Caracol rosado 100 · Yuca cocida 60 · Plátano verde hervido 50 · Cebolla 15 · Pimiento verde 10 · Cilantro 3 · Sal 3 → 508 | 1 plato / 1 bowl=508 | sopa de caracol con coco · sopa de caracol hondureña
+// El nacatamal: masa de maíz cocida con manteca, naranja agria y mucho caldo, rellena de cerdo, arroz, papa, tomate,
+// cebolla y chiltoma, envuelto en hoja y hervido 3 o 4 horas (la masa y el arroz absorben lo que suelta la carne: pesa
+// lo que suma). Las cantidades, las de la receta del INCAP para Nicaragua (512 kcal por nacatamal), y la masa queda tan
+// húmeda como el «tamal estilo nacatamal» de su tabla de Centroamérica (76 % de agua, 122 kcal cada 100 g).
+Nacatamal | Large pork tamale (nacatamal) | receta#4286 Harina de maíz nixtamalizado 50 · Manteca de cerdo 10 · Caldo de pollo 150 · Jugo de naranja 10 · Sal 2 · Paleta de cerdo cruda 70 · Arroz blanco crudo 12 · Papa 50 · Tomate 20 · Cebolla 15 · Pimiento verde 15 → 404 | 1 unidad / 1 nacatamal=404 · ½ unidad / ½ nacatamal=202 | nacatamales · nacatamal de cerdo · nacatamal nicaragüense
+// El vigorón: yuca hervida con chicharrón y ensalada de repollo; pesa lo que suma.
+Vigorón | Boiled cassava with pork cracklings and cabbage salad (vigorón) | receta#4287 Yuca cocida 200 · Chicharrón de cerdo con carne 60 · Repollo 80 · Tomate 30 · Vinagre 5 · Chile picante 2 → 377 | 1 plato / 1 plate=377 | vigorón con chicharrón · yuca con chicharrón (NI)
+// El indio viejo: carne desmechada guisada en caldo espesado con tortilla, con naranja agria (se reduce).
+Indio viejo | Shredded beef and corn masa stew (indio viejo) | receta#4288 Carne desmechada 500 · Caldo de carne 800 · Tortilla de maíz 200 · Cebolla 150 · Tomate 150 · Pimiento verde 100 · Ajo 10 · Aceite vegetal 30 · Jugo de naranja 50 · Sal 8 → 1500 | 1 porción / 1 serving=350 | indio viejo nicaragüense · guiso de carne con masa
+// El pepián: pollo guisado en un recado de tomate, miltomate, chile y semillas tostadas, con papa, ejotes y güisquil.
+Pepián de pollo | Chicken in roasted tomato and seed sauce (pepián) | receta#4289 Pollo crudo 1000 · Tomate 400 · Tomatillo 150 · Pimiento rojo 80 · Semillas de calabaza 50 · Sésamo 40 · Cebolla 100 · Ajo 10 · Papa 300 · Judías verdes 150 · Chayote cocido 200 · Aceite vegetal 20 · Agua 600 · Sal 10 → 2500 | 1 plato / 1 plate=400 | pepián* (GT) · pepián de gallina · pepián guatemalteco
+// El chuchito: masa de maíz con manteca rellena de pollo y salsa de tomate, cocido al vapor (pierde un 8 %).
+Chuchito | Small chicken tamale with tomato sauce (chuchito) | receta#4290 Harina de maíz nixtamalizado 300 · Manteca de cerdo 60 · Caldo de pollo 400 · Sal 6 · Tomate 150 · Pimiento rojo 30 · Pollo hervido sin piel 200 → 1050 | 1 unidad / 1 chuchito=120 · 2 unidades / 2 chuchitos=240 | chuchitos · chuchito de pollo
+// Los plátanos en mole: maduros fritos en una salsa de mole con chocolate.
+Plátanos en mole | Fried ripe plantains in chocolate mole sauce | receta#4291 Maduros fritos 150 · Mole 60 · Chocolate amargo 10 · Azúcar 5 · Sésamo 3 → 228 | 1 porción / 1 serving=228 | plátano en mole · mole de plátano (GT) · plátanos en mole dulce
+Yuca frita con chicharrón | Fried cassava with pork cracklings and pickled cabbage | receta#4292 Yuca frita 150 · Chicharrón de cerdo con carne 50 · Repollo encurtido 60 · Salsa de tomate 20 → 280 | 1 porción / 1 serving=280 | yuca con chicharrón* (SV HN GT) · yuca frita con chicharrones
+// Los pastelitos de maíz: masa de maíz rellena de carne con papa, frita (0,74 y 7 g de aceite cada 100 g de masa).
+Pastelito de maíz con carne | Fried corn masa turnover with beef and potato | receta#4293 Harina de maíz nixtamalizado 250 · Agua 330 · Sal 5 · Picadillo con papas 300 · Aceite vegetal 41 → 774 | 1 unidad / 1 piece=60 · 3 unidades / 3 pieces=180 | pastelito de carne* (SV HN NI GT) · pastelitos de carne y papa · pastelito de masa | aceite=incluido
+// Las empanadas de plátano y los rellenitos: masa de plátano maduro cocido rellena de natilla o de frijoles dulces,
+// frita (la masa queda en 0,80 y absorbe 7 g de aceite cada 100 g).
+Empanada de plátano con leche | Fried ripe plantain turnover with custard | receta#4294 Plátano maduro hervido 600 · Harina de trigo 30 · Natillas 150 · Azúcar 20 · Aceite vegetal 55 → 729 | 1 unidad / 1 piece=80 | empanada de plátano* (SV GT HN) · empanadas de plátano · empanada de plátano con poleada | aceite=incluido
+Rellenitos de plátano | Ripe plantain dumplings stuffed with sweet beans | receta#4295 Plátano maduro hervido 600 · Frijoles refritos 200 · Chocolate amargo 20 · Azúcar 40 · Canela 2 · Aceite vegetal 60 → 802 | 1 unidad / 1 piece=70 | rellenitos* (GT) · rellenito · rellenitos de frijol · rellenitos de plátano con frijol | aceite=incluido
+// El shuco: pan de hot dog a la plancha con salchicha, guacamole, repollo y salsas.
+Hot dog con guacamole y repollo | Hot dog with guacamole and cabbage (shuco) | receta#4296 Pan de hamburguesa 60 · Salchicha 50 · Guacamole 30 · Repollo 30 · Mostaza 5 · Mayonesa 10 · Kétchup 10 → 195 | 1 unidad / 1 shuco=195 | shuco* (GT) · shucos · shuco de salchicha
+// El pinolillo: maíz tostado molido con cacao y canela, en agua y leche.
+Bebida de maíz tostado y cacao | Toasted corn and cacao drink (pinolillo) | receta#4297 Harina de maíz integral 25 · Cacao en polvo 5 · Canela 1 · Azúcar 20 · Agua 150 · Leche entera 100 → 301 | 1 vaso (300 ml) / 1 glass (300 ml)=315 | pinolillo* (NI) · pinol · pinolillo con leche | ml · densidad=1.05
+// El pollo con tajadas: pollo frito con tajadas de plátano verde, repollo y salsa rosada.
+Pollo frito con tajadas | Fried chicken with fried green plantain slices and cabbage | receta#4298 Pollo frito 150 · Tostones 100 · Repollo 50 · Tomate 20 · Mayonesa 10 · Kétchup 15 → 345 | 1 plato / 1 plate=345 | pollo con tajadas* (HN NI) · pollo chuco (HN) · pollo frito con tajadas de plátano
+// El quesillo: tortilla de maíz con queso de hebra, crema y cebolla en vinagre.
+Tortilla con quesillo | Corn tortilla with stringy cheese, cream and pickled onion (quesillo) | receta#4299 Tortilla de maíz 60 · Queso Oaxaca 60 · Crema agria 30 · Cebolla 20 · Vinagre 5 → 175 | 1 unidad / 1 quesillo=175 | quesillo* (NI) · quesillo nicaragüense · quesillo con tortilla
+// Las rosquillas: masa de maíz con queso seco, manteca y huevo, al horno hasta quedar secas (8 % de agua).
+Rosquillas de maíz y queso | Baked corn and cheese rings (rosquillas) | receta#4300 Harina de maíz nixtamalizado 500 · Queso seco 250 · Manteca vegetal 100 · Huevo 100 · Leche entera 100 · Azúcar 30 → 830 | 1 unidad / 1 piece=15 · 5 unidades / 5 pieces=75 | rosquillas* (NI HN SV) · rosquillas somoteñas · rosquilla de maíz · rosquillas de queso
+// La semita: dos capas de masa dulce con mermelada de piña al medio, al horno (la masa en 0,90, la mermelada en 0,95).
+Semita de piña | Sweet bread filled with pineapple jam (semita) | receta#4301 Harina de trigo 500 · Azúcar 150 · Manteca vegetal 100 · Huevo 50 · Leche entera 150 · Levadura fresca 15 · Sal 5 · Mermelada 300 → 1155 | 1 porción / 1 piece=90 | semita* (SV HN) · semita pacha · semita alta
+
+@variantes
+// Las arepas rellenas: la arepa de mundo.txt (50 g de harina por arepa: los 148 g de masa cruda quedan en 110) con su
+// relleno, ya cocido.
+Arepa pelúa | Arepa with shredded beef and yellow cheese | receta#4310 Harina de maíz blanca 50 · Agua 97 · Sal 1 · Carne desmechada 70 · Queso gouda 30 → 210 | 1 unidad / 1 arepa=210 | arepa peluda · arepa de carne mechada con queso amarillo
+Arepa catira | Arepa with stewed chicken and yellow cheese | receta#4311 Harina de maíz blanca 50 · Agua 97 · Sal 1 · Pollo guisado con tomate 70 · Queso gouda 30 → 210 | 1 unidad / 1 arepa=210 | arepa de pollo con queso amarillo · arepa de pollo y queso
+Arepa dominó | Arepa with black beans and white cheese | receta#4312 Harina de maíz blanca 50 · Agua 97 · Sal 1 · Frijoles negros 60 · Queso blanco 40 → 210 | 1 unidad / 1 arepa=210 | arepa de caraotas con queso · arepa de frijoles con queso
+Arepa de pernil | Arepa with roast pork | receta#4313 Harina de maíz blanca 50 · Agua 97 · Sal 1 · Pierna de cerdo al horno 70 · Tomate 15 → 195 | 1 unidad / 1 arepa=195 | arepa con pernil · arepa de cochino
+Arepa de carne desmechada | Arepa with shredded beef | receta#4314 Harina de maíz blanca 50 · Agua 97 · Sal 1 · Carne desmechada 80 → 190 | 1 unidad / 1 arepa=190 | arepa de carne mechada* (VE) · arepa de mechada · arepa con carne mechada
+Arepa con perico | Arepa with scrambled eggs, tomato and onion | receta#4315 Harina de maíz blanca 50 · Agua 97 · Sal 1 · Huevos revueltos con tomate 70 → 180 | 1 unidad / 1 arepa=180 | arepa de perico · arepa con huevo revuelto
+Arepa de jamón y queso | Arepa with ham and cheese | receta#4316 Harina de maíz blanca 50 · Agua 97 · Sal 1 · Jamón cocido 30 · Queso gouda 30 → 170 | 1 unidad / 1 arepa=170 | arepa con jamón y queso · arepa de jamón y queso amarillo
+// La cachapa con queso de mano (como la mozzarella fresca).
+Cachapa con queso | Sweet corn pancake with fresh cheese | receta#4317 Cachapa 170 · Queso mozzarella fresco 80 · Mantequilla 5 → 255 | 1 unidad / 1 cachapa=255 | cachapa con queso de mano* (VE) · cachapa con queso telita · cachapa con queso de año
+// La baleada con todo: la de mundo.txt (con sus ingredientes) con huevo, aguacate y carne.
+Baleada con todo | Baleada with eggs, avocado and beef | receta#4318 Tortilla de harina 70 · Frijoles refritos 60 · Queso fresco 20 · Crema agria 15 · Huevos revueltos 50 · Aguacate 30 · Bistec 30 → 275 | 1 unidad / 1 baleada=275 | baleada especial (HN) · baleada con huevo y aguacate · baleada con carne
+// La pupusa de queso con loroco (la flor de calabaza en lugar del loroco, que USDA no tiene).
+Pupusa de queso con loroco | Cheese and loroco pupusa | receta#4319 Pupusa 100 · Flor de calabaza 10 → 110 | 1 unidad / 1 pupusa=110 | pupusa de loroco* (SV) · pupusa de loroco con queso · pupusas de loroco
+// Los casados con pollo y con pescado.
+Casado con pollo | Rice, beans, chicken, plantain and salad plate | receta#4320 Arroz blanco cocido 150 · Frijoles negros 120 · Pechuga de pollo a la plancha 120 · Maduros fritos 60 · Repollo 40 · Tomate 30 · Jugo de limón 5 → 525 | 1 plato / 1 plate=525 | casado de pollo
+Casado con pescado | Rice, beans, fried fish, plantain and salad plate | receta#4321 Arroz blanco cocido 150 · Frijoles negros 120 · Pescado blanco frito 130 · Maduros fritos 60 · Repollo 40 · Tomate 30 · Jugo de limón 5 → 535 | 1 plato / 1 plate=535 | casado de pescado

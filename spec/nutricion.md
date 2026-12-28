@@ -188,6 +188,52 @@ tortilla y calamares, tostada con aceite, churros con chocolate y molletes) y 21
   flamenquín, patatas bravas, tlayuda, birria, chile en nogada, açaí bowl, poke bowl; los suplementos (bcaa, glutamina,
   pre entreno); Manaos, Campari, Aperol; y las cadenas sin tabla oficial (Telepizza, Taco Bell, Wendy's, Five Guys).
 
+### Las comidas de cada país (27/12/2026)
+
+Lo pediste el 27/12 («más comidas y sus variantes»). Un agente por región armó las comidas comunes que faltaban, en
+nueve archivos `alimentos/comidas-*.txt` (unas 740): Uruguay, Argentina y Paraguay (`rio-de-la-plata`), Chile, Perú,
+Bolivia y Ecuador (`andinos`), Colombia, Venezuela, el Caribe y Centroamérica (`caribe`), México, España, Estados Unidos
+y el resto del mundo (`mundo`: India, Japón, Corea, China, el sudeste asiático, Medio Oriente, Italia, Francia, Europa
+central y el Reino Unido). Después, otro agente por región revisó cada archivo contra la tabla oficial que había y uno
+final, todo junto.
+- **De dónde salen:** casi todo como receta con ingredientes curados (el peso final con los rendimientos de Bognár 2002 o
+  la humedad de un pariente); lo que USDA tiene, de USDA; y lo que no está en ningún lado, de la tabla oficial del país:
+  TPCA 2023 (Perú: chuño, papa seca, olluco, lúcuma, charque), BEDCA (España: los quesos, los embutidos, la cuajada, la
+  horchata de chufa, el gofio), Ciqual (la dorada), CoFID (el paneer), MEXT (el matcha) y TACO (el chontaduro). Se
+  compararon con el ICBF (Colombia), el INCAP (Centroamérica), CENAN (Perú), BEDCA, CoFID y los platos de USDA FNDDS.
+- **Los nombres:** el principal en español neutro y sin país; el de cada país, con asterisco (en Perú «Butifarra», en
+  Ecuador «Bolón», en Colombia «Bocadillo con queso»). Lo que en otro país es otra cosa va solo con su país: «cuajada»,
+  «mojo», «potaje», «picada», «roscón», «natilla», «salpicón», «locro» (en Ecuador, el de papa; en los Andes, el
+  otro se ve «Locro de maíz»).
+- **Lo que tapa lo de siempre va como `@variantes`:** lo que empieza con pollo, curry, sopa, huevo o tofu, el sausage
+  roll, la nieve de limón; así «pollo», «sopa» y «pan» siguen dando lo de siempre.
+- **El armado:** un nombre en español repetido es error (salvo los productos de marca, que se llaman igual en dos
+  países); y una receta solo usa platos de archivos que se arman antes (`genericos.txt` primero y después en orden
+  alfabético), así que los `comidas-*` escriben con sus ingredientes lo que está en `uruguay.txt`.
+- **Los casos:** `src/comida/comidasDeCadaPais.test.ts` busca cada comida en su país (unos 1.180 casos, en
+  `comidas-de-cada-pais.txt`) y espera que salga primera con el nombre que se ve ahí.
+- **El buscador** (con la revisión final, 28/12):
+  - **El nombre de otro país:** es «el de siempre» solo si nada de tu país, o sin país, se llama así. En Estados Unidos,
+    «medialunas» es el croissant; en Uruguay, «humitas» es la de acá y no la chilena.
+  - **Una marca nombrada:** va antes que lo que se llama así solo en otro país. En Uruguay, «pepitos» son las galletitas.
+  - **Las búsquedas con más de 500 resultados:** entra también lo más corto que empieza con lo escrito. Antes, «papas» dejaba
+    afuera a Papa.
+- **La sal:** el 0,6 % del peso final en los 36 platos salados que casi no tenían sodio, como el chairo, la carapulcra,
+  el potaje, la cochinita, la fanesca y los espaguetis. Las demás recetas de la base siguen como estaban: unas 300 de
+  1.000 llevan sal.
+- **Para mirar:**
+  - **Lo frito de masa no tiene un solo método.** Río de la Plata calcula la humedad de sus empanadas en 37,5 % y Colombia,
+    en 42 %. El Caribe usa el rendimiento de la dona: absorbe 7 g de aceite cada 100 g de masa, y su empanada de pollo da
+    204 kcal contra las 272 de la colombiana.
+  - **Las recetas sin sal:** el sodio queda bajo.
+  - **Valores de otra receta:** el mote de lata (72 kcal) es más aguado que el casero (103). «Jerez seco» es un vino de
+    postre de USDA, y «Jamón crudo», el prosciutto (195 kcal, contra 318 del serrano de BEDCA).
+  - **Búsquedas que dan otra cosa:** «lomo» en España da el solomillo antes que el lomo de cerdo, como antes. «ceviche»
+    en Perú da el de USDA antes que el peruano, con camote y choclo. «jugo» en Colombia da primero los jugos en leche.
+  - **Dos parecidos:** el chai latte y el masala chai.
+- **Lo que no se hizo, por falta de tabla:** cuy, tunta, ají panca y amarillo sueltos, papa criolla, tomate de árbol,
+  borojó, malta, pulque, huitlacoche, chamoy, reineta, cochayuyo, rendang, labneh, carrillada, secreto ibérico y calçots.
+
 ### La base de la comunidad (9/11/2026)
 
 Lo pediste el 9/11/2026: lo que alguien carga y no estaba se vuelve de todos cuando

@@ -1,0 +1,139 @@
+// Comidas de todos los días en Estados Unidos que faltaban (27/12/2026), para quien usa Moss allá en inglés o en
+// español. Mismo formato que genericos.txt (ver su encabezado). Los valores salen de USDA (FNDDS y SR Legacy) cuando
+// tiene el plato; si no, de recetas típicas con ingredientes curados, con el peso final según lo que pierde cada cosa al
+// cocinarse (Bognár 2002, como en uruguay.txt). Las ensaladas van sin aderezo salvo el que las define, como las de USDA.
+
+# desayuno
+// El bagel de USDA pesa 99 g; 2 cucharadas de queso crema, 30 g.
+Bagel con queso crema | Bagel with cream cheese | receta#4650 Bagel 99 · Queso crema 30 | 1 unidad / 1 bagel=129 · ½ bagel / ½ bagel=65 | bagel con queso de untar* (ES) · bagel con philadelphia · bagel and cream cheese · bagel con queso
+// Los bocaditos de huevo al vapor (sous vide), como los de las cafeterías: pierden poca agua.
+Bocaditos de huevo | Egg bites | receta#4653 Huevo 100 · Queso cottage 30 · Queso gruyère 20 · Queso Monterey 10 · Tocino 10 · Mantequilla 3 → 165 | 2 unidades / 2 bites=130 · 1 unidad / 1 bite=65 | egg bites · bocados de huevo · bocaditos de huevo con tocino · muffins de huevo
+// Sin cocción: pesa lo que suma.
+Avena remojada | Overnight oats | receta#4654 Avena 40 · Leche semidescremada 120 · Yogur griego descremado 50 · Chía 5 · Miel 7 | 1 frasco / 1 jar=222 | overnight oats · avena trasnochada · avena nocturna · avena de la noche anterior
+// En la plancha, la masa pasa de un 58 % de agua a un 53 % (USDA, pancakes caseros): 233 g de masa dan 210.
+Pancakes de proteína | Protein pancakes | receta#4655 Proteína de suero 30 · Avena 40 · Huevo 50 · Banana 50 · Leche semidescremada 60 · Polvo de hornear 3 → 210 | 3 unidades / 3 pancakes=210 · 1 unidad / 1 pancake=70 | hot cakes de proteína* (MX) · tortitas de proteína* (ES) · panqueques de proteína · protein pancakes · pancakes proteicos | aceite
+Bowl de açaí | Açaí bowl | receta#4656 Pulpa de açaí 200 · Banana 100 · Granola 40 · Fresas 40 · Miel 10 | 1 bowl / 1 bowl=390 | bol de açaí* (ES) · acai bowl · bowl de acai · tazón de açaí · açaí na tigela
+Bowl de smoothie | Smoothie bowl | receta#4657 Fresas congeladas 80 · Arándanos 50 · Banana 100 · Leche de almendras 60 · Granola 30 · Coco rallado 5 | 1 bowl / 1 bowl=325 | bol de smoothie* (ES) · smoothie bowl · tazón de smoothie
+Bísquet con gravy | Biscuits and gravy | fndds:Biscuit with gravy | 1 bísquet con gravy / 1 biscuit with gravy=220 · 2 bísquets con gravy / 2 biscuits with gravy=440 | biscuits and gravy · bísquets con gravy · biscuits con gravy · bísquet con salsa gravy de salchicha · panecillos con gravy
+// El pan tostado pierde un 18 % de su peso (USDA: el integral, 252 kcal, y tostado, 306).
+Pan tostado con mantequilla de maní | Peanut butter toast | receta#4658 Pan integral 32 · Mantequilla de maní 16 → 42 | 1 rebanada / 1 slice=42 · 2 rebanadas / 2 slices=84 | pan tostado con crema de cacahuate* (MX) · tostada con crema de cacahuete* (ES) · tostada con pasta de maní* (AR UY) · tostada con mantequilla de maní · peanut butter toast
+Pollo con waffles | Chicken and waffles | receta#4659 Waffles 100 · Pollo frito 150 · Jarabe de arce 40 · Mantequilla 7 | 1 plato / 1 plate=297 | chicken and waffles · pollo frito con waffles · pollo con wafles · pollo frito con gofres* (ES) | aceite=incluido
+Camarones con grits | Shrimp and grits | receta#4660 Grits con queso 250 · Camarones 100 · Tocino 15 · Crema de leche 15 · Mantequilla 7 · Cebollín 5 | 1 plato / 1 plate=392 | gambas con grits* (ES) · shrimp and grits · camarones con sémola de maíz · grits con camarones
+Bowl de desayuno | Breakfast bowl | receta#4663 Papas salteadas 120 · Huevos revueltos 100 · Salchicha de cerdo 40 · Queso cheddar 20 | 1 bowl / 1 bowl=280 | bol de desayuno* (ES) · breakfast bowl · tazón de desayuno
+Taco de desayuno | Breakfast taco | receta#4664 Tortilla de harina 45 · Huevos revueltos 60 · Tocino 8 · Queso cheddar 10 | 1 taco / 1 taco=123 · 2 tacos / 2 tacos=246 | breakfast taco · taco de huevo con tocino y queso · taco mañanero
+
+# sándwiches y hamburguesas
+// La cebolla caramelizada pierde la mitad de su peso.
+Sándwich patty melt | Patty melt | receta#4670 Pan de centeno 64 · Carne molida 80% magra cocida 90 · Queso suizo 28 · Cebolla 40 · Mantequilla 10 → 212 | 1 unidad / 1 sandwich=212 | patty melt · hamburguesa en pan de centeno · hamburguesa con queso en pan de centeno
+// El pastrami curado es el de fiambrería (magro, 147 kcal en 100 g). 110 g es más que el sándwich grande de FNDDS (84 g) y
+// mucho menos que el de una fiambrería de Nueva York, que lleva el doble o el triple y más grasa.
+Sándwich de pastrami | Pastrami sandwich | receta#4671 Pan de centeno 64 · Pastrami 110 · Mostaza 10 | 1 unidad / 1 sandwich=184 | pastrami on rye · pastrami en pan de centeno · sánguche de pastrami
+Rollo de langosta | Lobster roll | receta#4675 Langosta 100 · Mayonesa 15 · Apio 10 · Jugo de limón 3 · Pan de hamburguesa 50 · Mantequilla 7 | 1 unidad / 1 roll=185 | lobster roll · sándwich de langosta · pan de langosta
+Po' boy de camarones | Shrimp po' boy | receta#4676 Pan francés 90 · Camarones fritos 110 · Lechuga 15 · Tomate 30 · Mayonesa 15 | 1 unidad / 1 sandwich=260 | po boy de camarones · shrimp po boy · sándwich de camarones fritos · po boy de gambas* (ES) | aceite=incluido
+Hamburguesa envuelta en lechuga | Lettuce-wrapped burger | receta#4678 Carne molida 80% magra cocida 90 · Queso americano 20 · Lechuga 50 · Tomate 30 · Cebolla 15 · Pepinillos 15 · Mostaza 5 · Kétchup 10 | 1 unidad / 1 burger=235 | hamburguesa sin pan · hamburguesa en lechuga · protein style · protein style burger · bunless burger · lettuce wrap burger
+
+# platos
+Poke de atún | Poke bowl | receta#4680 Arroz blanco cocido 150 · Atún crudo 100 · Aguacate 40 · Pepino 30 · Edamame 30 · Salsa de soja 10 · Aceite de sésamo 4 · Cebollín 5 · Sésamo 3 | 1 bowl / 1 bowl=372 | poke · poke bowl · poké · bowl de poke · bol de poke · poke bowl de atún · ahi poke
+Bowl de quinoa | Quinoa bowl | receta#4681 Quinoa cocida 150 · Garbanzos 60 · Batata al horno 80 · Kale 30 · Aguacate 40 · Tahini 15 · Jugo de limón 10 · Sal 2.3 | 1 bowl / 1 bowl=385 | bowl de quinua* (PE BO EC CO) · bol de quinoa* (ES) · quinoa bowl · buddha bowl · grain bowl · bowl de granos · bowl vegano
+Hummus con pan pita | Hummus and pita | receta#4682 Hummus 60 · Pan pita 60 | 1 porción / 1 serving=120 | hummus con pan árabe* (AR UY CL MX CO) · hummus and pita · hummus con pita · humus con pan pita
+Bowl de pollo teriyaki | Chicken teriyaki bowl | receta#4683 Arroz blanco cocido 200 · Pollo teriyaki 150 · Brócoli cocido 60 | 1 bowl / 1 bowl=410 | bol de pollo teriyaki* (ES) · chicken teriyaki bowl · teriyaki bowl · arroz con pollo teriyaki
+Ensalada del chef | Chef salad | receta#4684 Lechuga 100 · Jamón cocido 30 · Fiambre de pavo 30 · Queso cheddar 20 · Queso suizo 20 · Huevo duro 50 · Tomate 50 · Pepino 30 | 1 plato / 1 bowl=330 | chef salad · ensalada chef · ensalada de jamón, pavo y queso
+Ensalada wedge | Wedge salad | receta#4685 Lechuga 150 · Aderezo de queso azul 45 · Tocino 10 · Tomate 40 · Queso azul 10 | 1 plato / 1 plate=255 | wedge salad · ensalada de lechuga con queso azul · ensalada de cuña
+Ensalada de kale | Kale salad | receta#4686 Kale 70 · Queso parmesano 10 · Arándanos secos 15 · Almendras 10 · Vinagreta 20 | 1 plato / 1 bowl=125 | ensalada de col rizada* (ES) · kale salad · ensalada de berza
+Milanesa con gravy | Chicken fried steak | receta#4661 Milanesa 170 · Salsa blanca 80 | 1 plato / 1 plate=250 | bistec empanizado con gravy* (MX) · chicken fried steak · country fried steak · milanesa con salsa blanca · bistec frito con salsa gravy | aceite=incluido
+Carne a la olla | Pot roast | fndds:Beef, pot roast | 1 porción / 1 serving=135 · 1 rebanada / 1 slice=60 · 1 rebanada gruesa / 1 thick slice=90 | pot roast · carne de res a la olla · carne a la cacerola · asado a la olla
+Penne a la vodka | Penne alla vodka | receta#4688 Pasta cocida 200 · Salsa de tomate 80 · Crema de leche 30 · Queso parmesano 10 · Mantequilla 5 | 1 plato / 1 plate=325 | penne vodka · penne alla vodka · pasta a la vodka · rigatoni a la vodka
+// La salsa de marsala se reduce: va como caldo, sin el alcohol.
+Pollo a la marsala | Chicken marsala | receta#4689 Pechuga de pollo a la plancha 150 · Champiñones 60 · Mantequilla 10 · Harina de trigo 5 · Caldo de pollo 80 → 230 | 1 plato / 1 plate=230 | chicken marsala · pollo al marsala · pollo marsala con champiñones
+
+# picoteo
+// Al horno, la coliflor y el rebozado pierden unos 50 g de agua.
+Coliflor búfalo | Buffalo cauliflower | receta#4692 Coliflor 150 · Harina de trigo 20 · Leche semidescremada 30 · Salsa búfalo 30 · Mantequilla 10 → 190 | 1 porción / 1 serving=190 · 1 taza / 1 cup=130 | buffalo cauliflower · alitas de coliflor · bocaditos de coliflor búfalo · coliflor en salsa búfalo
+// Al horno 20 minutos: pierde un 5 %.
+Dip de pollo búfalo | Buffalo chicken dip | receta#4693 Pechuga de pollo hervida 200 · Queso crema 225 · Aderezo ranch 60 · Salsa búfalo 120 · Queso cheddar 110 → 680 | ¼ taza / ¼ cup=60 · 2 cucharadas / 2 tbsp=30 | buffalo chicken dip · dip búfalo · dip de pollo picante
+Dip ranch | Ranch dip | fndds:Ranch dip, regular | 2 cucharadas / 2 tbsp=30 · 1 envase individual / 1 individual container=70 | ranch dip · dip de ranch · salsa ranch para untar
+Verduras con dip ranch | Veggies and ranch dip | receta#4702 Zanahorias baby 85 · Apio 40 · Pepino 40 · Dip ranch 30 | 1 porción / 1 serving=195 | veggies and ranch · veggie tray · bastones de verdura con ranch · verduras con aderezo ranch · bandeja de verduras
+Pasta de queso con pimientos | Pimento cheese | receta#4677 Queso cheddar 225 · Mayonesa 75 · Pimientos en conserva 60 | 2 cucharadas / 2 tbsp=30 · ¼ taza / ¼ cup=60 | pasta de queso con morrones* (AR UY) · pimento cheese · queso pimento · queso con pimientos para untar
+Bolitas energéticas | Energy balls | receta#4695 Avena 40 · Mantequilla de maní 32 · Miel 21 · Chispas de chocolate 15 · Linaza 7 | 1 unidad / 1 ball=23 · 3 unidades / 3 balls=69 | energy balls · energy bites · bolitas de avena · bolitas de avena y mantequilla de maní · bolitas de avena y crema de cacahuate
+Galleta de arroz con mantequilla de maní | Rice cake with peanut butter | receta#4696 Galletas de arroz 9 · Mantequilla de maní 16 | 1 unidad / 1 rice cake=25 · 2 unidades / 2 rice cakes=50 | galleta de arroz con crema de cacahuate* (MX) · tortita de arroz con crema de cacahuete* (ES) · galleta de arroz con pasta de maní* (AR UY) · rice cake with peanut butter
+Manzana con mantequilla de maní | Apple with peanut butter | receta#4697 Manzana 182 · Mantequilla de maní 32 | 1 porción / 1 serving=214 · ½ manzana con 1 cucharada / ½ apple with 1 tbsp=107 | manzana con crema de cacahuate* (MX) · manzana con crema de cacahuete* (ES) · manzana con pasta de maní* (AR UY) · apple with peanut butter · apple and peanut butter
+Apio con mantequilla de maní | Celery with peanut butter | receta#4698 Apio 80 · Mantequilla de maní 32 | 1 porción / 1 serving=112 | apio con crema de cacahuate* (MX) · apio con crema de cacahuete* (ES) · apio con pasta de maní* (AR UY) · celery and peanut butter
+Totopos con salsa | Chips and salsa | receta#4699 Totopos 30 · Salsa roja 60 | 1 porción / 1 serving=90 · 1 canasta / 1 basket=180 | nachos con salsa* (AR UY CL ES PE CO) · chips and salsa · tortilla chips con salsa · chips con salsa
+Queso con galletas | Cheese and crackers | receta#4700 Queso cheddar 28 · Galletas de soda 15 | 1 porción / 1 serving=43 | cheese and crackers · galletas con queso · crackers con queso
+Wantán de cangrejo con queso crema | Crab rangoon | fndds:Puffs, fried, crab meat and cream cheese filled | 1 unidad / 1 piece=23 · 4 unidades / 4 pieces=92 | crab rangoon · rangoon de cangrejo · wonton de cangrejo y queso crema · wantán frito de queso crema | aceite=incluido
+
+# guarniciones
+// Salteados, pierden un 10 % de agua.
+Arroz de coliflor | Cauliflower rice | receta#4703 Coliflor 100 → 90 | 1 taza / 1 cup=110 | cauliflower rice · riced cauliflower · coliflor rallada · arroz de coliflor salteado | crudo=Coliflor · aceite
+Fideos de calabacín | Zucchini noodles | receta#4704 Calabacín 100 → 90 | 1 taza / 1 cup=120 | fideos de zapallito* (AR UY) · espagueti de calabacita* (MX) · fideos de zapallo italiano* (CL) · zoodles · zucchini noodles · espaguetis de calabacín | crudo=Calabacín · aceite
+
+# dulces
+// Un s'more: una galleta graham entera, un malvavisco grande y un cuarto de barra de chocolate con leche.
+S'mores | S'mores | receta#4701 Galletas Graham 14 · Malvaviscos 7 · Chocolate con leche 11 | 1 unidad / 1 s'more=32 · 2 unidades / 2 s'mores=64 | smores · s'more · smore · galleta con malvavisco y chocolate
+Galletas de azúcar | Sugar cookies | sr:Cookies, sugar, commercially prepared, regular (includes vanilla) | 1 galleta / 1 cookie=17 · 3 galletas / 3 cookies=51 | sugar cookies · galleta de azúcar · galletas de vainilla y azúcar
+Tarta de batata | Sweet potato pie | fndds:Pie, sweet potato | 1 porción / 1 slice=150 · 1 porción pequeña / 1 small slice=75 · 1 porción grande / 1 large slice=250 | pay de camote* (MX) · tarta de boniato* (ES UY) · pie de camote* (PE CL) · sweet potato pie · pie de batata
+
+# bebidas
+Cold brew con leche | Cold brew with milk | receta#4705 Café helado 300 · Leche entera 60 | 1 vaso (355 ml) / 1 tall (12 fl oz)=360 · 1 vaso grande (473 ml) / 1 grande (16 fl oz)=480 | cold brew with milk · café frío con leche | ml · densidad=1.01
+Root beer con helado | Root beer float | receta#4706 Root beer 250 · Helado de vainilla 70 | 1 vaso / 1 glass=320 | root beer float · float de root beer · root beer con helado de vainilla
+Chai latte | Chai latte | receta#4707 Té negro 120 · Leche semidescremada 120 · Azúcar 14 · Canela 0.5 | 1 vaso (355 ml) / 1 tall (12 fl oz)=365 · 1 vaso grande (473 ml) / 1 grande (16 fl oz)=487 | té chai con leche · chai tea latte · latte de chai | ml · densidad=1.03
+// El matcha en polvo no está en USDA: de la tabla oficial de Japón (Standard Tables of Food Composition in Japan, MEXT,
+// 2020, n.º 16035), con la cafeína de su nota (3,2 g en 100 g).
+Matcha en polvo | Matcha powder | propio#1000 237 29.6 39.5 5.3 | 1 cucharadita / 1 tsp=2 | té matcha · matcha | fibra=38.5 · sodio=6 · potasio=2700 · calcio=420 · magnesio=230 · fosforo=350 · hierro=17 · zinc=6.3 · vitaminaA=2400 · vitaminaC=60 · vitaminaE=28 · vitaminaK=2900 · tiamina=0.6 · riboflavina=1.35 · niacina=4 · vitaminaB6=0.96 · folato=1200 · cafeina=3200
+// 1,5 g de matcha cada 290 g: unos 60 mg de cafeína en el vaso de 355 ml y 80 en el de 473, como en las cafeterías.
+Latte de matcha | Matcha latte | receta#4708 Leche semidescremada 220 · Agua 60 · Matcha en polvo 1.5 · Azúcar 7 | 1 vaso (355 ml) / 1 tall (12 fl oz)=365 · 1 vaso grande (473 ml) / 1 grande (16 fl oz)=487 | matcha latte · té matcha con leche · matcha con leche | ml · densidad=1.03
+Smoothie de banana y mantequilla de maní | Peanut butter banana smoothie | receta#4710 Banana 120 · Mantequilla de maní 16 · Leche semidescremada 240 · Miel 7 | 1 vaso / 1 glass=383 | licuado de plátano con crema de cacahuate* (MX) · batido de plátano y crema de cacahuete* (ES) · licuado de banana con pasta de maní* (AR UY) · peanut butter banana smoothie | ml · densidad=1.04
+Malteada de malta | Malted milkshake | fndds:Milk shake with malt | 1 malteada / 1 milkshake (10 fl oz)=280 | malted milkshake · malted · batido malteado · batido de malta | ml
+
+// Variantes de lo que ya estaba: el bagel, el pan tostado, los pancakes y los waffles, el parfait, los wraps, los
+// sándwiches, el pollo frito, el poke, la carne a la olla, los macarrones con queso, las alitas, el pollo y el salmón, las
+// papas y los postres.
+@variantes
+
+# desayuno
+Bagel con mantequilla | Bagel with butter | receta#4711 Bagel 99 · Mantequilla 10 | 1 unidad / 1 bagel=109 | bagel con manteca* (AR UY) · bagel with butter · bagel tostado con mantequilla
+Bagel con salmón ahumado | Bagel with lox and cream cheese | receta#4651 Bagel 99 · Queso crema 30 · Salmón ahumado 40 · Cebolla 10 · Alcaparras 3 | 1 unidad / 1 bagel=182 | bagel and lox · lox bagel · bagel con lox · bagel con salmón y queso crema
+Bagel con huevo, tocino y queso | Bacon, egg and cheese bagel | receta#4652 Bagel con huevo y tocino 200 · Queso americano 20 | 1 unidad / 1 sandwich=220 | bagel con huevo, panceta y queso* (AR UY) · bagel con huevo, beicon y queso* (ES) · bacon egg and cheese bagel · bagel de huevo, tocino y queso
+Pan tostado con mantequilla de maní y banana | Peanut butter banana toast | receta#4712 Pan tostado con mantequilla de maní 42 · Banana 50 | 1 rebanada / 1 slice=92 | pan tostado con crema de cacahuate y plátano* (MX) · tostada con crema de cacahuete y plátano* (ES) · tostada con pasta de maní y banana* (AR UY) · tostada con mantequilla de maní y banana · peanut butter banana toast
+Muffin inglés con mantequilla de maní | English muffin with peanut butter | receta#4713 Muffin inglés 57 · Mantequilla de maní 16 | 1 unidad / 1 muffin=73 | muffin inglés con crema de cacahuate* (MX) · muffin inglés con crema de cacahuete* (ES) · muffin inglés con pasta de maní* (AR UY) · english muffin with peanut butter
+Pancakes con jarabe | Pancakes with syrup | receta#4665 Pancakes 150 · Jarabe para pancakes 60 · Mantequilla 10 | 3 pancakes con jarabe / 3 pancakes with syrup=220 | hot cakes con miel* (MX) · tortitas con sirope* (ES) · pancakes con miel de maple · panqueques con jarabe · pancakes with syrup · short stack
+Waffles con jarabe | Waffles with syrup | receta#4714 Waffles 80 · Jarabe para pancakes 60 · Mantequilla 7 | 2 waffles con jarabe / 2 waffles with syrup=147 | gofres con sirope* (ES) · waffles con miel de maple · wafles con jarabe · waffles with syrup
+// La avena con leche se espesa: pierde unos 30 g al cocinarse.
+Avena con proteína | Protein oatmeal | receta#4666 Avena 40 · Leche semidescremada 200 · Proteína de suero 30 → 240 | 1 plato / 1 bowl=240 | protein oatmeal · proats · avena proteica · avena con whey · avena con proteína en polvo
+Parfait de yogur griego | Greek yogurt parfait | receta#4668 Yogur griego descremado 170 · Granola 30 · Arándanos 40 · Fresas 40 · Miel 10 | 1 vaso / 1 cup=290 | greek yogurt parfait · yogur griego con granola · yogur griego con granola y fruta · yogurt bowl · bowl de yogur · bol de yogur (ES)
+
+# sándwiches
+// A la plancha con mantequilla: pierde un poco de agua.
+Sándwich de atún gratinado | Tuna melt | receta#4669 Pan blanco 50 · Ensalada de atún 100 · Queso cheddar 28 · Mantequilla 7 → 183 | 1 unidad / 1 sandwich=183 | tuna melt · sándwich de atún derretido · sándwich caliente de atún y queso
+Wrap de pollo búfalo | Buffalo chicken wrap | receta#4672 Tortilla de harina 70 · Tiras de pollo empanizadas 100 · Salsa búfalo 20 · Lechuga romana 20 · Tomate 25 · Aderezo ranch 15 · Queso cheddar 15 | 1 unidad / 1 wrap=265 | buffalo chicken wrap · wrap búfalo · wrap de pollo en salsa búfalo
+Wrap César de pollo | Chicken Caesar wrap | receta#4673 Tortilla de harina 70 · Pechuga de pollo a la plancha 90 · Lechuga romana 40 · Queso parmesano 10 · Aderezo César 20 · Crutones 8 | 1 unidad / 1 wrap=238 | chicken caesar wrap · wrap césar · wrap de ensalada césar con pollo
+Wrap de pollo, tocino y ranch | Chicken bacon ranch wrap | receta#4715 Tortilla de harina 70 · Pechuga de pollo a la plancha 90 · Tocino 15 · Aderezo ranch 20 · Queso cheddar 15 · Lechuga 20 · Tomate 25 | 1 unidad / 1 wrap=255 | wrap de pollo, panceta y ranch* (AR UY) · wrap de pollo, beicon y ranch* (ES) · chicken bacon ranch wrap · wrap de pollo con tocino y ranch
+Sándwich de pollo búfalo | Buffalo chicken sandwich | receta#4716 Hamburguesa de pollo 140 · Salsa búfalo 20 · Aderezo de queso azul 15 | 1 unidad / 1 sandwich=175 | buffalo chicken sandwich · hamburguesa de pollo búfalo · sándwich de pollo en salsa búfalo | aceite=incluido
+Sándwich de pollo a la parmesana | Chicken parmesan sandwich | receta#4674 Pan francés 80 · Pollo a la parmesana 170 · Queso mozzarella 20 | 1 unidad / 1 sandwich=270 | chicken parm sandwich · chicken parm sub · sub de pollo a la parmesana · sándwich de pollo parmesano
+Sándwich de pasta de queso con pimientos | Pimento cheese sandwich | receta#4717 Pan blanco 50 · Pasta de queso con pimientos 50 | 1 unidad / 1 sandwich=100 | sándwich de pasta de queso con morrones* (AR UY) · pimento cheese sandwich · sándwich de queso pimento
+
+# platos
+Pollo frito picante | Nashville hot chicken | receta#4679 Pollo frito 200 · Aceite de girasol 10 · Pimienta de cayena 3 · Azúcar 2 · Pan blanco 25 · Pepinillos 15 | 1 plato / 1 plate=255 | nashville hot chicken · hot chicken · pollo picante nashville · pollo frito bien picante | aceite=incluido
+Poke de salmón | Salmon poke bowl | receta#4720 Arroz blanco cocido 150 · Salmón crudo 100 · Aguacate 40 · Pepino 30 · Edamame 30 · Salsa de soja 10 · Aceite de sésamo 4 · Cebollín 5 · Sésamo 3 | 1 bowl / 1 bowl=372 | salmon poke · poke bowl de salmón · bowl de poke de salmón
+// La de USDA (Beef, potatoes, and vegetables…; gravy) es un guiso con poca carne, 5 g de proteína en 100 g: el plato
+// lleva una porción entera de carne a la olla, con sus papas, sus zanahorias y gravy.
+Carne a la olla con papas y zanahorias | Pot roast with potatoes and carrots | receta#4730 Carne a la olla 135 · Papa hervida 150 · Zanahoria cocida 80 · Salsa de carne 60 | 1 plato / 1 plate=425 | carne a la olla con patatas y zanahorias* (ES) · pot roast with vegetables · pot roast dinner · carne a la olla con verduras
+Chili de pollo con frijoles | Chicken and bean chili | fndds:Chili with chicken and beans | 1 taza / 1 cup=255 · 1 plato / 1 bowl=300 | chili de pollo con porotos* (AR UY CL) · chili de pavo · turkey chili · white chicken chili · chili blanco de pollo
+Macarrones con queso y tocino | Bacon mac and cheese | receta#4722 Macarrones con queso 230 · Tocino 20 | 1 porción / 1 serving=250 | macarrones con queso y panceta* (AR UY) · macarrones con queso y beicon* (ES) · bacon mac and cheese · mac and cheese con tocino
+Macarrones con queso y langosta | Lobster mac and cheese | receta#4723 Macarrones con queso 230 · Langosta 60 | 1 porción / 1 serving=290 | lobster mac and cheese · mac and cheese de langosta
+Macarrones con queso y pollo búfalo | Buffalo chicken mac and cheese | receta#4724 Macarrones con queso 230 · Pechuga de pollo hervida 60 · Salsa búfalo 20 | 1 porción / 1 serving=310 | buffalo mac and cheese · buffalo chicken mac and cheese · mac and cheese búfalo
+Alitas de ajo y parmesano | Garlic parmesan wings | receta#4725 Alitas de pollo fritas 140 · Mantequilla 8 · Queso parmesano 6 · Ajo 2 | 4 alitas / 4 wings=156 · 1 alita / 1 wing=39 | garlic parmesan wings · alitas garlic parmesan · alitas al ajo con parmesano | aceite=incluido
+Alitas de limón y pimienta | Lemon pepper wings | receta#4726 Alitas de pollo fritas 140 · Mantequilla 6 · Jugo de limón 3 · Pimienta negra 1 | 4 alitas / 4 wings=150 · 1 alita / 1 wing=38 | lemon pepper wings · alitas lemon pepper · alitas al limón con pimienta | aceite=incluido
+// A la plancha, la pechuga deja un 75 % de su peso y el salmón un 80 % (Bognár 2002).
+Pollo cajún a la plancha | Blackened chicken | receta#4727 Pechuga de pollo cruda 170 · Mantequilla 7 · Paprika 2 · Pimienta de cayena 0.5 · Ajo en polvo 1 · Sal 0.8 → 133 | 1 pechuga / 1 breast=133 · 100 g / 100 g=100 | blackened chicken · pollo ennegrecido · pechuga cajún · pollo estilo cajún | crudo=Pechuga de pollo cruda
+Salmón cajún | Blackened salmon | receta#4728 Salmón crudo 170 · Mantequilla 7 · Paprika 2 · Pimienta de cayena 0.5 · Ajo en polvo 1 · Sal 0.8 → 140 | 1 filete / 1 fillet=140 · 100 g / 100 g=100 | blackened salmon · salmón ennegrecido · salmón estilo cajún | crudo=Salmón crudo
+
+# picoteo
+Papas fritas cargadas | Loaded fries | receta#4690 Papas fritas 150 · Salsa de queso 40 · Tocino 15 · Crema agria 30 · Cebollín 5 | 1 porción / 1 serving=240 | patatas fritas cargadas* (ES) · loaded fries · papas cargadas · papas fritas con queso y tocino · papas a la francesa cargadas | aceite=incluido
+Papa al horno cargada | Loaded baked potato | receta#4691 Papa al horno 200 · Mantequilla 10 · Crema agria 30 · Queso cheddar 20 · Tocino 10 · Cebollín 5 | 1 unidad / 1 potato=275 | patata asada cargada* (ES) · loaded baked potato · papa cargada · papa rellena al horno
+Apio con mantequilla de maní y pasas | Ants on a log | receta#4718 Apio 80 · Mantequilla de maní 32 · Pasas de uva 10 | 1 porción / 1 serving=122 | apio con crema de cacahuate y pasas* (MX) · apio con crema de cacahuete y pasas* (ES) · apio con pasta de maní y pasas* (AR UY) · ants on a log · hormiguitas en un tronco
+Bolitas de proteína | Protein balls | receta#4719 Avena 40 · Mantequilla de maní 32 · Miel 21 · Proteína de suero 30 · Chispas de chocolate 10 · Leche semidescremada 15 | 1 unidad / 1 ball=25 · 3 unidades / 3 balls=75 | protein balls · protein bites · bolitas proteicas · bolitas de avena y proteína
+Sopa de papa cargada | Loaded potato soup | receta#4721 Sopa de papa 300 · Queso cheddar 15 · Tocino 8 · Crema agria 15 · Cebollín 3 | 1 plato / 1 bowl=341 | sopa de patata cargada* (ES) · loaded potato soup · sopa de papa con queso y tocino
+
+# dulces
+Sundae de brownie | Brownie sundae | receta#4729 Brownie 60 · Helado de vainilla 100 · Sirope de chocolate 30 · Crema batida 10 | 1 porción / 1 serving=200 | brownie sundae · brownie con helado y salsa de chocolate · copa de brownie con helado

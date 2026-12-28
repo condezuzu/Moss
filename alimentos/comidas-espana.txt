@@ -1,0 +1,227 @@
+// Comidas de todos los días en España que faltaban (27/12/2026): los platos de cuchara, los arroces, las raciones de
+// bar, los bocadillos, los quesos y los embutidos, los dulces y lo que se toma. Mismo formato que genericos.txt (ver su
+// encabezado). El nombre de España va como alias con asterisco y (ES) cuando el plato tiene un nombre más neutro
+// («patatas bravas» es «Papas bravas»); si no, el plato lleva su nombre propio.
+//
+// Valores: de USDA, directo o como receta casera típica con ingredientes curados; lo que no se puede armar (los quesos,
+// los embutidos curados, el gofio, la horchata de chufa, la cuajada), de BEDCA (Base de Datos Española de Composición de
+// Alimentos, AESAN), y la dorada, de Ciqual, que se nombran arriba de cada línea. El peso final sale de lo que pierde o absorbe cada cosa al
+// cocinarse, con los rendimientos de Bognár A. (2002), BFE-R-02-03, como en uruguay.txt:
+// - las lentejas secas absorben ×2,73 (tabla 20) y los fideos secos ×2,10 (tabla 30); el chorizo queda en 0,80 (tabla
+//   12), el pimiento en 0,74 (tabla 19) y la cebolla cocida despacio en 0,60; la papa y la zanahoria, como estaban;
+// - el pescado al vapor o en salsa queda en 0,85 y asado en 0,80; el rebozado frito, en 0,78 con 6 g de aceite cada
+//   100 g (tabla 13 y de retención 21), y el escalope empanado frito de cerdo o de ternera, en 0,74 (tablas 3 y 6);
+// - lo frito con masa (las rosquillas, los pestiños, los buñuelos) absorbe 7 g de aceite cada 100 g, como la dona
+//   (tabla 38), y queda con la humedad de lo parecido: las rosquillas, la de la rosquilla de BEDCA (27 %); los pestiños,
+//   la de la dona de USDA (20,8 %, «Doughnuts, cake-type, plain»), y los buñuelos de viento, la de la masa choux horneada
+//   (40,5 %, «Cream puff shell, prepared from recipe»);
+// - los arroces secos y la fideuá quedan con la humedad de la paella de BEDCA (64 %; los de mariscos, la de la paella
+//   marinera, 69 %): peso final = materia seca ÷ (1 − humedad). Lo horneado: los bizcochos y las tartas, 0,90, como la
+//   tarta seca, y la empanada, 0,86, como la tarta (tabla 31); el sobao, con la humedad del de BEDCA (22 %).
+// Lo que se arma con lo ya cocido (el cocido, el potaje, los bocadillos) pesa lo que suma. Las tortillas, como la
+// tortilla de papas de uruguay.txt (que se lee después de este archivo): 1556 g crudos quedan en 1205. El bacalao desalado es el
+// del Atlántico de USDA con 1,5 g de sal cada 100 g: el desalado que se vende en España trae de 54 a 77 kcal, de 11 a 19 g
+// de proteína y de 1,7 a 2,6 g de sal (sus etiquetas); el «Bacalao, salado, remojado» de BEDCA (109 kcal, 26 g de proteína
+// y 3.120 mg de sodio) no se le parece. El pollo y el conejo al ajillo van ya cocidos (el pollo asado y el conejo guisado):
+// la grasa que sueltan queda en la sartén. Quedan como el «Pollo, frito» de BEDCA (202 kcal, 17 g de proteína, 14,6 de
+// grasa) y el «Conejo, entero, estofado» (195 kcal) con su aceite.
+
+# salsas
+// El tomate frito de brik: el tomate triturado cocido con aceite, un poco de azúcar y sal (BEDCA: 84 kcal y 6,4 g de
+// grasa; este, 89 y 5,4). Pierde poca agua.
+Tomate frito | Spanish fried tomato sauce | receta#4510 Tomate triturado 1000 · Aceite de girasol 50 · Azúcar 25 · Sal 10 → 980 | 2 cucharadas / 2 tbsp=30 · 100 g / 100 g=100 | tomate frito casero · salsa de tomate frito
+
+# pescados
+// fuente: BEDCA, «Sardina» (id 2630): 140 kcal, 18,1 g de proteína, 0 de carbohidratos, 7,5 de lípidos; lo que se come, el 52 %.
+Sardinas crudas | Raw sardines | propio#900 140 18.1 0 7.5 | 1 sardina / 1 sardine=30 · 100 g / 100 g=100 | sardina cruda · sardinas frescas | saturadas=2.64 · sodio=100 · desecho=48 cabeza y espinas/head and bones
+
+# quesos
+// fuente: BEDCA, «Queso manchego» (id 2508): 388 kcal, 28,8 g de proteína, 0,5 de carbohidratos, 30,4 de lípidos.
+Queso manchego | Manchego cheese | propio#901 388 28.8 0.5 30.4 | 1 trozo / 1 piece=30 · 1 loncha / 1 slice=15 · 100 g / 100 g=100 | manchego · queso manchego curado · queso manchego semicurado | fibra=0 · saturadas=18.9 · sodio=670
+// fuente: BEDCA, «Queso curado, genérico» (id 2502): 448 kcal, 35,8 g de proteína, 0,5 de carbohidratos, 34 de lípidos.
+Queso curado | Aged cheese | propio#902 448 35.8 0.5 34 | 1 trozo / 1 piece=30 · 1 loncha / 1 slice=15 · 100 g / 100 g=100 | queso curado de oveja · queso viejo | fibra=0 · saturadas=21.3 · sodio=620
+// fuente: BEDCA, «Queso semicurado, genérico» (id 2515): 389 kcal, 29 g de proteína, 0,5 de carbohidratos, 30,4 de lípidos.
+Queso semicurado | Semi-aged cheese | propio#903 389 29 0.5 30.4 | 1 trozo / 1 piece=30 · 1 loncha / 1 slice=15 · 100 g / 100 g=100 | queso semi · queso semicurado de oveja · queso semicurado de mezcla | fibra=0 · saturadas=18.9 · sodio=670
+// fuente: BEDCA, «Queso tierno, genérico» (id 2516): 330 kcal, 26 g de proteína, 25,4 de lípidos (sin carbohidratos).
+Queso tierno | Young cheese | propio#904 330 26 0 25.4 | 1 trozo / 1 piece=30 · 1 loncha / 1 slice=15 · 100 g / 100 g=100 | queso joven · queso tierno de vaca | fibra=0 · saturadas=13.68 · sodio=670
+// fuente: BEDCA, «Queso fresco de burgos» (id 2507): 197 kcal, 12,4 g de proteína, 2,5 de carbohidratos, 15,4 de lípidos.
+Queso de Burgos | Burgos fresh cheese | propio#905 197 12.4 2.5 15.4 | 1 porción / 1 serving=60 · 1 tarrina (250 g) / 1 tub (250 g)=250 · 100 g / 100 g=100 | queso fresco de burgos · queso burgos | fibra=0 · saturadas=9.46 · sodio=272
+
+# carnes
+// fuente: BEDCA, «Lomo embuchado» (id 2277): 321 kcal, 34 g de proteína, 0 de carbohidratos, 20,7 de lípidos.
+Lomo embuchado | Dry-cured pork loin (lomo embuchado) | propio#906 321 34 0 20.7 | 30 g / 30 g=30 · 1 loncha / 1 slice=8 | lomo curado · caña de lomo · lomo ibérico · lomo embuchado ibérico | fibra=0 · saturadas=6.68 · sodio=1470
+// fuente: BEDCA, «Jamón ibérico de cebo» (id 1777): 301 kcal, 32,3 g de proteína, 0,1 de carbohidratos, 19,2 de lípidos.
+Jamón ibérico | Iberian cured ham | propio#907 301 32.3 0.1 19.2 | 30 g / 30 g=30 · 1 loncha / 1 slice=7 · 1 ración / 1 plate=80 | jamón ibérico de cebo · paleta ibérica · jamón de cebo | fibra=0 · saturadas=7.81 · sodio=1942
+// fuente: BEDCA, «Sobrasada» (id 2311): 595 kcal, 12,9 g de proteína, 0 de carbohidratos, 61,4 de lípidos.
+Sobrasada | Sobrasada (spreadable cured sausage) | propio#909 595 12.9 0 61.4 | 1 cucharada / 1 tbsp=15 · 30 g / 30 g=30 | sobrassada · sobrasada de Mallorca | fibra=0 · saturadas=20.7 · sodio=1264
+// fuente: BEDCA, «Fuet» (id 1161): 473 kcal, 19,5 g de proteína, 5,5 de carbohidratos, 42 de lípidos.
+Fuet | Fuet (thin dry-cured sausage) | propio#910 473 19.5 5.5 42 | 30 g / 30 g=30 · 1 fuet / 1 fuet=160 | fuet catalán | fibra=0 · saturadas=15.5 · sodio=1180
+
+# lacteos
+// La cuajada de España: la leche de oveja cuajada, sin nada más (la de Colombia y Centroamérica es un queso). La leche de
+// oveja de USDA daría 108 kcal; las de oveja que se venden, de 92 a 96.
+// fuente: BEDCA, «Cuajada» (id 2485): 87 kcal, 4,5 g de proteína, 6,6 de carbohidratos, 4,7 de lípidos.
+Cuajada de leche de oveja | Sheep's milk junket (cuajada) | propio#915 87 4.5 6.6 4.7 | 1 tarrina / 1 pot=125 | cuajada* (ES) · cuajada de oveja · mamia | fibra=0 · saturadas=2.9 · sodio=64
+
+# cereales
+// fuente: BEDCA, «Gofio» (id 2676): 397 kcal, 10,8 g de proteína, 81,6 de carbohidratos, 2,5 de lípidos y 1,9 de fibra.
+Gofio | Gofio (toasted grain flour) | propio#911 397 10.8 81.6 2.5 | 2 cucharadas / 2 tbsp=20 · 100 g / 100 g=100 | gofio canario · gofio de millo · gofio de trigo · gofio de maíz | fibra=1.87 · saturadas=0.51
+
+# platos
+// Los platos de cuchara.
+// Las lentejas estofadas, caldosas: queda algo del agua como caldo.
+Lentejas estofadas | Spanish lentil stew with chorizo | receta#4512 Lentejas crudas 400 · Chorizo crudo 150 · Papa 300 · Zanahoria 150 · Cebolla 150 · Pimiento verde 80 · Ajo 10 · Tomate triturado 100 · Aceite de oliva 40 · Paprika 5 · Laurel 0.5 · Sal 8 · Agua 1800 → 2400 | 1 plato / 1 bowl=350 | lentejas con chorizo (ES) · lentejas a la riojana · lentejas de la abuela
+// El cocido y el potaje se arman con lo ya cocido: un plato con los garbanzos, las carnes y la verdura (la sopa va aparte).
+Cocido madrileño | Madrid-style chickpea stew with meats | receta#4513 Garbanzos 130 · Carne para guiso 60 · Pollo hervido con piel 50 · Panceta 15 · Chorizo 25 · Morcilla 25 · Papa hervida 80 · Repollo cocido 60 · Zanahoria cocida 30 | 1 plato / 1 plate=475 | cocido (ES) · cocido completo · cocido de garbanzos
+Potaje de garbanzos | Chickpea and spinach stew | receta#4514 Garbanzos 150 · Espinaca cocida 60 · Papa hervida 60 · Zanahoria cocida 30 · Cebolla cocida 20 · Aceite de oliva 8 · Paprika 1 · Ajo 2 · Agua 80 · Sal 2.5 | 1 plato / 1 bowl=411 | potaje (ES) · potaje de garbanzos con espinacas · potaje de vigilia
+Garbanzos con espinacas | Chickpeas with spinach | receta#4515 Garbanzos 150 · Espinaca cocida 100 · Pan francés 15 · Aceite de oliva 12 · Ajo 3 · Comino 0.5 · Paprika 1 · Vinagre 3 · Sal 1.7 | 1 plato / 1 plate=285 | espinacas con garbanzos* (ES)
+Caldo gallego | Galician bean and greens soup | receta#4516 Frijoles blancos 60 · Hojas de nabo cocidas 70 · Papa hervida 80 · Paleta de cerdo ahumada 20 · Panceta 10 · Agua 200 · Sal 2 | 1 plato / 1 bowl=442 | caldo de grelos · caldo galego
+Judías verdes con papas | Green beans with potatoes | receta#4517 Judías verdes 150 · Papa hervida 100 · Aceite de oliva 10 · Ajo 2 · Paprika 0.5 · Sal 1.5 | 1 plato / 1 plate=263 | judías verdes con patatas* (ES) · chauchas con papas* (AR UY PY) · ejotes con papas* (MX GT HN SV) · vainitas con papas* (PE VE EC) · porotos verdes con papas* (CL) · habichuelas con papas* (CO) · judías verdes rehogadas
+Menestra de verduras | Spanish mixed vegetable stew with ham | receta#4518 Judías verdes 60 · Arvejas 50 · Alcachofa cocida 50 · Zanahoria cocida 40 · Cebolla cocida 20 · Jamón crudo 15 · Aceite de oliva 10 | 1 plato / 1 plate=245 | menestra (ES) · menestra con jamón
+// En la olla se va el agua que se evapora: las cremas y las sopas pierden un 10 %, y los guisos espesos, un 25 %.
+Crema de calabacín | Zucchini cream soup | receta#4519 Calabacín 1000 · Papa 200 · Cebolla 150 · Aceite de oliva 30 · Leche entera 150 · Agua 400 · Sal 8 → 1750 | 1 plato / 1 bowl=300 | puré de calabacín (ES) · crema de zapallitos* (AR UY) · crema de calabacita* (MX) · crema de zapallo italiano* (CL) · crema de zucchini* (PE CO VE)
+Sopa de ajo | Castilian garlic soup with bread and egg | receta#4520 Pan francés 40 · Ajo 8 · Aceite de oliva 12 · Paprika 2 · Jamón crudo 15 · Huevo 50 · Caldo de carne 250 → 350 | 1 plato / 1 bowl=350 | sopa castellana · sopas de ajo
+Ajoblanco | Cold almond and garlic soup | receta#4521 Harina de almendras 200 · Pan francés 150 · Aceite de oliva 100 · Vinagre 30 · Ajo 10 · Agua 1000 · Sal 8 | 1 plato / 1 bowl=250 · 1 vaso / 1 glass=200 | ajo blanco · ajoblanco malagueño
+Gazpachuelo | Hot fish and potato soup with mayonnaise | receta#4522 Caldo de pescado 1500 · Papa 400 · Merluza cruda 300 · Mayonesa 150 · Sal 6 → 2150 | 1 plato / 1 bowl=350 | gazpachuelo malagueño
+Marmitako | Basque tuna and potato stew | receta#4523 Atún crudo 600 · Papa 1000 · Cebolla 200 · Pimiento verde 150 · Pimiento rojo 100 · Tomate triturado 200 · Aceite de oliva 50 · Ajo 10 · Paprika 5 · Caldo de pescado 1000 · Sal 10 → 3000 | 1 plato / 1 bowl=400 | marmitako de bonito · sorropotún
+// Los callos se cuecen horas, hasta que la salsa queda espesa: de 3,4 kg quedan 2.
+Callos a la madrileña | Madrid-style tripe stew with chorizo | receta#4524 Mondongo crudo 1000 · Chorizo crudo 200 · Morcilla 150 · Jamón crudo 100 · Cebolla 150 · Ajo 10 · Tomate triturado 200 · Aceite de oliva 40 · Paprika 10 · Chile seco 2 · Agua 1500 · Sal 10 → 2000 | 1 ración / 1 serving=250 · 1 plato / 1 bowl=350 | callos con chorizo · callos madrileños
+Papas a la riojana | Potato and chorizo stew | receta#4525 Papa 1000 · Chorizo crudo 200 · Cebolla 150 · Pimiento verde 100 · Ajo 10 · Aceite de oliva 30 · Paprika 8 · Laurel 0.5 · Agua 1000 · Sal 8 → 1900 | 1 plato / 1 bowl=350 | patatas a la riojana* (ES) · patatas con chorizo (ES)
+
+// Los arroces.
+Arroz a la cubana | Rice with tomato sauce, fried egg and fried banana | receta#4526 Arroz blanco cocido 200 · Tomate frito 80 · Huevo frito 46 · Banana 70 · Aceite de girasol 5 | 1 plato / 1 plate=401 | arroz cubano
+Arroz negro | Black rice with cuttlefish ink | receta#4527 Arroz de grano medio crudo 400 · Sepia cruda 400 · Caldo de pescado 1300 · Aceite de oliva 60 · Cebolla 100 · Pimiento verde 60 · Tomate triturado 100 · Ajo 10 · Sal 8 → 1870 | 1 plato / 1 plate=350 | arroz en tinta · arròs negre
+Arroz al horno | Oven-baked rice with pork, chickpeas and blood sausage | receta#4528 Arroz de grano medio crudo 400 · Costillas de cerdo crudas 300 · Morcilla 150 · Garbanzos 200 · Papa 200 · Tomate 150 · Ajo 30 · Aceite de oliva 50 · Caldo de carne 900 · Paprika 3 · Sal 8 → 2100 | 1 plato / 1 plate=350 | arròs al forn · arroz al forn
+Arroz del senyoret | Seafood paella with peeled seafood | receta#4529 Arroz de grano medio crudo 400 · Camarones crudos 300 · Calamar crudo 200 · Sepia cruda 200 · Tomate triturado 100 · Ajo 10 · Aceite de oliva 60 · Paprika 3 · Caldo de pescado 1300 · Sal 8 → 2010 | 1 plato / 1 plate=350 | arroz del señorito · arròs del senyoret · paella del senyoret
+// El arroz con bogavante es caldoso: el arroz absorbe ×3 y queda caldo. La langosta, lo que se come.
+Arroz con bogavante | Soupy rice with lobster | receta#4530 Arroz de grano medio crudo 400 · Langosta cruda 400 · Cebolla 100 · Pimiento rojo 80 · Tomate triturado 150 · Ajo 10 · Aceite de oliva 60 · Caldo de pescado 2000 · Sal 10 → 2600 | 1 plato / 1 plate=400 | arroz caldoso con bogavante · arroz con langosta
+Fideuá | Seafood noodle paella | receta#4531 Pasta seca 400 · Camarones crudos 250 · Calamar crudo 200 · Rape crudo 200 · Tomate triturado 100 · Ajo 10 · Aceite de oliva 60 · Paprika 3 · Caldo de pescado 1000 · Sal 8 → 1690 | 1 plato / 1 plate=350 | fideua · fideuà
+
+// Las carnes.
+Pollo al ajillo | Garlic chicken | receta#4532 Pollo asado 700 · Ajo 30 · Aceite de oliva 40 · Vino blanco 50 · Perejil 5 · Sal 7 → 800 | 1 porción / 1 serving=250 | pollo al ajillo con vino
+Conejo al ajillo | Garlic rabbit | receta#4533 Conejo 700 · Ajo 30 · Aceite de oliva 40 · Vino blanco 50 · Perejil 5 · Sal 7 → 800 | 1 porción / 1 serving=250 | conejo al ajillo con vino
+// El lomo de cerdo en filetes (la cinta de lomo); el lomo de los otros países es el solomillo.
+Filete de lomo de cerdo a la plancha | Pan-fried boneless pork loin chop | sr:Pork, fresh, loin, top loin (chops), boneless, separable lean and fat, cooked, pan-fried | 1 filete / 1 steak=100 · 100 g / 100 g=100 | lomo a la plancha* (ES) · cinta de lomo a la plancha (ES) · lomo de cerdo a la plancha (ES) · filete de lomo (ES) · chuleta de cerdo deshuesada a la plancha | crudo=Chuleta de cerdo con grasa cruda · aceite
+// Los pinchos: el cerdo adobado a la plancha queda en 0,75.
+Pinchos morunos | Spiced pork skewers | receta#4534 Carne de cerdo cruda 1000 · Aceite de oliva 30 · Paprika 10 · Comino 5 · Ajo 10 · Orégano 2 · Sal 10 → 800 | 1 pincho / 1 skewer=80 · 3 pinchos / 3 skewers=240 | pincho moruno · pinchitos morunos · pinchos de cerdo
+Flamenquín | Breaded fried pork and ham roll | receta#4535 Chuleta de cerdo con grasa cruda 120 · Jamón crudo 40 · Huevo 15 · Harina de trigo 10 · Pan rallado 25 · Aceite de girasol 13 → 155 | 1 unidad / 1 roll=155 | flamenquines · flamenquín cordobés | aceite=incluido
+// El san jacobo no lleva carne cruda: queda en 0,86, como el empanado de pollo.
+San Jacobo | Breaded fried ham and cheese | receta#4536 Jamón cocido 40 · Queso gouda 30 · Huevo 15 · Harina de trigo 8 · Pan rallado 20 · Aceite de girasol 6 → 97 | 1 unidad / 1 piece=97 | sanjacobo · san jacobos · filete san jacobo | aceite=incluido
+Cachopo | Breaded fried veal stuffed with ham and cheese | receta#4537 Filete de ternera crudo 300 · Jamón crudo 60 · Queso gouda 80 · Huevo 50 · Harina de trigo 20 · Pan rallado 60 · Aceite de girasol 34 → 422 | ½ cachopo / ½ cachopo=211 · 1 cachopo entero / 1 whole cachopo=422 | cachopo asturiano | aceite=incluido
+Oreja de cerdo a la plancha | Griddled pig's ear | receta#4538 Oreja de cerdo hervida 200 · Aceite de oliva 10 · Ajo 5 · Paprika 2 · Sal 2 → 205 | 1 ración / 1 serving=200 | oreja a la plancha* (ES) · oreja a la gallega (ES) · oreja (ES)
+
+// El cochinillo asado no está en USDA ni en BEDCA: la paleta de cerdo al horno con su grasa y la piel tostada (el
+// chicharrón, una parte de cada diez).
+Cochinillo asado | Roast suckling pig | receta#4595 Paleta de cerdo al horno 90 · Chicharrón 10 | 1 ración / 1 serving=250 | cochinillo · cochinillo segoviano · tostón asado (ES)
+
+// Los pescados y los mariscos.
+Bacalao al pil pil | Salt cod in garlic and olive oil emulsion | receta#4539 Bacalao del Atlántico crudo 800 · Sal 12 · Aceite de oliva 120 · Ajo 20 · Chile seco 2 → 830 | 1 porción / 1 serving=200 | bacalao al pilpil · bacalao pil pil
+Merluza en salsa verde | Hake in green sauce with clams | receta#4540 Merluza cruda 800 · Almejas crudas 150 · Aceite de oliva 50 · Ajo 10 · Harina de trigo 10 · Perejil 15 · Vino blanco 50 · Caldo de pescado 200 · Sal 6 → 1080 | 1 porción / 1 serving=250 | merluza a la vasca · merluza en salsa verde con almejas · merluza a la koskera
+Merluza a la romana | Battered fried hake | receta#4541 Merluza cruda 100 · Harina de trigo 8 · Huevo 15 · Aceite de girasol 7 · Sal 0.6 → 96 | 1 porción / 1 serving=150 · 1 filete / 1 fillet=100 | merluza rebozada · rodajas de merluza a la romana | crudo=Merluza cruda · aceite=incluido
+Merluza a la gallega | Galician-style hake with potatoes and paprika oil | receta#4542 Merluza cruda 180 · Papa hervida 150 · Aceite de oliva 15 · Ajo 3 · Paprika 1 · Sal 2 → 322 | 1 plato / 1 plate=322 | merluza á galega · merluza con patatas y pimentón (ES)
+Bacalao con tomate | Salt cod in tomato sauce | receta#4543 Bacalao del Atlántico crudo 180 · Sal 2.7 · Tomate frito 100 · Cebolla 40 · Aceite de oliva 8 · Harina de trigo 5 → 298 | 1 plato / 1 plate=298 | bacalao con tomate frito · bacalao en salsa de tomate
+Anchoas en vinagre | Marinated fresh anchovies | receta#4544 Anchoas frescas 500 · Vinagre 25 · Aceite de oliva 40 · Ajo 8 · Perejil 5 · Sal 6 | 1 ración / 1 serving=100 · 1 tapa / 1 tapa=60 | boquerones en vinagre* (ES) · boquerones al vinagre (ES) · anchoas al vinagre
+Anchoas fritas | Fried fresh anchovies | receta#4545 Anchoas frescas 1000 · Harina de trigo 80 · Aceite de oliva 65 · Sal 10 → 850 | 1 ración / 1 serving=150 · 1 tapa / 1 tapa=80 | boquerones fritos* (ES) · anchoítas fritas (AR UY) · anchovetas fritas (PE CL) | crudo=Anchoas frescas · aceite=incluido
+Fritura de pescado | Mixed fried fish | receta#4546 Anchoas fritas 100 · Calamares fritos 100 · Cazón frito 100 | 1 ración / 1 serving=300 · 1 media ración / 1 half serving=150 | pescaíto frito* (ES) · fritura mixta · frito variado (ES) · pescado frito variado | aceite=incluido
+// La sepia a la plancha queda en 0,60.
+Sepia a la plancha | Grilled cuttlefish | receta#4547 Sepia cruda 100 → 60 | 1 ración / 1 serving=150 · 100 g / 100 g=100 | sepia asada · jibia a la plancha | crudo=Sepia cruda · aceite
+// Las almejas: lo que se come (de un kilo con concha salen unos 200 g); lo que sueltan queda en la salsa.
+Almejas a la marinera | Clams in white wine and garlic sauce | receta#4548 Almejas crudas 200 · Aceite de oliva 40 · Cebolla 100 · Ajo 10 · Harina de trigo 10 · Vino blanco 100 · Perejil 5 · Paprika 2 · Sal 3 → 360 | 1 ración / 1 serving=180 | almejas en salsa marinera
+
+# pescados
+Sardinas asadas | Grilled sardines | receta#4549 Sardinas crudas 100 · Sal 1 → 80 | 6 sardinas / 6 sardines=150 · 1 sardina / 1 sardine=25 | sardinas a la plancha · espetos de sardinas · espeto de sardinas · sardinas a la brasa | crudo=Sardinas crudas · aceite · desecho=48 cabeza y espinas/head and bones
+// La dorada: la de BEDCA no cierra («Dorada, cruda»: 78 kcal con 17 g de proteína y 7,2 de grasa; «Dorada, plancha»: 93
+// kcal y un 80 % de agua, como la cruda salvaje). La que se come en España es de criadero: va la de Ciqual (ANSES, 2025).
+// Lo que se come de la entera, el 70 % (BEDCA).
+// fuente: Ciqual 26088, «Dorade royale, élevage, crue»: 129 kcal, 20,9 g de proteína, 5,1 de lípidos.
+Dorada cruda | Raw gilt-head bream | propio#914 129 20.9 0 5.1 | 1 filete / 1 fillet=120 · 100 g / 100 g=100 | dorada fresca · dorada de criadero cruda | fibra=0 · azucares=0 · saturadas=1.19 · sodio=52 · desecho=30 cabeza y espinas/head and bones
+// fuente: Ciqual 27031, «Dorade royale, rôtie/cuite au four»: 148 kcal, 23,6 g de proteína, 5,9 de lípidos.
+Dorada a la plancha | Grilled gilt-head bream | propio#912 148 23.6 0 5.9 | 1 dorada / 1 whole fish=200 · 1 filete / 1 fillet=100 | dorada al horno · dorada a la sal · dorada a la brasa · dorada | crudo=Dorada cruda · aceite · fibra=0 · azucares=0 · saturadas=1.3 · sodio=71 · desecho=30 cabeza y espinas/head and bones
+
+# platos
+// Las raciones, las verduras y los huevos.
+Papas bravas | Spicy fried potatoes (patatas bravas) | receta#4550 Papas fritas 200 · Tomate frito 40 · Aceite de oliva 6 · Paprika 2 · Pimienta de cayena 0.5 | 1 ración / 1 serving=250 · 1 media ración / 1 half serving=125 | patatas bravas* (ES) · bravas (ES) | aceite=incluido
+Papas al alioli | Potatoes with garlic mayonnaise | receta#4551 Papa hervida 200 · Salsa de ajo 50 · Perejil 2 · Sal 1.5 | 1 ración / 1 serving=250 · 1 media ración / 1 half serving=125 | patatas alioli* (ES) · patatas al alioli (ES) · papas con alioli
+Papas a lo pobre | Confit potatoes with onion and green pepper | receta#4552 Papa 1000 · Cebolla 200 · Pimiento verde 150 · Aceite de oliva 120 · Ajo 10 · Sal 10 → 1150 | 1 porción / 1 serving=200 | patatas a lo pobre* (ES) | aceite=incluido
+Escalivada | Catalan roasted vegetables | receta#4553 Berenjena 500 · Pimiento rojo 500 · Cebolla 300 · Aceite de oliva 40 · Sal 5 → 800 | 1 porción / 1 serving=150 | escalibada
+Berenjenas fritas con miel de caña | Fried eggplant with cane honey | receta#4554 Berenjena 500 · Harina de trigo 50 · Aceite de oliva 80 · Melaza 60 · Sal 5 → 500 | 1 ración / 1 serving=200 | berenjenas con miel* (ES) · berenjenas fritas con miel | aceite=incluido
+Pimientos de padrón | Fried Padrón peppers | receta#4555 Pimiento verde 200 · Aceite de oliva 15 · Sal 3 → 180 | 1 ración / 1 serving=150 | pimientos del padrón · pementos de padrón | aceite=incluido
+Champiñones al ajillo | Garlic mushrooms | receta#4556 Champiñones 500 · Aceite de oliva 40 · Ajo 15 · Perejil 5 · Chile seco 1 · Sal 5 → 390 | 1 ración / 1 serving=150 | setas al ajillo · champiñones con ajo · hongos al ajillo (AR UY) | aceite=incluido
+// El pimiento asado de USDA ya trae aceite (2,8 g cada 100 g): va el hervido, que es casi lo mismo sin la grasa (Ciqual,
+// «Poivron rouge, cuit»: 38 kcal y 0,35 g de grasa).
+Ensalada de pimientos asados | Roasted red pepper salad | receta#4557 Pimiento rojo cocido 300 · Aceite de oliva 25 · Ajo 5 · Vinagre 5 · Sal 3 | 1 plato / 1 plate=150 | ensalada de pimientos* (ES) · ensalada de morrones asados* (AR UY) · pimientos asados aliñados
+Pisto con huevo | Ratatouille with fried egg | receta#4558 Pisto 250 · Huevo frito 46 | 1 plato / 1 plate=296 | pisto manchego con huevo · pisto con huevo frito
+Revuelto de champiñones | Scrambled eggs with mushrooms | receta#4559 Champiñones 150 · Huevo 100 · Aceite de oliva 10 · Ajo 3 · Sal 1 → 200 | 1 plato / 1 plate=200 | revuelto de setas* (ES) · revuelto de hongos (AR UY) | aceite=incluido
+Huevos a la flamenca | Baked eggs in tomato sauce with ham and chorizo | receta#4560 Huevo 100 · Tomate frito 100 · Arvejas 40 · Jamón crudo 20 · Chorizo 30 · Pimiento rojo asado 30 · Aceite de oliva 5 → 315 | 1 plato / 1 plate=315 | huevos flamencos
+// Las migas: el pan duro mojado se fríe con el ajo, el chorizo y la panceta; el agua del pan se va.
+Migas | Fried breadcrumbs with chorizo and pork belly | receta#4594 Pan francés 500 · Agua 150 · Aceite de oliva 80 · Ajo 20 · Chorizo crudo 150 · Panceta 120 · Paprika 5 · Sal 5 → 850 | 1 plato / 1 plate=250 · 1 ración / 1 serving=150 | migas manchegas · migas extremeñas · migas con chorizo · migas de pastor | aceite=incluido
+Pincho de tortilla de papas | Spanish omelet wedge with bread | receta#4561 Papa 100 · Cebolla 20 · Huevo 30 · Aceite de oliva 5 · Sal 1 · Pan francés 20 → 141 | 1 pincho / 1 pincho=140 | pincho de tortilla* (ES) · pintxo de tortilla · pincho de tortilla de patatas (ES)
+
+// Los bocadillos y las tostadas.
+Bocadillo de lomo | Pork loin baguette sandwich | receta#4562 Pan francés 100 · Filete de lomo de cerdo a la plancha 80 · Aceite de oliva 5 | 1 unidad / 1 sandwich=185 | bocata de lomo · bocadillo de lomo a la plancha
+Bocadillo de chorizo | Chorizo baguette sandwich | receta#4563 Pan francés 100 · Chorizo 50 | 1 unidad / 1 sandwich=150 | bocata de chorizo
+Bocadillo de queso | Cheese baguette sandwich | receta#4564 Pan francés 100 · Queso manchego 50 | 1 unidad / 1 sandwich=150 | bocata de queso · bocadillo de queso manchego
+Bocadillo de atún | Tuna baguette sandwich | receta#4565 Pan francés 100 · Atún en aceite 60 · Tomate 30 · Aceite de oliva 3 | 1 unidad / 1 sandwich=193 | bocata de atún
+Bocadillo de pollo | Chicken breast baguette sandwich | receta#4566 Pan francés 100 · Pechuga de pollo a la plancha 100 · Lechuga 10 · Tomate 20 · Mayonesa 10 | 1 unidad / 1 sandwich=240 | bocadillo de pechuga · bocata de pollo
+Serranito | Pork loin, cured ham and green pepper sandwich | receta#4567 Pan francés 100 · Filete de lomo de cerdo a la plancha 80 · Jamón crudo 20 · Pimiento verde salteado 30 · Aceite de oliva 5 | 1 unidad / 1 sandwich=235 | serranito de lomo
+Sándwich de filete de ternera | Veal steak baguette sandwich | receta#4568 Pan francés 100 · Filete de ternera a la plancha 100 · Aceite de oliva 5 | 1 unidad / 1 sandwich=205 | pepito de ternera* (ES) · bocadillo de ternera · bocadillo de filete · pepito (ES)
+Montadito de lomo | Small pork loin open sandwich | receta#4569 Pan francés 40 · Filete de lomo de cerdo a la plancha 40 · Aceite de oliva 2 | 1 unidad / 1 montadito=82 | montadito · montadito de lomo a la plancha
+Tostada con tomate y jamón | Toast with tomato, olive oil and cured ham | receta#4570 Pan francés 60 · Tomate 30 · Aceite de oliva 7 · Jamón crudo 25 · Sal 0.5 | 1 tostada / 1 toast=122 | pan con tomate y jamón · tostada de jamón · tostada con jamón · pa amb tomàquet i pernil
+// La empanada gallega: el relleno se rehoga antes (la cebolla en 0,60, el pimiento en 0,74 y el tomate en 0,60) y la
+// empanada entera, al horno, queda en 0,86.
+Empanada gallega | Galician tuna pie | receta#4571 Harina de trigo 500 · Aceite de oliva 160 · Agua 200 · Levadura fresca 15 · Sal 8 · Atún en aceite 300 · Cebolla 500 · Pimiento rojo 200 · Tomate triturado 200 · Huevo duro 100 · Huevo 30 → 1620 | 1 porción / 1 slice=150 | empanada gallega de atún · empanada de bonito · empanada de atún gallega
+// Las croquetas fritas quedan en 0,73 con 6 g de aceite cada 100 g, como las de papa (uruguay.txt).
+Croquetas de bacalao | Salt cod croquettes | receta#4572 Bacalao 150 · Leche entera 500 · Harina de trigo 70 · Mantequilla 40 · Cebolla 50 · Huevo 50 · Pan rallado 80 · Aceite de girasol 57 · Sal 4 → 690 | 1 croqueta / 1 croquette=35 · 6 croquetas / 6 croquettes=210 | croqueta de bacalao | aceite=incluido
+
+# dulces
+Palmera de chocolate | Chocolate-coated palmier | receta#4573 Hojaldre horneado 60 · Azúcar 10 · Chocolate amargo 25 | 1 unidad / 1 palmier=95 | palmera bañada en chocolate · palmera grande de chocolate
+// La leche frita: la crema cuajada queda en 0,95, como la crema pastelera; rebozada y frita, en 0,90 con el aceite.
+Leche frita | Fried custard squares | receta#4574 Leche entera 1000 · Azúcar 250 · Maicena 100 · Yema de huevo 60 · Canela 3 · Harina de trigo 50 · Huevo 100 · Aceite de girasol 87 → 1350 | 1 trozo / 1 piece=60 | leche frita casera | aceite=incluido
+Tarta de Santiago | Almond cake (tarta de Santiago) | receta#4575 Harina de almendras 250 · Azúcar 250 · Huevo 250 · Canela 2 → 690 | 1 porción / 1 slice=80 | torta de Santiago · tarta de almendra
+Bizcocho de yogur | Yogurt sponge cake | receta#4576 Yogur natural 125 · Aceite de girasol 100 · Azúcar 250 · Harina de trigo 270 · Huevo 150 · Polvo de hornear 16 → 820 | 1 porción / 1 slice=60 | bizcochuelo de yogur* (AR UY PY) · bizcocho casero (ES) · bizcocho de yogurt · bizcocho de la abuela
+Rosquillas fritas | Spanish fried ring doughnuts | receta#4577 Harina de trigo 500 · Azúcar 150 · Huevo 150 · Aceite de girasol 135 · Leche entera 100 · Polvo de hornear 10 → 1070 | 1 rosquilla / 1 ring=30 | rosquillas* (ES) · rosquilla (ES) · rosquillas de anís · rosquillas de Semana Santa | aceite=incluido
+Buñuelos de viento | Fried choux puffs | receta#4578 Agua 250 · Mantequilla 50 · Harina de trigo 150 · Huevo 200 · Azúcar 20 · Aceite de girasol 47 · Sal 2 → 500 | 1 buñuelo / 1 puff=15 · 6 buñuelos / 6 puffs=90 | buñuelo de viento | aceite=incluido
+Pestiños | Honey-glazed fried pastries | receta#4579 Harina de trigo 500 · Aceite de oliva 180 · Vino blanco 120 · Sésamo 10 · Miel 150 · Sal 3 → 965 | 1 pestiño / 1 pestiño=30 | pestiño · pestiños con miel | aceite=incluido
+Panellets | Almond and pine nut marzipan cookies | receta#4580 Harina de almendras 250 · Azúcar 250 · Papa hervida 125 · Piñones 150 · Huevo 50 → 770 | 1 panellet / 1 panellet=20 | panellet · panellets de piñones
+// Las torrijas: el pan empapado en leche y huevo, frito, queda en 0,90 con el aceite; después, el azúcar.
+Torrijas | Spanish milk-soaked fried bread (torrijas) | receta#4581 Pan francés 300 · Leche entera 350 · Azúcar 120 · Huevo 100 · Aceite de oliva 58 · Canela 2 → 840 | 1 torrija / 1 slice=90 | torrija · torrijas de leche | aceite=incluido
+Tarta de la abuela | Layered biscuit, custard and chocolate cake | receta#4582 Galletas María 300 · Leche entera 150 · Natillas 500 · Chocolate amargo 150 · Mantequilla 40 · Crema de leche 50 | 1 porción / 1 slice=100 | tarta de galletas · tarta de galletas y chocolate
+// El tocino de cielo: el almíbar hervido y las yemas a baño María quedan con un 28 % de agua.
+Tocino de cielo | Egg yolk and syrup custard | receta#4583 Yema de huevo 240 · Azúcar 300 · Agua 125 → 575 | 1 porción / 1 piece=60 | tocinillo de cielo
+Turrón blando | Soft almond nougat | receta#4584 Almendras 640 · Miel 100 · Azúcar 260 · Clara de huevo 20 → 1000 | 1 porción / 1 piece=25 | turrón de Jijona* (ES) · turrón de almendra blando
+Sobao pasiego | Sobao (butter sponge cake) | receta#4585 Mantequilla 250 · Azúcar 250 · Huevo 250 · Harina de trigo 250 · Polvo de hornear 8 · Sal 1 → 965 | 1 sobao / 1 sobao=50 | sobao (ES) · sobaos (ES) · sobaos pasiegos
+
+# alcohol
+Cerveza con limón | Shandy | receta#4586 Cerveza 500 · Refresco de lima-limón 500 | 1 caña (200 ml) / 1 small glass (200 ml)=202 · 1 tercio (330 ml) / 1 bottle (330 ml)=333 | clara con limón* (ES) · clara de limón (ES) · clara con gaseosa (ES) · cerveza con gaseosa (ES) · shandy | densidad=1.01
+Carajillo | Espresso with brandy | receta#4587 Café espresso 30 · Brandy 20 · Azúcar 5 | 1 carajillo / 1 carajillo=55 | carajillo de coñac · carajillo de brandy · café con coñac · carajillo de whisky · carajillo de ron | densidad=1
+
+# cafe
+Café bombón | Espresso with condensed milk | receta#4588 Café espresso 40 · Leche condensada 25 | 1 taza / 1 cup=65 | café con leche condensada | densidad=1.1
+
+# alcohol
+// El rebujito es de manzanilla o fino: 15 % de alcohol (11,8 g) y casi sin azúcar, unas 84 kcal, como el vino blanco de la
+// base (82). El «Jerez seco» de la base no sirve: es un vino de postre de USDA con 15,3 g de alcohol y 11,7 de azúcar (152).
+Rebujito | Sherry and lemon-lime soda | receta#4589 Vino blanco 330 · Refresco de lima-limón 670 | 1 vaso (250 ml) / 1 glass (250 ml)=253 | rebujito de manzanilla · rebujito de fino | densidad=1.01
+
+# bebidas
+// fuente: BEDCA, «Horchata» (id 2442, la de chufa): 98 kcal, 1,2 g de proteína, 17 de carbohidratos, 2,7 de lípidos.
+Horchata de chufa | Tiger nut horchata | propio#913 98 1.2 17 2.7 | 1 vaso (250 ml) / 1 glass (250 ml)=260 | horchata* (ES) · horchata valenciana · orxata · horchata de chufas | densidad=1.04 · fibra=0.1 · saturadas=0.4 · sodio=9
+
+# salsas
+// El «Mojo picon» de BEDCA (709 kcal) no cierra: 78,9 g de grasa y 30,3 de agua suman más de 100. Este, con el 63 % de aceite.
+Mojo picón | Canarian red mojo sauce | receta#4590 Aceite de oliva 150 · Vinagre 30 · Ajo 15 · Comino 3 · Paprika 10 · Chile seco 5 · Pan francés 20 · Sal 5 | 1 cucharada / 1 tbsp=15 · 2 cucharadas / 2 tbsp=30 | mojo rojo · mojo picón canario · mojo (ES)
+
+# platos
+// Las papas arrugadas: la papa hervida con su piel en agua muy salada; queda la sal pegada.
+Papas arrugadas | Canarian wrinkled salt potatoes | receta#4591 Papa hervida 100 · Sal 1.5 | 1 porción / 1 serving=200 | papas arrugadas canarias · papas sancochadas con sal
+Papas arrugadas con mojo | Wrinkled potatoes with red mojo | receta#4592 Papas arrugadas 200 · Mojo picón 30 | 1 ración / 1 serving=230 | papas con mojo · papas arrugadas con mojo picón
+
+@variantes
+# carnes
+// fuente: BEDCA, «Jamón ibérico de bellota» (id 1781): 333 kcal, 33,2 g de proteína, 0,5 de carbohidratos, 22,2 de lípidos.
+Jamón ibérico de bellota | Acorn-fed Iberian cured ham | propio#908 333 33.2 0.5 22.2 | 30 g / 30 g=30 · 1 loncha / 1 slice=7 · 1 ración / 1 plate=80 | jamón de bellota · pata negra · jamón ibérico de bellota 100 % | fibra=0 · saturadas=6.53 · sodio=1935
+
+# platos
+Tortilla de papas con chorizo | Spanish potato omelet with chorizo | receta#4593 Papa 1000 · Cebolla 200 · Huevo 300 · Aceite de oliva 48 · Sal 8 · Chorizo 120 → 1325 | 1 porción / 1 slice=150 | tortilla de patatas con chorizo* (ES) · tortilla de chorizo (ES) · tortilla española con chorizo
+// El arroz tres delicias: el arroz frito con jamón, huevo, arvejas y zanahoria; el más parecido de USDA es el de cerdo.
+Arroz frito con cerdo | Pork fried rice | fndds:Rice, fried, with pork | 1 plato / 1 plate=297 · 1 taza / 1 cup=198 | arroz tres delicias* (ES) · arroz frito de cerdo · arroz chaufa de cerdo* (PE) · chaulafán de cerdo* (EC) | aceite=incluido

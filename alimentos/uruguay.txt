@@ -23,7 +23,7 @@ Maíz cremoso | Cream-style corn | sr:Corn, sweet, yellow, canned, cream style, 
 Masa de hojaldre | Puff pastry dough | sr:Puff pastry, frozen, ready-to-bake | 100 g / 100 g=100 | hojaldre crudo · masa hojaldrada
 Hojaldre horneado | Baked puff pastry | sr:Puff pastry, frozen, ready-to-bake, baked | 30 g / 30 g=30 | hojaldre | crudo=Masa de hojaldre
 Extracto de malta | Malt syrup | sr:Syrups, malt | 1 cucharada / 1 tbsp=21 | jarabe de malta · extracto de malta líquido
-Pimienta de cayena | Cayenne pepper | sr:Spices, pepper, red or cayenne | 1 cucharadita / 1 tsp=1.8 | ají molido* (UY AR PY) · cayena · ají picante molido
+Pimienta de cayena | Cayenne pepper | sr:Spices, pepper, red or cayenne | 1 cucharadita / 1 tsp=1.8 | ají molido* (UY AR PY) · cayena · ají picante molido · merkén (CL)
 // Las masas crudas, para armar los platos: pesan lo que suman.
 Tapas de empanada | Empanada dough discs | receta#3001 Harina de trigo 500 · Grasa de res 100 · Agua 230 · Sal 10 | 1 tapa / 1 disc=40 · 12 tapas / 12 discs=480 | masa de empanadas · discos de empanada
 Masa de tarta | Savory pie dough | receta#3002 Harina de trigo 400 · Aceite de girasol 80 · Agua 180 · Sal 6 | 1 tapa / 1 crust=330 | tapas de tarta · tapas de pascualina (UY AR) · masa para tartas
@@ -66,7 +66,7 @@ Carré de cerdo al horno | Roast bone-in pork loin | sr:Pork, fresh, loin, cente
 Pechito de cerdo crudo | Raw pork spareribs | sr:Pork, fresh, spareribs, separable lean and fat, raw | 100 g / 100 g=100 | costillas de cerdo de pecho crudas · spare ribs de cerdo crudas | desecho
 Pechito de cerdo asado | Roasted pork spareribs | sr:Pork, fresh, spareribs, separable lean and fat, cooked, roasted | 1 porción / 1 serving=200 | pechito de cerdo a la parrilla · pechito a la parrilla · costillas de cerdo de pecho asadas · spare ribs de cerdo | crudo=Pechito de cerdo crudo · desecho
 Pierna de cerdo cruda | Raw fresh ham (pork leg) | sr:Pork, fresh, leg (ham), whole, separable lean and fat, raw | 100 g / 100 g=100 | pernil de cerdo crudo* (UY AR) · pierna de puerco cruda* (MX) · jamón fresco crudo | desecho=17 hueso y cuero/bone and skin
-Pierna de cerdo al horno | Roast fresh ham (pork leg) | sr:Pork, fresh, leg (ham), whole, separable lean and fat, cooked, roasted | 1 porción / 1 serving=150 · 1 taza en cubos / 1 cup diced=135 | pernil de cerdo* (UY AR) · pernil de cerdo al horno · pierna de puerco horneada* (MX) · pierna de cerdo asada | crudo=Pierna de cerdo cruda · desecho=20 hueso y cuero/bone and skin
+Pierna de cerdo al horno | Roast fresh ham (pork leg) | sr:Pork, fresh, leg (ham), whole, separable lean and fat, cooked, roasted | 1 porción / 1 serving=150 · 1 taza en cubos / 1 cup diced=135 | pernil de cerdo* (UY AR) · pernil de cerdo al horno · pierna de puerco horneada* (MX) · pierna de cerdo asada · lechón asado (CU PR) | crudo=Pierna de cerdo cruda · desecho=20 hueso y cuero/bone and skin
 Cordero para guiso crudo | Raw lamb stew meat | sr:Lamb, cubed for stew or kabob (leg and shoulder), separable lean only, trimmed to 1/4" fat, raw | 100 g / 100 g=100 | cordero en cubos crudo · carne de cordero para guisar cruda · borrego para guisar crudo (MX)
 Cordero guisado | Braised lamb stew meat | sr:Lamb, cubed for stew or kabob (leg and shoulder), separable lean only, trimmed to 1/4" fat, cooked, braised | 100 g / 100 g=100 | carne de cordero guisada · cordero en cubos guisado · borrego guisado (MX) | crudo=Cordero para guiso crudo
 // Fiambres. El embutido de hígado se unta: la cucharada sale de la taza de USDA (213 g).
@@ -147,7 +147,7 @@ Milanesa a la napolitana con papas fritas | Neapolitan breaded steak with fries 
 Milanesa de pollo a la napolitana con papas fritas | Neapolitan breaded chicken with fries | receta#3218 Milanesa de pollo a la napolitana 255 · Papas fritas 150 | 1 plato / 1 plate=405 | suprema napolitana con papas fritas* (UY AR) · suprema napolitana con fritas
 Milanesa de berenjena a la napolitana | Neapolitan breaded eggplant | receta#3219 Milanesa de berenjena frita 150 · Salsa de tomate 40 · Jamón cocido 30 · Queso mozzarella 40 | 1 unidad / 1 piece=260 | berenjena a la napolitana · napolitana de berenjena
 Merluza frita con puré | Fried hake with mashed potatoes | receta#3220 Merluza frita 150 · Puré de papas 200 | 1 plato / 1 plate=350 | pescado frito con puré · filet de merluza con puré (UY AR)
-Bistec a caballo | Steak topped with fried eggs | receta#3221 Bistec 200 · Huevo frito 92 | 1 plato / 1 plate=292 | bife a caballo* (UY AR PY) · churrasco a caballo (UY) · bistec con huevos fritos · bife con huevo frito
+Bistec a caballo | Steak and eggs | receta#3221 Bistec 200 · Huevo frito 92 | 1 plato / 1 plate=292 | bife a caballo* (UY AR PY) · churrasco a caballo (UY) · bistec con huevos fritos · bife con huevo frito · steak and eggs · bistec con huevos · filete con huevos* (ES)
 Bistec con papas fritas | Steak with fries | receta#3222 Bistec 200 · Papas fritas 150 | 1 plato / 1 plate=350 | bife con papas fritas* (UY AR PY) · churrasco con papas fritas (UY) · bife con fritas
 Bistec con ensalada | Steak with mixed salad | receta#3223 Bistec 200 · Ensalada mixta 150 · Aceite de girasol 10 | 1 plato / 1 plate=360 | bife con ensalada* (UY AR PY) · churrasco con ensalada (UY)
 Pechuga de pollo con ensalada | Grilled chicken breast with mixed salad | receta#3224 Pechuga de pollo a la plancha 150 · Ensalada mixta 150 · Aceite de oliva 10 | 1 plato / 1 plate=310 | pollo a la plancha con ensalada · suprema a la plancha con ensalada (UY AR)
@@ -171,8 +171,8 @@ Guiso de fideos | Beef and pasta stew | receta#3034 Carne de res cruda 500 · Ce
 Guiso de porotos | Bean stew with beef and chorizo | receta#3230 Frijoles blancos 1000 · Carne de res cruda 400 · Chorizo crudo 200 · Panceta 100 · Cebolla 200 · Pimiento rojo 100 · Zanahoria 150 · Papa 300 · Calabaza 300 · Tomate triturado 400 · Ajo 10 · Aceite de girasol 30 · Paprika 5 · Sal 10 → 2999 | 1 plato / 1 bowl=350 | porotos guisados · porotos con chorizo · guiso de porotos con chorizo · alubias guisadas (ES)
 Guiso de cordero | Lamb stew | fndds:Stew, lamb | 1 plato / 1 bowl=300 | estofado de cordero* (ES CL PE) · cordero guisado con verduras · cazuela de cordero
 // El puchero y los platos al horno se arman con lo ya cocido (el caldo del puchero va aparte).
-Puchero | Boiled beef and vegetables (puchero) | receta#3035 Pecho de res 150 · Chorizo 40 · Papa hervida 100 · Batata hervida 70 · Calabaza cocida 70 · Zanahoria cocida 50 · Maíz dulce cocido 60 · Repollo cocido 40 · Cebolla cocida 20 | 1 plato / 1 plate=600 | puchero de carne · puchero con verduras · cocido (ES) · cocido madrileño (ES)
-Locro | Hominy, bean and squash stew (locro) | receta#3659 Maíz nixtamalizado en lata 200 · Frijoles blancos 100 · Calabaza cocida 200 · Pecho de res 100 · Chorizo 40 · Panceta 30 · Cebolla cocida 30 | 1 plato / 1 plate=450 | locro criollo (AR) · locro de maíz
+Puchero | Boiled beef and vegetables (puchero) | receta#3035 Pecho de res 150 · Chorizo 40 · Papa hervida 100 · Batata hervida 70 · Calabaza cocida 70 · Zanahoria cocida 50 · Maíz dulce cocido 60 · Repollo cocido 40 · Cebolla cocida 20 | 1 plato / 1 plate=600 | puchero de carne · puchero con verduras
+Locro | Hominy, bean and squash stew (locro) | receta#3659 Maíz nixtamalizado en lata 200 · Frijoles blancos 100 · Calabaza cocida 200 · Pecho de res 100 · Chorizo 40 · Panceta 30 · Cebolla cocida 30 | 1 plato / 1 plate=450 | locro criollo (AR) · locro de maíz · locro de maíz* (EC PE BO)
 Puchero de gallina | Boiled hen and vegetables | receta#3231 Gallina hervida 150 · Papa hervida 100 · Batata hervida 70 · Calabaza cocida 70 · Zanahoria cocida 50 · Maíz dulce cocido 60 · Repollo cocido 40 · Cebolla cocida 20 | 1 plato / 1 plate=560 | puchero de pollo · puchero de gallina con verduras
 Carne al horno con papas | Roast beef with roasted potatoes | receta#3036 Carne al horno 200 · Papa al horno 200 · Aceite de girasol 10 | 1 plato / 1 plate=410 | carne asada con papas · carne con papas al horno
 Pollo al horno con papas | Roast chicken with roasted potatoes | receta#3037 Pollo asado 250 · Papa al horno 200 · Aceite de girasol 10 | 1 plato / 1 plate=460 | pollo asado con papas · pollo con papas al horno
@@ -225,7 +225,7 @@ Empanada caprese | Tomato, mozzarella and basil empanada | receta#3052 Tapas de 
 // Más empanadas, con el relleno rehogado y al horno como las de arriba (0,86).
 Empanada de carne al horno | Baked beef empanada | receta#3246 Tapas de empanada 480 · Carne molida 280 · Cebolla salteada 150 · Pimiento rojo 50 · Huevo duro 50 · Aceitunas verdes 25 · Paprika 2 · Comino 1 · Sal 2 · Huevo 30 → 920 | 1 empanada / 1 empanada=77 | empanada de carne casera · empanadas de carne al horno
 Empanada de pollo al horno | Baked chicken empanada | receta#3247 Tapas de empanada 480 · Pechuga de pollo hervida 250 · Cebolla salteada 150 · Pimiento rojo 60 · Huevo duro 50 · Aceitunas verdes 25 · Paprika 2 · Sal 3 · Huevo 30 → 903 | 1 empanada / 1 empanada=75 | empanada de pollo casera · empanadas de pollo al horno
-Empanada de atún | Tuna empanada | receta#3248 Tapas de empanada 480 · Atún en agua 300 · Cebolla salteada 150 · Pimiento rojo 60 · Huevo duro 50 · Aceitunas verdes 25 · Huevo 30 → 942 | 1 empanada / 1 empanada=79 | empanadas de atún · empanada gallega (ES) · empanadilla (ES) · empanadillas (ES) · empanadilla de atún (ES)
+Empanada de atún | Tuna empanada | receta#3248 Tapas de empanada 480 · Atún en agua 300 · Cebolla salteada 150 · Pimiento rojo 60 · Huevo duro 50 · Aceitunas verdes 25 · Huevo 30 → 942 | 1 empanada / 1 empanada=79 | empanadas de atún · empanadilla (ES) · empanadillas (ES) · empanadilla de atún (ES)
 Empanada de calabaza | Butternut squash and cheese empanada | receta#3249 Tapas de empanada 480 · Calabaza moscada al horno 350 · Queso mozzarella 200 · Cebolla salteada 80 · Huevo 30 → 980 | 1 empanada / 1 empanada=82 | empanada de zapallo* (UY AR) · empanada de zapallo y queso · empanada de calabaza y queso
 Tarta de jamón y queso | Ham and cheese quiche | receta#3053 Masa de tarta 330 · Jamón cocido 200 · Queso mozzarella 200 · Huevo 150 · Leche entera 200 → 929 | 1 porción / 1 slice=115 | quiche de jamón y queso · tarta de jamón · tarta (AR UY)
 Tarta de calabacín | Zucchini pie | receta#3054 Masa de tarta 330 · Calabacín cocido 600 · Cebolla cocida 150 · Huevo 200 · Queso rallado 50 · Queso mozzarella 100 → 1230 | 1 porción / 1 slice=150 | tarta de zapallitos* (UY AR) · tarta de zucchini · tarta de calabacitas (MX)
@@ -240,7 +240,7 @@ Tarta de cebolla | Onion and cheese pie | receta#3253 Masa de tarta 330 · Cebol
 Tarta de pollo | Chicken pie | receta#3254 Masa de tarta 330 · Pechuga de pollo hervida 400 · Cebolla salteada 150 · Pimiento rojo 60 · Huevo 150 · Salsa blanca 150 · Queso rallado 40 → 1101 | 1 porción / 1 slice=138 | tarta de pollo y verduras · quiche de pollo
 Tarta de brócoli | Broccoli pie | receta#3255 Masa de tarta 330 · Brócoli cocido 500 · Cebolla cocida 100 · Huevo 150 · Salsa blanca 150 · Queso mozzarella 100 · Queso rallado 40 → 1178 | 1 porción / 1 slice=147 | quiche de brócoli · tarta de brócoli y queso
 Tarta caprese | Tomato, mozzarella and basil pie | receta#3256 Masa de tarta 330 · Tomate 400 · Queso mozzarella 250 · Huevo 150 · Leche entera 100 · Albahaca 10 → 1066 | 1 porción / 1 slice=133 | tarta de tomate y queso · quiche caprese
-Pizza sin queso | Cheeseless pizza (tomato sauce) | receta#3058 Masa de pizza 870 · Salsa de tomate 300 · Orégano 2 · Aceite de oliva 10 → 1017 | 1 porción / 1 slice=130 | pizza (UY) · pizza de molde (UY AR) · pizza marinara
+Pizza sin queso | Cheeseless pizza (tomato sauce) | receta#3058 Masa de pizza 870 · Salsa de tomate 300 · Orégano 2 · Aceite de oliva 10 → 1017 | 1 porción / 1 slice=130 | pizza (UY) · pizza de molde (UY AR) · pizza marinara · prepizza (AR)
 Pizza a la parrilla | Grilled pizza | receta#3059 Masa de pizza 300 · Salsa de tomate 100 · Queso mozzarella 200 · Orégano 1 · Aceite de oliva 5 → 521 | 1 pizza / 1 pizza=520 · 1 porción / 1 slice=65 | pizza parrillera · pizza a la brasa
 Fainá con mozzarella | Farinata with mozzarella | receta#3060 Fainá 75 · Queso mozzarella 40 | 1 porción / 1 slice=115 | fainá con muzzarella* (UY AR) · fainá con queso
 // Más pizzas, al horno como las de arriba (0,86); la de fainá es una porción de cada una.
@@ -274,7 +274,7 @@ Sándwich de jamón curado y queso | Prosciutto and cheese sandwich | receta#326
 // 7); los calabacines rellenos como los pimientos rellenos, 0,79 (tabla 22); el zapallo hervido, 0,92
 // (tabla 19); las croquetas de papa fritas, 0,73 con 6 g de aceite (tablas 21 y de retención 32).
 Revuelto gramajo | Scrambled eggs with ham and shoestring fries | receta#3070 Papas fritas 200 · Huevo 200 · Jamón cocido 100 · Cebolla 100 · Arvejas 50 · Aceite de girasol 15 → 619 | 1 plato / 1 plate=310 | gramajo · revuelto de papas y huevo | aceite=incluido
-Tortilla de papas | Spanish potato omelet (tortilla) | receta#3071 Papa 1000 · Cebolla 200 · Huevo 300 · Aceite de girasol 48 · Sal 8 → 1205 | 1 porción / 1 slice=150 | tortilla de patatas* (ES) · tortilla española · tortilla de papa · tortilla de papas casera · tortilla (UY AR PY ES) | aceite=incluido
+Tortilla de papas | Spanish potato omelet (tortilla) | receta#3071 Papa 1000 · Cebolla 200 · Huevo 300 · Aceite de girasol 48 · Sal 8 → 1205 | 1 porción / 1 slice=150 | tortilla de patatas* (ES) · tortilla española · tortilla de papa · tortilla de papas casera · tortilla (UY AR PY ES) · tortilla de patata con cebolla (ES) | aceite=incluido
 Bocadillo de tortilla | Spanish omelet baguette sandwich | receta#3662 Pan francés 100 · Tortilla de papas 120 | 1 unidad / 1 sandwich=220 | bocadillo de tortilla de patatas* (ES) · bocata de tortilla (ES)
 Tortilla de acelga | Swiss chard omelet | receta#3072 Acelga cocida 400 · Huevo 200 · Cebolla 100 · Queso rallado 30 · Aceite de girasol 20 · Sal 4 → 686 | 1 porción / 1 slice=150 | tortilla de verdura · tortilla de espinaca | aceite=incluido
 Huevos rellenos | Deviled eggs with tuna | receta#3073 Huevo duro 200 · Atún en agua 60 · Mayonesa 40 | 2 mitades / 2 halves=75 | huevos duros rellenos · huevos rellenos con atún
@@ -285,7 +285,7 @@ Lengua a la vinagreta | Beef tongue in vinaigrette | receta#3077 Lengua 500 · C
 // Los buñuelos: se fríen como una dona (0,74 y 7 g de aceite cada 100 g, Bognár 2002, tablas 31 y 38).
 Buñuelos de acelga | Chard fritters | receta#3078 Acelga cocida 300 · Harina de trigo 150 · Huevo 100 · Leche entera 80 · Polvo de hornear 5 · Sal 4 · Aceite de girasol 45 → 473 | 3 buñuelos / 3 fritters=90 | buñuelos de verdura · tortitas de acelga | aceite=incluido
 Ensalada de zanahoria y huevo | Grated carrot and egg salad | receta#3079 Zanahoria 300 · Huevo duro 100 · Aceite de girasol 15 · Jugo de limón 10 · Sal 2 | 1 plato / 1 plate=200 | ensalada de zanahoria rallada y huevo
-Ensalada de tomate y cebolla | Tomato and onion salad | receta#3080 Tomate 300 · Cebolla 50 · Aceite de girasol 15 · Vinagre 5 · Sal 2 | 1 plato / 1 plate=150 | ensalada de tomate · tomate con cebolla
+Ensalada de tomate y cebolla | Tomato and onion salad | receta#3080 Tomate 300 · Cebolla 50 · Aceite de girasol 15 · Vinagre 5 · Sal 2 | 1 plato / 1 plate=150 | ensalada de tomate · tomate con cebolla · ensalada chilena* (CL) · ensalada a la chilena
 // Más platos de casa, con los rendimientos de los de arriba: la tortilla de zapallitos como la de
 // acelga (0,91) y las berenjenas rellenas como los calabacines (0,79). Lo que se arma con lo ya
 // cocido pesa lo que suma.
@@ -388,17 +388,17 @@ Palmeritas | Palmiers | receta#3089 Hojaldre horneado 80 · Azúcar 20 | 1 palme
 
 # platos
 // Los sándwiches con los panes de arriba.
-Refuerzo de jamón y queso | Ham and cheese soft roll sandwich | receta#3297 Pan felipe 60 · Jamón cocido 20 · Queso gouda 20 · Mantequilla 5 | 1 refuerzo / 1 sandwich=105 | refuerzos de jamón y queso · pan felipe con jamón y queso
+Refuerzo de jamón y queso | Ham and cheese soft roll sandwich | receta#3297 Pan felipe 60 · Jamón cocido 20 · Queso gouda 20 · Mantequilla 5 | 1 refuerzo / 1 sandwich=105 | refuerzos de jamón y queso · pan felipe con jamón y queso · pebete de jamón y queso* (AR) · pebete (AR)
 
 # dulces
 // Los alfajores y los postres que se arman con lo ya hecho pesan lo que suman.
 Alfajor de chocolate | Chocolate-coated dulce de leche alfajor | receta#3090 Galletas dulces 22 · Dulce de leche 18 · Chocolate amargo 15 | 1 alfajor / 1 alfajor=55 | alfajor bañado · alfajor negro
-Alfajor de dulce de leche | Dulce de leche alfajor | receta#3091 Galletas dulces 24 · Dulce de leche 18 · Azúcar en polvo 2 | 1 alfajor / 1 alfajor=44 | alfajor de galletita · alfajor simple
+Alfajor de dulce de leche | Dulce de leche alfajor | receta#3091 Galletas dulces 24 · Dulce de leche 18 · Azúcar en polvo 2 | 1 alfajor / 1 alfajor=44 | alfajor de galletita · alfajor simple · alfajor de manjar* (CL) · alfajor chileno
 Alfajor de nieve | Meringue-glazed alfajor | receta#3092 Galletas dulces 22 · Dulce de leche 18 · Merengue 12 | 1 alfajor / 1 alfajor=52 | alfajor blanco · alfajor glaseado
 Bombón de dulce de leche | Chocolate-covered dulce de leche bonbon | receta#3093 Dulce de leche 300 · Chocolate amargo 200 | 1 bombón / 1 bonbon=15 | bombones de dulce de leche · bocadito de dulce de leche
 Flan con dulce de leche | Flan with dulce de leche | receta#3094 Flan 100 · Dulce de leche 30 | 1 porción / 1 serving=130 | flan con cajeta (MX) · flan con arequipe (CO VE) · flan con manjar (CL PE)
 Fresas con crema | Strawberries and cream | receta#3095 Fresas 150 · Crema batida 40 · Azúcar 10 | 1 porción / 1 serving=200 | frutillas con crema* (UY AR CL PY) · fresas con nata (ES)
-Crepe con dulce de leche | Crepe with dulce de leche | receta#3096 Crepes 50 · Dulce de leche 30 | 1 unidad / 1 crepe=80 | panqueque de dulce de leche* (UY AR) · crepa de cajeta (MX) · crepe de arequipe (CO)
+Crepe con dulce de leche | Crepe with dulce de leche | receta#3096 Crepes 50 · Dulce de leche 30 | 1 unidad / 1 crepe=80 | panqueque de dulce de leche* (UY AR) · crepa de cajeta (MX) · crepe de arequipe (CO) · panqueque con manjar* (CL)
 Churro relleno de dulce de leche | Dulce de leche filled churro | receta#3097 Churros 45 · Dulce de leche 15 | 1 churro / 1 churro=60 | churros rellenos · churro con dulce de leche
 Dona rellena de dulce de leche | Dulce de leche filled doughnut | receta#3098 Donas 60 · Dulce de leche 25 | 1 unidad / 1 doughnut=85 | bola de fraile* (UY AR) · berlinesa de dulce de leche (AR CL) · dona rellena de cajeta (MX)
 Cañoncitos de dulce de leche | Puff pastry tubes with dulce de leche | receta#3099 Hojaldre horneado 60 · Dulce de leche 40 | 1 cañoncito / 1 pastry=40 | cañoncito · canutillos de dulce de leche (ES)
@@ -416,9 +416,9 @@ Arroz con leche casero | Homemade rice pudding | receta#3103 Arroz blanco crudo 
 Mazamorra de maíz blanco | Sweet white corn pudding (mazamorra) | receta#3104 Maíz blanco partido 250 · Leche entera 1500 · Azúcar 200 · Canela 2 → 1776 | 1 porción / 1 serving=200 | mazamorra* (UY AR PY) · mazamorra con leche · maíz blanco con leche
 Pastafrola | Quince paste lattice tart | receta#3105 Harina de trigo 300 · Mantequilla 150 · Azúcar 120 · Huevo 100 · Polvo de hornear 6 · Dulce de membrillo 500 · Agua 50 → 1103 | 1 porción / 1 slice=90 | pasta frola · pastafrola de membrillo
 Tarta de coco y dulce de leche | Coconut and dulce de leche tart | receta#3106 Harina de trigo 250 · Mantequilla 100 · Azúcar 180 · Huevo 150 · Polvo de hornear 5 · Dulce de leche 400 · Coco rallado 150 → 1112 | 1 porción / 1 slice=90 | torta de coco y dulce de leche · tarta de coco
-Galletas de mantequilla caseras | Homemade butter cookies | receta#3107 Harina de trigo 500 · Mantequilla 250 · Azúcar 200 · Huevo 100 · Polvo de hornear 5 → 922 | 3 unidades / 3 cookies=30 | masitas secas* (UY AR) · masitas de manteca · galletitas de manteca caseras
+Galletas de mantequilla caseras | Homemade butter cookies | receta#3107 Harina de trigo 500 · Mantequilla 250 · Azúcar 200 · Huevo 100 · Polvo de hornear 5 → 922 | 3 unidades / 3 cookies=30 | masitas secas* (UY AR) · masitas de manteca · galletitas de manteca caseras · masas secas (AR)
 Rogel | Rogel (layered dulce de leche cake) | receta#3108 Harina de trigo 500 · Yema de huevo 160 · Mantequilla 50 · Agua 100 · Dulce de leche 1000 · Clara de huevo 120 · Azúcar 240 → 1949 | 1 porción / 1 slice=100 | torta rogel · postre rogel
-Arrollado de dulce de leche | Dulce de leche sponge roll | receta#3109 Huevo 300 · Azúcar 150 · Harina de trigo 100 · Dulce de leche 400 → 840 | 1 porción / 1 slice=80 | pionono con dulce de leche · brazo de gitano con dulce de leche (ES) · niño envuelto (CO)
+Arrollado de dulce de leche | Dulce de leche sponge roll | receta#3109 Huevo 300 · Azúcar 150 · Harina de trigo 100 · Dulce de leche 400 → 840 | 1 porción / 1 slice=80 | pionono con dulce de leche · brazo de gitano con dulce de leche (ES) · niño envuelto (CO) · brazo de reina* (CL) · pionono
 Pastel de chocolate con dulce de leche | Chocolate cake with dulce de leche | receta#3110 Harina de trigo 200 · Cacao en polvo 50 · Azúcar 250 · Huevo 200 · Mantequilla 100 · Leche entera 200 · Polvo de hornear 10 · Dulce de leche 400 · Chocolate amargo 150 → 1397 | 1 porción / 1 slice=100 | torta de chocolate y dulce de leche* (UY AR PY) · torta de chocolate rellena
 Tarta de ricota | Ricotta tart | receta#3111 Harina de trigo 250 · Mantequilla 100 · Azúcar 80 · Huevo 50 · Polvo de hornear 5 · Ricota 750 · Azúcar 150 · Huevo 150 → 1335 | 1 porción / 1 slice=110 | torta de ricota* (UY AR) · pastel de ricota
 Pastel de manzana | Apple cake | receta#3112 Harina de trigo 250 · Azúcar 200 · Huevo 150 · Mantequilla 100 · Leche entera 100 · Polvo de hornear 10 · Manzana 500 → 1127 | 1 porción / 1 slice=100 | torta de manzana* (UY AR CL PY) · bizcochuelo de manzana · queque de manzana (PE CL)
@@ -429,7 +429,7 @@ Garrapiñada | Sugar-coated peanuts | receta#3114 Maní 300 · Azúcar 300 · Ag
 # bebidas
 // El mate dulce: una cucharadita de azúcar cada 50 ml de agua (la yerba casi no aporta).
 Mate dulce | Sweetened mate | receta#3115 Mate 1000 · Azúcar 80 | 1 mate / 1 gourd refill=54 | mate con azúcar · mate endulzado | densidad=1.03
-Mate cocido con leche | Mate tea with milk | receta#3116 Mate 150 · Leche entera 100 · Azúcar 8 | 1 taza / 1 cup=258 | mate con leche · mate cocido con azúcar y leche | densidad=1.03
+Mate cocido con leche | Mate tea with milk | receta#3116 Mate 150 · Leche entera 100 · Azúcar 8 | 1 taza / 1 cup=258 | mate con leche · mate cocido con azúcar y leche · cocido con leche (PY) | densidad=1.03
 
 # alcohol
 Medio y medio | Half sparkling, half white wine | receta#3117 Vino espumoso 500 · Vino blanco 500 | 1 copa / 1 glass=150 | medio y medio de vino | densidad=0.99

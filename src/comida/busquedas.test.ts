@@ -65,14 +65,14 @@ const BUSQUEDAS: Record<string, [string, string | RegExp][]> = {
     ['caña', 'Caña'], ['zumo de naranja', 'Zumo de naranja'], ['yogur', 'Yogur natural'], ['galletas maria', 'Galletas María'], ['cuetara', '[Cuétara]'],
     ['red bull', '[Red Bull]'], ['monster', '[Monster]'], ['heinz', '[Heinz]'], ['ketchup', 'Kétchup'], ['chorizo', 'Chorizo'],
     ['jamon serrano', 'Jamón serrano'], ['tortilla de patatas', 'Tortilla de patatas'], ['tortilla', 'Tortilla de patatas'],
-    ['paella valenciana', 'Paella'], ['patatas a lo pobre', 'Patatas salteadas con verduras'], ['cocido madrileño', 'Puchero'], ['chopitos', 'Calamares a la romana'],
+    ['paella valenciana', 'Paella'], ['patatas a lo pobre', 'Patatas a lo pobre'], ['cocido madrileño', 'Cocido madrileño'], ['chopitos', 'Calamares a la romana'],
     ['atún claro', 'Atún en aceite'], ['chistorra', 'Chorizo'], ['butifarra', 'Salchicha de cerdo'], ['morcilla de burgos', 'Morcilla'],
-    ['empanada gallega', 'Empanada de atún'], ['empanadilla', 'Empanada de atún'], ['pimientos de padrón', 'Pimiento verde salteado'], ['porras', 'Churros'],
+    ['empanada gallega', 'Empanada gallega'], ['empanadilla', 'Empanada de atún'], ['pimientos de padrón', 'Pimientos de padrón'], ['porras', 'Churros'],
     ['mosto', 'Zumo de uva'], ['granizado de limón', 'Granizado'], ['rioja', 'Vino tinto'], ['vermut', 'Vino dulce'],
     ['tinto de verano', 'Tinto de verano'], ['calimocho', 'Calimocho'], ['bocadillo', 'Bocadillo de jamón'], ['bocadillo de tortilla', 'Bocadillo de tortilla de patatas'],
     ['bocadillo de calamares', 'Bocadillo de calamares'], ['croquetas', 'Croquetas de jamón'], ['croquetas de jamón', 'Croquetas de jamón'], ['churros con chocolate', 'Churros con chocolate'],
-    ['roscón de reyes', 'Roscón de reyes'], ['tostada con aceite', 'Tostada con aceite'], ['sobrasada', '[Elpozo]'], ['queso curado', '[Gran Capitán]'],
-    ['queso semicurado', '[García Baquero]'], ['bollycao', '[Bollycao]'], ['phoskitos', '[Phoskitos]'], ['filipinos', '[Filipinos]'],
+    ['roscón de reyes', 'Roscón de reyes'], ['tostada con aceite', 'Tostada con aceite'], ['sobrasada', 'Sobrasada'], ['queso curado', 'Queso curado'],
+    ['queso semicurado', 'Queso semicurado'], ['bollycao', '[Bollycao]'], ['phoskitos', '[Phoskitos]'], ['filipinos', '[Filipinos]'],
     ['lacasitos', '[Lacasa]'], ['conguitos', '[Lacasa]'], ['calippo', '[Calippo]'], ['cornetto', '[Cornetto]'],
     ['tarta', 'Tarta'],
   ],
@@ -85,7 +85,7 @@ const BUSQUEDAS: Record<string, [string, string | RegExp][]> = {
     ['mantequilla de cacahuate', 'Crema de cacahuate'], ['mazapan', 'Mazapán'], ['chocolate abuelita', /abuelita/i],
     ['zucaritas', /Zucaritas.*\[Kellogg's\]$/], ['boing', /Boing/],
     ['queso', 'Queso fresco'], ['huevos divorciados', 'Huevos rancheros'], ['gringa', 'Quesadilla de carne'], ['sincronizada', 'Quesadilla de carne'],
-    ['sopes', 'Gordita sin relleno'], ['frijoles de la olla', 'Frijoles pintos'], ['arroz a la mexicana', 'Arroz rojo'],
+    ['sopes', 'Sope'], ['frijoles de la olla', 'Frijoles pintos'], ['arroz a la mexicana', 'Arroz rojo'],
     ['carne asada', 'Bistec'], ['milanesa de res', 'Bistec empanizado'], ['telera', 'Bolillo'], ['cuernito', 'Cuerno'],
     ['molletes', 'Molletes'], ['torta de jamón', 'Sándwich de jamón y queso'], ['torta', 'Torta de pierna'], ['barbacoa', 'Barbacoa'],
     ['rosca de reyes', 'Rosca de reyes'], ['pingüinos', '[Marinela]'], ['bubulubu', '[Ricolino]'], ['paleta payaso', '[Ricolino]'],
@@ -118,6 +118,9 @@ const BUSQUEDAS: Record<string, [string, string | RegExp][]> = {
     ['nuts', 'Mixed nuts'], ['corn', 'Sweet corn'], ['burger', 'Hamburger'], ['juice', 'Orange juice'],
     ['rotisserie chicken', 'Roast chicken'], ['cake', 'Cake'], ['cupcake', 'Cake'], ['casein', '[Optimum Nutrition]'],
     ['oreo thins', 'Oreo Thins cookies'], ['sprite', 'Sprite'], ['shredded beef', 'Shredded barbecue beef'],
+    // El 0 con cifra es el «zero» de los nombres, y los nombres de otro país también (27/12/2026).
+    ['0 sugar yogurt', '[Chobani Zero Sugar]'], ['0 sugar red bull', 'Red Bull Sugarfree'], ['0 calorie drink', 'Diet soft drink'],
+    ['porotos', 'Red kidney beans'], ['medialunas', 'Croissant'],
   ],
 };
 
@@ -174,7 +177,7 @@ describe('en la hoja de agregar, con todas las palabras menos una', () => {
   });
 
   it('lo que solo se parece queda marcado, y lo que coincide entero no', async () => {
-    const [parecido] = await buscar('tortilla de papas con chimichurri');
+    const [parecido] = await buscar('tortilla de papas con mermelada');
     expect(parecido?.parcial).toBe(true);
     expect((await buscar('tortilla de papas'))[0]?.parcial).toBeUndefined();
   });
